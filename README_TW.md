@@ -23,6 +23,8 @@
 3. 重新啟動 Antigravity 即可。
 4. 如需還原英文版，雙擊 `双击卸载还原官方英文.bat`。
 
+> Windows 版會同步 `Antigravity.exe` 內的 Electron ASAR 完整性資源，以避免修改 `app.asar` 後校驗不一致。這會使原本的官方 Authenticode 簽名失效；如果企業環境強制校驗簽名，請在安裝後使用自己的程式碼簽名憑證重新簽名。
+
 ### macOS 使用者
 1. **完全退出** Antigravity 軟體。
 2. 首次執行前如果提示權限不足，可在終端機執行 `chmod +x *.command`。
