@@ -3,6 +3,7 @@
     "Failed to load conversation": "加载对话失败",
     "Failed to delete conversation": "删除对话失败",
     "Conversation History": "对话历史",
+    "Only Unread": "仅未读",
     "When enabled, this agent will be able to access past conversations to inform its responses.": "启用后，此智能体将能够访问过去的对话记录，以为其响应提供参考。",
     "Projects serve as your workspace where your agents work. Each project has its own file scope and permissions.": "项目是您智能体工作的工作区。每个项目都有自己独立的文件范围和权限。",
     "A new workspace will be created for you when you start a conversation": "当您开始对话时，将为您创建一个新的工作区",

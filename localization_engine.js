@@ -240,6 +240,8 @@ function generateJs() {
         while (curr && depth < 12) { // 向上回溯 12 层
             if (curr.nodeType === Node.ELEMENT_NODE) {
                 const tag = curr.tagName.toUpperCase();
+                const id = curr.getAttribute('id') || '';
+                if (id.startsWith('fastpick-show-more-')) return false;
                 if (BLOCKED_TAGS.includes(tag)) return true;
                 if (curr.getAttribute('contenteditable') === 'true') return true;
                 
@@ -259,12 +261,37 @@ function generateJs() {
         if (!t) return value;
         if (map.has(t)) return map.get(t);
         if (lowerMap.has(t.toLowerCase())) return lowerMap.get(t.toLowerCase());
+        if (/^Show (\\d+) more(\\.\\.\\.|…)$/i.test(t)) {
+            return t.replace(/^Show (\\d+) more(\\.\\.\\.|…)$/i, (match, num) => {
+                return ${USE_TW ? '"再顯示 " + num + " 項..."' : '"再显示 " + num + " 项..."'};
+            });
+        }
+        if (/^Load older messages, showing (\\d+) of (\\d+)$/i.test(t)) {
+            return t.replace(/^Load older messages, showing (\\d+) of (\\d+)$/i, (match, shown, total) => {
+                return ${USE_TW ? '"載入較早的訊息，目前顯示 " + shown + " / " + total' : '"加载更早的消息，当前显示 " + shown + " / " + total'};
+            });
+        }
         if (/^Select model, current: (.+)$/i.test(t)) {
             return t.replace(/^Select model, current: (.+)$/i, (match, model) => {
                 return ${USE_TW ? '"選擇模型，目前: " + model' : '"选择模型，当前: " + model'};
             });
         }
         return value;
+    }
+
+    function isAllowedBlockedUiText(value) {
+        return /^Show (\\d+) more(\\.\\.\\.|…)$/i.test(value)
+            || value === 'Main Agent'
+            || value === 'New Agent Script';
+    }
+
+    function translateFastpickShowMoreElement(node) {
+        const id = node.getAttribute('id') || '';
+        if (!id.startsWith('fastpick-show-more-')) return false;
+        const original = norm(node.textContent);
+        const translated = translateAttributeValue(original);
+        if (translated !== original) node.textContent = translated;
+        return true;
     }
 
     function translateAttributes(node) {
@@ -282,6 +309,10 @@ function generateJs() {
             
             if (node.nodeType === Node.ELEMENT_NODE) {
                 const tag = node.tagName.toUpperCase();
+                if (translateFastpickShowMoreElement(node)) {
+                    translateAttributes(node);
+                    return;
+                }
                 // 1. 快速排除基础禁止标签
                 if (BLOCKED_TAGS.includes(tag)) {
                     // 对于 INPUT 和 TEXTAREA，虽然不翻译其子元素或内容，但需要翻译其 placeholder 等属性
@@ -312,13 +343,15 @@ function generateJs() {
                 let originalVal = node.nodeValue;
                 if (!originalVal || originalVal.trim().length < 1) return;
 
-                // 核心：在处理文本节点前，必须确认其不在“禁止区”
-                if (isInBlockedZone(node)) return;
+                // 核心：在处理文本节点前，必须确认其不在“禁止区”。
+                // 候选框中的少量固定 UI 文案采用精确白名单，避免放开代码补全内容。
+                const normalizedOriginal = norm(originalVal);
+                if (isInBlockedZone(node) && !isAllowedBlockedUiText(normalizedOriginal)) return;
 
                 if (translatedValues.get(node) === originalVal) return;
 
                 let newVal = originalVal;
-                const valNorm = norm(originalVal);
+                const valNorm = normalizedOriginal;
                 const valLower = valNorm.toLowerCase();
                 
                 // 1. 精确匹配（含大小写自动纠正）
@@ -393,7 +426,11 @@ function generateJs() {
                     });
                 } else if (/^Show (\\d+) more(\\.\\.\\.|…)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Show (\\d+) more(\\.\\.\\.|…)$/i, (match, num) => {
-                        return ${USE_TW ? '"顯示另外 " + num + " 個..."' : '"显示另外 " + num + " 个..."'};
+                        return ${USE_TW ? '"再顯示 " + num + " 項..."' : '"再显示 " + num + " 项..."'};
+                    });
+                } else if (/^Load older messages, showing (\\d+) of (\\d+)$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Load older messages, showing (\\d+) of (\\d+)$/i, (match, shown, total) => {
+                        return ${USE_TW ? '"載入較早的訊息，目前顯示 " + shown + " / " + total' : '"加载更早的消息，当前显示 " + shown + " / " + total'};
                     });
                 } else if (/^See all \\((\\d+)\\)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^See all \\((\\d+)\\)$/i, (match, num) => {
@@ -1062,8 +1099,18 @@ fs.writeFileSync(exePath, Buffer.from(exe.generate()));
 
     fs.writeFileSync(helperPath, helperContent, 'utf-8');
     try {
-        const npxCmd = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-        const res = runCommandFileSync(npxCmd, ['-y', '-p', 'resedit@2.0.3', 'node', helperPath, exePath, integrityJson]);
+        let command = 'npx';
+        let args = ['-y', '-p', 'resedit@2.0.3', 'node', helperPath, exePath, integrityJson];
+        if (process.platform === 'win32') {
+            const npxCli = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npx-cli.js');
+            if (!fs.existsSync(npxCli)) {
+                console.warn(`[警告] 未找到 npm 自带的 npx-cli.js: ${npxCli}`);
+                return false;
+            }
+            command = process.execPath;
+            args = [npxCli, ...args];
+        }
+        const res = runCommandFileSync(command, args);
         if (!res.success) {
             console.warn(`[警告] Windows ElectronAsar 资源同步失败。`);
             console.warn(`详情: ${res.stderr || res.stdout}`);
