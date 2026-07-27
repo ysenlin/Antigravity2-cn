@@ -27,6 +27,8 @@ if (USE_TW) {
         "[修改] 任务栏菜单汉化注入成功！": "[修改] 系統匣選單漢化注入成功！",
         "[修改] 正在向 loadingOverlay.js 注入加载页汉化...": "[修改] 正在向 loadingOverlay.js 注入載入頁漢化...",
         "[修改] 加载页汉化注入成功！": "[修改] 載入頁漢化注入成功！",
+        "[修改] 正在汉化 IDE 安装向导...": "[修改] 正在漢化 IDE 安裝精靈...",
+        "[修改] IDE 安装向导汉化成功！": "[修改] IDE 安裝精靈漢化成功！",
         "[打包] 正在将修改后的内容打包回 app.asar...": "[打包] 正在將修改後的內容打包回 app.asar...",
         "[√] Antigravity 2.x 汉化部署完成！": "[√] Antigravity 2.x 漢化部署完成！",
         "[√] Antigravity 1.0 汉化部署完成！": "[√] Antigravity 1.0 漢化部署完成！",
@@ -778,6 +780,59 @@ function cleanUpdaterJsContent(content) {
     return cleaned.replace(/item\.label\s*=\s*translateUpdateMenuStep\(step\);/g, "item.label = step;");
 }
 
+function localizeIdeInstallWizard(content) {
+    const replacements = [
+        [
+            ['<html lang="en">', '<html lang="zh-CN">', '<html lang="zh-TW">'],
+            USE_TW ? '<html lang="zh-TW">' : '<html lang="zh-CN">'
+        ],
+        [
+            ['<title>Welcome to Antigravity</title>', '<title>欢迎使用 Antigravity</title>', '<title>歡迎使用 Antigravity</title>'],
+            USE_TW ? '<title>歡迎使用 Antigravity</title>' : '<title>欢迎使用 Antigravity</title>'
+        ],
+        [
+            ['Setting up…', '正在设置…', '正在設定…'],
+            USE_TW ? '正在設定…' : '正在设置…'
+        ],
+        [
+            ['Welcome to the new Antigravity!', '欢迎使用全新的 Antigravity！', '歡迎使用全新的 Antigravity！'],
+            USE_TW ? '歡迎使用全新的 Antigravity！' : '欢迎使用全新的 Antigravity！'
+        ],
+        [
+            [
+                "<p>Antigravity has been redesigned to put agents first with new capabilities. If you'd still like a code editor, you can download it as a separate app named <b>Antigravity IDE</b>.</p>",
+                '<p>Antigravity 已重新设计，以智能体为核心并带来全新功能。如果你仍需要代码编辑器，可单独下载 <b>Antigravity IDE</b>。</p>',
+                '<p>Antigravity 已重新設計，以智能體為核心並帶來全新功能。如果你仍需要程式碼編輯器，可另外下載 <b>Antigravity IDE</b>。</p>'
+            ],
+            USE_TW
+                ? '<p>Antigravity 已重新設計，以智能體為核心並帶來全新功能。如果你仍需要程式碼編輯器，可另外下載 <b>Antigravity IDE</b>。</p>'
+                : '<p>Antigravity 已重新设计，以智能体为核心并带来全新功能。如果你仍需要代码编辑器，可单独下载 <b>Antigravity IDE</b>。</p>'
+        ],
+        [
+            ['Download the Antigravity IDE', '下载 Antigravity IDE', '下載 Antigravity IDE'],
+            USE_TW ? '下載 Antigravity IDE' : '下载 Antigravity IDE'
+        ],
+        [
+            ['Explore the new Antigravity', '探索全新的 Antigravity', '探索全新的 Antigravity'],
+            '探索全新的 Antigravity'
+        ],
+        [
+            ['alt="Antigravity Icon"', 'alt="Antigravity 图标"', 'alt="Antigravity 圖示"'],
+            USE_TW ? 'alt="Antigravity 圖示"' : 'alt="Antigravity 图标"'
+        ]
+    ];
+
+    let localized = content;
+    for (const [variants, target] of replacements) {
+        for (const variant of variants) {
+            if (variant !== target) {
+                localized = localized.split(variant).join(target);
+            }
+        }
+    }
+    return localized;
+}
+
 function escapeRegExp(string) {
     return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
@@ -1422,6 +1477,15 @@ function translateUpdateMenuStep(step) {
         
         fs.writeFileSync(loadingPath, loadingContent, 'utf-8');
         console.log(`[修改] 加载页汉化注入成功！`);
+    }
+
+    // 3.5 汉化独立 IDE 安装向导（该窗口不加载主 preload.js）
+    const wizardHtmlPath = path.join(tempDir, "dist", "ideInstall", "wizardHtml.js");
+    if (fs.existsSync(wizardHtmlPath)) {
+        console.log(`[修改] 正在汉化 IDE 安装向导...`);
+        const wizardHtmlContent = fs.readFileSync(wizardHtmlPath, 'utf-8');
+        fs.writeFileSync(wizardHtmlPath, localizeIdeInstallWizard(wizardHtmlContent), 'utf-8');
+        console.log(`[修改] IDE 安装向导汉化成功！`);
     }
 
     // 4. 重新打包
