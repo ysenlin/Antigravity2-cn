@@ -197,6 +197,40 @@ function generateJs() {
         return res;
     }
 
+    function translateTaskLabel(str) {
+        const actions = ${USE_TW ? `{
+            run: '執行', search: '搜尋', check: '檢查', build: '建置', test: '測試',
+            verify: '驗證', analyze: '分析', review: '審查', read: '讀取', write: '寫入',
+            edit: '編輯', find: '尋找', inspect: '檢查', generate: '生成', create: '建立',
+            update: '更新', fix: '修復', prepare: '準備', compile: '編譯', deploy: '部署',
+            list: '列出', fetch: '取得', load: '載入', save: '儲存', delete: '刪除',
+            copy: '複製', move: '移動', clean: '清理'
+        }` : `{
+            run: '运行', search: '搜索', check: '检查', build: '构建', test: '测试',
+            verify: '验证', analyze: '分析', review: '审查', read: '读取', write: '写入',
+            edit: '编辑', find: '查找', inspect: '检查', generate: '生成', create: '创建',
+            update: '更新', fix: '修复', prepare: '准备', compile: '编译', deploy: '部署',
+            list: '列出', fetch: '获取', load: '加载', save: '保存', delete: '删除',
+            copy: '复制', move: '移动', clean: '清理'
+        }`};
+        const nouns = ${USE_TW ? `{
+            test: '測試', tests: '測試', build: '建置', builds: '建置', check: '檢查', checks: '檢查',
+            search: '搜尋', searches: '搜尋', file: '檔案', files: '檔案', folder: '資料夾', folders: '資料夾',
+            result: '結果', results: '結果', task: '任務', tasks: '任務', command: '指令', commands: '指令',
+            tag: '標籤', tags: '標籤'
+        }` : `{
+            test: '测试', tests: '测试', build: '构建', builds: '构建', check: '检查', checks: '检查',
+            search: '搜索', searches: '搜索', file: '文件', files: '文件', folder: '文件夹', folders: '文件夹',
+            result: '结果', results: '结果', task: '任务', tasks: '任务', command: '命令', commands: '命令',
+            tag: '标签', tags: '标签'
+        }`};
+        let res = str;
+        res = res.replace(/^(Run|Search|Check|Build|Test|Verify|Analyze|Review|Read|Write|Edit|Find|Inspect|Generate|Create|Update|Fix|Prepare|Compile|Deploy|List|Fetch|Load|Save|Delete|Copy|Move|Clean)\\b/i,
+            word => actions[word.toLowerCase()] || word);
+        return res.replace(/\\b(Tests?|Builds?|Checks?|Search(?:es)?|Files?|Folders?|Results?|Tasks?|Commands?|Tags?)$/i,
+            word => nouns[word.toLowerCase()] || word);
+    }
+
     // 核心隔离判断：回溯检查当前节点是否逻辑上属于“禁止汉化区”
     function isInBlockedZone(node) {
         let curr = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
@@ -297,6 +331,14 @@ function generateJs() {
                 } else if (/^You have used some of your 5-hour limit, it will fully refresh in (.+?)\.?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^You have used some of your 5-hour limit, it will fully refresh in (.+?)\.?$/i, (match, span) => {
                         return ${USE_TW ? '"您已使用部分 5 小時限額，將在 " + translateTimeSpan(span) + " 後完全重新整理。"' : '"您已使用部分 5 小时限额，将在 " + translateTimeSpan(span) + " 后完全刷新。"'};
+                    });
+                } else if (/^You have hit your 5-hour limit, so the weekly limit does not currently apply\\. Your 5-hour limit will refresh in (.+?)(?:\\.)?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^You have hit your 5-hour limit, so the weekly limit does not currently apply\\. Your 5-hour limit will refresh in (.+?)(?:\\.)?$/i, (match, span) => {
+                        return ${USE_TW ? '"您已達到 5 小時限額，因此目前不適用每週限額。您的 5 小時限額將在 " + translateTimeSpan(span) + " 後重新整理。"' : '"您已达到 5 小时限额，因此当前不适用每周限额。您的 5 小时限额将在 " + translateTimeSpan(span) + " 后刷新。"'};
+                    });
+                } else if (/^You have hit your 5-hour limit, it will refresh in (.+?)\\. If on a supported paid plan, you can use AI credits in the interim\\.?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^You have hit your 5-hour limit, it will refresh in (.+?)\\. If on a supported paid plan, you can use AI credits in the interim\\.?$/i, (match, span) => {
+                        return ${USE_TW ? '"您已達到 5 小時限額，將在 " + translateTimeSpan(span) + " 後重新整理。如果您使用受支援的付費方案，可在此期間使用 AI 額度。"' : '"您已达到 5 小时限额，将在 " + translateTimeSpan(span) + " 后刷新。如果您使用受支持的付费方案，可在此期间使用 AI 额度。"'};
                     });
                 } else if (/^Refreshes in (.+?)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Refreshes in (.+?)$/i, (match, span) => {
@@ -525,6 +567,23 @@ function generateJs() {
                 } else if (/^Finished running (.+?)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Finished running (.+?)$/i, (match, cmd) => {
                         return ${USE_TW ? '"執行 " + cmd + " 完成"' : '"运行 " + cmd + " 完成"'};
+                    });
+                } else if (/^Error ID:\\s*(.+)$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Error ID:\\s*(.+)$/i, (match, errorId) => {
+                        return ${USE_TW ? '"錯誤 ID：" + errorId' : '"错误 ID：" + errorId'};
+                    });
+                } else if (/^Message from (.+)$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Message from (.+)$/i, (match, sender) => {
+                        return ${USE_TW ? '"來自 " + sender + " 的訊息"' : '"来自 " + sender + " 的消息"'};
+                    });
+                } else if (/^Timed (.+?)(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Timed (.+?)(?:\\s*([>›˅∨^]))?$/i, (match, time, arrow) => {
+                        const suffix = arrow ? (" " + arrow) : "";
+                        return ${USE_TW ? '"耗時 " + translateTimeSpan(time) + suffix' : '"耗时 " + translateTimeSpan(time) + suffix'};
+                    });
+                } else if (/^(.+?) finished$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^(.+?) finished$/i, (match, task) => {
+                        return translateTaskLabel(task) + " 已完成";
                     });
                 } else if (/^(Using|Called) tool (.+?)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(Using|Called) tool (.+?)$/i, (match, state, tool) => {
