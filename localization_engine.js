@@ -233,6 +233,36 @@ function generateJs() {
             word => nouns[word.toLowerCase()] || word);
     }
 
+    function translateModelLevelLabel(str) {
+        const match = str.match(/^(.*?)(?:\\s+\\((Low|Medium|High)\\)|\\s+(Low|Medium|High))$/i);
+        if (!match) return str;
+        const level = match[2] || match[3];
+        const translated = map.get(level) || lowerMap.get(level.toLowerCase());
+        if (!translated) return str;
+        return match[1] + (match[2] ? ' (' + translated + ')' : ' ' + translated);
+    }
+
+    function translateQueueShortcutTooltip(str) {
+        const rules = [
+            [/Sends immediately$/i, 'Sends immediately'],
+            [/Queues after the turn$/i, 'Queues after the turn'],
+            [/On empty prompt, sends next in queue$/i, 'On empty prompt, sends next in queue']
+        ];
+        for (const [pattern, key] of rules) {
+            if (!pattern.test(str)) continue;
+            const translated = map.get(key) || lowerMap.get(key.toLowerCase());
+            if (translated) return str.replace(pattern, translated);
+        }
+        return str;
+    }
+
+    function translateStablePrefix(str) {
+        const match = str.match(/^(Send message|Skills Used|Cancel)\\b/i);
+        if (!match) return str;
+        const translated = map.get(match[1]) || lowerMap.get(match[1].toLowerCase());
+        return translated ? str.replace(match[0], translated) : str;
+    }
+
     // 核心隔离判断：回溯检查当前节点是否逻辑上属于“禁止汉化区”
     function isInBlockedZone(node) {
         let curr = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
@@ -259,6 +289,10 @@ function generateJs() {
     function translateAttributeValue(value) {
         const t = norm(value);
         if (!t) return value;
+        const translatedStablePrefix = translateStablePrefix(t);
+        if (translatedStablePrefix !== t) return translatedStablePrefix;
+        const translatedShortcutTooltip = translateQueueShortcutTooltip(t);
+        if (translatedShortcutTooltip !== t) return translatedShortcutTooltip;
         if (map.has(t)) return map.get(t);
         if (lowerMap.has(t.toLowerCase())) return lowerMap.get(t.toLowerCase());
         if (/^Show (\\d+) more(\\.\\.\\.|…)$/i.test(t)) {
@@ -276,6 +310,16 @@ function generateJs() {
                 return ${USE_TW ? '"選擇模型，目前: " + model' : '"选择模型，当前: " + model'};
             });
         }
+        if (/^Models within this group:\\s*(.+)$/i.test(t)) {
+            const prefix = map.get('Models within this group:') || lowerMap.get('models within this group:') || 'Models within this group:';
+            return t.replace(/^Models within this group:\\s*/i, prefix);
+        }
+        if (/^Updated\\s+(.+)$/i.test(t)) {
+            const prefix = map.get('Updated') || lowerMap.get('updated') || 'Updated';
+            return t.replace(/^Updated\\s+/i, prefix + ' ');
+        }
+        const translatedModelLabel = translateModelLevelLabel(t);
+        if (translatedModelLabel !== t) return translatedModelLabel;
         return value;
     }
 
@@ -353,12 +397,29 @@ function generateJs() {
                 let newVal = originalVal;
                 const valNorm = normalizedOriginal;
                 const valLower = valNorm.toLowerCase();
+                const translatedStablePrefix = translateStablePrefix(valNorm);
+                const translatedShortcutTooltip = translateQueueShortcutTooltip(valNorm);
                 
+                // 只翻译稳定文字前缀，原样保留数量和平台快捷键等动态后缀。
+                if (translatedStablePrefix !== valNorm) {
+                    newVal = translatedStablePrefix;
+                } else if (translatedShortcutTooltip !== valNorm) {
+                    newVal = translatedShortcutTooltip;
                 // 1. 精确匹配（含大小写自动纠正）
-                if (map.has(valNorm)) {
+                } else if (map.has(valNorm)) {
                     newVal = map.get(valNorm);
                 } else if (lowerMap.has(valLower)) {
                     newVal = lowerMap.get(valLower);
+                } else if (/^(?:%[0-9a-f]{2}){3,}$/i.test(valNorm)) {
+                    try {
+                        const decoded = decodeURIComponent(valNorm);
+                        if (decoded !== valNorm) newVal = decoded;
+                    } catch (e) {}
+                } else if (/^Updated\\s+(.+)$/i.test(valNorm)) {
+                    const prefix = map.get('Updated') || lowerMap.get('updated') || 'Updated';
+                    newVal = valNorm.replace(/^Updated\\s+/i, prefix + ' ');
+                } else if (/^.+(?:\\s+\\((?:Low|Medium|High)\\)|\\s+(?:Low|Medium|High))$/i.test(valNorm)) {
+                    newVal = translateModelLevelLabel(valNorm);
                 } else if (/^You have used some of your weekly limit, it will fully refresh in (.+?)\.?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^You have used some of your weekly limit, it will fully refresh in (.+?)\.?$/i, (match, span) => {
                         return ${USE_TW ? '"您已使用部分每周限額，將在 " + translateTimeSpan(span) + " 後完全重新整理。"' : '"您已使用部分每周限额，将在 " + translateTimeSpan(span) + " 后完全刷新。"'};
