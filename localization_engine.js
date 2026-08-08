@@ -305,6 +305,16 @@ function generateJs() {
                 return ${USE_TW ? '"載入較早的訊息，目前顯示 " + shown + " / " + total' : '"加载更早的消息，当前显示 " + shown + " / " + total'};
             });
         }
+        if (/^No more older messages, showing (\\d+) of (\\d+)$/i.test(t)) {
+            return t.replace(/^No more older messages, showing (\\d+) of (\\d+)$/i, (match, shown, total) => {
+                return ${USE_TW ? '"沒有更早的訊息，目前顯示 " + shown + " / " + total' : '"没有更早的消息，当前显示 " + shown + " / " + total'};
+            });
+        }
+        if (/^(\\d+) tools? disabled$/i.test(t)) {
+            return t.replace(/^(\\d+) tools? disabled$/i, (match, num) => {
+                return ${USE_TW ? 'num + " 個工具已停用"' : 'num + " 个工具已禁用"'};
+            });
+        }
         if (/^Select model, current: (.+)$/i.test(t)) {
             return t.replace(/^Select model, current: (.+)$/i, (match, model) => {
                 return ${USE_TW ? '"選擇模型，目前: " + model' : '"选择模型，当前: " + model'};
@@ -473,6 +483,10 @@ function generateJs() {
                     newVal = valNorm.replace(/^(\\d+) tools? enabled$/i, (match, num) => {
                         return ${USE_TW ? 'num + " 個工具已啟用"' : 'num + " 个工具已启用"'};
                     });
+                } else if (/^(\\d+) tools? disabled$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^(\\d+) tools? disabled$/i, (match, num) => {
+                        return ${USE_TW ? 'num + " 個工具已停用"' : 'num + " 个工具已禁用"'};
+                    });
                 } else if (/^Show (\\d+) breakdowns?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Show (\\d+) breakdowns?$/i, (match, num) => {
                         return ${USE_TW ? '"顯示 " + num + " 個分解項"' : '"显示 " + num + " 个分解项"'};
@@ -492,6 +506,10 @@ function generateJs() {
                 } else if (/^Load older messages, showing (\\d+) of (\\d+)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Load older messages, showing (\\d+) of (\\d+)$/i, (match, shown, total) => {
                         return ${USE_TW ? '"載入較早的訊息，目前顯示 " + shown + " / " + total' : '"加载更早的消息，当前显示 " + shown + " / " + total'};
+                    });
+                } else if (/^No more older messages, showing (\\d+) of (\\d+)$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^No more older messages, showing (\\d+) of (\\d+)$/i, (match, shown, total) => {
+                        return ${USE_TW ? '"沒有更早的訊息，目前顯示 " + shown + " / " + total' : '"没有更早的消息，当前显示 " + shown + " / " + total'};
                     });
                 } else if (/^See all \\((\\d+)\\)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^See all \\((\\d+)\\)$/i, (match, num) => {
@@ -1155,7 +1173,18 @@ res.entries.push({
 });
 
 res.outputResource(exe);
-fs.writeFileSync(exePath, Buffer.from(exe.generate()));
+const output = Buffer.from(exe.generate());
+fs.writeFileSync(exePath, output);
+
+const verifyExe = ResEdit.NtExecutable.from(output, { ignoreCert: true });
+const verifyResources = ResEdit.NtExecutableResource.from(verifyExe);
+const verifyEntry = verifyResources.entries.find(entry =>
+    String(entry.type).toUpperCase() === 'INTEGRITY' &&
+    String(entry.id).toUpperCase() === 'ELECTRONASAR'
+);
+if (!verifyEntry || Buffer.from(verifyEntry.bin).toString('utf-8') !== integrityJson) {
+    throw new Error('Windows ELECTRONASAR resource verification failed');
+}
 `;
 
     fs.writeFileSync(helperPath, helperContent, 'utf-8');
@@ -1179,7 +1208,21 @@ fs.writeFileSync(exePath, Buffer.from(exe.generate()));
         }
 
         console.log(`[校验] Windows ElectronAsar 资源已同步: ${integrity.hash}`);
-        console.warn(`[警告] 已修改 Antigravity.exe 资源；如果原文件带有 Authenticode 签名，官方签名将失效。`);
+        const powerShell = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+        const signatureScript = `(Get-AuthenticodeSignature -LiteralPath ${JSON.stringify(exePath)}).Status.ToString()`;
+        const signatureRes = runCommandFileSync(powerShell, [
+            '-NoProfile',
+            '-NonInteractive',
+            '-EncodedCommand',
+            Buffer.from(signatureScript, 'utf16le').toString('base64')
+        ]);
+        const signatureStatus = signatureRes.success ? signatureRes.stdout.trim() : 'Unknown';
+        if (signatureStatus === 'Valid') {
+            console.log(`[签名] Windows Authenticode 状态: Valid`);
+        } else {
+            console.warn(`[签名] Windows Authenticode 状态: ${signatureStatus || 'Unknown'}`);
+            console.warn(`[说明] 修改 Antigravity.exe 内的 ASAR 完整性资源后无法保留官方签名；普通电脑可继续使用，强制签名环境需由管理员使用自有证书重新签名。`);
+        }
         return true;
     } finally {
         fs.rmSync(helperPath, { force: true });
@@ -1223,21 +1266,45 @@ function updateElectronAsarIntegrity(resourcesDir) {
 }
 
 function resignAppOnMac(anyPath) {
-    if (process.platform !== 'darwin') return;
+    if (process.platform !== 'darwin') return true;
     
     const targetApp = findContainingApp(anyPath);
-    
-    if (targetApp && fs.existsSync(targetApp)) {
-        console.log(`[签名] 检测到 macOS 平台，正在对应用包进行本地 ad-hoc 深度重签名: ${targetApp} ...`);
-        const signRes = runCommandSync(`codesign --force --deep --sign - "${targetApp}"`);
-        if (signRes.success) {
-            console.log(`[签名] 重新签名成功！`);
-        } else {
-            console.warn(`[警告] 重新签名失败。可能会导致应用无法打开。详情:\n${signRes.stderr}\n${signRes.stdout}`);
-        }
-    } else {
+
+    if (!targetApp || !fs.existsSync(targetApp)) {
         console.warn(`[警告] 未能从路径 ${anyPath} 识别到有效的 .app 路径，跳过重新签名。`);
+        return false;
     }
+
+    console.log(`[签名] 检测到 macOS 平台，正在对应用包进行本地 ad-hoc 深度重签名: ${targetApp} ...`);
+
+    // 官方签名在修改 app.asar/Info.plist 后不再有效。先移除下载隔离标记，
+    // 否则其他 Mac 仍可能按原公证票据执行 Gatekeeper 校验并提示应用已损坏。
+    runCommandFileSync('/usr/bin/xattr', ['-dr', 'com.apple.quarantine', targetApp]);
+
+    const signArgs = ['--force', '--deep', '--sign', '-', '--timestamp=none', targetApp];
+    let signRes = runCommandFileSync('/usr/bin/codesign', signArgs);
+
+    // 从压缩包复制到其他电脑时，Finder 资源叉等扩展属性可能阻止 codesign。
+    // 只在命中该类错误时清理应用包扩展属性后重试一次。
+    const signError = `${signRes.stderr}\n${signRes.stdout}`;
+    if (!signRes.success && /resource fork|Finder information|detritus/i.test(signError)) {
+        runCommandFileSync('/usr/bin/xattr', ['-cr', targetApp]);
+        signRes = runCommandFileSync('/usr/bin/codesign', signArgs);
+    }
+
+    if (!signRes.success) {
+        console.error(`[错误] 重新签名失败，已停止安装，避免留下无法启动的应用。详情:\n${signRes.stderr}\n${signRes.stdout}`);
+        return false;
+    }
+
+    const verifyRes = runCommandFileSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', '--verbose=2', targetApp]);
+    if (!verifyRes.success) {
+        console.error(`[错误] 签名后校验失败，已停止安装。详情:\n${verifyRes.stderr}\n${verifyRes.stdout}`);
+        return false;
+    }
+
+    console.log(`[签名] 重新签名并校验成功！`);
+    return true;
 }
 
 // ==========================================
@@ -1612,7 +1679,9 @@ function translateUpdateMenuStep(step) {
     if (!updateElectronAsarIntegrity(resourcesDir)) {
         return false;
     }
-    resignAppOnMac(resourcesDir);
+    if (!resignAppOnMac(resourcesDir)) {
+        return false;
+    }
     console.log(`[√] Antigravity 2.x 汉化部署完成！`);
     return true;
 }
@@ -1634,7 +1703,9 @@ function restore20(resourcesDir) {
     if (!updateElectronAsarIntegrity(resourcesDir)) {
         return false;
     }
-    resignAppOnMac(resourcesDir);
+    if (!resignAppOnMac(resourcesDir)) {
+        return false;
+    }
     console.log("[√] 官方 app.asar 已成功恢复！");
     return true;
 }
@@ -1715,7 +1786,9 @@ function install10(installDir) {
     }
             
     updateChecksums10(installDir);
-    resignAppOnMac(installDir);
+    if (!resignAppOnMac(installDir)) {
+        return false;
+    }
     console.log("[√] Antigravity 1.0 汉化部署完成！");
     return true;
 }
@@ -1743,7 +1816,9 @@ function restore10(installDir) {
         
     if (changed) {
         updateChecksums10(installDir);
-        resignAppOnMac(installDir);
+        if (!resignAppOnMac(installDir)) {
+            return false;
+        }
         console.log("[√] 校验值已同步，1.0 软件恢复至原始状态。");
     } else {
         console.log("[!] 未找到 1.0 备份文件。");
