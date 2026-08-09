@@ -1007,8 +1007,7 @@ function closeAntigravityProcesses() {
     } catch (e) {
         // ignore
     }
-    const start = Date.now();
-    while (Date.now() - start < 1500) {}
+    sleepSync(1500);
 }
 
 function detectInstallationDir(manualDir) {
@@ -1067,6 +1066,64 @@ function runCommandFileSync(command, args) {
     }
 }
 
+function sleepSync(milliseconds) {
+    if (milliseconds <= 0) return;
+    const lock = new Int32Array(new SharedArrayBuffer(4));
+    Atomics.wait(lock, 0, 0, milliseconds);
+}
+
+function retryFileOperation(operation, description) {
+    let lastError;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+            return operation();
+        } catch (error) {
+            lastError = error;
+            if (attempt < 3) sleepSync(250);
+        }
+    }
+    throw new Error(`${description} failed after 3 attempts: ${lastError.message}`);
+}
+
+function copyFileWithRetry(source, target) {
+    return retryFileOperation(() => fs.copyFileSync(source, target), `copy ${source} to ${target}`);
+}
+
+function writeFileWithRetry(filePath, data, encoding) {
+    return retryFileOperation(() => fs.writeFileSync(filePath, data, encoding), `write ${filePath}`);
+}
+
+function findNpmCli(tool) {
+    const cliName = `${tool}-cli.js`;
+    const candidates = [];
+    if (tool === 'npm' && process.env.npm_execpath) {
+        candidates.push(process.env.npm_execpath);
+    }
+    candidates.push(path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', cliName));
+
+    if (process.platform === 'win32') {
+        const whereResult = runCommandFileSync('where.exe', [`${tool}.cmd`]);
+        if (whereResult.success) {
+            for (const executable of whereResult.stdout.split(/\r?\n/).map(value => value.trim()).filter(Boolean)) {
+                candidates.push(path.join(path.dirname(executable), 'node_modules', 'npm', 'bin', cliName));
+            }
+        }
+    }
+
+    return candidates.find(candidate => fs.existsSync(candidate)) || '';
+}
+
+function runNpmTool(tool, args) {
+    const cli = findNpmCli(tool);
+    if (cli) return runCommandFileSync(process.execPath, [cli, ...args]);
+    const command = process.platform === 'win32' ? `${tool}.cmd` : tool;
+    return runCommandFileSync(command, args);
+}
+
+function runNpxCommand(args) {
+    return runNpmTool('npx', args);
+}
+
 function readAsarHeaderString(asarPath) {
     const fd = fs.openSync(asarPath, 'r');
     try {
@@ -1121,6 +1178,100 @@ function findWindowsExecutable(resourcesDir) {
     return candidates.find(p => fs.existsSync(p)) || '';
 }
 
+function getWindowsAuthenticodeStatus(exePath) {
+    const script = `(Get-AuthenticodeSignature -LiteralPath ${JSON.stringify(exePath)}).Status.ToString()`;
+    const encoded = Buffer.from(script, 'utf16le').toString('base64');
+    const candidates = [];
+    if (process.platform === 'win32') {
+        const whereResult = runCommandFileSync('where.exe', ['pwsh.exe']);
+        if (whereResult.success) {
+            candidates.push(...whereResult.stdout.split(/\r?\n/).map(value => value.trim()).filter(Boolean));
+        }
+        candidates.push(path.join(process.env.ProgramFiles || 'C:\\Program Files', 'PowerShell', '7', 'pwsh.exe'));
+        candidates.push(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'));
+    }
+
+    for (const command of [...new Set(candidates)]) {
+        const result = runCommandFileSync(command, [
+            '-NoProfile',
+            '-NonInteractive',
+            '-EncodedCommand',
+            encoded
+        ]);
+        const status = result.success ? result.stdout.trim() : '';
+        if (status) return status;
+    }
+    return '';
+}
+
+function ensureWindowsWriteAccess(resourcesDir) {
+    if (process.platform !== 'win32') return true;
+    const probePath = path.join(resourcesDir, `.ag-write-test-${process.pid}`);
+    try {
+        writeFileWithRetry(probePath, '', 'utf-8');
+        fs.unlinkSync(probePath);
+        return true;
+    } catch (error) {
+        console.error(`[错误] 无法写入 Antigravity 资源目录，请以管理员身份运行安装脚本。详情: ${error.message}`);
+        return false;
+    }
+}
+
+function ensureWindowsExecutableBackup(resourcesDir) {
+    if (process.platform !== 'win32') return true;
+    const exePath = findWindowsExecutable(resourcesDir);
+    if (!exePath) return true;
+
+    const backupPath = `${exePath}.bak`;
+    if (fs.existsSync(backupPath)) return true;
+
+    const asarPath = path.join(resourcesDir, 'app.asar');
+    if (fs.existsSync(asarPath) && fs.readFileSync(asarPath).includes(Buffer.from(SIGNATURE_START))) {
+        console.error(`[错误] 当前 app.asar 已包含汉化注入，但不存在官方 Antigravity.exe 备份；拒绝创建不可恢复的伪备份。`);
+        return false;
+    }
+
+    const signatureStatus = getWindowsAuthenticodeStatus(exePath);
+    if (!signatureStatus) {
+        console.warn(`[警告] 无法读取 Antigravity.exe 的签名状态；当前 app.asar 未带汉化标记，将按干净安装包创建备份。`);
+    }
+    if (signatureStatus && !['Valid', 'NotSigned'].includes(signatureStatus)) {
+        console.error(`[错误] Antigravity.exe 当前签名状态为 ${signatureStatus}，且不存在官方备份；拒绝把已修改文件当作备份。`);
+        return false;
+    }
+
+    try {
+        copyFileWithRetry(exePath, backupPath);
+        console.log(`[备份] 已创建官方 Antigravity.exe 备份: ${path.basename(backupPath)}`);
+        return true;
+    } catch (error) {
+        console.error(`[错误] 无法创建 Antigravity.exe 官方备份。详情: ${error.message}`);
+        return false;
+    }
+}
+
+function restoreWindowsExecutable(resourcesDir) {
+    if (process.platform !== 'win32') return { required: false, restored: false };
+    const exePath = findWindowsExecutable(resourcesDir);
+    if (!exePath) return { required: false, restored: false };
+
+    const backupPath = `${exePath}.bak`;
+    if (!fs.existsSync(backupPath)) {
+        console.warn(`[警告] 未找到官方 Antigravity.exe 备份，无法恢复原始数字签名。`);
+        return { required: false, restored: false };
+    }
+
+    try {
+        copyFileWithRetry(backupPath, exePath);
+        fs.unlinkSync(backupPath);
+        console.log(`[还原] 已恢复官方 Antigravity.exe 并删除备份。`);
+        return { required: true, restored: true };
+    } catch (error) {
+        console.error(`[错误] 无法恢复官方 Antigravity.exe，保留备份文件以便重试。详情: ${error.message}`);
+        return { required: true, restored: false };
+    }
+}
+
 function updateWindowsAsarIntegrity(resourcesDir, integrity) {
     if (process.platform !== 'win32') return true;
 
@@ -1145,11 +1296,10 @@ import { pathToFileURL } from 'node:url';
 
 const exePath = process.argv[2];
 const integrityJson = process.argv[3];
-const npxBin = process.env.PATH.split(path.delimiter).find(p => p.includes('_npx') && p.endsWith(path.join('node_modules', '.bin')));
-if (!npxBin) throw new Error('Unable to locate npx package directory for resedit');
+const reseditEntryPath = process.argv[4];
+if (!reseditEntryPath) throw new Error('Missing resedit package path');
 
-const nodeModules = path.dirname(npxBin);
-const ResEdit = await import(pathToFileURL(path.join(nodeModules, 'resedit', 'dist', 'index.js')).href);
+const ResEdit = await import(pathToFileURL(reseditEntryPath).href);
 const data = fs.readFileSync(exePath);
 const exe = ResEdit.NtExecutable.from(data, { ignoreCert: true });
 const res = ResEdit.NtExecutableResource.from(exe);
@@ -1174,7 +1324,18 @@ res.entries.push({
 
 res.outputResource(exe);
 const output = Buffer.from(exe.generate());
-fs.writeFileSync(exePath, output);
+let writeError;
+for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+        fs.writeFileSync(exePath, output);
+        writeError = null;
+        break;
+    } catch (error) {
+        writeError = error;
+        if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 250));
+    }
+}
+if (writeError) throw writeError;
 
 const verifyExe = ResEdit.NtExecutable.from(output, { ignoreCert: true });
 const verifyResources = ResEdit.NtExecutableResource.from(verifyExe);
@@ -1187,20 +1348,21 @@ if (!verifyEntry || Buffer.from(verifyEntry.bin).toString('utf-8') !== integrity
 }
 `;
 
-    fs.writeFileSync(helperPath, helperContent, 'utf-8');
+    writeFileWithRetry(helperPath, helperContent, 'utf-8');
+    const packageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-resedit-'));
     try {
-        let command = 'npx';
-        let args = ['-y', '-p', 'resedit@2.0.3', 'node', helperPath, exePath, integrityJson];
-        if (process.platform === 'win32') {
-            const npxCli = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npx-cli.js');
-            if (!fs.existsSync(npxCli)) {
-                console.warn(`[警告] 未找到 npm 自带的 npx-cli.js: ${npxCli}`);
-                return false;
-            }
-            command = process.execPath;
-            args = [npxCli, ...args];
+        const installRes = runNpmTool('npm', [
+            'install', '--no-save', '--no-package-lock', '--ignore-scripts', '--no-audit', '--no-fund',
+            '--prefix', packageDir, 'resedit@2.0.3'
+        ]);
+        const reseditEntryPath = path.join(packageDir, 'node_modules', 'resedit', 'dist', 'index.js');
+        if (!installRes.success || !fs.existsSync(reseditEntryPath)) {
+            console.warn(`[警告] 无法准备 Windows ElectronAsar 资源工具 resedit@2.0.3。`);
+            console.warn(`详情: ${installRes.stderr || installRes.stdout}`);
+            return false;
         }
-        const res = runCommandFileSync(command, args);
+
+        const res = runCommandFileSync(process.execPath, [helperPath, exePath, integrityJson, reseditEntryPath]);
         if (!res.success) {
             console.warn(`[警告] Windows ElectronAsar 资源同步失败。`);
             console.warn(`详情: ${res.stderr || res.stdout}`);
@@ -1226,6 +1388,7 @@ if (!verifyEntry || Buffer.from(verifyEntry.bin).toString('utf-8') !== integrity
         return true;
     } finally {
         fs.rmSync(helperPath, { force: true });
+        fs.rmSync(packageDir, { recursive: true, force: true });
     }
 }
 
@@ -1321,6 +1484,10 @@ function install20(resourcesDir) {
 
     closeAntigravityProcesses();
 
+    if (!ensureWindowsWriteAccess(resourcesDir) || !ensureWindowsExecutableBackup(resourcesDir)) {
+        return false;
+    }
+
     // 1. 备份
     if (!fs.existsSync(bakPath)) {
         const asarContent = fs.readFileSync(asarPath);
@@ -1328,7 +1495,7 @@ function install20(resourcesDir) {
             console.warn(`[警告] 当前 app.asar 已包含汉化注入，但未找到官方备份 app.asar.bak；跳过官方备份创建。`);
         } else {
             console.log(`[备份] 正在创建官方原始包备份: app.asar.bak ...`);
-            fs.copyFileSync(asarPath, bakPath);
+            copyFileWithRetry(asarPath, bakPath);
             console.log(`[备份] 备份成功！`);
         }
     }
@@ -1340,7 +1507,7 @@ function install20(resourcesDir) {
     }
 
     console.log(`[解包] 正在使用 npx 提取 app.asar...`);
-    const extractRes = runCommandSync(`npx -y @electron/asar extract "${asarPath}" "${tempDir}"`);
+    const extractRes = runNpxCommand(['-y', '@electron/asar', 'extract', asarPath, tempDir]);
     if (!extractRes.success || !fs.existsSync(tempDir)) {
         console.error(`[错误] 解包失败，可能是由于系统未安装 Node.js/npm 或者网络限制。`);
         console.error(`详情: ${extractRes.stderr}\n${extractRes.stdout}`);
@@ -1397,7 +1564,7 @@ function install20(resourcesDir) {
 ${mainSignatureEnd}
 `;
         mainContent = mainTranslationJs + mainContent;
-        fs.writeFileSync(mainJsPath, mainContent, 'utf-8');
+        writeFileWithRetry(mainJsPath, mainContent, 'utf-8');
     }
 
     // 3. 注入 preload.js
@@ -1416,7 +1583,7 @@ ${mainSignatureEnd}
     const translationJs = generateJs();
     const newContent = cleanedContent + "\n" + translationJs;
 
-    fs.writeFileSync(preloadPath, newContent, 'utf-8');
+    writeFileWithRetry(preloadPath, newContent, 'utf-8');
     console.log(`[修改] 注入成功！`);
 
     // 3.1 注入 menu.js (系统菜单汉化)
@@ -1545,7 +1712,7 @@ ${mainSignatureEnd}
         const idx = menuCleaned.indexOf(targetStr);
         if (idx !== -1) {
             const patchedMenuContent = menuCleaned.substring(0, idx) + menuTranslationJs + "\n    " + menuCleaned.substring(idx);
-            fs.writeFileSync(menuPath, patchedMenuContent, 'utf-8');
+            writeFileWithRetry(menuPath, patchedMenuContent, 'utf-8');
             console.log(`[修改] 菜单汉化注入成功！`);
         } else {
             console.warn(`[警告] 未能在 menu.js 中找到设定的插入点。`);
@@ -1590,7 +1757,7 @@ ${mainSignatureEnd}
             : "countItem.label = count > 0 ? `${count} 个智能体运行中` : '无运行中的智能体';";
         trayPatched = trayPatched.replace(countRegex, replacementCount);
         
-        fs.writeFileSync(trayPath, trayPatched, 'utf-8');
+        writeFileWithRetry(trayPath, trayPatched, 'utf-8');
         console.log(`[修改] 任务栏菜单汉化注入成功！`);
     }
 
@@ -1633,7 +1800,7 @@ function translateUpdateMenuStep(step) {
         updaterContent = updaterContent.replace(/item\.label\s*=\s*step;/g, "item.label = translateUpdateMenuStep(step);");
         updaterContent = updaterContent.replace("title: 'Check for Updates',", `title: ${USE_TW ? "'檢查更新'" : "'检查更新'"},`);
         updaterContent = updaterContent.replace("message: 'No updates available',", `message: ${USE_TW ? "'暫無可用更新'" : "'暂无可用更新'"},`);
-        fs.writeFileSync(updaterPath, updaterContent, 'utf-8');
+        writeFileWithRetry(updaterPath, updaterContent, 'utf-8');
         console.log(`[修改] 更新菜单汉化注入成功！`);
     }
 
@@ -1650,7 +1817,7 @@ function translateUpdateMenuStep(step) {
         
         loadingContent = loadingContent.replace(targetText, replacementText);
         
-        fs.writeFileSync(loadingPath, loadingContent, 'utf-8');
+        writeFileWithRetry(loadingPath, loadingContent, 'utf-8');
         console.log(`[修改] 加载页汉化注入成功！`);
     }
 
@@ -1659,13 +1826,13 @@ function translateUpdateMenuStep(step) {
     if (fs.existsSync(wizardHtmlPath)) {
         console.log(`[修改] 正在汉化 IDE 安装向导...`);
         const wizardHtmlContent = fs.readFileSync(wizardHtmlPath, 'utf-8');
-        fs.writeFileSync(wizardHtmlPath, localizeIdeInstallWizard(wizardHtmlContent), 'utf-8');
+        writeFileWithRetry(wizardHtmlPath, localizeIdeInstallWizard(wizardHtmlContent), 'utf-8');
         console.log(`[修改] IDE 安装向导汉化成功！`);
     }
 
     // 4. 重新打包
     console.log(`[打包] 正在将修改后的内容打包回 app.asar...`);
-    const packRes = runCommandSync(`npx -y @electron/asar pack "${tempDir}" "${asarPath}"`);
+    const packRes = runNpxCommand(['-y', '@electron/asar', 'pack', tempDir, asarPath]);
     
     // 5. 清理临时文件夹
     fs.rmSync(tempDir, { recursive: true, force: true });
@@ -1698,14 +1865,28 @@ function restore20(resourcesDir) {
     closeAntigravityProcesses();
     
     console.log("[还原] 正在用官方备份文件恢复...");
-    fs.copyFileSync(bakPath, asarPath);
-    fs.unlinkSync(bakPath);
-    if (!updateElectronAsarIntegrity(resourcesDir)) {
+    if (!ensureWindowsWriteAccess(resourcesDir)) {
+        return false;
+    }
+
+    try {
+        copyFileWithRetry(bakPath, asarPath);
+    } catch (error) {
+        console.error(`[错误] 无法恢复官方 app.asar，保留备份文件以便重试。详情: ${error.message}`);
+        return false;
+    }
+
+    const executableRestore = restoreWindowsExecutable(resourcesDir);
+    if (executableRestore.required && !executableRestore.restored) {
+        return false;
+    }
+    if (!executableRestore.restored && !updateElectronAsarIntegrity(resourcesDir)) {
         return false;
     }
     if (!resignAppOnMac(resourcesDir)) {
         return false;
     }
+    fs.unlinkSync(bakPath);
     console.log("[√] 官方 app.asar 已成功恢复！");
     return true;
 }

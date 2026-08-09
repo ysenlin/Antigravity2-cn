@@ -113,3 +113,19 @@ test('fails closed on macOS signing errors and verifies Windows ASAR integrity r
     assert.ok(engineSource.includes('Windows ELECTRONASAR resource verification failed'));
     assert.ok(engineSource.includes('Get-AuthenticodeSignature'));
 });
+
+test('hardens the Windows installer lifecycle and command execution', () => {
+    const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
+    const installBat = fs.readFileSync(require.resolve('../双击安装中文汉化.bat'), 'utf8');
+    const restoreBat = fs.readFileSync(require.resolve('../双击卸载还原官方英文.bat'), 'utf8');
+
+    assert.match(engineSource, /function ensureWindowsExecutableBackup\(resourcesDir\)/);
+    assert.match(engineSource, /function restoreWindowsExecutable\(resourcesDir\)/);
+    assert.match(engineSource, /function runNpxCommand\(args\)/);
+    assert.match(engineSource, /runNpxCommand\(\['-y', '@electron\/asar', 'extract'/);
+    assert.match(engineSource, /runNpxCommand\(\['-y', '@electron\/asar', 'pack'/);
+    assert.doesNotMatch(engineSource, /runCommandSync\(`npx -y @electron\/asar/);
+    assert.match(engineSource, /Atomics\.wait/);
+    assert.match(installBat, /^chcp 65001 >nul$/m);
+    assert.match(restoreBat, /^chcp 65001 >nul$/m);
+});
