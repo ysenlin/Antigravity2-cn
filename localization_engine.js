@@ -4,79 +4,7 @@ const child_process = require('child_process');
 const crypto = require('crypto');
 const os = require('os');
 
-// --tw 參數：使用繁體中文字典 (dicts_tw/)，否則使用預設簡體字典 (dicts/)
-const USE_TW = process.argv.includes('--tw');
-const DICTS_FOLDER = USE_TW ? 'dicts_tw' : 'dicts';
-
-if (USE_TW) {
-    const logTranslations = {
-        "====== 正在安装 Antigravity 中文汉化 ======": "====== 正在安裝 Antigravity 繁體中文漢化 ======",
-        "====== 正在卸载中文汉化，恢复官方原版 ======": "====== 正在卸載中文漢化，恢復官方原版 ======",
-        "====== 检测到 Antigravity 1.0 架构，正在使用 HTML 注入引擎 ======": "====== 偵測到 Antigravity 1.0 架構，正在使用 HTML 注入引擎 ======",
-        "====== 正在恢复 Antigravity 1.0 官方原版 ======": "====== 正在恢復 Antigravity 1.0 官方原版 ======",
-        "[1] 正在关闭 Antigravity 运行进程以解除文件锁...": "[1] 正在關閉 Antigravity 執行進程以解除檔案鎖...",
-        "[备份] 正在创建官方原始包备份: app.asar.bak ...": "[備份] 正在建立官方原始包備份: app.asar.bak ...",
-        "[备份] 备份成功！": "[備份] 備份成功！",
-        "[备份] 已创建旧版 HTML 备份: ": "[備份] 已建立舊版 HTML 備份: ",
-        "[解包] 正在使用 npx 提取 app.asar...": "[解包] 正在使用 npx 提取 app.asar...",
-        "[修改] 正在向 preload.js 注入汉化代码...": "[修改] 正在向 preload.js 注入漢化程式碼...",
-        "[修改] 注入成功！": "[修改] 注入成功！",
-        "[修改] 正在向 menu.js 注入菜单汉化代码...": "[修改] 正在向 menu.js 注入選單漢化程式碼...",
-        "[修改] 菜单汉化注入成功！": "[修改] 選單漢化注入成功！",
-        "[修改] 正在向 tray.js 注入任务栏菜单汉化...": "[修改] 正在向 tray.js 注入系統匣選單漢化...",
-        "[修改] 任务栏菜单汉化注入成功！": "[修改] 系統匣選單漢化注入成功！",
-        "[修改] 正在向 loadingOverlay.js 注入加载页汉化...": "[修改] 正在向 loadingOverlay.js 注入載入頁漢化...",
-        "[修改] 加载页汉化注入成功！": "[修改] 載入頁漢化注入成功！",
-        "[修改] 正在汉化 IDE 安装向导...": "[修改] 正在漢化 IDE 安裝精靈...",
-        "[修改] IDE 安装向导汉化成功！": "[修改] IDE 安裝精靈漢化成功！",
-        "[打包] 正在将修改后的内容打包回 app.asar...": "[打包] 正在將修改後的內容打包回 app.asar...",
-        "[√] Antigravity 2.x 汉化部署完成！": "[√] Antigravity 2.x 漢化部署完成！",
-        "[√] Antigravity 1.0 汉化部署完成！": "[√] Antigravity 1.0 漢化部署完成！",
-        "[!] 未找到备份文件 app.asar.bak，可能尚未安装过汉化或备份被删除。": "[!] 未找到備份檔案 app.asar.bak，可能尚未安裝過漢化或備份已被刪除。",
-        "[还原] 正在用官方备份文件恢复...": "[還原] 正在用官方備份檔案恢復...",
-        "[还原] 已恢复 HTML: ": "[還原] 已恢復 HTML: ",
-        "[还原] 已删除汉化脚本": "[還原] 已刪除漢化指令碼",
-        "[√] 官方 app.asar 已成功恢复！": "[√] 官方 app.asar 已成功恢復！",
-        "[√] 校验值已同步，1.0 软件恢复至原始状态。": "[√] 校驗值已同步，1.0 軟體恢復至原始狀態。",
-        "[错误] 手动指定的路径不存在:": "[錯誤] 手動指定的路徑不存在:",
-        "[错误] 未在资源目录中找到 app.asar:": "[錯誤] 未在資源目錄中找到 app.asar:",
-        "[错误] 解压后未能在指定路径找到 preload.js:": "[錯誤] 解壓後未能在指定路徑找到 preload.js:",
-        "[错误] 无法定位有效的资源(resources)目录:": "[錯誤] 無法定位有效的資源(resources)目錄:",
-        "[错误] 无法定位有效的资源(resources)目录: ": "[錯誤] 無法定位有效的資源(resources)目錄: ",
-        "[错误] 解包失败，可能是由于系统未安装 Node.js/npm 或者网络限制。": "[錯誤] 解包失敗，可能是由於系統未安裝 Node.js/npm 或者網路限制。",
-        "[错误] 打包失败。": "[錯誤] 打包失敗。",
-        "[警告] 未能在 menu.js 中找到设定的插入点。": "[警告] 未能在 menu.js 中找到設定的插入點。",
-        "[签名] 检测到 macOS 平台，正在对应用包进行本地 ad-hoc 深度重签名: ": "[簽名] 偵測到 macOS 平台，正在對應用程式包進行本機 ad-hoc 深度重新簽名: ",
-        "[签名] 重新签名成功！": "[簽名] 重新簽名成功！",
-        "[警告] 重新签名失败。可能会导致应用无法打开。": "[警告] 重新簽名失敗。可能會導致應用程式無法開啟。",
-        "[警告] 未能从路径 ": "[警告] 未能從路徑 ",
-        " 识别到有效的 .app 路径，跳过重新签名。": " 識別到有效的 .app 路徑，跳過重新簽名。",
-        "[探测] 成功自动识别到 Antigravity 安装目录: ": "[偵測] 成功自動識別到 Antigravity 安裝目錄: ",
-        "[错误] 未找到默认安装目录，请使用 --install-dir 手动指定您的安装路径！": "[錯誤] 未找到預設安裝目錄，請使用 --install-dir 手動指定您的安裝路徑！",
-        "[!] 未找到 1.0 备份文件。": "[!] 未找到 1.0 備份檔案。",
-        "详情: ": "詳情: "
-    };
-    const translateMsg = (args) => {
-        return args.map(arg => {
-            if (typeof arg === 'string') {
-                let res = arg;
-                for (const [k, v] of Object.entries(logTranslations)) {
-                    if (res.includes(k)) {
-                        res = res.split(k).join(v);
-                    }
-                }
-                return res;
-            }
-            return arg;
-        });
-    };
-    const origLog = console.log;
-    const origError = console.error;
-    const origWarn = console.warn;
-    console.log = (...args) => origLog(...translateMsg(args));
-    console.error = (...args) => origError(...translateMsg(args));
-    console.warn = (...args) => origWarn(...translateMsg(args));
-}
+const DICTS_FOLDER = 'dicts';
 
 const SIGNATURE_START = "/* --- ANTIGRAVITY CHINESE LOCALIZATION START --- */";
 const SIGNATURE_END = "/* --- ANTIGRAVITY CHINESE LOCALIZATION END --- */";
@@ -89,6 +17,54 @@ function normalizeText(text) {
                .replace(/‘/g, "'")
                .replace(/“/g, '"')
                .replace(/”/g, '"');
+}
+
+function translateCompositeErrorText(text) {
+    const normalized = String(text || '').replace(/\s+/g, ' ').trim();
+    const fileLimitMatch = normalized.match(/^File exceeds the (\d+(?:\.\d+)?)\s*MB display limit \((\d+(?:\.\d+)?)\s*MB\)\.$/i);
+    if (fileLimitMatch) {
+        return `文件超过 ${fileLimitMatch[1]} MB 显示上限（${fileLimitMatch[2]} MB）。`;
+    }
+    const recordingLimitMatch = normalized.match(/^Recording exceeds (\d+(?:\.\d+)?)\s*MB limit \((\d+(?:\.\d+)?)\s*MB\)\.$/i);
+    if (recordingLimitMatch) {
+        return `录音超过 ${recordingLimitMatch[1]} MB 上限（${recordingLimitMatch[2]} MB）。`;
+    }
+
+    const match = normalized.match(/^failed to get (tools|resources|prompts):\s*calling\s+"([^"]+)":\s*([A-Z][A-Z0-9_]+):\s*(.+)$/i);
+    if (!match) return text;
+
+    const nouns = {
+        tools: '工具',
+        resources: '资源',
+        prompts: '提示词',
+    };
+    const codeDescriptions = {
+        CONFIGURATION_ERROR: '配置错误',
+        INTERNAL_ERROR: '内部错误',
+        CONNECTION_ERROR: '连接错误',
+        AUTHENTICATION_ERROR: '身份验证错误',
+        PERMISSION_DENIED: '权限不足',
+        UNAVAILABLE: '服务不可用',
+        TIMEOUT: '超时',
+    };
+    const detailTranslations = {
+        'rust mcp request failed': 'Rust MCP 请求失败',
+        'request failed': '请求失败',
+        'connection refused': '连接被拒绝',
+        'context deadline exceeded': '请求超时（context deadline exceeded）',
+        'i/o timeout': 'I/O 超时（i/o timeout）',
+        'invalid request': '无效请求',
+        'authentication failed': '身份验证失败',
+        'permission denied': '权限不足',
+    };
+
+    const noun = nouns[match[1].toLowerCase()] || match[1];
+    const method = match[2];
+    const code = match[3];
+    const codeDescription = codeDescriptions[code.toUpperCase()];
+    const detail = detailTranslations[match[4].toLowerCase()] || match[4];
+    const localizedCode = codeDescription ? `${code}（${codeDescription}）` : code;
+    return `获取${noun}失败：调用 "${method}" 时发生 ${localizedCode}：${detail}`;
 }
 
 function loadDictionary() {
@@ -121,6 +97,7 @@ function generateJs() {
     
     const dictJson = JSON.stringify(fullDict, null, 4);
     const entriesJson = JSON.stringify(longEntries);
+    const compositeErrorTranslator = translateCompositeErrorText.toString();
 
     const jsSource = `${SIGNATURE_START}
 (() => {
@@ -132,6 +109,7 @@ function generateJs() {
     
     const longEntries = REPLACEMENT_ENTRIES_PLACEHOLDER;
     const translatedValues = new WeakMap();
+    ${compositeErrorTranslator}
 
     // 劫持 Notification API，汉化系统通知弹窗
     if (typeof window !== 'undefined' && window.Notification) {
@@ -146,6 +124,8 @@ function generateJs() {
                     translatedTitle = map.get(tNormTitle);
                 } else if (lowerMap.has(tNormTitle.toLowerCase())) {
                     translatedTitle = lowerMap.get(tNormTitle.toLowerCase());
+                } else {
+                    translatedTitle = translateCompositeErrorText(title);
                 }
 
                 if (options && options.body) {
@@ -155,6 +135,8 @@ function generateJs() {
                         translatedBody = map.get(tNormBody);
                     } else if (lowerMap.has(tNormBody.toLowerCase())) {
                         translatedBody = lowerMap.get(tNormBody.toLowerCase());
+                    } else {
+                        translatedBody = translateCompositeErrorText(options.body);
                     }
                     options.body = translatedBody;
                 }
@@ -176,14 +158,14 @@ function generateJs() {
 
     function translateTimeSpan(str) {
         let res = str;
-        res = res.replace(/(\\d+)\\s+days?/i, (m, num) => num + ${USE_TW ? '" 天"' : '" 天"'});
-        res = res.replace(/(\\d+)\\s+hours?/i, (m, num) => num + ${USE_TW ? '" 小時"' : '" 小时"'});
-        res = res.replace(/(\\d+)\\s+minutes?/i, (m, num) => num + ${USE_TW ? '" 分鐘"' : '" 分钟"'});
-        res = res.replace(/(\\d+)\\s*(seconds?)/i, (m, num) => num + ${USE_TW ? '" 秒"' : '" 秒"'});
-        res = res.replace(/(\\d+)\\s*d\\b/i, (m, num) => num + ${USE_TW ? '" 天"' : '" 天"'});
-        res = res.replace(/(\\d+)\\s*h\\b/i, (m, num) => num + ${USE_TW ? '" 小時"' : '" 小时"'});
-        res = res.replace(/(\\d+)\\s*m\\b/i, (m, num) => num + ${USE_TW ? '" 分鐘"' : '" 分钟"'});
-        res = res.replace(/(\\d+)\\s*s\\b/i, (m, num) => num + ${USE_TW ? '" 秒"' : '" 秒"'});
+        res = res.replace(/(\\d+)\\s+days?/i, (m, num) => num + ${'" 天"'});
+        res = res.replace(/(\\d+)\\s+hours?/i, (m, num) => num + ${'" 小时"'});
+        res = res.replace(/(\\d+)\\s+minutes?/i, (m, num) => num + ${'" 分钟"'});
+        res = res.replace(/(\\d+)\\s*(seconds?)/i, (m, num) => num + ${'" 秒"'});
+        res = res.replace(/(\\d+)\\s*d\\b/i, (m, num) => num + ${'" 天"'});
+        res = res.replace(/(\\d+)\\s*h\\b/i, (m, num) => num + ${'" 小时"'});
+        res = res.replace(/(\\d+)\\s*m\\b/i, (m, num) => num + ${'" 分钟"'});
+        res = res.replace(/(\\d+)\\s*s\\b/i, (m, num) => num + ${'" 秒"'});
         res = res.replace(/,\\s*/g, " ");
         return res;
     }
@@ -191,23 +173,16 @@ function generateJs() {
     function translateCountDetails(str) {
         if (!str) return str;
         let res = str;
-        res = res.replace(/(\\d+)\\s+files?/i, (m, num) => num + ${USE_TW ? '" 個檔案"' : '" 个文件"'});
-        res = res.replace(/(\\d+)\\s+folders?/i, (m, num) => num + ${USE_TW ? '" 個資料夾"' : '" 个文件夹"'});
-        res = res.replace(/(\\d+)\\s+directories?/i, (m, num) => num + ${USE_TW ? '" 個目錄"' : '" 个目录"'});
-        res = res.replace(/(\\d+)\\s+results?/i, (m, num) => num + ${USE_TW ? '" 個結果"' : '" 个结果"'});
-        res = res.replace(/(\\d+)\\s+searches?/i, (m, num) => num + ${USE_TW ? '" 次搜尋"' : '" 次搜索"'});
+        res = res.replace(/(\\d+)\\s+files?/i, (m, num) => num + ${'" 个文件"'});
+        res = res.replace(/(\\d+)\\s+folders?/i, (m, num) => num + ${'" 个文件夹"'});
+        res = res.replace(/(\\d+)\\s+directories?/i, (m, num) => num + ${'" 个目录"'});
+        res = res.replace(/(\\d+)\\s+results?/i, (m, num) => num + ${'" 个结果"'});
+        res = res.replace(/(\\d+)\\s+searches?/i, (m, num) => num + ${'" 次搜索"'});
         return res;
     }
 
     function translateTaskLabel(str) {
-        const actions = ${USE_TW ? `{
-            run: '執行', search: '搜尋', check: '檢查', build: '建置', test: '測試',
-            verify: '驗證', analyze: '分析', review: '審查', read: '讀取', write: '寫入',
-            edit: '編輯', find: '尋找', inspect: '檢查', generate: '生成', create: '建立',
-            update: '更新', fix: '修復', prepare: '準備', compile: '編譯', deploy: '部署',
-            list: '列出', fetch: '取得', load: '載入', save: '儲存', delete: '刪除',
-            copy: '複製', move: '移動', clean: '清理'
-        }` : `{
+        const actions = ${`{
             run: '运行', search: '搜索', check: '检查', build: '构建', test: '测试',
             verify: '验证', analyze: '分析', review: '审查', read: '读取', write: '写入',
             edit: '编辑', find: '查找', inspect: '检查', generate: '生成', create: '创建',
@@ -215,12 +190,7 @@ function generateJs() {
             list: '列出', fetch: '获取', load: '加载', save: '保存', delete: '删除',
             copy: '复制', move: '移动', clean: '清理'
         }`};
-        const nouns = ${USE_TW ? `{
-            test: '測試', tests: '測試', build: '建置', builds: '建置', check: '檢查', checks: '檢查',
-            search: '搜尋', searches: '搜尋', file: '檔案', files: '檔案', folder: '資料夾', folders: '資料夾',
-            result: '結果', results: '結果', task: '任務', tasks: '任務', command: '指令', commands: '指令',
-            tag: '標籤', tags: '標籤'
-        }` : `{
+        const nouns = ${`{
             test: '测试', tests: '测试', build: '构建', builds: '构建', check: '检查', checks: '检查',
             search: '搜索', searches: '搜索', file: '文件', files: '文件', folder: '文件夹', folders: '文件夹',
             result: '结果', results: '结果', task: '任务', tasks: '任务', command: '命令', commands: '命令',
@@ -295,29 +265,31 @@ function generateJs() {
         if (translatedShortcutTooltip !== t) return translatedShortcutTooltip;
         if (map.has(t)) return map.get(t);
         if (lowerMap.has(t.toLowerCase())) return lowerMap.get(t.toLowerCase());
+        const translatedCompositeError = translateCompositeErrorText(t);
+        if (translatedCompositeError !== t) return translatedCompositeError;
         if (/^Show (\\d+) more(\\.\\.\\.|…)$/i.test(t)) {
             return t.replace(/^Show (\\d+) more(\\.\\.\\.|…)$/i, (match, num) => {
-                return ${USE_TW ? '"再顯示 " + num + " 項..."' : '"再显示 " + num + " 项..."'};
+                return ${'"再显示 " + num + " 项..."'};
             });
         }
         if (/^Load older messages, showing (\\d+) of (\\d+)$/i.test(t)) {
             return t.replace(/^Load older messages, showing (\\d+) of (\\d+)$/i, (match, shown, total) => {
-                return ${USE_TW ? '"載入較早的訊息，目前顯示 " + shown + " / " + total' : '"加载更早的消息，当前显示 " + shown + " / " + total'};
+                return ${'"加载更早的消息，当前显示 " + shown + " / " + total'};
             });
         }
         if (/^No more older messages, showing (\\d+) of (\\d+)$/i.test(t)) {
             return t.replace(/^No more older messages, showing (\\d+) of (\\d+)$/i, (match, shown, total) => {
-                return ${USE_TW ? '"沒有更早的訊息，目前顯示 " + shown + " / " + total' : '"没有更早的消息，当前显示 " + shown + " / " + total'};
+                return ${'"没有更早的消息，当前显示 " + shown + " / " + total'};
             });
         }
         if (/^(\\d+) tools? disabled$/i.test(t)) {
             return t.replace(/^(\\d+) tools? disabled$/i, (match, num) => {
-                return ${USE_TW ? 'num + " 個工具已停用"' : 'num + " 个工具已禁用"'};
+                return ${'num + " 个工具已禁用"'};
             });
         }
         if (/^Select model, current: (.+)$/i.test(t)) {
             return t.replace(/^Select model, current: (.+)$/i, (match, model) => {
-                return ${USE_TW ? '"選擇模型，目前: " + model' : '"选择模型，当前: " + model'};
+                return ${'"选择模型，当前: " + model'};
             });
         }
         if (/^Models within this group:\\s*(.+)$/i.test(t)) {
@@ -420,6 +392,8 @@ function generateJs() {
                     newVal = map.get(valNorm);
                 } else if (lowerMap.has(valLower)) {
                     newVal = lowerMap.get(valLower);
+                } else if (translateCompositeErrorText(valNorm) !== valNorm) {
+                    newVal = translateCompositeErrorText(valNorm);
                 } else if (/^(?:%[0-9a-f]{2}){3,}$/i.test(valNorm)) {
                     try {
                         const decoded = decodeURIComponent(valNorm);
@@ -432,147 +406,135 @@ function generateJs() {
                     newVal = translateModelLevelLabel(valNorm);
                 } else if (/^You have used some of your weekly limit, it will fully refresh in (.+?)\.?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^You have used some of your weekly limit, it will fully refresh in (.+?)\.?$/i, (match, span) => {
-                        return ${USE_TW ? '"您已使用部分每周限額，將在 " + translateTimeSpan(span) + " 後完全重新整理。"' : '"您已使用部分每周限额，将在 " + translateTimeSpan(span) + " 后完全刷新。"'};
+                        return ${'"您已使用部分每周限额，将在 " + translateTimeSpan(span) + " 后完全刷新。"'};
                     });
                 } else if (/^You have used some of your 5-hour limit, it will fully refresh in (.+?)\.?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^You have used some of your 5-hour limit, it will fully refresh in (.+?)\.?$/i, (match, span) => {
-                        return ${USE_TW ? '"您已使用部分 5 小時限額，將在 " + translateTimeSpan(span) + " 後完全重新整理。"' : '"您已使用部分 5 小时限额，将在 " + translateTimeSpan(span) + " 后完全刷新。"'};
+                        return ${'"您已使用部分 5 小时限额，将在 " + translateTimeSpan(span) + " 后完全刷新。"'};
                     });
                 } else if (/^You have hit your 5-hour limit, so the weekly limit does not currently apply\\. Your 5-hour limit will refresh in (.+?)(?:\\.)?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^You have hit your 5-hour limit, so the weekly limit does not currently apply\\. Your 5-hour limit will refresh in (.+?)(?:\\.)?$/i, (match, span) => {
-                        return ${USE_TW ? '"您已達到 5 小時限額，因此目前不適用每週限額。您的 5 小時限額將在 " + translateTimeSpan(span) + " 後重新整理。"' : '"您已达到 5 小时限额，因此当前不适用每周限额。您的 5 小时限额将在 " + translateTimeSpan(span) + " 后刷新。"'};
+                        return ${'"您已达到 5 小时限额，因此当前不适用每周限额。您的 5 小时限额将在 " + translateTimeSpan(span) + " 后刷新。"'};
                     });
                 } else if (/^You have hit your 5-hour limit, it will refresh in (.+?)\\. If on a supported paid plan, you can use AI credits in the interim\\.?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^You have hit your 5-hour limit, it will refresh in (.+?)\\. If on a supported paid plan, you can use AI credits in the interim\\.?$/i, (match, span) => {
-                        return ${USE_TW ? '"您已達到 5 小時限額，將在 " + translateTimeSpan(span) + " 後重新整理。如果您使用受支援的付費方案，可在此期間使用 AI 額度。"' : '"您已达到 5 小时限额，将在 " + translateTimeSpan(span) + " 后刷新。如果您使用受支持的付费方案，可在此期间使用 AI 额度。"'};
+                        return ${'"您已达到 5 小时限额，将在 " + translateTimeSpan(span) + " 后刷新。如果您使用受支持的付费方案，可在此期间使用 AI 额度。"'};
                     });
                 } else if (/^Refreshes in (.+?)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Refreshes in (.+?)$/i, (match, span) => {
-                        return ${USE_TW ? 'translateTimeSpan(span) + " 後更新"' : 'translateTimeSpan(span) + " 后刷新"'};
+                        return ${'translateTimeSpan(span) + " 后刷新"'};
                     });
                 } else if (/^Learn more about (.+)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Learn more about (.+)$/i, (match, p) => {
                         let translatedPreset = p;
-                        if (p.toLowerCase() === 'default') translatedPreset = ${USE_TW ? '"預設 (Default)"' : '"默认 (Default)"'};
-                        else if (p.toLowerCase() === 'full machine') translatedPreset = ${USE_TW ? '"全機存取 (Full Machine)"' : '"全机访问 (Full Machine)"'};
-                        else if (p.toLowerCase() === 'turbo mode') translatedPreset = ${USE_TW ? '"極速模式 (Turbo Mode)"' : '"极速模式 (Turbo Mode)"'};
-                        else if (p.toLowerCase() === 'custom') translatedPreset = ${USE_TW ? '"自訂 (Custom)"' : '"自定义 (Custom)"'};
-                        return ${USE_TW ? '"瞭解更多關於 " + translatedPreset + " 的詳細資訊"' : '"了解更多关于 " + translatedPreset + " 的信息"'};
+                        if (p.toLowerCase() === 'default') translatedPreset = ${'"默认 (Default)"'};
+                        else if (p.toLowerCase() === 'full machine') translatedPreset = ${'"全机访问 (Full Machine)"'};
+                        else if (p.toLowerCase() === 'turbo mode') translatedPreset = ${'"极速模式 (Turbo Mode)"'};
+                        else if (p.toLowerCase() === 'custom') translatedPreset = ${'"自定义 (Custom)"'};
+                        return ${'"了解更多关于 " + translatedPreset + " 的信息"'};
                     });
                 } else if (/^Allow rerunning (.+?)\\?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Allow rerunning (.+?)\\?$/i, (match, task) => {
-                        return ${USE_TW ? '"是否允許重新執行 " + task + "？"' : '"是否允许重新运行 " + task + "？"'};
+                        return ${'"是否允许重新运行 " + task + "？"'};
                     });
                 } else if (/^Yes, and always allow '(.+)' in this project$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Yes, and always allow '(.+)' in this project$/i, (match, cmd) => {
-                        return ${USE_TW ? '"是，且在此專案中一律允許執行 \'" + cmd + "\'"' : '"是，且在此项目中始终允许运行 \'" + cmd + "\'"'};
+                        return ${'"是，且在此项目中始终允许运行 \'" + cmd + "\'"'};
                     });
                 } else if (/^Yes, and always allow '(.+)' when not in a project$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Yes, and always allow '(.+)' when not in a project$/i, (match, cmd) => {
-                        return ${USE_TW ? '"是，且在非專案內時一律允許執行 \'" + cmd + "\'"' : '"是，且在非项目内时始终允许运行 \'" + cmd + "\'"'};
+                        return ${'"是，且在非项目内时始终允许运行 \'" + cmd + "\'"'};
                     });
                 } else if (/^Yes, and always allow when not in a project$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Yes, and always allow when not in a project$/i, (match) => {
-                        return ${USE_TW ? '"是，且在非專案內時一律允許"' : '"是，且在非项目内时始终允许"'};
+                        return ${'"是，且在非项目内时始终允许"'};
                     });
                 } else if (/^Yes, and always allow '(.+)'$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Yes, and always allow '(.+)'$/i, (match, cmd) => {
-                        return ${USE_TW ? '"是，且一律允許執行 \'" + cmd + "\'"' : '"是，且始终允许运行 \'" + cmd + "\'"'};
+                        return ${'"是，且始终允许运行 \'" + cmd + "\'"'};
                     });
                 } else if (/^(\\d+) tools? enabled$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(\\d+) tools? enabled$/i, (match, num) => {
-                        return ${USE_TW ? 'num + " 個工具已啟用"' : 'num + " 个工具已启用"'};
+                        return ${'num + " 个工具已启用"'};
                     });
                 } else if (/^(\\d+) tools? disabled$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(\\d+) tools? disabled$/i, (match, num) => {
-                        return ${USE_TW ? 'num + " 個工具已停用"' : 'num + " 个工具已禁用"'};
+                        return ${'num + " 个工具已禁用"'};
                     });
                 } else if (/^Show (\\d+) breakdowns?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Show (\\d+) breakdowns?$/i, (match, num) => {
-                        return ${USE_TW ? '"顯示 " + num + " 個分解項"' : '"显示 " + num + " 个分解项"'};
+                        return ${'"显示 " + num + " 个分解项"'};
                     });
                 } else if (/^(\\d+) tools?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(\\d+) tools?$/i, (match, num) => {
-                        return ${USE_TW ? 'num + " 個工具"' : 'num + " 个工具"'};
+                        return ${'num + " 个工具"'};
                     });
                 } else if (/^Rules \\((\\d+)\\)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Rules \\((\\d+)\\)$/i, (match, num) => {
-                        return ${USE_TW ? '"規則 (" + num + ")"' : '"规则 (" + num + ")"'};
+                        return ${'"规则 (" + num + ")"'};
                     });
                 } else if (/^Show (\\d+) more(\\.\\.\\.|…)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Show (\\d+) more(\\.\\.\\.|…)$/i, (match, num) => {
-                        return ${USE_TW ? '"再顯示 " + num + " 項..."' : '"再显示 " + num + " 项..."'};
+                        return ${'"再显示 " + num + " 项..."'};
                     });
                 } else if (/^Load older messages, showing (\\d+) of (\\d+)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Load older messages, showing (\\d+) of (\\d+)$/i, (match, shown, total) => {
-                        return ${USE_TW ? '"載入較早的訊息，目前顯示 " + shown + " / " + total' : '"加载更早的消息，当前显示 " + shown + " / " + total'};
+                        return ${'"加载更早的消息，当前显示 " + shown + " / " + total'};
                     });
                 } else if (/^No more older messages, showing (\\d+) of (\\d+)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^No more older messages, showing (\\d+) of (\\d+)$/i, (match, shown, total) => {
-                        return ${USE_TW ? '"沒有更早的訊息，目前顯示 " + shown + " / " + total' : '"没有更早的消息，当前显示 " + shown + " / " + total'};
+                        return ${'"没有更早的消息，当前显示 " + shown + " / " + total'};
                     });
                 } else if (/^See all \\((\\d+)\\)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^See all \\((\\d+)\\)$/i, (match, num) => {
-                        return ${USE_TW ? '"顯示全部 (" + num + ")"' : '"显示全部 (" + num + ")"'};
+                        return ${'"显示全部 (" + num + ")"'};
                     });
                 } else if (/^Available AI Credits: (\\d+)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Available AI Credits: (\\d+)$/i, (match, num) => {
-                        return ${USE_TW ? '"可用 AI 額度: " + num' : '"可用 AI 额度: " + num'};
+                        return ${'"可用 AI 额度: " + num'};
                     });
                 } else if (/^Thought for (.+?)(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Thought for (.+?)(?:\\s*([>›˅∨^]))?$/i, (match, time, arrow) => {
                         const suffix = arrow ? (" " + arrow) : "";
-                        return ${USE_TW ? '"已思考 " + translateTimeSpan(time) + suffix' : '"已思考 " + translateTimeSpan(time) + suffix'};
+                        return ${'"已思考 " + translateTimeSpan(time) + suffix'};
                     });
                 } else if (/^(\\d+)\\s+tasks?\\s+running$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(\\d+)\\s+tasks?\\s+running$/i, (match, num) => {
-                        return ${USE_TW ? 'num + " 個任務正在執行"' : 'num + " 个任务正在运行"'};
+                        return ${'num + " 个任务正在运行"'};
                     });
                 } else if (/^(\\d+)\\s+background\\s+tasks?\\s+running$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(\\d+)\\s+background\\s+tasks?\\s+running$/i, (match, num) => {
-                        return ${USE_TW ? 'num + " 個背景任務正在執行"' : 'num + " 个后台任务正在运行"'};
+                        return ${'num + " 个后台任务正在运行"'};
                     });
                 } else if (/^(\\d+)\\s+files?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(\\d+)\\s+files?$/i, (match, num) => {
-                        return ${USE_TW ? 'num + " 個檔案"' : 'num + " 个文件"'};
+                        return ${'num + " 个文件"'};
                     });
                 } else if (/^(\\d+)\\s+folders?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(\\d+)\\s+folders?$/i, (match, num) => {
-                        return ${USE_TW ? 'num + " 個資料夾"' : 'num + " 个文件夹"'};
+                        return ${'num + " 个文件夹"'};
                     });
                 } else if (/^(\\d+)\\s+directories?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(\\d+)\\s+directories?$/i, (match, num) => {
-                        return ${USE_TW ? 'num + " 個目錄"' : 'num + " 个目录"'};
+                        return ${'num + " 个目录"'};
                     });
                 } else if (/^(\\d+)\\s+results?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(\\d+)\\s+results?$/i, (match, num) => {
-                        return ${USE_TW ? 'num + " 個結果"' : 'num + " 个结果"'};
+                        return ${'num + " 个结果"'};
                     });
                 } else if (/^(\\d+)\\s+searches?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(\\d+)\\s+searches?$/i, (match, num) => {
-                        return ${USE_TW ? 'num + " 次搜尋"' : 'num + " 次搜索"'};
+                        return ${'num + " 次搜索"'};
                     });
                 } else if (/^Worked for (.+?)(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Worked for (.+?)(?:\\s*([>›˅∨^]))?$/i, (match, time, arrow) => {
                         const suffix = arrow ? (" " + arrow) : "";
-                        return ${USE_TW ? '"已工作 " + translateTimeSpan(time) + suffix' : '"已工作 " + translateTimeSpan(time) + suffix'};
+                        return ${'"已工作 " + translateTimeSpan(time) + suffix'};
                     });
                 } else if (/^(Searching|Analyzing|Reading|Writing|Editing|Viewing|Running|Creating|Saving|Deleting|Listing)(?:\\s+(.+?))?(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(Searching|Analyzing|Reading|Writing|Editing|Viewing|Running|Creating|Saving|Deleting|Listing)(?:\\s+(.+?))?(?:\\s*([>›˅∨^]))?$/i, (match, action, details, arrow) => {
                         const suffix = arrow ? (" " + arrow) : "";
-                        const actionMap = ${USE_TW ? `{
-                            searching: '正在搜尋',
-                            analyzing: '正在分析',
-                            reading: '正在讀取',
-                            writing: '正在寫入',
-                            editing: '正在編輯',
-                            viewing: '正在檢視',
-                            running: '正在執行',
-                            creating: '正在建立',
-                            saving: '正在儲存',
-                            deleting: '正在刪除',
-                            listing: '正在列出'
-                        }` : `{
+                        const actionMap = ${`{
                             searching: '正在搜索',
                             analyzing: '正在分析',
                             reading: '正在读取',
@@ -592,61 +554,58 @@ function generateJs() {
                 } else if (/^Exploring(?:\\s+(.+?))?(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Exploring(?:\\s+(.+?))?(?:\\s*([>›˅∨^]))?$/i, (match, details, arrow) => {
                         const suffix = arrow ? (" " + arrow) : "";
-                        if (!details) return ${USE_TW ? '"正在探索" + suffix' : '"正在探索" + suffix'};
+                        if (!details) return ${'"正在探索" + suffix'};
                         return "正在探索 " + translateCountDetails(details) + suffix;
                     });
                 } else if (/^Explored(?:\\s+(.+?))?(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Explored(?:\\s+(.+?))?(?:\\s*([>›˅∨^]))?$/i, (match, details, arrow) => {
                         const suffix = arrow ? (" " + arrow) : "";
-                        if (!details) return ${USE_TW ? '"已探索" + suffix' : '"已探索" + suffix'};
+                        if (!details) return ${'"已探索" + suffix'};
                         return "已探索 " + translateCountDetails(details) + suffix;
                     });
                 } else if (/^Searched(?:\\s+(.+?))?(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Searched(?:\\s+(.+?))?(?:\\s*([>›˅∨^]))?$/i, (match, query, arrow) => {
                         const suffix = arrow ? (" " + arrow) : "";
-                        if (!query) return ${USE_TW ? '"已搜尋" + suffix' : '"已搜索" + suffix'};
+                        if (!query) return ${'"已搜索" + suffix'};
                         let transQuery = query;
                         const qNorm = norm(query);
                         if (map.has(qNorm)) transQuery = map.get(qNorm);
                         else if (lowerMap.has(qNorm.toLowerCase())) transQuery = lowerMap.get(qNorm.toLowerCase());
                         else transQuery = translateCountDetails(transQuery);
-                        return ${USE_TW ? '"已搜尋 " + transQuery + suffix' : '"已搜索 " + transQuery + suffix'};
+                        return ${'"已搜索 " + transQuery + suffix'};
                     });
                 } else if (/^Analyzed(?:\\s+(.+?))?(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Analyzed(?:\\s+(.+?))?(?:\\s*([>›˅∨^]))?$/i, (match, target, arrow) => {
                         const suffix = arrow ? (" " + arrow) : "";
-                        if (!target) return ${USE_TW ? '"已分析" + suffix' : '"已分析" + suffix'};
-                        return ${USE_TW ? '"已分析 " + translateCountDetails(target) + suffix' : '"已分析 " + translateCountDetails(target) + suffix'};
+                        if (!target) return ${'"已分析" + suffix'};
+                        return ${'"已分析 " + translateCountDetails(target) + suffix'};
                     });
                 } else if (/^Ran(?:\\s+(.+?))?(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Ran(?:\\s+(.+?))?(?:\\s*([>›˅∨^]))?$/i, (match, cmd, arrow) => {
                         const suffix = arrow ? (" " + arrow) : "";
-                        if (!cmd) return ${USE_TW ? '"已執行" + suffix' : '"已运行" + suffix'};
-                        return ${USE_TW ? '"已執行 " + cmd + suffix' : '"已运行 " + cmd + suffix'};
+                        if (!cmd) return ${'"已运行" + suffix'};
+                        return ${'"已运行 " + cmd + suffix'};
                     });
                 } else if (/^Canceled(?:\\s+(.+?))?(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Canceled(?:\\s+(.+?))?(?:\\s*([>›˅∨^]))?$/i, (match, cmd, arrow) => {
                         const suffix = arrow ? (" " + arrow) : "";
-                        if (!cmd) return ${USE_TW ? '"已取消" + suffix' : '"已取消" + suffix'};
-                        return ${USE_TW ? '"已取消 " + cmd + suffix' : '"已取消 " + cmd + suffix'};
+                        if (!cmd) return ${'"已取消" + suffix'};
+                        return ${'"已取消 " + cmd + suffix'};
                     });
                 } else if (/^Edited(?:\\s+(?:[a-zA-Z0-9_-]+\\s+)?(.+?))?(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Edited(?:\\s+(?:[a-zA-Z0-9_-]+\\s+)?(.+?))?(?:\\s*([>›˅∨^]))?$/i, (match, target, arrow) => {
                         const suffix = arrow ? (" " + arrow) : "";
-                        if (!target) return ${USE_TW ? '"已編輯" + suffix' : '"已编辑" + suffix'};
-                        return ${USE_TW ? '"已編輯 " + target + suffix' : '"已编辑 " + target + suffix'};
+                        if (!target) return ${'"已编辑" + suffix'};
+                        return ${'"已编辑 " + target + suffix'};
                     });
                 } else if (/^Created (file|directory) (.+?)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Created (file|directory) (.+?)$/i, (match, type, target) => {
-                        return ${USE_TW ? '"已建立" + (type.toLowerCase() === "file" ? "檔案 " : "目錄 ") + target' : '"已创建" + (type.toLowerCase() === "file" ? "文件 " : "目录 ") + target'};
+                        return ${'"已创建" + (type.toLowerCase() === "file" ? "文件 " : "目录 ") + target'};
                     });
                 } else if (/^(Modified|Saved|Deleted|Viewed|Read|Wrote to|Listed) (file|directory) (.+?)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(Modified|Saved|Deleted|Viewed|Read|Wrote to|Listed) (file|directory) (.+?)$/i, (match, action, type, target) => {
-                        const typeStr = type.toLowerCase() === 'file' ? ${USE_TW ? '"檔案 "' : '"文件 "'} : ${USE_TW ? '"目錄 "' : '"目录 "'};
-                        const actMap = ${USE_TW ? `{
-                            'modified': '已修改', 'saved': '已儲存', 'deleted': '已刪除',
-                            'viewed': '已檢視', 'read': '已讀取', 'wrote to': '已寫入', 'listed': '已列出'
-                        }` : `{
+                        const typeStr = type.toLowerCase() === 'file' ? ${'"文件 "'} : ${'"目录 "'};
+                        const actMap = ${`{
                             'modified': '已修改', 'saved': '已保存', 'deleted': '已删除',
                             'viewed': '已查看', 'read': '已读取', 'wrote to': '已写入', 'listed': '已列出'
                         }`};
@@ -656,16 +615,7 @@ function generateJs() {
                 } else if (/^(Created|Modified|Saved|Deleted|Viewed|Read|Wrote|Listed)\\s+(\\d+\\s+(?:files?|folders?|directories?|results?|searches?))(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(Created|Modified|Saved|Deleted|Viewed|Read|Wrote|Listed)\\s+(\\d+\\s+(?:files?|folders?|directories?|results?|searches?))(?:\\s*([>›˅∨^]))?$/i, (match, action, details, arrow) => {
                         const suffix = arrow ? (" " + arrow) : "";
-                        const actionMap = ${USE_TW ? `{
-                            created: '已建立',
-                            modified: '已修改',
-                            saved: '已儲存',
-                            deleted: '已刪除',
-                            viewed: '已檢視',
-                            read: '已讀取',
-                            wrote: '已寫入',
-                            listed: '已列出'
-                        }` : `{
+                        const actionMap = ${`{
                             created: '已创建',
                             modified: '已修改',
                             saved: '已保存',
@@ -680,24 +630,24 @@ function generateJs() {
                     });
                 } else if (/^Failed to run (.+?)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Failed to run (.+?)$/i, (match, cmd) => {
-                        return ${USE_TW ? '"執行 " + cmd + " 失敗"' : '"运行 " + cmd + " 失败"'};
+                        return ${'"运行 " + cmd + " 失败"'};
                     });
                 } else if (/^Finished running (.+?)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Finished running (.+?)$/i, (match, cmd) => {
-                        return ${USE_TW ? '"執行 " + cmd + " 完成"' : '"运行 " + cmd + " 完成"'};
+                        return ${'"运行 " + cmd + " 完成"'};
                     });
                 } else if (/^Error ID:\\s*(.+)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Error ID:\\s*(.+)$/i, (match, errorId) => {
-                        return ${USE_TW ? '"錯誤 ID：" + errorId' : '"错误 ID：" + errorId'};
+                        return ${'"错误 ID：" + errorId'};
                     });
                 } else if (/^Message from (.+)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Message from (.+)$/i, (match, sender) => {
-                        return ${USE_TW ? '"來自 " + sender + " 的訊息"' : '"来自 " + sender + " 的消息"'};
+                        return ${'"来自 " + sender + " 的消息"'};
                     });
                 } else if (/^Timed (.+?)(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Timed (.+?)(?:\\s*([>›˅∨^]))?$/i, (match, time, arrow) => {
                         const suffix = arrow ? (" " + arrow) : "";
-                        return ${USE_TW ? '"耗時 " + translateTimeSpan(time) + suffix' : '"耗时 " + translateTimeSpan(time) + suffix'};
+                        return ${'"耗时 " + translateTimeSpan(time) + suffix'};
                     });
                 } else if (/^(.+?) finished$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(.+?) finished$/i, (match, task) => {
@@ -705,77 +655,77 @@ function generateJs() {
                     });
                 } else if (/^(Using|Called) tool (.+?)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(Using|Called) tool (.+?)$/i, (match, state, tool) => {
-                        return ${USE_TW ? '(state.toLowerCase() === "using" ? "正在使用工具 " : "已呼叫工具 ") + tool' : '(state.toLowerCase() === "using" ? "正在使用工具 " : "已调用工具 ") + tool'};
+                        return ${'(state.toLowerCase() === "using" ? "正在使用工具 " : "已调用工具 ") + tool'};
                     });
                 } else if (/^Edited\\s+(?:[a-zA-Z0-9_-]+\\s+)?(.+?)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Edited\\s+(?:[a-zA-Z0-9_-]+\\s+)?(.+?)$/i, (match, target) => {
-                        return ${USE_TW ? '"已編輯 " + target' : '"已编辑 " + target'};
+                        return ${'"已编辑 " + target'};
                     });
                 } else if (/^(\\d+) files? changed/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(\\d+) files? changed/i, (match, num) => {
-                        return ${USE_TW ? 'num + " 個檔案已變更"' : 'num + " 个文件已更改"'};
+                        return ${'num + " 个文件已更改"'};
                     });
                 } else if (/Google Chrome to be installed\\. The browser subagent can be invoked by typing \\/browser in the conversation input box\\.?/i.test(valNorm)) {
                     newVal = valNorm
-                        .replace(/^Configure the browser subagent\\. It requires\\s*/i, ${USE_TW ? '"設定瀏覽器子代理。需要安裝 "' : '"配置浏览器子智能体。需要安装 "'})
-                        .replace(/Google Chrome to be installed\\. The browser subagent can be invoked by typing \\/browser in the conversation input box\\.?/i, ${USE_TW ? '"Google Chrome。您可以透過在對話輸入框中輸入 /browser 來呼叫瀏覽器子代理。"' : '"Google Chrome。您可以通过在对话输入框中输入 /browser 来调用浏览器子智能体。"'});
+                        .replace(/^Configure the browser subagent\\. It requires\\s*/i, ${'"配置浏览器子智能体。需要安装 "'})
+                        .replace(/Google Chrome to be installed\\. The browser subagent can be invoked by typing \\/browser in the conversation input box\\.?/i, ${'"Google Chrome。您可以通过在对话输入框中输入 /browser 来调用浏览器子智能体。"'});
                 } else if (/work with Google developer products\\. You can always change your choices in Settings\\.?/i.test(valNorm)) {
                     newVal = valNorm
-                        .replace(/^Plugins are packaged collections of skills and MCPs to help the Agent\\s*/i, ${USE_TW ? '"外掛程式是技能與 MCP 的套裝集合，用於協助反重力智能體 "' : '"插件是技能与 MCP 的打包集合，用于帮助反重力智能体 "'})
-                        .replace(/in\\s+(Antigravity|反重力智能编程|反重力智能編程)\\s+work with Google developer products\\. You can always change your choices in Settings\\.?/i, ${USE_TW ? '"在反重力智能編程中與 Google 開發者產品協同運作。您隨時可以在設定中變更您的選擇。"' : '"在反重力智能编程中与 Google 开发者产品协同工作。您随时可以在设置中更改您的选择。"'})
-                        .replace(/work with Google developer products\\. You can always change your choices in Settings\\.?/i, ${USE_TW ? '"與 Google 開發者產品協同運作。您隨時可以在設定中變更您的選擇。"' : '"与 Google 开发者产品协同工作。您随时可以在设置中更改您的选择。"'});
+                        .replace(/^Plugins are packaged collections of skills and MCPs to help the Agent\\s*/i, ${'"插件是技能与 MCP 的打包集合，用于帮助反重力智能体 "'})
+                        .replace(/in\\s+(Antigravity|反重力智能编程|反重力智能編程)\\s+work with Google developer products\\. You can always change your choices in Settings\\.?/i, ${'"在反重力智能编程中与 Google 开发者产品协同工作。您随时可以在设置中更改您的选择。"'})
+                        .replace(/work with Google developer products\\. You can always change your choices in Settings\\.?/i, ${'"与 Google 开发者产品协同工作。您随时可以在设置中更改您的选择。"'});
                 } else if (/^Select model, current: (.+)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Select model, current: (.+)$/i, (match, model) => {
-                        return ${USE_TW ? '"選擇模型，目前: " + model' : '"选择模型，当前: " + model'};
+                        return ${'"选择模型，当前: " + model'};
                     });
                 } else if (/^Are you sure you want to delete the project (.+)\\?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Are you sure you want to delete the project (.+)\\?$/i, (match, project) => {
-                        return ${USE_TW ? '"確定要刪除專案 " + project + " 嗎？"' : '"确定要删除项目 " + project + " 吗？"'};
+                        return ${'"确定要删除项目 " + project + " 吗？"'};
                     });
                 } else if (/^Permanently delete (.+?) including (\\d+) active conversations? and (\\d+) archived conversations?\\.$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Permanently delete (.+?) including (\\d+) active conversations? and (\\d+) archived conversations?\\.$/i, (match, project, active, archived) => {
-                        return ${USE_TW ? '"永久刪除 " + project + "，包括 " + active + " 個活躍會話和 " + archived + " 個封存會話。"' : '"永久删除 " + project + "，包括 " + active + " 个活跃会话和 " + archived + " 个归档会话。"'};
+                        return ${'"永久删除 " + project + "，包括 " + active + " 个活跃会话和 " + archived + " 个归档会话。"'};
                     });
                 } else if (/^This will permanently delete (.+?) and (\\d+) active conversations? and (\\d+) archived conversations? within it\\. This action cannot be undone\\.$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^This will permanently delete (.+?) and (\\d+) active conversations? and (\\d+) archived conversations? within it\\. This action cannot be undone\\.$/i, (match, project, active, archived) => {
-                        return ${USE_TW ? '"這將永久刪除 " + project + "，以及其中 " + active + " 個活躍會話和 " + archived + " 個封存會話。此操作無法復原。"' : '"这将永久删除 " + project + "，以及其中 " + active + " 个活跃会话和 " + archived + " 个归档会话。此操作无法撤销。"'};
+                        return ${'"这将永久删除 " + project + "，以及其中 " + active + " 个活跃会话和 " + archived + " 个归档会话。此操作无法撤销。"'};
                     });
                 } else if (/^(\\d+) active conversations?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(\\d+) active conversations?$/i, (match, num) => {
-                        return ${USE_TW ? 'num + " 個活躍會話"' : 'num + " 个活跃会话"'};
+                        return ${'num + " 个活跃会话"'};
                     });
                 } else if (/^(\\d+) archived conversations?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(\\d+) archived conversations?$/i, (match, num) => {
-                        return ${USE_TW ? 'num + " 個封存會話"' : 'num + " 个归档会话"'};
+                        return ${'num + " 个归档会话"'};
                     });
                 } else if (/^Send feedback as (.+)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Send feedback as (.+)$/i, (match, email) => {
-                        return ${USE_TW ? '"以 " + email + " 身份傳送回饋"' : '"以 " + email + " 身份发送反馈"'};
+                        return ${'"以 " + email + " 身份发送反馈"'};
                     });
                 } else if (/^(\\d+)(s|m|h|d|w|mo|yr)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(\\d+)(s|m|h|d|w|mo|yr)$/i, (match, num, unit) => {
                         const unitLower = unit.toLowerCase();
                         let unitStr = "";
-                        if (unitLower === "s") unitStr = ${USE_TW ? '"秒前"' : '"秒前"'};
-                        else if (unitLower === "m") unitStr = ${USE_TW ? '"分鐘前"' : '"分钟前"'};
-                        else if (unitLower === "h") unitStr = ${USE_TW ? '"小時前"' : '"小时前"'};
-                        else if (unitLower === "d") unitStr = ${USE_TW ? '"天前"' : '"天前"'};
-                        else if (unitLower === "w") unitStr = ${USE_TW ? '"週前"' : '"周前"'};
-                        else if (unitLower === "mo") unitStr = ${USE_TW ? '"個月前"' : '"个月前"'};
-                        else if (unitLower === "yr") unitStr = ${USE_TW ? '"年前"' : '"年前"'};
+                        if (unitLower === "s") unitStr = ${'"秒前"'};
+                        else if (unitLower === "m") unitStr = ${'"分钟前"'};
+                        else if (unitLower === "h") unitStr = ${'"小时前"'};
+                        else if (unitLower === "d") unitStr = ${'"天前"'};
+                        else if (unitLower === "w") unitStr = ${'"周前"'};
+                        else if (unitLower === "mo") unitStr = ${'"个月前"'};
+                        else if (unitLower === "yr") unitStr = ${'"年前"'};
                         return num + unitStr;
                     });
                 } else if (/^(.+?): context deadline exceeded$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(.+?): context deadline exceeded$/i, (match, prefix) => {
-                        return prefix + ${USE_TW ? '": 請求超時 (context deadline exceeded)"' : '": 请求超时 (context deadline exceeded)"'};
+                        return prefix + ${'": 请求超时 (context deadline exceeded)"'};
                     });
                 } else if (/^(.+?): i\\/o timeout$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(.+?): i\\/o timeout$/i, (match, prefix) => {
-                        return prefix + ${USE_TW ? '": I\\/O 超時 (i\\/o timeout)"' : '": I\\/O 超时 (i\\/o timeout)"'};
+                        return prefix + ${'": I\\/O 超时 (i\\/o timeout)"'};
                     });
                 } else if (/^(.+?): invalid request$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(.+?): invalid request$/i, (match, prefix) => {
-                        return prefix + ${USE_TW ? '": 無效請求"' : '": 无效请求"'};
+                        return prefix + ${'": 无效请求"'};
                     });
                 } else {
                     // 2. 长句子串滑动替换
@@ -899,42 +849,39 @@ function cleanUpdaterJsContent(content) {
 function localizeIdeInstallWizard(content) {
     const replacements = [
         [
-            ['<html lang="en">', '<html lang="zh-CN">', '<html lang="zh-TW">'],
-            USE_TW ? '<html lang="zh-TW">' : '<html lang="zh-CN">'
+            ['<html lang="en">', '<html lang="zh-CN">'],
+            '<html lang="zh-CN">'
         ],
         [
-            ['<title>Welcome to Antigravity</title>', '<title>欢迎使用 Antigravity</title>', '<title>歡迎使用 Antigravity</title>'],
-            USE_TW ? '<title>歡迎使用 Antigravity</title>' : '<title>欢迎使用 Antigravity</title>'
+            ['<title>Welcome to Antigravity</title>', '<title>欢迎使用 Antigravity</title>'],
+            '<title>欢迎使用 Antigravity</title>'
         ],
         [
-            ['Setting up…', '正在设置…', '正在設定…'],
-            USE_TW ? '正在設定…' : '正在设置…'
+            ['Setting up…', '正在设置…'],
+            '正在设置…'
         ],
         [
-            ['Welcome to the new Antigravity!', '欢迎使用全新的 Antigravity！', '歡迎使用全新的 Antigravity！'],
-            USE_TW ? '歡迎使用全新的 Antigravity！' : '欢迎使用全新的 Antigravity！'
+            ['Welcome to the new Antigravity!', '欢迎使用全新的 Antigravity！'],
+            '欢迎使用全新的 Antigravity！'
         ],
         [
             [
                 "<p>Antigravity has been redesigned to put agents first with new capabilities. If you'd still like a code editor, you can download it as a separate app named <b>Antigravity IDE</b>.</p>",
-                '<p>Antigravity 已重新设计，以智能体为核心并带来全新功能。如果你仍需要代码编辑器，可单独下载 <b>Antigravity IDE</b>。</p>',
-                '<p>Antigravity 已重新設計，以智能體為核心並帶來全新功能。如果你仍需要程式碼編輯器，可另外下載 <b>Antigravity IDE</b>。</p>'
+                '<p>Antigravity 已重新设计，以智能体为核心并带来全新功能。如果你仍需要代码编辑器，可单独下载 <b>Antigravity IDE</b>。</p>'
             ],
-            USE_TW
-                ? '<p>Antigravity 已重新設計，以智能體為核心並帶來全新功能。如果你仍需要程式碼編輯器，可另外下載 <b>Antigravity IDE</b>。</p>'
-                : '<p>Antigravity 已重新设计，以智能体为核心并带来全新功能。如果你仍需要代码编辑器，可单独下载 <b>Antigravity IDE</b>。</p>'
+            '<p>Antigravity 已重新设计，以智能体为核心并带来全新功能。如果你仍需要代码编辑器，可单独下载 <b>Antigravity IDE</b>。</p>'
         ],
         [
-            ['Download the Antigravity IDE', '下载 Antigravity IDE', '下載 Antigravity IDE'],
-            USE_TW ? '下載 Antigravity IDE' : '下载 Antigravity IDE'
+            ['Download the Antigravity IDE', '下载 Antigravity IDE'],
+            '下载 Antigravity IDE'
         ],
         [
             ['Explore the new Antigravity', '探索全新的 Antigravity', '探索全新的 Antigravity'],
             '探索全新的 Antigravity'
         ],
         [
-            ['alt="Antigravity Icon"', 'alt="Antigravity 图标"', 'alt="Antigravity 圖示"'],
-            USE_TW ? 'alt="Antigravity 圖示"' : 'alt="Antigravity 图标"'
+            ['alt="Antigravity Icon"', 'alt="Antigravity 图标"'],
+            'alt="Antigravity 图标"'
         ]
     ];
 
@@ -1220,10 +1167,17 @@ function ensureWindowsWriteAccess(resourcesDir) {
 function ensureWindowsExecutableBackup(resourcesDir) {
     if (process.platform !== 'win32') return true;
     const exePath = findWindowsExecutable(resourcesDir);
-    if (!exePath) return true;
+    if (!exePath) {
+        console.error(`[错误] 未找到 Antigravity.exe，无法创建可恢复的 Windows 安装。`);
+        return false;
+    }
 
     const backupPath = `${exePath}.bak`;
-    if (fs.existsSync(backupPath)) return true;
+    if (fs.existsSync(backupPath)) {
+        if (isValidWindowsExecutableBackup(backupPath)) return true;
+        console.error(`[错误] 现有 Antigravity.exe.bak 无效，拒绝继续安装。`);
+        return false;
+    }
 
     const asarPath = path.join(resourcesDir, 'app.asar');
     if (fs.existsSync(asarPath) && fs.readFileSync(asarPath).includes(Buffer.from(SIGNATURE_START))) {
@@ -1242,10 +1196,41 @@ function ensureWindowsExecutableBackup(resourcesDir) {
 
     try {
         copyFileWithRetry(exePath, backupPath);
+        if (!isValidWindowsExecutableBackup(backupPath)) {
+            fs.rmSync(backupPath, { force: true });
+            throw new Error('created backup is not a valid PE executable');
+        }
         console.log(`[备份] 已创建官方 Antigravity.exe 备份: ${path.basename(backupPath)}`);
         return true;
     } catch (error) {
         console.error(`[错误] 无法创建 Antigravity.exe 官方备份。详情: ${error.message}`);
+        return false;
+    }
+}
+
+function isValidWindowsExecutableBackup(backupPath) {
+    try {
+        const stat = fs.statSync(backupPath);
+        if (!stat.isFile() || stat.size < 1024 * 1024) return false;
+        const fd = fs.openSync(backupPath, 'r');
+        try {
+            const magic = Buffer.alloc(2);
+            return fs.readSync(fd, magic, 0, 2, 0) === 2 && magic.toString('ascii') === 'MZ';
+        } finally {
+            fs.closeSync(fd);
+        }
+    } catch (error) {
+        return false;
+    }
+}
+
+function isValidOfficialAsarBackup(backupPath) {
+    try {
+        const stat = fs.statSync(backupPath);
+        if (!stat.isFile() || stat.size === 0) return false;
+        readAsarHeaderString(backupPath);
+        return !fs.readFileSync(backupPath).includes(Buffer.from(SIGNATURE_START));
+    } catch (error) {
         return false;
     }
 }
@@ -1257,8 +1242,12 @@ function restoreWindowsExecutable(resourcesDir) {
 
     const backupPath = `${exePath}.bak`;
     if (!fs.existsSync(backupPath)) {
-        console.warn(`[警告] 未找到官方 Antigravity.exe 备份，无法恢复原始数字签名。`);
-        return { required: false, restored: false };
+        console.error(`[错误] 未找到官方 Antigravity.exe 备份，无法恢复原始数字签名。`);
+        return { required: true, restored: false };
+    }
+    if (!isValidWindowsExecutableBackup(backupPath)) {
+        console.error(`[错误] Antigravity.exe 备份无效，拒绝覆盖当前可执行文件。`);
+        return { required: true, restored: false };
     }
 
     try {
@@ -1279,7 +1268,7 @@ function updateWindowsAsarIntegrity(resourcesDir, integrity) {
     if (!exePath) {
         console.warn(`[警告] 未找到 Antigravity.exe，无法同步 Windows ElectronAsar 资源。`);
         console.warn(`[警告] 如 Windows 版本启用了 ASAR Integrity，修改 app.asar 后可能无法启动。`);
-        return true;
+        return false;
     }
 
     const helperPath = path.join(os.tmpdir(), `ag-update-integrity-${process.pid}.mjs`);
@@ -1325,14 +1314,14 @@ res.entries.push({
 res.outputResource(exe);
 const output = Buffer.from(exe.generate());
 let writeError;
-for (let attempt = 1; attempt <= 3; attempt++) {
+for (let attempt = 1; attempt <= 20; attempt++) {
     try {
         fs.writeFileSync(exePath, output);
         writeError = null;
         break;
     } catch (error) {
         writeError = error;
-        if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 250));
+        if (attempt < 20) await new Promise(resolve => setTimeout(resolve, 500));
     }
 }
 if (writeError) throw writeError;
@@ -1348,9 +1337,10 @@ if (!verifyEntry || Buffer.from(verifyEntry.bin).toString('utf-8') !== integrity
 }
 `;
 
-    writeFileWithRetry(helperPath, helperContent, 'utf-8');
-    const packageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-resedit-'));
+    let packageDir = '';
     try {
+        writeFileWithRetry(helperPath, helperContent, 'utf-8');
+        packageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-resedit-'));
         const installRes = runNpmTool('npm', [
             'install', '--no-save', '--no-package-lock', '--ignore-scripts', '--no-audit', '--no-fund',
             '--prefix', packageDir, 'resedit@2.0.3'
@@ -1387,8 +1377,14 @@ if (!verifyEntry || Buffer.from(verifyEntry.bin).toString('utf-8') !== integrity
         }
         return true;
     } finally {
-        fs.rmSync(helperPath, { force: true });
-        fs.rmSync(packageDir, { recursive: true, force: true });
+        try { fs.rmSync(helperPath, { force: true }); } catch (error) {
+            console.warn(`[警告] 无法清理临时完整性脚本: ${error.message}`);
+        }
+        if (packageDir) {
+            try { fs.rmSync(packageDir, { recursive: true, force: true }); } catch (error) {
+                console.warn(`[警告] 无法清理临时 resedit 目录: ${error.message}`);
+            }
+        }
     }
 }
 
@@ -1406,15 +1402,18 @@ function updateElectronAsarIntegrity(resourcesDir) {
 
     const targetApp = findContainingApp(resourcesDir);
     if (!targetApp) {
-        console.warn(`[警告] 未能从路径 ${resourcesDir} 识别到有效的 .app 路径，跳过 ElectronAsarIntegrity 同步。`);
-        return true;
+        console.error(`[错误] 未能从路径 ${resourcesDir} 识别到有效的 .app 路径，无法同步 ElectronAsarIntegrity。`);
+        return false;
     }
 
     const infoPlistPath = path.join(targetApp, 'Contents', 'Info.plist');
-    if (!fs.existsSync(infoPlistPath) || !fs.existsSync(asarPath)) return true;
+    if (!fs.existsSync(infoPlistPath) || !fs.existsSync(asarPath)) return false;
 
     const getRes = runCommandSync(`/usr/libexec/PlistBuddy -c "Print :ElectronAsarIntegrity:Resources/app.asar:hash" ${shellQuote(infoPlistPath)}`);
-    if (!getRes.success) return true;
+    if (!getRes.success) {
+        console.error(`[错误] 无法读取 ElectronAsarIntegrity 配置。详情: ${getRes.stderr || getRes.stdout}`);
+        return false;
+    }
 
     const setHashRes = runCommandSync(`/usr/libexec/PlistBuddy -c "Set :ElectronAsarIntegrity:Resources/app.asar:hash ${integrity.hash}" ${shellQuote(infoPlistPath)}`);
     const setAlgorithmRes = runCommandSync(`/usr/libexec/PlistBuddy -c "Set :ElectronAsarIntegrity:Resources/app.asar:algorithm ${integrity.algorithm}" ${shellQuote(infoPlistPath)}`);
@@ -1492,12 +1491,21 @@ function install20(resourcesDir) {
     if (!fs.existsSync(bakPath)) {
         const asarContent = fs.readFileSync(asarPath);
         if (asarContent.includes(Buffer.from(SIGNATURE_START))) {
-            console.warn(`[警告] 当前 app.asar 已包含汉化注入，但未找到官方备份 app.asar.bak；跳过官方备份创建。`);
+            console.error(`[错误] 当前 app.asar 已包含汉化注入，但未找到官方备份 app.asar.bak；拒绝继续安装，以免失去还原能力。`);
+            return false;
         } else {
             console.log(`[备份] 正在创建官方原始包备份: app.asar.bak ...`);
             copyFileWithRetry(asarPath, bakPath);
+            if (!isValidOfficialAsarBackup(bakPath)) {
+                fs.rmSync(bakPath, { force: true });
+                console.error(`[错误] 创建的 app.asar.bak 校验失败，已停止安装。`);
+                return false;
+            }
             console.log(`[备份] 备份成功！`);
         }
+    } else if (!isValidOfficialAsarBackup(bakPath)) {
+        console.error(`[错误] 现有 app.asar.bak 无效或包含汉化注入，拒绝继续安装。`);
+        return false;
     }
 
     // 2. 临时提取目录
@@ -1511,6 +1519,7 @@ function install20(resourcesDir) {
     if (!extractRes.success || !fs.existsSync(tempDir)) {
         console.error(`[错误] 解包失败，可能是由于系统未安装 Node.js/npm 或者网络限制。`);
         console.error(`详情: ${extractRes.stderr}\n${extractRes.stdout}`);
+        try { fs.rmSync(tempDir, { recursive: true, force: true }); } catch (error) {}
         return false;
     }
 
@@ -1539,14 +1548,15 @@ function install20(resourcesDir) {
         if (electron && electron.Notification) {
             const OrigNotification = electron.Notification;
             const dict = ${mainDictJson};
+            ${translateCompositeErrorText.toString()}
             class PatchedNotification extends OrigNotification {
                 constructor(options) {
                     if (options && typeof options === 'object') {
-                        if (options.title && dict[options.title]) {
-                            options.title = dict[options.title];
+                        if (options.title) {
+                            options.title = dict[options.title] || translateCompositeErrorText(options.title);
                         }
-                        if (options.body && dict[options.body]) {
-                            options.body = dict[options.body];
+                        if (options.body) {
+                            options.body = dict[options.body] || translateCompositeErrorText(options.body);
                         }
                     }
                     super(options);
@@ -1598,49 +1608,7 @@ ${mainSignatureEnd}
     // ==========================================
     // Antigravity Native Menu Chinese Translation
     // ==========================================
-    const translations = ${USE_TW ? `{
-        'File': '檔案',
-        'Edit': '編輯',
-        'View': '檢視',
-        'Window': '視窗',
-        'Help': '說明',
-        'New Window': '開新視窗',
-        'Create Project': '建立專案',
-        'Command Palette': '命令面板',
-        'Docs': '說明文件',
-        'Check for Updates': '檢查更新',
-        'Check for Updates...': '檢查更新...',
-        'Toggle Developer Tools': '切換開發人員工具',
-        'Undo': '復原',
-        'Redo': '取消復原',
-        'Cut': '剪下',
-        'Copy': '複製',
-        'Paste': '貼上',
-        'Select All': '全選',
-        'Minimize': '最小化',
-        'Maximize': '最大化',
-        'Close': '關閉',
-        'Zoom': '縮放',
-        'Reset Zoom': '重設縮放',
-        'Zoom In': '放大',
-        'Zoom Out': '縮小',
-        'Toggle Full Screen': '切換全螢幕',
-        'About Antigravity': '關於 Antigravity',
-        'Services': '服務',
-        'Hide Antigravity': '隱藏 Antigravity',
-        'Hide Others': '隱藏其他',
-        'Show All': '顯示全部',
-        'Quit Antigravity': '退出 Antigravity',
-        'Close Window': '關閉視窗',
-        'Paste and Match Style': '貼上並符合樣式',
-        'Delete': '刪除',
-        'Substitutions': '替換',
-        'Speech': '語音',
-        'Reload': '重新載入',
-        'Force Reload': '強制重新載入',
-        'Actual Size': '實際大小',
-        'Bring All to Front': '將所有視窗移至最前'
-    }` : `{
+    const translations = ${`{
         'File': '文件',
         'Edit': '编辑',
         'View': '视图',
@@ -1732,11 +1700,7 @@ ${mainSignatureEnd}
         const targetCreate = "function createTray(actions) {";
         const replacementCreate = `function createTray(actions) {
     /* --- TRAY TRANSLATION START --- */
-    const translations = ${USE_TW ? `{
-        'No agents running': '無執行中的智能體',
-        'Open Antigravity': '開啟反重力智能編程',
-        'Quit': '退出'
-    }` : `{
+    const translations = ${`{
         'No agents running': '无运行中的智能体',
         'Open Antigravity': '打开反重力智能编程',
         'Quit': '退出'
@@ -1752,9 +1716,7 @@ ${mainSignatureEnd}
         
         // 2. 使用正则替换 updateTrayAgentCount 里的动态显示文本
         const countRegex = /countItem\.label\s*=\s*\([\s\S]*?' running';/g;
-        const replacementCount = USE_TW 
-            ? "countItem.label = count > 0 ? `${count} 個智能體執行中` : '無執行中的智能體';"
-            : "countItem.label = count > 0 ? `${count} 个智能体运行中` : '无运行中的智能体';";
+        const replacementCount = "countItem.label = count > 0 ? `${count} 个智能体运行中` : '无运行中的智能体';";
         trayPatched = trayPatched.replace(countRegex, replacementCount);
         
         writeFileWithRetry(trayPath, trayPatched, 'utf-8');
@@ -1770,12 +1732,7 @@ ${mainSignatureEnd}
 
         const updateMenuTranslationJs = `
 /* --- UPDATE MENU TRANSLATION START --- */
-const updateMenuTranslations = ${USE_TW ? `{
-    'Check for Updates': '檢查更新',
-    'Checking for Updates...': '正在檢查更新...',
-    'Downloading Update...': '正在下載更新...',
-    'Restart to Update': '重新啟動以更新'
-}` : `{
+const updateMenuTranslations = ${`{
     'Check for Updates': '检查更新',
     'Checking for Updates...': '正在检查更新...',
     'Downloading Update...': '正在下载更新...',
@@ -1798,8 +1755,8 @@ function translateUpdateMenuStep(step) {
             console.warn(`[警告] 未能在 updater.js 中找到 updateActions 插入点。`);
         }
         updaterContent = updaterContent.replace(/item\.label\s*=\s*step;/g, "item.label = translateUpdateMenuStep(step);");
-        updaterContent = updaterContent.replace("title: 'Check for Updates',", `title: ${USE_TW ? "'檢查更新'" : "'检查更新'"},`);
-        updaterContent = updaterContent.replace("message: 'No updates available',", `message: ${USE_TW ? "'暫無可用更新'" : "'暂无可用更新'"},`);
+        updaterContent = updaterContent.replace("title: 'Check for Updates',", `title: ${"'检查更新'"},`);
+        updaterContent = updaterContent.replace("message: 'No updates available',", `message: ${"'暂无可用更新'"},`);
         writeFileWithRetry(updaterPath, updaterContent, 'utf-8');
         console.log(`[修改] 更新菜单汉化注入成功！`);
     }
@@ -1811,9 +1768,7 @@ function translateUpdateMenuStep(step) {
         let loadingContent = fs.readFileSync(loadingPath, 'utf-8');
         
         const targetText = '<div class="text">Loading Antigravity</div>';
-        const replacementText = USE_TW
-            ? '<div class="text">反重力引擎已啟動，正在努力擺脫地心引力...</div>'
-            : '<div class="text">反重力引擎已启动，正在努力摆脱地心引力...</div>';
+        const replacementText = '<div class="text">反重力引擎已启动，正在努力摆脱地心引力...</div>';
         
         loadingContent = loadingContent.replace(targetText, replacementText);
         
@@ -1832,25 +1787,59 @@ function translateUpdateMenuStep(step) {
 
     // 4. 重新打包
     console.log(`[打包] 正在将修改后的内容打包回 app.asar...`);
-    const packRes = runNpxCommand(['-y', '@electron/asar', 'pack', tempDir, asarPath]);
+    let packRes;
+    try {
+        packRes = runNpxCommand(['-y', '@electron/asar', 'pack', tempDir, asarPath]);
+    } catch (error) {
+        console.error(`[错误] ASAR 打包异常: ${error.message}`);
+        return rollbackFailed20(resourcesDir, 'ASAR 打包失败');
+    }
     
     // 5. 清理临时文件夹
-    fs.rmSync(tempDir, { recursive: true, force: true });
+    try {
+        fs.rmSync(tempDir, { recursive: true, force: true });
+    } catch (error) {
+        console.warn(`[警告] 无法清理临时 ASAR 目录: ${error.message}`);
+    }
 
     if (!packRes.success) {
         console.error(`[错误] 打包失败。`);
         console.error(`详情: ${packRes.stderr}\n${packRes.stdout}`);
-        return false;
+        return rollbackFailed20(resourcesDir, 'ASAR 打包失败');
     }
 
-    if (!updateElectronAsarIntegrity(resourcesDir)) {
-        return false;
+    try {
+        if (!updateElectronAsarIntegrity(resourcesDir)) {
+            return rollbackFailed20(resourcesDir, 'ASAR 完整性同步失败');
+        }
+    } catch (error) {
+        console.error(`[错误] ASAR 完整性同步异常: ${error.message}`);
+        return rollbackFailed20(resourcesDir, 'ASAR 完整性同步失败');
     }
-    if (!resignAppOnMac(resourcesDir)) {
-        return false;
+    try {
+        if (!resignAppOnMac(resourcesDir)) {
+            return rollbackFailed20(resourcesDir, '应用重签名失败');
+        }
+    } catch (error) {
+        console.error(`[错误] 应用重签名异常: ${error.message}`);
+        return rollbackFailed20(resourcesDir, '应用重签名失败');
     }
     console.log(`[√] Antigravity 2.x 汉化部署完成！`);
     return true;
+}
+
+function rollbackFailed20(resourcesDir, reason) {
+    console.error(`[回滚] ${reason}，正在恢复官方文件...`);
+    try {
+        if (restore20(resourcesDir)) {
+            console.error(`[回滚] 官方文件已恢复，本次汉化未安装。`);
+            return false;
+        }
+    } catch (error) {
+        console.error(`[严重错误] 自动回滚异常: ${error.message}`);
+    }
+    console.error(`[严重错误] 自动回滚失败。官方备份仍保留，请重新运行卸载还原脚本。`);
+    return false;
 }
 
 function restore20(resourcesDir) {
@@ -1859,6 +1848,10 @@ function restore20(resourcesDir) {
 
     if (!fs.existsSync(bakPath)) {
         console.log("[!] 未找到备份文件 app.asar.bak，可能尚未安装过汉化或备份被删除。");
+        return false;
+    }
+    if (!isValidOfficialAsarBackup(bakPath)) {
+        console.error(`[错误] app.asar.bak 无效或包含汉化注入，拒绝执行还原。`);
         return false;
     }
 
@@ -1886,7 +1879,12 @@ function restore20(resourcesDir) {
     if (!resignAppOnMac(resourcesDir)) {
         return false;
     }
-    fs.unlinkSync(bakPath);
+    try {
+        retryFileOperation(() => fs.unlinkSync(bakPath), `delete ${bakPath}`);
+    } catch (error) {
+        console.error(`[错误] 官方文件已恢复，但无法删除 app.asar.bak。请关闭占用程序后重试。详情: ${error.message}`);
+        return false;
+    }
     console.log("[√] 官方 app.asar 已成功恢复！");
     return true;
 }

@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 :: ========================================================
-:: Antigravity Agent Manager HanHua Restore Tool
+:: Antigravity 2.x Chinese Localization Restore Tool
 :: ========================================================
 title Antigravity Restore Tool
 

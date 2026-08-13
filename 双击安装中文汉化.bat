@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 :: ========================================================
-:: Antigravity Agent Manager HanHua Tool V6.0
+:: Antigravity 2.x Chinese Localization Tool
 :: ========================================================
 title Antigravity HanHua Tool
 
