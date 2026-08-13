@@ -182,6 +182,7 @@ test('translates Antigravity 2.6.0 quota, app, MCP, and project controls', () =>
         ['Weekly Limit Remaining', '每周限额剩余'],
         ['Five Hour Limit Remaining', '5 小时限额剩余'],
         ['Refresh quota and credits data', '刷新配额和额度数据'],
+        ['Your Plan:', '您的计划：'],
         ['Open MCP Config', '打开 MCP 配置'],
         ['Delete server', '删除服务器'],
         ['Keep the app accessible from the menu bar and running in the background when all windows are closed.', '所有窗口关闭后，仍可从系统菜单栏访问应用并使其在后台运行。'],

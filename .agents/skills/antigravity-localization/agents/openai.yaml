@@ -1,0 +1,4 @@
+interface:
+  display_name: "Antigravity 汉化维护"
+  short_description: "审计并升级 Antigravity 简体中文汉化与发布流程"
+  default_prompt: "Use $antigravity-localization to audit and upgrade this Antigravity Simplified Chinese localization release."
