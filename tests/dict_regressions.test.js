@@ -6,6 +6,7 @@ const vm = require('node:vm');
 
 const dictionary = {
     ...require('../dicts/common.json'),
+    ...require('../dicts/page_agents.json'),
     ...require('../dicts/page_settings.json'),
     ...require('../dicts/page_mcp_knowledge.json'),
 };
@@ -342,10 +343,83 @@ test('translates Antigravity 2.7 and 2.8 sidebar, preview, and visible error tex
     }
 });
 
+test('translates Antigravity 2.8.1 main process dialogs, updater, and service errors', () => {
+    const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
+    const cases = [
+        ['Open Antigravity IDE', '打开 Antigravity IDE'],
+        ['Stop Execution', '停止执行'],
+        ['Skip (esc), Skip All (⌘esc)', '跳过 (esc)，全部跳过 (⌘esc)'],
+        ['Enabled', '已启用'],
+        ['Update Available', '有可用更新'],
+        ['Downloading Update', '正在下载更新'],
+        ['Install Update', '安装更新'],
+        ['Installing Update', '正在安装更新'],
+        ['Update Anyway', '仍然更新'],
+        ['Active Tasks & Conversations:', '正在运行的任务和对话：'],
+        ['Open in new tab', '在新标签页中打开'],
+        ['Background Task Output', '后台任务输出'],
+        ['Stop Subagent', '停止子智能体'],
+        ['Disabled by organization policy', '已被组织策略禁用'],
+        ['Agent response', '智能体回复'],
+        ['User message', '用户消息'],
+        ['Inherits your General settings when working in this project.', '在此项目中工作时继承常规设置。'],
+        ['Confirm Quit', '确认退出'],
+        ['Are you sure you want to quit?', '您确定要退出吗？'],
+        ['There may be agents or background tasks running.', '可能有正在运行的智能体或后台任务。'],
+        ['Quit', '退出'],
+        ['OK', '确定'],
+        ['Binary not found', '未找到二进制文件'],
+        ['Startup failed', '启动失败'],
+        ['Language Server process is not running.', '语言服务器进程未在运行。'],
+        ['Open workspace', '打开工作区'],
+        ['Open workspaces', '打开工作区'],
+        ['Too many redirects', '重定向次数过多'],
+        ['No .app bundle found in the downloaded archive', '下载的压缩包中未找到 .app 应用程序包'],
+        ['Checking for Updates...', '正在检查更新...'],
+        ['Downloading Update...', '正在下载更新...'],
+        ['Restart to Update', '重启以更新'],
+        ['No agents running', '无运行中的智能体'],
+        ['Antigravity Icon', 'Antigravity 图标'],
+    ];
+
+    for (const [source, expected] of cases) {
+        assert.equal(dictionary[source], expected, source);
+    }
+
+    assert.equal(translateAttribute('Open Antigravity IDE'), '打开 Antigravity IDE');
+    assert.equal(translateAttribute('Stop Execution'), '停止执行');
+    assert.equal(translateAttribute('Skip (esc), Skip All (⌘esc)'), '跳过 (esc)，全部跳过 (⌘esc)');
+    assert.equal(translateTextNode('Enabled'), '已启用');
+    assert.equal(
+        translateTextNode('Inherits your General settings when working in this project.'),
+        '在此项目中工作时继承常规设置。',
+    );
+    assert.equal(translateAttribute('Rules: 6,541 tokens'), '规则: 6,541 Token');
+    assert.equal(translateAttribute('Rules: 1 token'), '规则: 1 Token');
+    assert.equal(translateTextNode('Rules: 6,541 tokens'), '规则: 6,541 Token');
+    assert.equal(translateTextNode('Rules: 1 token'), '规则: 1 Token');
+    assert.equal(translateAttribute('Skills: 3,154 tokens'), '技能: 3,154 Token');
+    assert.equal(translateAttribute('Mcp Tools: 11 tokens'), 'MCP 工具: 11 Token');
+    assert.equal(
+        translateTextNode("You have 3 conversations in progress. Updating will cancel them and you'll need to manually restart them."),
+        '您有 3 个正在进行的对话。更新会将其取消，之后需要手动重新启动。',
+    );
+    assert.equal(
+        translateTextNode("You have 1 conversation in progress. Updating will cancel it and you'll need to manually restart it."),
+        '您有 1 个正在进行的对话。更新会将其取消，之后需要手动重新启动。',
+    );
+    assert.match(engineSource, /electron\.dialog\.showErrorBox/);
+    assert.match(engineSource, /patchDialogOptions\('showMessageBox'/);
+    assert.match(engineSource, /patchDialogOptions\('showMessageBoxSync'/);
+    assert.match(engineSource, /patchDialogOptions\('showOpenDialog'/);
+    assert.match(engineSource, /patchDialogOptions\('showOpenDialogSync'/);
+});
+
 test('ships Simplified Chinese localization only', () => {
     const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
 
     assert.doesNotMatch(engineSource, /USE_TW|--tw|dicts_tw/);
+    assert.doesNotMatch(engineSource, /lack_translations|\/Users\/ysl/);
     for (const removedPath of ['dicts_tw', 'README_TW.md', '双击安装繁体中文.bat', '双击安装繁体中文.command']) {
         assert.equal(fs.existsSync(path.join(__dirname, '..', removedPath)), false, removedPath);
     }
@@ -358,7 +432,7 @@ test('fails closed on macOS signing errors and verifies Windows ASAR integrity r
     assert.ok(engineSource.includes("['--verify', '--deep', '--strict', '--verbose=2', targetApp]"));
     assert.ok(engineSource.includes('Windows ELECTRONASAR resource verification failed'));
     assert.ok(engineSource.includes('Get-AuthenticodeSignature'));
-    assert.match(engineSource, /options\.body = dict\[options\.body\] \|\| translateCompositeErrorText\(options\.body\)/);
+    assert.match(engineSource, /options\.body = translateValue\(options\.body\)/);
 });
 
 test('hardens the Windows installer lifecycle and command execution', () => {

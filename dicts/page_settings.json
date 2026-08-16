@@ -292,6 +292,7 @@
     "Choose a predefined security preset for the agent. This controls terminal auto-execution policy, and file access policy.": "为智能体选择预定义的安全预设。这控制了终端自动执行策略和文件访问策略。",
     "Use Global": "使用全局设置",
     "Inherit General": "继承常规设置",
+    "Inherits your General settings when working in this project.": "在此项目中工作时继承常规设置。",
     "Uses global settings when working in this project.": "在此项目中工作时使用全局设置。",
     "Use global settings when working in this project.": "在此项目中工作时使用全局设置。",
     "Learn more about Default": "了解关于默认的更多信息",

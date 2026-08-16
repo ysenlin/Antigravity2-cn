@@ -1,0 +1,5 @@
+.DS_Store
+*.log
+lack_translations.txt
+.reasonix/
+/tmp/

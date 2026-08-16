@@ -300,6 +300,11 @@ function generateJs() {
             const prefix = map.get('Updated') || lowerMap.get('updated') || 'Updated';
             return t.replace(/^Updated\\s+/i, prefix + ' ');
         }
+        const tokenBreakdownMatch = t.match(/^(Rules|Skills|Mcp Tools):\\s*([\\d,]+)\\s+tokens?$/i);
+        if (tokenBreakdownMatch) {
+            const labels = { rules: '规则', skills: '技能', 'mcp tools': 'MCP 工具' };
+            return labels[tokenBreakdownMatch[1].toLowerCase()] + ': ' + tokenBreakdownMatch[2] + ' Token';
+        }
         const translatedModelLabel = translateModelLevelLabel(t);
         if (translatedModelLabel !== t) return translatedModelLabel;
         return value;
@@ -404,9 +409,15 @@ function generateJs() {
                     newVal = valNorm.replace(/^Updated\\s+/i, prefix + ' ');
                 } else if (/^.+(?:\\s+\\((?:Low|Medium|High)\\)|\\s+(?:Low|Medium|High))$/i.test(valNorm)) {
                     newVal = translateModelLevelLabel(valNorm);
+                } else if (/^(?:Rules|Skills|Mcp Tools):\\s*[\\d,]+\\s+tokens?$/i.test(valNorm)) {
+                    newVal = translateAttributeValue(valNorm);
                 } else if (/^You have used some of your weekly limit, it will fully refresh in (.+?)\.?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^You have used some of your weekly limit, it will fully refresh in (.+?)\.?$/i, (match, span) => {
                         return ${'"您已使用部分每周限额，将在 " + translateTimeSpan(span) + " 后完全刷新。"'};
+                    });
+                } else if (/^You have (\\d+) conversations? in progress\\. Updating will cancel (?:them|it) and you'll need to manually restart (?:them|it)\\.$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^You have (\\d+) conversations? in progress\\. Updating will cancel (?:them|it) and you'll need to manually restart (?:them|it)\\.$/i, (match, count) => {
+                        return ${'"您有 " + count + " 个正在进行的对话。更新会将其取消，之后需要手动重新启动。"'};
                     });
                 } else if (/^You have used some of your 5-hour limit, it will fully refresh in (.+?)\.?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^You have used some of your 5-hour limit, it will fully refresh in (.+?)\.?$/i, (match, span) => {
@@ -746,10 +757,6 @@ function generateJs() {
                             if (!window.__lackSet) window.__lackSet = new Set();
                             if (!window.__lackSet.has(tNorm)) {
                                 window.__lackSet.add(tNorm);
-                                try {
-                                    const fs = require('fs');
-                                    fs.appendFileSync('/Users/ysl/projects/antigravity2-cn/lack_translations.txt', tNorm + '\\\\n', 'utf-8');
-                                } catch (e) {}
                             }
                         }
                     }
@@ -1545,18 +1552,21 @@ function install20(resourcesDir) {
 (() => {
     try {
         const electron = require('electron');
+        const dict = ${mainDictJson};
+        ${translateCompositeErrorText.toString()}
+        const translateValue = value => typeof value === 'string'
+            ? (dict[value] || translateCompositeErrorText(value))
+            : value;
         if (electron && electron.Notification) {
             const OrigNotification = electron.Notification;
-            const dict = ${mainDictJson};
-            ${translateCompositeErrorText.toString()}
             class PatchedNotification extends OrigNotification {
                 constructor(options) {
                     if (options && typeof options === 'object') {
                         if (options.title) {
-                            options.title = dict[options.title] || translateCompositeErrorText(options.title);
+                            options.title = translateValue(options.title);
                         }
                         if (options.body) {
-                            options.body = dict[options.body] || translateCompositeErrorText(options.body);
+                            options.body = translateValue(options.body);
                         }
                     }
                     super(options);
@@ -1568,6 +1578,37 @@ function install20(resourcesDir) {
                 get() { return PatchedNotification; },
                 configurable: true
             });
+        }
+        if (electron && electron.dialog) {
+            const originalShowErrorBox = electron.dialog.showErrorBox;
+            if (typeof originalShowErrorBox === 'function') {
+                electron.dialog.showErrorBox = function(title, content) {
+                    return originalShowErrorBox.call(this, translateValue(title), translateValue(content));
+                };
+            }
+            const patchDialogOptions = (methodName, scalarKeys, arrayKeys = []) => {
+                const original = electron.dialog[methodName];
+                if (typeof original !== 'function') return;
+                electron.dialog[methodName] = function(...args) {
+                    const optionsIndex = args.length - 1;
+                    const options = args[optionsIndex];
+                    if (options && typeof options === 'object') {
+                        const translated = { ...options };
+                        for (const key of scalarKeys) {
+                            if (translated[key]) translated[key] = translateValue(translated[key]);
+                        }
+                        for (const key of arrayKeys) {
+                            if (Array.isArray(translated[key])) translated[key] = translated[key].map(translateValue);
+                        }
+                        args[optionsIndex] = translated;
+                    }
+                    return original.apply(this, args);
+                };
+            };
+            patchDialogOptions('showMessageBox', ['title', 'message', 'detail'], ['buttons']);
+            patchDialogOptions('showMessageBoxSync', ['title', 'message', 'detail'], ['buttons']);
+            patchDialogOptions('showOpenDialog', ['title', 'message', 'buttonLabel']);
+            patchDialogOptions('showOpenDialogSync', ['title', 'message', 'buttonLabel']);
         }
     } catch(e) {}
 })();
