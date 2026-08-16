@@ -233,6 +233,21 @@ function generateJs() {
         return translated ? str.replace(match[0], translated) : str;
     }
 
+    // 用户消息和显式禁区是强边界；即使穿过 Shadow DOM，也不处理其正文或属性。
+    function isInLocalizationSkipZone(node) {
+        let curr = node.nodeType === Node.TEXT_NODE ? (node.parentElement || node.parentNode) : node;
+        while (curr) {
+            if (curr.nodeType === Node.ELEMENT_NODE && typeof curr.getAttribute === 'function') {
+                if (curr.getAttribute('data-testid') === 'user-input-step') return true;
+                if (curr.getAttribute('data-ag-localization-skip') !== null) return true;
+            }
+            curr = curr.parentElement
+                || (curr.parentNode && curr.parentNode.host)
+                || curr.host;
+        }
+        return false;
+    }
+
     // 核心隔离判断：回溯检查当前节点是否逻辑上属于“禁止汉化区”
     function isInBlockedZone(node) {
         let curr = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
@@ -337,6 +352,7 @@ function generateJs() {
     function translateNode(node) {
         try {
             if (!node) return;
+            if (isInLocalizationSkipZone(node)) return;
             
             if (node.nodeType === Node.ELEMENT_NODE) {
                 const tag = node.tagName.toUpperCase();
@@ -417,7 +433,7 @@ function generateJs() {
                     });
                 } else if (/^You have (\\d+) conversations? in progress\\. Updating will cancel (?:them|it) and you'll need to manually restart (?:them|it)\\.$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^You have (\\d+) conversations? in progress\\. Updating will cancel (?:them|it) and you'll need to manually restart (?:them|it)\\.$/i, (match, count) => {
-                        return ${'"您有 " + count + " 个正在进行的对话。更新会将其取消，之后需要手动重新启动。"'};
+                        return ${'"您有 " + count + " 个正在进行的会话。更新会将其取消，之后需要手动重新启动。"'};
                     });
                 } else if (/^You have used some of your 5-hour limit, it will fully refresh in (.+?)\.?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^You have used some of your 5-hour limit, it will fully refresh in (.+?)\.?$/i, (match, span) => {
@@ -679,11 +695,11 @@ function generateJs() {
                 } else if (/Google Chrome to be installed\\. The browser subagent can be invoked by typing \\/browser in the conversation input box\\.?/i.test(valNorm)) {
                     newVal = valNorm
                         .replace(/^Configure the browser subagent\\. It requires\\s*/i, ${'"配置浏览器子智能体。需要安装 "'})
-                        .replace(/Google Chrome to be installed\\. The browser subagent can be invoked by typing \\/browser in the conversation input box\\.?/i, ${'"Google Chrome。您可以通过在对话输入框中输入 /browser 来调用浏览器子智能体。"'});
+                        .replace(/Google Chrome to be installed\\. The browser subagent can be invoked by typing \\/browser in the conversation input box\\.?/i, ${'"Google Chrome。您可以在会话输入框中输入 /browser 来调用浏览器子智能体。"'});
                 } else if (/work with Google developer products\\. You can always change your choices in Settings\\.?/i.test(valNorm)) {
                     newVal = valNorm
-                        .replace(/^Plugins are packaged collections of skills and MCPs to help the Agent\\s*/i, ${'"插件是技能与 MCP 的打包集合，用于帮助反重力智能体 "'})
-                        .replace(/in\\s+(Antigravity|反重力智能编程|反重力智能編程)\\s+work with Google developer products\\. You can always change your choices in Settings\\.?/i, ${'"在反重力智能编程中与 Google 开发者产品协同工作。您随时可以在设置中更改您的选择。"'})
+                        .replace(/^Plugins are packaged collections of skills and MCPs to help the Agent\\s*/i, ${'"插件是技能与 MCP 的打包集合，用于帮助智能体"'})
+                        .replace(/in\\s+(Antigravity|反重力智能编程|反重力智能編程)\\s+work with Google developer products\\. You can always change your choices in Settings\\.?/i, ${'"在 Antigravity 中使用 Google 开发者产品。您随时可以在设置中更改选择。"'})
                         .replace(/work with Google developer products\\. You can always change your choices in Settings\\.?/i, ${'"与 Google 开发者产品协同工作。您随时可以在设置中更改您的选择。"'});
                 } else if (/^Select model, current: (.+)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Select model, current: (.+)$/i, (match, model) => {
@@ -1743,7 +1759,7 @@ ${mainSignatureEnd}
     /* --- TRAY TRANSLATION START --- */
     const translations = ${`{
         'No agents running': '无运行中的智能体',
-        'Open Antigravity': '打开反重力智能编程',
+        'Open Antigravity': '打开 Antigravity',
         'Quit': '退出'
     }`};
     for (const item of actions) {
@@ -1809,7 +1825,7 @@ function translateUpdateMenuStep(step) {
         let loadingContent = fs.readFileSync(loadingPath, 'utf-8');
         
         const targetText = '<div class="text">Loading Antigravity</div>';
-        const replacementText = '<div class="text">反重力引擎已启动，正在努力摆脱地心引力...</div>';
+        const replacementText = '<div class="text">正在加载 Antigravity...</div>';
         
         loadingContent = loadingContent.replace(targetText, replacementText);
         

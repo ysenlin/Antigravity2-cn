@@ -123,6 +123,136 @@ function translateNotification(title, body) {
     return captured;
 }
 
+function translateDomFixture({ boundaryAttributes = {}, shadow = false, directShadowText = false, fastpick = false } = {}) {
+    let notifyMutations;
+
+    class FakeElement {
+        constructor(tagName, attributes = {}) {
+            this.nodeType = 1;
+            this.tagName = tagName;
+            this.className = '';
+            this.childNodes = [];
+            this.parentElement = null;
+            this.parentNode = null;
+            this.shadowRoot = null;
+            this.attributes = new Map(Object.entries(attributes));
+        }
+
+        getAttribute(name) {
+            return this.attributes.has(name) ? this.attributes.get(name) : null;
+        }
+
+        setAttribute(name, value) {
+            this.attributes.set(name, value);
+        }
+
+        attachShadow() {
+            return this.shadowRoot;
+        }
+
+        get textContent() {
+            return this.childNodes.map(node => node.nodeType === 3 ? node.nodeValue : node.textContent).join('');
+        }
+
+        set textContent(value) {
+            if (this.childNodes.length === 1 && this.childNodes[0].nodeType === 3) {
+                this.childNodes[0].nodeValue = value;
+            }
+        }
+    }
+
+    const body = new FakeElement('BODY');
+    const boundary = new FakeElement(fastpick ? 'CODE' : 'DIV', boundaryAttributes);
+    const target = new FakeElement('DIV', {
+        title: 'Open Antigravity IDE',
+        ...(fastpick ? { id: 'fastpick-show-more-test' } : {}),
+    });
+    const textNode = {
+        nodeType: 3,
+        nodeValue: fastpick ? 'Show 3 more...' : 'Open Antigravity IDE',
+        parentElement: target,
+        parentNode: target,
+    };
+    target.childNodes.push(textNode);
+
+    body.childNodes.push(boundary);
+    boundary.parentElement = body;
+    boundary.parentNode = body;
+    if (shadow) {
+        const shadowRoot = {
+            nodeType: 11,
+            host: boundary,
+            childNodes: directShadowText ? [textNode] : [target],
+            parentElement: null,
+            parentNode: null,
+        };
+        boundary.shadowRoot = shadowRoot;
+        if (directShadowText) {
+            textNode.parentElement = null;
+            textNode.parentNode = shadowRoot;
+        } else {
+            target.parentNode = shadowRoot;
+        }
+    } else {
+        boundary.childNodes.push(target);
+        target.parentElement = boundary;
+        target.parentNode = boundary;
+    }
+
+    vm.runInNewContext(generateLocalizationScript(), {
+        Node: { ELEMENT_NODE: 1, TEXT_NODE: 3 },
+        Element: FakeElement,
+        MutationObserver: class {
+            constructor(callback) { notifyMutations = callback; }
+            observe() {}
+        },
+        document: { body, documentElement: body, readyState: 'complete', addEventListener() {} },
+        window: { addEventListener() {} }, console, setTimeout: () => 0, require,
+    });
+
+    for (let pass = 0; pass < 2; pass++) {
+        notifyMutations([
+            ...(directShadowText ? [] : [{ type: 'attributes', target }]),
+            { type: 'characterData', target: textNode },
+            ...(fastpick ? [{ type: 'childList', addedNodes: [target] }] : []),
+        ]);
+    }
+
+    return { text: textNode.nodeValue, title: target.getAttribute('title') };
+}
+
+test('isolates user messages and explicit localization skip zones across shadow roots', () => {
+    assert.deepEqual(
+        translateDomFixture({ boundaryAttributes: { 'data-testid': 'user-input-step' } }),
+        { text: 'Open Antigravity IDE', title: 'Open Antigravity IDE' },
+    );
+    assert.deepEqual(
+        translateDomFixture({ boundaryAttributes: { 'data-ag-localization-skip': '' } }),
+        { text: 'Open Antigravity IDE', title: 'Open Antigravity IDE' },
+    );
+    assert.deepEqual(
+        translateDomFixture({ boundaryAttributes: { 'data-testid': 'user-input-step' }, shadow: true }),
+        { text: 'Open Antigravity IDE', title: 'Open Antigravity IDE' },
+    );
+    assert.equal(
+        translateDomFixture({
+            boundaryAttributes: { 'data-testid': 'user-input-step' },
+            shadow: true,
+            directShadowText: true,
+        }).text,
+        'Open Antigravity IDE',
+    );
+    assert.deepEqual(
+        translateDomFixture(),
+        { text: '打开 Antigravity IDE', title: '打开 Antigravity IDE' },
+    );
+    assert.equal(translateDomFixture({ fastpick: true }).text, '再显示 3 项...');
+    assert.deepEqual(
+        translateNotification('MCP Error', 'failed to get tools: calling "tools/list": CONFIGURATION_ERROR: Rust MCP request failed'),
+        { title: 'MCP 错误', body: '获取工具失败：调用 "tools/list" 时发生 CONFIGURATION_ERROR（配置错误）：Rust MCP 请求失败' },
+    );
+});
+
 test('translates only the macOS send-message text and preserves platform key symbols', () => {
     const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
 
@@ -277,7 +407,7 @@ test('translates Antigravity 2.7 and 2.8 sidebar, preview, and visible error tex
     const cases = [
         ['Last Prompt', '最后提示时间'],
         ['Pinned Chats Only', '仅固定会话'],
-        ['Workspace + Worktree', '工作区 + 工作区树'],
+        ['Workspace + Worktree', '工作区 + 工作树'],
         ['Plugins', '插件'],
         ['Collapse All Folders', '折叠所有文件夹'],
         ['Expand All Folders', '展开所有文件夹'],
@@ -334,7 +464,7 @@ test('translates Antigravity 2.7 and 2.8 sidebar, preview, and visible error tex
         ['Validation timed out.', '验证超时。'],
         ['Unknown error', '未知错误'],
         ['View could not be opened', '无法打开视图'],
-        ['Failed to create worktree', '创建工作区树失败'],
+        ['Failed to create worktree', '创建工作树失败'],
         ['Failed to create workspace.', '创建工作区失败。'],
     ];
 
@@ -355,7 +485,7 @@ test('translates Antigravity 2.8.1 main process dialogs, updater, and service er
         ['Install Update', '安装更新'],
         ['Installing Update', '正在安装更新'],
         ['Update Anyway', '仍然更新'],
-        ['Active Tasks & Conversations:', '正在运行的任务和对话：'],
+        ['Active Tasks & Conversations:', '正在运行的任务和会话：'],
         ['Open in new tab', '在新标签页中打开'],
         ['Background Task Output', '后台任务输出'],
         ['Stop Subagent', '停止子智能体'],
@@ -402,17 +532,39 @@ test('translates Antigravity 2.8.1 main process dialogs, updater, and service er
     assert.equal(translateAttribute('Mcp Tools: 11 tokens'), 'MCP 工具: 11 Token');
     assert.equal(
         translateTextNode("You have 3 conversations in progress. Updating will cancel them and you'll need to manually restart them."),
-        '您有 3 个正在进行的对话。更新会将其取消，之后需要手动重新启动。',
+        '您有 3 个正在进行的会话。更新会将其取消，之后需要手动重新启动。',
     );
     assert.equal(
         translateTextNode("You have 1 conversation in progress. Updating will cancel it and you'll need to manually restart it."),
-        '您有 1 个正在进行的对话。更新会将其取消，之后需要手动重新启动。',
+        '您有 1 个正在进行的会话。更新会将其取消，之后需要手动重新启动。',
     );
     assert.match(engineSource, /electron\.dialog\.showErrorBox/);
     assert.match(engineSource, /patchDialogOptions\('showMessageBox'/);
     assert.match(engineSource, /patchDialogOptions\('showMessageBoxSync'/);
     assert.match(engineSource, /patchDialogOptions\('showOpenDialog'/);
     assert.match(engineSource, /patchDialogOptions\('showOpenDialogSync'/);
+});
+
+test('translates renderer-cache strings without importing speculative fragments', () => {
+    const cases = [
+        ['Pinned Conversations', '置顶会话'],
+        ['Conversation picker', '会话选择器'],
+        ['Parent Conversation', '父级会话'],
+        ['Start first conversation', '开始第一个会话'],
+        ['Find in conversation', '在会话中查找'],
+        ['Artifact Viewer', '交付件查看器'],
+        ['Global Artifact Viewer', '全局交付件查看器'],
+        ['Browser Subagent Viewer', '浏览器子智能体查看器'],
+        ['Creating projects for your conversations', '正在为会话创建项目'],
+        ["Now that you've created a project, configure your project's agent settings or start a conversation.", '项目已创建。接下来可配置项目的智能体设置，或开始会话。'],
+        ['Search extensions...', '搜索扩展...'],
+        ['Hook will trigger if any tool is executed.', '执行任意工具时都会触发此钩子。'],
+        ['Search past workspaces...', '搜索历史工作区...'],
+    ];
+
+    for (const [source, expected] of cases) {
+        assert.equal(translateTextNode(source), expected, source);
+    }
 });
 
 test('ships Simplified Chinese localization only', () => {

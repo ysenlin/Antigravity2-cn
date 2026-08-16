@@ -1,17 +1,18 @@
 {
-    "Loading conversation...": "正在加载对话...",
-    "Failed to load conversation": "加载对话失败",
-    "Failed to delete conversation": "删除对话失败",
-    "Conversation History": "对话历史",
+    "Loading conversation...": "正在加载会话...",
+    "Failed to load conversation": "加载会话失败",
+    "Failed to delete conversation": "删除会话失败",
+    "Conversation History": "会话历史",
     "Only Unread": "仅未读",
-    "When enabled, this agent will be able to access past conversations to inform its responses.": "启用后，此智能体将能够访问过去的对话记录，以为其响应提供参考。",
+    "When enabled, this agent will be able to access past conversations to inform its responses.": "启用后，此智能体将能够访问过去的会话记录，以为其响应提供参考。",
     "Projects serve as your workspace where your agents work. Each project has its own file scope and permissions.": "项目是您智能体工作的工作区。每个项目都有自己独立的文件范围和权限。",
-    "A new workspace will be created for you when you start a conversation": "当您开始对话时，将为您创建一个新的工作区",
-    "Create or select a CitC workspace to use in this conversation": "创建或选择一个要在当前对话中使用的 CitC 工作区",
+    "A new workspace will be created for you when you start a conversation": "当您开始会话时，将为您创建一个新的工作区",
+    "Create or select a CitC workspace to use in this conversation": "创建或选择一个要在当前会话中使用的 CitC 工作区",
     "Select a workspace to view skills that are not installed yet.": "选择一个工作区以查看尚未安装的技能。",
     "This workspace no longer exists. You cannot send messages.": "此工作区已不存在。您无法发送消息。",
     "Clone current workspace into a new independent workspace": "克隆当前工作区为一个新的独立工作区",
     "Workspaces are not available for this project": "该项目无可用工作区",
-    "Create a new workspace for a conversation:": "为对话创建一个新的工作区：",
-    "Overwrites changes in the target workspace.": "覆盖目标工作区中的更改。"
+    "Create a new workspace for a conversation:": "为会话创建一个新的工作区：",
+    "Overwrites changes in the target workspace.": "覆盖目标工作区中的更改。",
+    "Search past workspaces...": "搜索历史工作区..."
 }

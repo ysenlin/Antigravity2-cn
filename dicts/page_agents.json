@@ -34,5 +34,5 @@
     "Alternatively, request the agent to add the skills:": "或者，要求智能体添加这些技能：",
     "Would you like to grant the agent access to google drive?": "您是否想授予智能体访问 Google 云端硬盘的权限？",
     "Cannot start best of N mode while the agent is running": "当智能体正在运行时，无法启动 Best-of-N 模式",
-    "No agent client available to start conversation": "没有可用的智能体客户端来启动对话"
+    "No agent client available to start conversation": "没有可用的智能体客户端来启动会话"
 }
