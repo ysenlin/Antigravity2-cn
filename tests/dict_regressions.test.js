@@ -557,6 +557,7 @@ test('translates renderer-cache strings without importing speculative fragments'
         ['Browser Subagent Viewer', '浏览器子智能体查看器'],
         ['Creating projects for your conversations', '正在为会话创建项目'],
         ["Now that you've created a project, configure your project's agent settings or start a conversation.", '项目已创建。接下来可配置项目的智能体设置，或开始会话。'],
+        ['Select a folder.', '选择文件夹'],
         ['Search extensions...', '搜索扩展...'],
         ['Hook will trigger if any tool is executed.', '执行任意工具时都会触发此钩子。'],
         ['Search past workspaces...', '搜索历史工作区...'],
