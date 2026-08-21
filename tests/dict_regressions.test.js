@@ -697,3 +697,45 @@ test('translates Antigravity 2.9.1 Customizations, Plugins, Project Switcher, an
         assert.equal(dictionary[source], expected, source);
     }
 });
+
+test('translates baseline quota reached notification and dynamic refresh timestamp', () => {
+    assert.equal(dictionary['Baseline model quota reached'], '基准模型配额已用完');
+    assert.equal(dictionary['See plans'], '查看计划');
+    assert.equal(dictionary['See plans.'], '查看计划。');
+    assert.equal(dictionary['See Plans'], '查看计划');
+    assert.equal(dictionary['Enable Overages'], '启用超量使用');
+    assert.equal(dictionary['Enable overages'], '启用超量使用');
+
+    assert.equal(
+        translateTextNode('Baseline model quota reached'),
+        '基准模型配额已用完',
+    );
+    assert.equal(
+        translateTextNode("Your plan's baseline quota will refresh on 2026/8/21 13:18:39."),
+        '您的计划基准配额将在 2026/8/21 13:18:39 刷新。',
+    );
+    assert.equal(
+        translateTextNode("Your baseline quota will refresh on 2026/8/21 13:18:39."),
+        '您的基准配额将在 2026/8/21 13:18:39 刷新。',
+    );
+    assert.equal(
+        translateTextNode("Your plan's baseline quota will refresh in 2 hours."),
+        '您的计划基准配额将在 2 小时 后刷新。',
+    );
+    assert.equal(
+        translateTextNode('See plans.'),
+        '查看计划。',
+    );
+    assert.equal(
+        translateTextNode('See Plans'),
+        '查看计划',
+    );
+    assert.equal(
+        translateTextNode('Enable Overages'),
+        '启用超量使用',
+    );
+    assert.equal(
+        translateTextNode('Unknown baseline quota format without pattern'),
+        'Unknown baseline quota format without pattern',
+    );
+});

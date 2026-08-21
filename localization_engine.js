@@ -447,6 +447,14 @@ function generateJs() {
                     newVal = valNorm.replace(/^You have hit your 5-hour limit, it will refresh in (.+?)\\. If on a supported paid plan, you can use AI credits in the interim\\.?$/i, (match, span) => {
                         return ${'"您已达到 5 小时限额，将在 " + translateTimeSpan(span) + " 后刷新。如果您使用受支持的付费方案，可在此期间使用 AI 额度。"'};
                     });
+                } else if (/^Your (?:plan's )?baseline quota will refresh on (.+?)\.?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Your (plan's )?baseline quota will refresh on (.+?)\.?$/i, (match, hasPlan, time) => {
+                        return ${'(hasPlan ? "您的计划基准配额将在 " : "您的基准配额将在 ") + time + " 刷新。"'};
+                    });
+                } else if (/^Your (?:plan's )?baseline quota will refresh in (.+?)\.?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Your (plan's )?baseline quota will refresh in (.+?)\.?$/i, (match, hasPlan, span) => {
+                        return ${'(hasPlan ? "您的计划基准配额将在 " : "您的基准配额将在 ") + translateTimeSpan(span) + " 后刷新。"'};
+                    });
                 } else if (/^Refreshes in (.+?)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Refreshes in (.+?)$/i, (match, span) => {
                         return ${'translateTimeSpan(span) + " 后刷新"'};
