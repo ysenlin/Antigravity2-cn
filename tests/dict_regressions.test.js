@@ -6,9 +6,11 @@ const vm = require('node:vm');
 
 const dictionary = {
     ...require('../dicts/common.json'),
+    ...require('../dicts/menu_nav.json'),
     ...require('../dicts/page_agents.json'),
     ...require('../dicts/page_settings.json'),
     ...require('../dicts/page_mcp_knowledge.json'),
+    ...require('../dicts/page_workspaces.json'),
 };
 
 function generateLocalizationScript() {
@@ -611,4 +613,87 @@ test('hardens the Windows installer lifecycle and command execution', () => {
     assert.match(engineSource, /setTimeout\(resolve, 500\)/);
     assert.match(installBat, /^chcp 65001 >nul$/m);
     assert.match(restoreBat, /^chcp 65001 >nul$/m);
+});
+
+test('translates Antigravity 2.9.1 Customizations, Plugins, Project Switcher, and Error Recovery dialogs', () => {
+    const cases = [
+        ['Customizations', '自定义扩展'],
+        ['Build with Google Plugins', 'Google 官方推荐插件'],
+        ['Installed Plugins', '已安装插件'],
+        ['Available plugins:', '可用插件：'],
+        ['Available skills:', '可用技能：'],
+        ['Active Hook Context:', '当前激活的 Hook 上下文：'],
+        ['Hooks & Sidecars', '钩子与 Sidecar 进程'],
+        ['Install Plugin', '安装插件'],
+        ['Uninstall Plugin', '卸载插件'],
+        ['Disable Plugin', '禁用插件'],
+        ['Enable Plugin', '启用插件'],
+        ['Plugin Settings', '插件设置'],
+        ['Create Skill', '创建技能'],
+        ['Edit Skill', '编辑技能'],
+        ['Skill Name', '技能名称'],
+        ['Create Rule', '创建规则'],
+        ['Edit Rule', '编辑规则'],
+        ['Rule Content', '规则内容'],
+        ['Describe when the agent should use this skill. Use third-person.', '描述智能体应在何时使用此技能。请使用第三人称。'],
+        ['A disabled plugin still appears in the plugin list so you can turn it back on,', '已禁用的插件仍会显示在插件列表中，以便您可以随时重新开启，'],
+        ['12,000 characters limit', '12,000 字符上限'],
+        ['Switch project...', '切换项目...'],
+        ['Recent workspaces', '最近使用的工作区'],
+        ['Workspace Approved Data Handling', '工作区已核准的数据处理'],
+        ['Workspace Data Eligibility', '工作区数据适用资格'],
+        ['Workspace Item ID', '工作区项目 ID'],
+        ['Workspace Owned Datastore', '工作区专属数据存储'],
+        ['Error Recovery', '错误恢复'],
+        ['Recover state', '恢复状态'],
+        ['Retry with different approach', '尝试其他方案重试'],
+        ['The agent encountered an error while executing the task.', '智能体在执行任务时遇到错误。'],
+        ['Would you like to recover from the previous checkpoint?', '是否从上一个检查点进行恢复？'],
+        ['Resume Task', '恢复任务'],
+        ['Discard Changes', '放弃更改'],
+        ['Review pane', '审查面板'],
+        ['Drag file to reference', '拖拽文件以引用'],
+        ['File header pills', '文件标题胶囊'],
+        ['Switching to Gemini 3 Flash for speed and long-context analysis.', '切换至 Gemini 3 Flash 以获得更快的速度与超长上下文分析能力。'],
+        ['No active tasks', '无活跃任务'],
+        ['All tasks completed', '所有任务均已完成'],
+        ['Task in progress', '任务进行中'],
+        ['Task paused', '任务已暂停'],
+        ['Task cancelled', '任务已取消'],
+        ['Task failed', '任务失败'],
+        ['No recent workspaces', '暂无最近使用的工作区'],
+        ['Open Recent Workspace', '打开最近的工作区'],
+        ['Clear Recent Workspaces', '清除最近的工作区记录'],
+        ['Browse for folder...', '浏览文件夹...'],
+        ['Enable Plugins', '启用插件'],
+        ['Disable Plugins', '禁用插件'],
+        ['Plugin configuration', '插件配置'],
+        ['Confirm Action', '确认操作'],
+        ['Are you sure?', '您确定吗？'],
+        ['This action cannot be undone.', '此操作无法撤销。'],
+        ['Save and Close', '保存并关闭'],
+        ['Discard and Close', '放弃并关闭'],
+        ['Keep Editing', '继续编辑'],
+        ['Connection to language server lost.', '与语言服务器的连接已断开。'],
+        ['Attempting to reconnect...', '正在尝试重新连接...'],
+        ['Restart Language Server', '重启语言服务器'],
+        ['Review Changes', '审查更改'],
+        ['File Diff', '文件对比'],
+        ['Inline Diff', '行内对比'],
+        ['Privacy Control', '隐私控制'],
+        ['Privacy and Security', '隐私与安全'],
+        ['Conversation Logs', '会话日志'],
+        ['System Prompt:', '系统提示词：'],
+        ['Tool Call Response:', '工具调用响应：'],
+        ['Response Consolidation', '响应整合'],
+        ['Welcome to Antigravity', '欢迎使用 Antigravity'],
+        ['Setting up…', '正在设置…'],
+        ['Welcome to the new Antigravity!', '欢迎使用全新的 Antigravity！'],
+        ['Download the Antigravity IDE', '下载 Antigravity IDE'],
+        ['Explore the new Antigravity', '探索全新的 Antigravity'],
+    ];
+
+    for (const [source, expected] of cases) {
+        assert.equal(dictionary[source], expected, source);
+    }
 });

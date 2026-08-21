@@ -14,5 +14,22 @@
     "Workspaces are not available for this project": "该项目无可用工作区",
     "Create a new workspace for a conversation:": "为会话创建一个新的工作区：",
     "Overwrites changes in the target workspace.": "覆盖目标工作区中的更改。",
-    "Search past workspaces...": "搜索历史工作区..."
+    "Search past workspaces...": "搜索历史工作区...",
+    "Switch project...": "切换项目...",
+    "Recent workspaces": "最近使用的工作区",
+    "Workspace Approved Data Handling": "工作区已核准的数据处理",
+    "Workspace Data Eligibility": "工作区数据适用资格",
+    "Workspace Item ID": "工作区项目 ID",
+    "Workspace Owned Datastore": "工作区专属数据存储",
+    "Each project can override a subset of global settings. Project-level settings": "每个项目都可以覆盖部分全局设置。项目级设置",
+    "These settings apply across all projects and conversations:": "这些设置适用于所有项目和会话：",
+    "No recent workspaces": "暂无最近使用的工作区",
+    "Open Recent Workspace": "打开最近的工作区",
+    "Clear Recent Workspaces": "清除最近的工作区记录",
+    "Browse for folder...": "浏览文件夹...",
+    "Select Workspace Folder": "选择工作区文件夹",
+    "Add folder to workspace": "添加文件夹至工作区",
+    "Remove folder from workspace": "从工作区中移除文件夹",
+    "Workspace settings": "工作区设置",
+    "Open Workspace Settings": "打开工作区设置"
 }

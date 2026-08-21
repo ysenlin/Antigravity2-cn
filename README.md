@@ -161,22 +161,6 @@ git diff --check
 
 并使用 Node.js 解析全部 `dicts/*.json`。Windows 和 macOS 的运行验证互不替代。
 
-## 汉化效果
-
-### 欢迎页与登录引导
-
-![欢迎页与登录引导](./showimg/showlogin.png)
-
-### 主界面与菜单
-
-![主界面与菜单](./showimg/showmain.png)
-
-### 设置面板
-
-![设置面板](./showimg/showmenu.png)
-
-截图用于展示部分已验证界面，不代表当前版本所有路径的完整清单。
-
 ## 项目结构
 
 ```text
@@ -185,8 +169,8 @@ localization_engine.js                  安装、注入、还原与完整性逻�
 tests/dict_regressions.test.js          词典、动态翻译和安装安全回归
 双击安装中文汉化.bat / .command          Windows / macOS 安装入口
 双击卸载还原官方英文.bat / .command      Windows / macOS 还原入口
-showimg/                                界面示例
 ```
+
 
 词典模块：
 
