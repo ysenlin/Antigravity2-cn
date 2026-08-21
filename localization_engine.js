@@ -159,9 +159,9 @@ function generateJs() {
     function translateTimeSpan(str) {
         let res = str;
         res = res.replace(/(\\d+)\\s+days?/i, (m, num) => num + ${'" 天"'});
-        res = res.replace(/(\\d+)\\s+hours?/i, (m, num) => num + ${'" 小时"'});
-        res = res.replace(/(\\d+)\\s+minutes?/i, (m, num) => num + ${'" 分钟"'});
-        res = res.replace(/(\\d+)\\s*(seconds?)/i, (m, num) => num + ${'" 秒"'});
+        res = res.replace(/(\\d+)\\s*(?:hours?|hrs?)/i, (m, num) => num + ${'" 小时"'});
+        res = res.replace(/(\\d+)\\s*(?:minutes?|mins?)/i, (m, num) => num + ${'" 分钟"'});
+        res = res.replace(/(\\d+)\\s*(?:seconds?|secs?)/i, (m, num) => num + ${'" 秒"'});
         res = res.replace(/(\\d+)\\s*d\\b/i, (m, num) => num + ${'" 天"'});
         res = res.replace(/(\\d+)\\s*h\\b/i, (m, num) => num + ${'" 小时"'});
         res = res.replace(/(\\d+)\\s*m\\b/i, (m, num) => num + ${'" 分钟"'});
@@ -175,9 +175,24 @@ function generateJs() {
         let res = str;
         res = res.replace(/(\\d+)\\s+files?/i, (m, num) => num + ${'" 个文件"'});
         res = res.replace(/(\\d+)\\s+folders?/i, (m, num) => num + ${'" 个文件夹"'});
-        res = res.replace(/(\\d+)\\s+directories?/i, (m, num) => num + ${'" 个目录"'});
+        res = res.replace(/(\\d+)\\s+(?:directories|directory)/i, (m, num) => num + ${'" 个目录"'});
         res = res.replace(/(\\d+)\\s+results?/i, (m, num) => num + ${'" 个结果"'});
-        res = res.replace(/(\\d+)\\s+searches?/i, (m, num) => num + ${'" 次搜索"'});
+        res = res.replace(/(\\d+)\\s+(?:searches|search)/i, (m, num) => num + ${'" 次搜索"'});
+        res = res.replace(/(\\d+)\\s+commands?/i, (m, num) => num + ${'" 个命令"'});
+        res = res.replace(/(\\d+)\\s+tasks?/i, (m, num) => num + ${'" 个任务"'});
+        res = res.replace(/(\\d+)\\s+tools?/i, (m, num) => num + ${'" 个工具"'});
+        res = res.replace(/(\\d+)\\s+breakdowns?/i, (m, num) => num + ${'" 个分解项"'});
+        res = res.replace(/(\\d+)\\s+messages?/i, (m, num) => num + ${'" 条消息"'});
+        res = res.replace(/(\\d+)\\s+details?/i, (m, num) => num + ${'" 个详情"'});
+        res = res.replace(/(\\d+)\\s+options?/i, (m, num) => num + ${'" 个选项"'});
+        res = res.replace(/(\\d+)\\s+warnings?/i, (m, num) => num + ${'" 个警告"'});
+        res = res.replace(/(\\d+)\\s+errors?/i, (m, num) => num + ${'" 个错误"'});
+        res = res.replace(/(\\d+)\\s+changes?/i, (m, num) => num + ${'" 处更改"'});
+        res = res.replace(/(\\d+)\\s+checkpoints?/i, (m, num) => num + ${'" 个检查点"'});
+        res = res.replace(/(\\d+)\\s+items?/i, (m, num) => num + ${'" 项"'});
+        res = res.replace(/(\\d+)\\s+logs?/i, (m, num) => num + ${'" 条日志"'});
+        res = res.replace(/(\\d+)\\s+skills?/i, (m, num) => num + ${'" 个技能"'});
+        res = res.replace(/(\\d+)\\s+snippets?/i, (m, num) => num + ${'" 个代码片段"'});
         return res;
     }
 
@@ -327,6 +342,61 @@ function generateJs() {
         }
         const translatedModelLabel = translateModelLevelLabel(t);
         if (translatedModelLabel !== t) return translatedModelLabel;
+        if (/^(commands|command|searches|search|files|file|folders|folder|directories|directory|results|result|tasks|task|tools|tool|breakdowns|breakdown|messages|message|details|detail|options|option|warnings|warning|errors|error|changes|change|checkpoints|checkpoint|items|item|logs|log|skills|skill|snippets|snippet)(?:\\s*([>›˅∨^]))$/i.test(t)) {
+            return t.replace(/^(commands|command|searches|search|files|file|folders|folder|directories|directory|results|result|tasks|task|tools|tool|breakdowns|breakdown|messages|message|details|detail|options|option|warnings|warning|errors|error|changes|change|checkpoints|checkpoint|items|item|logs|log|skills|skill|snippets|snippet)(?:\\s*([>›˅∨^]))$/i, (match, word, arrow) => {
+                const nouns = ${`{
+                    command: '命令', commands: '命令',
+                    search: '搜索', searches: '搜索',
+                    file: '文件', files: '文件',
+                    folder: '文件夹', folders: '文件夹',
+                    directory: '目录', directories: '目录',
+                    result: '结果', results: '结果',
+                    task: '任务', tasks: '任务',
+                    tool: '工具', tools: '工具',
+                    breakdown: '分解项', breakdowns: '分解项',
+                    message: '消息', messages: '消息',
+                    detail: '详情', details: '详情',
+                    option: '选项', options: '选项',
+                    warning: '警告', warnings: '警告',
+                    error: '错误', errors: '错误',
+                    change: '更改', changes: '更改',
+                    checkpoint: '检查点', checkpoints: '检查点',
+                    item: '项', items: '项',
+                    log: '日志', logs: '日志',
+                    skill: '技能', skills: '技能',
+                    snippet: '代码片段', snippets: '代码片段'
+                }`};
+                const tr = nouns[word.toLowerCase()] || word;
+                return tr + ' ' + arrow;
+            });
+        }
+        if (/^Wait (.+?):\\s*Timer has expired(?:\\s*([>›˅∨^]))?$/i.test(t)) {
+            return t.replace(/^Wait (.+?):\\s*Timer has expired(?:\\s*([>›˅∨^]))?$/i, (match, target, arrow) => {
+                const suffix = arrow ? (" " + arrow) : "";
+                return ${'"等待 " + target + "：定时器已到期" + suffix'};
+            });
+        }
+        if (/^Wait (.+?):\\s*Task (?:has )?(?:finished|completed)(?:\\s*([>›˅∨^]))?$/i.test(t)) {
+            return t.replace(/^Wait (.+?):\\s*Task (?:has )?(?:finished|completed)(?:\\s*([>›˅∨^]))?$/i, (match, target, arrow) => {
+                const suffix = arrow ? (" " + arrow) : "";
+                return ${'"等待 " + target + "：任务已完成" + suffix'};
+            });
+        }
+        if (/^(\\d+)\\s+lines?\\s+changed$/i.test(t)) {
+            return t.replace(/^(\\d+)\\s+lines?\\s+changed$/i, (match, num) => {
+                return ${'num + " 行已更改"'};
+            });
+        }
+        if (/^(\\d+)\\s+lines?\\s+added$/i.test(t)) {
+            return t.replace(/^(\\d+)\\s+lines?\\s+added$/i, (match, num) => {
+                return ${'"已添加 " + num + " 行"'};
+            });
+        }
+        if (/^(\\d+)\\s+lines?\\s+(?:deleted|removed)$/i.test(t)) {
+            return t.replace(/^(\\d+)\\s+lines?\\s+(?:deleted|removed)$/i, (match, num) => {
+                return ${'"已删除 " + num + " 行"'};
+            });
+        }
         return value;
     }
 
@@ -543,6 +613,16 @@ function generateJs() {
                         const suffix = arrow ? (" " + arrow) : "";
                         return ${'"已思考 " + translateTimeSpan(time) + suffix'};
                     });
+                } else if (/^Thinking for (.+?)(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Thinking for (.+?)(?:\\s*([>›˅∨^]))?$/i, (match, time, arrow) => {
+                        const suffix = arrow ? (" " + arrow) : "";
+                        return ${'"正在思考 " + translateTimeSpan(time) + suffix'};
+                    });
+                } else if (/^Working for (.+?)(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Working for (.+?)(?:\\s*([>›˅∨^]))?$/i, (match, time, arrow) => {
+                        const suffix = arrow ? (" " + arrow) : "";
+                        return ${'"正在工作 " + translateTimeSpan(time) + suffix'};
+                    });
                 } else if (/^(\\d+)\\s+tasks?\\s+running$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(\\d+)\\s+tasks?\\s+running$/i, (match, num) => {
                         return ${'num + " 个任务正在运行"'};
@@ -551,25 +631,42 @@ function generateJs() {
                     newVal = valNorm.replace(/^(\\d+)\\s+background\\s+tasks?\\s+running$/i, (match, num) => {
                         return ${'num + " 个后台任务正在运行"'};
                     });
-                } else if (/^(\\d+)\\s+files?$/i.test(valNorm)) {
-                    newVal = valNorm.replace(/^(\\d+)\\s+files?$/i, (match, num) => {
-                        return ${'num + " 个文件"'};
+                } else if (/^(commands|command|searches|search|files|file|folders|folder|directories|directory|results|result|tasks|task|tools|tool|breakdowns|breakdown|messages|message|details|detail|options|option|warnings|warning|errors|error|changes|change|checkpoints|checkpoint|items|item|logs|log|skills|skill|snippets|snippet)(?:\\s*([>›˅∨^]))$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^(commands|command|searches|search|files|file|folders|folder|directories|directory|results|result|tasks|task|tools|tool|breakdowns|breakdown|messages|message|details|detail|options|option|warnings|warning|errors|error|changes|change|checkpoints|checkpoint|items|item|logs|log|skills|skill|snippets|snippet)(?:\\s*([>›˅∨^]))$/i, (match, word, arrow) => {
+                        const nouns = ${`{
+                            command: '命令', commands: '命令',
+                            search: '搜索', searches: '搜索',
+                            file: '文件', files: '文件',
+                            folder: '文件夹', folders: '文件夹',
+                            directory: '目录', directories: '目录',
+                            result: '结果', results: '结果',
+                            task: '任务', tasks: '任务',
+                            tool: '工具', tools: '工具',
+                            breakdown: '分解项', breakdowns: '分解项',
+                            message: '消息', messages: '消息',
+                            detail: '详情', details: '详情',
+                            option: '选项', options: '选项',
+                            warning: '警告', warnings: '警告',
+                            error: '错误', errors: '错误',
+                            change: '更改', changes: '更改',
+                            checkpoint: '检查点', checkpoints: '检查点',
+                            item: '项', items: '项',
+                            log: '日志', logs: '日志',
+                            skill: '技能', skills: '技能',
+                            snippet: '代码片段', snippets: '代码片段'
+                        }`};
+                        const tr = nouns[word.toLowerCase()] || word;
+                        return tr + ' ' + arrow;
                     });
-                } else if (/^(\\d+)\\s+folders?$/i.test(valNorm)) {
-                    newVal = valNorm.replace(/^(\\d+)\\s+folders?$/i, (match, num) => {
-                        return ${'num + " 个文件夹"'};
+                } else if (/^(\\d+\\s+(?:files?|folders?|directories|directory|results?|searches|search|commands?|tasks?|tools?|breakdowns?|messages?|details?|options?|warnings?|errors?|changes?|checkpoints?|items?|logs?|skills?|snippets?)(?:(?:,\\s*|\\s+and\\s+|\\s+)\\d+\\s+(?:files?|folders?|directories|directory|results?|searches|search|commands?|tasks?|tools?|breakdowns?|messages?|details?|options?|warnings?|errors?|changes?|checkpoints?|items?|logs?|skills?|snippets?))*)(?:\\s*([>›˅∨^]))?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^(\\d+\\s+(?:files?|folders?|directories|directory|results?|searches|search|commands?|tasks?|tools?|breakdowns?|messages?|details?|options?|warnings?|errors?|changes?|checkpoints?|items?|logs?|skills?|snippets?)(?:(?:,\\s*|\\s+and\\s+|\\s+)\\d+\\s+(?:files?|folders?|directories|directory|results?|searches|search|commands?|tasks?|tools?|breakdowns?|messages?|details?|options?|warnings?|errors?|changes?|checkpoints?|items?|logs?|skills?|snippets?))*)(?:\\s*([>›˅∨^]))?$/i, (match, details, arrow) => {
+                        const suffix = arrow ? (" " + arrow) : "";
+                        return translateCountDetails(details) + suffix;
                     });
-                } else if (/^(\\d+)\\s+directories?$/i.test(valNorm)) {
-                    newVal = valNorm.replace(/^(\\d+)\\s+directories?$/i, (match, num) => {
-                        return ${'num + " 个目录"'};
-                    });
-                } else if (/^(\\d+)\\s+results?$/i.test(valNorm)) {
-                    newVal = valNorm.replace(/^(\\d+)\\s+results?$/i, (match, num) => {
-                        return ${'num + " 个结果"'};
-                    });
-                } else if (/^(\\d+)\\s+searches?$/i.test(valNorm)) {
-                    newVal = valNorm.replace(/^(\\d+)\\s+searches?$/i, (match, num) => {
-                        return ${'num + " 次搜索"'};
+                } else if (/^((?:\\d+\\s*(?:days?|hours?|hrs?|minutes?|mins?|seconds?|secs?)(?:\\s+\\d+\\s*(?:hours?|hrs?|minutes?|mins?|seconds?|secs?))*(?:\\s+\\d+\\s*(?:seconds?|secs?))*|\\d+m\\s*\\d+s|\\d+(?:s|m|h|d)))(?:\\s*([>›˅∨^]))$/i.test(valNorm) || /^(\\d+\\s+(?:days?|hours?|hrs?|minutes?|mins?|seconds?|secs?)(?:\\s+\\d+\\s+(?:hours?|hrs?|minutes?|mins?|seconds?|secs?))*)$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^(.+?)(?:\\s*([>›˅∨^]))?$/i, (match, time, arrow) => {
+                        const suffix = arrow ? (" " + arrow) : "";
+                        return translateTimeSpan(time) + suffix;
                     });
                 } else if (/^Worked for (.+?)(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Worked for (.+?)(?:\\s*([>›˅∨^]))?$/i, (match, time, arrow) => {
@@ -694,6 +791,31 @@ function generateJs() {
                         const suffix = arrow ? (" " + arrow) : "";
                         return ${'"耗时 " + translateTimeSpan(time) + suffix'};
                     });
+                } else if (/^Wait (.+?):\\s*Timer has expired(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Wait (.+?):\\s*Timer has expired(?:\\s*([>›˅∨^]))?$/i, (match, target, arrow) => {
+                        const suffix = arrow ? (" " + arrow) : "";
+                        return ${'"等待 " + target + "：定时器已到期" + suffix'};
+                    });
+                } else if (/^Wait (.+?):\\s*Task (?:has )?(?:finished|completed)(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Wait (.+?):\\s*Task (?:has )?(?:finished|completed)(?:\\s*([>›˅∨^]))?$/i, (match, target, arrow) => {
+                        const suffix = arrow ? (" " + arrow) : "";
+                        return ${'"等待 " + target + "：任务已完成" + suffix'};
+                    });
+                } else if (/^Waiting (?:for|on) (.+?)(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Waiting (?:for|on) (.+?)(?:\\s*([>›˅∨^]))?$/i, (match, target, arrow) => {
+                        const suffix = arrow ? (" " + arrow) : "";
+                        return ${'"正在等待 " + target + suffix'};
+                    });
+                } else if (/^Retrying(?:\\s+(.+?))?(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Retrying(?:\\s+(.+?))?(?:\\s*([>›˅∨^]))?$/i, (match, target, arrow) => {
+                        const suffix = arrow ? (" " + arrow) : "";
+                        return ${'"正在重试" + (target ? " " + target : "") + suffix'};
+                    });
+                } else if (/^Timer set for (.+?)(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Timer set for (.+?)(?:\\s*([>›˅∨^]))?$/i, (match, time, arrow) => {
+                        const suffix = arrow ? (" " + arrow) : "";
+                        return ${'"定时器已设置为 " + translateTimeSpan(time) + suffix'};
+                    });
                 } else if (/^(.+?) finished$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(.+?) finished$/i, (match, task) => {
                         return translateTaskLabel(task) + " 已完成";
@@ -706,9 +828,43 @@ function generateJs() {
                     newVal = valNorm.replace(/^Edited\\s+(?:[a-zA-Z0-9_-]+\\s+)?(.+?)$/i, (match, target) => {
                         return ${'"已编辑 " + target'};
                     });
-                } else if (/^(\\d+) files? changed/i.test(valNorm)) {
-                    newVal = valNorm.replace(/^(\\d+) files? changed/i, (match, num) => {
+                } else if (/^(\\d+)\\s+files?\\s+changed/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^(\\d+)\\s+files?\\s+changed/i, (match, num) => {
                         return ${'num + " 个文件已更改"'};
+                    });
+                } else if (/^(\\d+)\\s+lines?\\s+changed/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^(\\d+)\\s+lines?\\s+changed/i, (match, num) => {
+                        return ${'num + " 行已更改"'};
+                    });
+                } else if (/^(\\d+)\\s+lines?\\s+added/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^(\\d+)\\s+lines?\\s+added/i, (match, num) => {
+                        return ${'"已添加 " + num + " 行"'};
+                    });
+                } else if (/^(\\d+)\\s+lines?\\s+(?:deleted|removed)/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^(\\d+)\\s+lines?\\s+(?:deleted|removed)/i, (match, num) => {
+                        return ${'"已删除 " + num + " 行"'};
+                    });
+                } else if (/^Runs every (.+?)$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Runs every (.+?)$/i, (match, interval) => {
+                        return ${'"每 " + translateTimeSpan(interval) + " 运行一次"'};
+                    });
+                } else if (/^Next run in (.+?)$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Next run in (.+?)$/i, (match, time) => {
+                        return ${'"下次运行将在 " + translateTimeSpan(time) + " 后"'};
+                    });
+                } else if (/^(\\d+\\s*(?:days?|hours?|hrs?|minutes?|mins?|seconds?|secs?))\\s+remaining$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^(\\d+\\s*(?:days?|hours?|hrs?|minutes?|mins?|seconds?|secs?))\\s+remaining$/i, (match, time) => {
+                        return ${'"剩余 " + translateTimeSpan(time)'};
+                    });
+                } else if (/^Applying\\s+(.+?)(?:\\s*([>›˅∨^]))?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Applying\\s+(.+?)(?:\\s*([>›˅∨^]))?$/i, (match, target, arrow) => {
+                        const suffix = arrow ? (" " + arrow) : "";
+                        return ${'"正在应用 " + target + suffix'};
+                    });
+                } else if (/^Applied\\s+(.+?)(?:\\s*([>›˅∨^]))?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Applied\\s+(.+?)(?:\\s*([>›˅∨^]))?$/i, (match, target, arrow) => {
+                        const suffix = arrow ? (" " + arrow) : "";
+                        return ${'"已应用 " + target + suffix'};
                     });
                 } else if (/Google Chrome to be installed\\. The browser subagent can be invoked by typing \\/browser in the conversation input box\\.?/i.test(valNorm)) {
                     newVal = valNorm

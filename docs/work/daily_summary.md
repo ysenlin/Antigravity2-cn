@@ -15,6 +15,12 @@
    - 在 `dev` 分支完成提交并同步 `main` 分支。
    - 更新注释标签 `v2.9.1`（`Antigravity 2.9.1 简体中文汉化补丁`）指向最新提交。
    - 执行推送并完成远端引用一致性核验。
+5. **完成会话过程全生命周期、复数及状态短语全量覆盖与回归验证**：
+   - 彻底解决 DOM 拆分渲染下的折叠项名词（如 `commands >`、`messages >`、`details >` 等）、复合数量计数（如 `13 files, 4 searches >`）和独立时长节点（如 `10 seconds >`、`4s >`）未命中问题。
+   - 补齐进行态思维时长（`Thinking for 4s`）、工作时长（`Working for 4s`）、定时器与调度通知（`Wait <target>: Timer has expired`、`Timer set for <time>`、`Wait <target>: Task finished`）的动态正则解析。
+   - 补齐 32 组核心实体名词单复数对等词典（`Skill`/`Skills`、`Tool`/`Tools`、`Folder`/`Folders`、`Directory`/`Directories` 等）及 60+ 条会话生命周期状态短语（`Applying changes...`、`Changes applied`、`Restored from checkpoint`、`Compacting conversation...` 等）。
+   - 补充行数与差异统计（`N lines changed`、`N lines added`、`N lines deleted`）及计划任务周期（`Runs every ...`、`Next run in ...`）。
+   - 新增两组大型回归测试套件，全套 22 项测试套件全部绿灯通过，验证 `node --check` 语法安全，全部 JSON 解析无异常。
 
 ## [遗留 Bug]
 - 暂无。
