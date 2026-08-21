@@ -261,7 +261,7 @@ test('translates only the macOS send-message text and preserves platform key sym
     assert.equal(dictionary['Send message'], '发送消息');
     assert.equal(dictionary['Send message ↵'], '发送消息 ↵');
     assert.equal(dictionary['Send message ↩'], '发送消息 ↩');
-    assert.ok(engineSource.includes('/^(Send message|Skills Used|Cancel)\\\\b/i'));
+    assert.ok(engineSource.includes('/^(Send message|Skills Used|Cancel|Comment)\\\\b/i'));
 });
 
 test('translates the skills-used section heading without changing skill names', () => {
@@ -738,4 +738,87 @@ test('translates baseline quota reached notification and dynamic refresh timesta
         translateTextNode('Unknown baseline quota format without pattern'),
         'Unknown baseline quota format without pattern',
     );
+});
+
+test('translates inline comments, diff folds, and explorer context menu controls', () => {
+    // 静态词典验证
+    const staticCases = [
+        ['Leave a comment', '添加评论'],
+        ['Add Comment', '添加评论'],
+        ['Add comment', '添加评论'],
+        ['Expand Diffs', '展开差异'],
+        ['Collapse Diffs', '折叠差异'],
+        ['Expand Diff', '展开差异'],
+        ['Collapse Diff', '折叠差异'],
+        ['Show in File Explorer', '在文件资源管理器中显示'],
+        ['Reveal in File Explorer', '在文件资源管理器中显示'],
+        ['Show in Finder', '在访达中显示'],
+        ['Reveal in Finder', '在访达中显示'],
+        ['Show in Files', '在文件管理器中显示'],
+        ['Reveal in Files', '在文件管理器中显示'],
+        ['Open Containing Folder', '打开所在文件夹'],
+    ];
+
+    for (const [source, expected] of staticCases) {
+        assert.equal(dictionary[source], expected, source);
+    }
+
+    // 动态前缀与快捷键保留（文本节点与属性）
+    assert.equal(translateTextNode('Comment (Ctrl+Alt+M)'), '添加评论 (Ctrl+Alt+M)');
+    assert.equal(translateTextNode('Comment (⌥⌘M)'), '添加评论 (⌥⌘M)');
+    assert.equal(translateAttribute('Comment (Ctrl+Alt+M)'), '添加评论 (Ctrl+Alt+M)');
+    assert.equal(translateAttribute('Leave a comment'), '添加评论');
+    assert.equal(translateTextNode('Add Comment'), '添加评论');
+
+    // 折叠行动态翻译与回退
+    assert.equal(translateTextNode('+148 more lines'), '+148 行');
+    assert.equal(translateTextNode('+1 more line'), '+1 行');
+    assert.equal(translateTextNode('10 more lines'), '10 更多行');
+    assert.equal(translateAttribute('+148 more lines'), '+148 行');
+    assert.equal(translateTextNode('something else lines'), 'something else lines');
+
+    // 在 blocked zone (如代码/Diff视图容器) 内的白名单翻译验证
+    class FakeElement {
+        constructor(tagName, attributes = {}) {
+            this.nodeType = 1;
+            this.tagName = tagName;
+            this.className = '';
+            this.childNodes = [];
+            this.parentElement = null;
+            this.attributes = new Map(Object.entries(attributes));
+        }
+        getAttribute(name) { return this.attributes.get(name) || null; }
+        setAttribute(name, value) { this.attributes.set(name, value); }
+    }
+
+    const editorContainer = new FakeElement('DIV');
+    editorContainer.className = 'monaco-editor editor-container';
+
+    const foldTextNode = {
+        nodeType: 3,
+        nodeValue: '+148 more lines',
+        parentElement: editorContainer,
+    };
+    editorContainer.childNodes.push(foldTextNode);
+
+    const body = new FakeElement('BODY');
+    body.childNodes.push(editorContainer);
+    editorContainer.parentElement = body;
+
+    let notify;
+    vm.runInNewContext(generateLocalizationScript(), {
+        Node: { ELEMENT_NODE: 1, TEXT_NODE: 3 },
+        Element: FakeElement,
+        MutationObserver: class {
+            constructor(cb) { notify = cb; }
+            observe() {}
+        },
+        document: { body, documentElement: body, readyState: 'complete', addEventListener() {} },
+        window: { addEventListener() {} },
+        console,
+        setTimeout: () => 0,
+        require,
+    });
+
+    assert.equal(foldTextNode.nodeValue, '+148 行');
 });

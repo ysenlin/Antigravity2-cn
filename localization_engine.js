@@ -227,7 +227,7 @@ function generateJs() {
     }
 
     function translateStablePrefix(str) {
-        const match = str.match(/^(Send message|Skills Used|Cancel)\\b/i);
+        const match = str.match(/^(Send message|Skills Used|Cancel|Comment)\\b/i);
         if (!match) return str;
         const translated = map.get(match[1]) || lowerMap.get(match[1].toLowerCase());
         return translated ? str.replace(match[0], translated) : str;
@@ -287,6 +287,11 @@ function generateJs() {
                 return ${'"再显示 " + num + " 项..."'};
             });
         }
+        if (/^(\\+)?(\\d+)\\s+more\\s+lines?$/i.test(t)) {
+            return t.replace(/^(\\+)?(\\d+)\\s+more\\s+lines?$/i, (match, plus, num) => {
+                return (plus ? '+' : '') + num + (plus ? ' 行' : ' 更多行');
+            });
+        }
         if (/^Load older messages, showing (\\d+) of (\\d+)$/i.test(t)) {
             return t.replace(/^Load older messages, showing (\\d+) of (\\d+)$/i, (match, shown, total) => {
                 return ${'"加载更早的消息，当前显示 " + shown + " / " + total'};
@@ -327,6 +332,7 @@ function generateJs() {
 
     function isAllowedBlockedUiText(value) {
         return /^Show (\\d+) more(\\.\\.\\.|…)$/i.test(value)
+            || /^(\\+)?\\d+\\s+more\\s+lines?$/i.test(value)
             || value === 'Main Agent'
             || value === 'New Agent Script';
     }
@@ -511,6 +517,10 @@ function generateJs() {
                 } else if (/^Show (\\d+) more(\\.\\.\\.|…)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Show (\\d+) more(\\.\\.\\.|…)$/i, (match, num) => {
                         return ${'"再显示 " + num + " 项..."'};
+                    });
+                } else if (/^(\\+)?(\\d+)\\s+more\\s+lines?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^(\\+)?(\\d+)\\s+more\\s+lines?$/i, (match, plus, num) => {
+                        return (plus ? '+' : '') + num + (plus ? ' 行' : ' 更多行');
                     });
                 } else if (/^Load older messages, showing (\\d+) of (\\d+)$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Load older messages, showing (\\d+) of (\\d+)$/i, (match, shown, total) => {
