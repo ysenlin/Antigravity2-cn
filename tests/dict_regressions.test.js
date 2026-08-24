@@ -1116,4 +1116,25 @@ test('translates Remote Control features, application settings, and onboarding/s
     assert.equal(translateTextNode('Skip setup'), '跳过设置');
     assert.equal(translateTextNode('Finish setup'), '完成设置');
     assert.equal(translateTextNode('Complete setup'), '完成设置');
+
+    // 4. MCP 服务器空状态与配置引导
+    assert.equal(translateTextNode('No MCP servers installed'), '未安装任何 MCP 服务器');
+    assert.equal(
+        translateTextNode('Use Add MCP to browse the store, or add a custom server via the MCP config.'),
+        '使用“添加 MCP”浏览商店，或通过 MCP 配置文件添加自定义服务器。'
+    );
+    assert.equal(translateTextNode('Use Add MCP to browse the store'), '使用“添加 MCP”浏览商店');
+    assert.equal(translateTextNode('add a custom server via the MCP config'), '通过 MCP 配置文件添加自定义服务器');
+    assert.equal(translateTextNode('Add MCP'), '添加 MCP');
+
+    // 5. 插件目录与扩展设置
+    assert.equal(
+        translateTextNode('Browse and enable plugins from the Build With Google catalog.'),
+        '从 Build With Google 目录中浏览并启用插件。'
+    );
+    assert.equal(
+        translateTextNode('Browse and enable plugins from the Build with Google catalog.'),
+        '从 Build With Google 目录中浏览并启用插件。'
+    );
+    assert.equal(translateTextNode('Build With Google catalog'), 'Build With Google 目录');
 });

@@ -12,8 +12,11 @@
    - 补齐 `Today`（`今天`）、`Yesterday`（`昨天`）、`This week`、`Last week`、`This month`、`Last month`、`All time`、`All tasks`、`All sessions`、`Active sessions`、`Archived sessions`、`Scheduled tasks`（`计划任务`）等静态词条。
 4. **完成初始化登录与账号引导全流程汉化**：
    - 补齐 `Sign in with Google`、`Sign in to Antigravity`、`Sign in to continue`、`Signed in as`、`Signed in successfully`、`Sign out`、`Signing in...`、`Get Started`、`Getting started`、`Set up your environment`、`Set up workspace`、`Choose your workspace`、`Select a workspace folder to get started`、`Authentication required` 等。
-5. **完成全套回归测试与门禁验证**：
-   - 在 `tests/dict_regressions.test.js` 中新增 2 组大型回归测试套件，全套 24 项测试套件全部 100% 绿灯通过。
+5. **完成 MCP 服务器空状态与 Google 插件目录描述汉化**：
+   - 补齐 MCP 空状态与引导：`No MCP servers installed`（`未安装任何 MCP 服务器`）、`Use Add MCP to browse the store, or add a custom server via the MCP config.`（`使用“添加 MCP”浏览商店，或通过 MCP 配置文件添加自定义服务器。`）及其拆分子短语。
+   - 补齐插件目录说明：`Browse and enable plugins from the Build With Google catalog.`（`从 Build With Google 目录中浏览并启用插件。`）。
+6. **完成全套回归测试与门禁验证**：
+   - 在 `tests/dict_regressions.test.js` 中新增回归测试用例，全套 24 项测试套件全部 100% 绿灯通过。
    - 验证 `node --check localization_engine.js` 语法安全，全部 6 个 JSON 词典文件语法解析通过，`git diff --check` 无格式异常。
 
 ## [遗留 Bug]

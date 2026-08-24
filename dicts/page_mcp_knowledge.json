@@ -30,5 +30,13 @@
     "Connection Status: Connected": "连接状态：已连接",
     "Connection Status: Disconnected": "连接状态：已断开",
     "Connection Status: Connecting...": "连接状态：正在连接...",
-    "Connection Status: Error": "连接状态：异常"
+    "Connection Status: Error": "连接状态：异常",
+    "No MCP servers installed": "未安装任何 MCP 服务器",
+    "No MCP server installed": "未安装任何 MCP 服务器",
+    "Use Add MCP to browse the store, or add a custom server via the MCP config.": "使用“添加 MCP”浏览商店，或通过 MCP 配置文件添加自定义服务器。",
+    "Use Add MCP to browse the store, or add a custom server via the MCP config": "使用“添加 MCP”浏览商店，或通过 MCP 配置文件添加自定义服务器",
+    "Use Add MCP to browse the store": "使用“添加 MCP”浏览商店",
+    "add a custom server via the MCP config": "通过 MCP 配置文件添加自定义服务器",
+    "add a custom server via the MCP config.": "通过 MCP 配置文件添加自定义服务器。",
+    "Add MCP": "添加 MCP"
 }
