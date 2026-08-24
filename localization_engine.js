@@ -157,15 +157,23 @@ function generateJs() {
     }
 
     function translateTimeSpan(str) {
+        if (!str) return str;
         let res = str;
-        res = res.replace(/(\\d+)\\s+days?/i, (m, num) => num + ${'" 天"'});
-        res = res.replace(/(\\d+)\\s*(?:hours?|hrs?)/i, (m, num) => num + ${'" 小时"'});
-        res = res.replace(/(\\d+)\\s*(?:minutes?|mins?)/i, (m, num) => num + ${'" 分钟"'});
-        res = res.replace(/(\\d+)\\s*(?:seconds?|secs?)/i, (m, num) => num + ${'" 秒"'});
-        res = res.replace(/(\\d+)\\s*d\\b/i, (m, num) => num + ${'" 天"'});
-        res = res.replace(/(\\d+)\\s*h\\b/i, (m, num) => num + ${'" 小时"'});
-        res = res.replace(/(\\d+)\\s*m\\b/i, (m, num) => num + ${'" 分钟"'});
-        res = res.replace(/(\\d+)\\s*s\\b/i, (m, num) => num + ${'" 秒"'});
+        res = res.replace(/a\\s+few\\s+seconds?/gi, ${'"几秒"'});
+        res = res.replace(/a\\s+moment/gi, ${'"片刻"'});
+        res = res.replace(/a\\s+second/gi, ${'"1 秒"'});
+        res = res.replace(/a\\s+minute/gi, ${'"1 分钟"'});
+        res = res.replace(/an\\s+hour/gi, ${'"1 小时"'});
+        res = res.replace(/a\\s+day/gi, ${'"1 天"'});
+        res = res.replace(/(\\d+(?:\\.\\d+)?)\\s+days?/gi, (m, num) => num + ${'" 天"'});
+        res = res.replace(/(\\d+(?:\\.\\d+)?)\\s*(?:hours?|hrs?)/gi, (m, num) => num + ${'" 小时"'});
+        res = res.replace(/(\\d+(?:\\.\\d+)?)\\s*(?:minutes?|mins?)/gi, (m, num) => num + ${'" 分钟"'});
+        res = res.replace(/(\\d+(?:\\.\\d+)?)\\s*(?:seconds?|secs?)/gi, (m, num) => num + ${'" 秒"'});
+        res = res.replace(/(\\d+(?:\\.\\d+)?)\\s*(?:milliseconds?|ms)/gi, (m, num) => num + ${'" 毫秒"'});
+        res = res.replace(/(\\d+(?:\\.\\d+)?)\\s*d\\b/gi, (m, num) => num + ${'" 天"'});
+        res = res.replace(/(\\d+(?:\\.\\d+)?)\\s*h\\b/gi, (m, num) => num + ${'" 小时"'});
+        res = res.replace(/(\\d+(?:\\.\\d+)?)\\s*m\\b/gi, (m, num) => num + ${'" 分钟"'});
+        res = res.replace(/(\\d+(?:\\.\\d+)?)\\s*s\\b/gi, (m, num) => num + ${'" 秒"'});
         res = res.replace(/,\\s*/g, " ");
         return res;
     }
@@ -608,20 +616,35 @@ function generateJs() {
                     newVal = valNorm.replace(/^Available AI Credits: (\\d+)$/i, (match, num) => {
                         return ${'"可用 AI 额度: " + num'};
                     });
-                } else if (/^Thought for (.+?)(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
-                    newVal = valNorm.replace(/^Thought for (.+?)(?:\\s*([>›˅∨^]))?$/i, (match, time, arrow) => {
+                } else if (/^Thought for (.+?)(?:[\\s.…]*[>›˅∨^])?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Thought for (.+?)(?:[\\s.…]*([>›˅∨^]))?$/i, (match, time, arrow) => {
+                        let dots = '';
+                        if (time.endsWith('...') || time.endsWith('…')) {
+                            dots = time.endsWith('...') ? '...' : '…';
+                            time = time.replace(/[.…]+$/, '').trim();
+                        }
                         const suffix = arrow ? (" " + arrow) : "";
-                        return ${'"已思考 " + translateTimeSpan(time) + suffix'};
+                        return ${'"已思考 " + translateTimeSpan(time)'} + dots + suffix;
                     });
-                } else if (/^Thinking for (.+?)(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
-                    newVal = valNorm.replace(/^Thinking for (.+?)(?:\\s*([>›˅∨^]))?$/i, (match, time, arrow) => {
+                } else if (/^Thinking for (.+?)(?:[\\s.…]*[>›˅∨^])?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Thinking for (.+?)(?:[\\s.…]*([>›˅∨^]))?$/i, (match, time, arrow) => {
+                        let dots = '';
+                        if (time.endsWith('...') || time.endsWith('…')) {
+                            dots = time.endsWith('...') ? '...' : '…';
+                            time = time.replace(/[.…]+$/, '').trim();
+                        }
                         const suffix = arrow ? (" " + arrow) : "";
-                        return ${'"正在思考 " + translateTimeSpan(time) + suffix'};
+                        return ${'"正在思考 " + translateTimeSpan(time)'} + dots + suffix;
                     });
-                } else if (/^Working for (.+?)(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
-                    newVal = valNorm.replace(/^Working for (.+?)(?:\\s*([>›˅∨^]))?$/i, (match, time, arrow) => {
+                } else if (/^Working for (.+?)(?:[\\s.…]*[>›˅∨^])?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Working for (.+?)(?:[\\s.…]*([>›˅∨^]))?$/i, (match, time, arrow) => {
+                        let dots = '';
+                        if (time.endsWith('...') || time.endsWith('…')) {
+                            dots = time.endsWith('...') ? '...' : '…';
+                            time = time.replace(/[.…]+$/, '').trim();
+                        }
                         const suffix = arrow ? (" " + arrow) : "";
-                        return ${'"正在工作 " + translateTimeSpan(time) + suffix'};
+                        return ${'"正在工作 " + translateTimeSpan(time)'} + dots + suffix;
                     });
                 } else if (/^(\\d+)\\s+tasks?\\s+running$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(\\d+)\\s+tasks?\\s+running$/i, (match, num) => {
@@ -668,10 +691,27 @@ function generateJs() {
                         const suffix = arrow ? (" " + arrow) : "";
                         return translateTimeSpan(time) + suffix;
                     });
-                } else if (/^Worked for (.+?)(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
-                    newVal = valNorm.replace(/^Worked for (.+?)(?:\\s*([>›˅∨^]))?$/i, (match, time, arrow) => {
+                } else if (/^Worked for (.+?)(?:[\\s.…]*[>›˅∨^])?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^Worked for (.+?)(?:[\\s.…]*([>›˅∨^]))?$/i, (match, time, arrow) => {
+                        let dots = '';
+                        if (time.endsWith('...') || time.endsWith('…')) {
+                            dots = time.endsWith('...') ? '...' : '…';
+                            time = time.replace(/[.…]+$/, '').trim();
+                        }
                         const suffix = arrow ? (" " + arrow) : "";
-                        return ${'"已工作 " + translateTimeSpan(time) + suffix'};
+                        return ${'"已工作 " + translateTimeSpan(time)'} + dots + suffix;
+                    });
+                } else if (/^(?:Last|Past)\\s+(\\d+(?:\\.\\d+)?)\\s+(days?|hours?|hrs?|weeks?|months?|minutes?|mins?)$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^(Last|Past)\\s+(\\d+(?:\\.\\d+)?)\\s+(days?|hours?|hrs?|weeks?|months?|minutes?|mins?)$/i, (match, prefix, num, unit) => {
+                        const pTr = prefix.toLowerCase() === 'last' ? '最近 ' : '过去 ';
+                        const u = unit.toLowerCase();
+                        let uTr = unit;
+                        if (/^days?$/i.test(u)) uTr = '天';
+                        else if (/^(?:hours?|hrs?)$/i.test(u)) uTr = '小时';
+                        else if (/^weeks?$/i.test(u)) uTr = '周';
+                        else if (/^months?$/i.test(u)) uTr = '个月';
+                        else if (/^(?:minutes?|mins?)$/i.test(u)) uTr = '分钟';
+                        return pTr + num + ' ' + uTr;
                     });
                 } else if (/^(Searching|Analyzing|Reading|Writing|Editing|Viewing|Running|Creating|Saving|Deleting|Listing)(?:\\s+(.+?))?(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(Searching|Analyzing|Reading|Writing|Editing|Viewing|Running|Creating|Saving|Deleting|Listing)(?:\\s+(.+?))?(?:\\s*([>›˅∨^]))?$/i, (match, action, details, arrow) => {

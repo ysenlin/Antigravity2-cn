@@ -1,26 +1,20 @@
-# 每日总结 (Daily Summary) - 2026-08-21
+# 每日总结 (Daily Summary) - 2026-08-24
 
 ## [完成任务]
-1. **完成 Antigravity 2.9.1 汉化适配与回归门禁验证**：
-   - 补全 Antigravity 2.9.1 自定义扩展（Customizations）、插件（Plugins）、项目切换器（Project Switcher）以及错误恢复（Error Recovery）相关界面的汉化词典条目。
-   - 补充 `tests/dict_regressions.test.js` 中的 2.9.1 回归测试用例，所有 17 项测试套件全部通过（绿灯）。
-   - 运行并确认 `node --check localization_engine.js` 语法安全，验证全部 `dicts/*.json` JSON 解析无异常。
-2. **补充基准模型配额耗尽与动态时间刷新汉化**：
-   - 补充 `Baseline model quota reached`（`基准模型配额已用完`）、`See plans`、`Enable Overages` 等静态词条。
-   - 在 `localization_engine.js` 中新增对 `Your plan's baseline quota will refresh on <时间>` / `in <时间跨度>` 句型的动态正则翻译解析。
-   - 增加定向回归测试用例，全套 18 项测试套件全部绿灯通过。
-3. **清理冗余与临时调试文件**：
-   - 清理已废弃的旧截图与临时脚本，同步更新 `.gitignore` 与 `README.md`。
-4. **完成版本发布与远端同步**：
-   - 在 `dev` 分支完成提交并同步 `main` 分支。
-   - 更新注释标签 `v2.9.1`（`Antigravity 2.9.1 简体中文汉化补丁`）指向最新提交。
-   - 执行推送并完成远端引用一致性核验。
-5. **完成会话过程全生命周期、复数及状态短语全量覆盖与回归验证**：
-   - 彻底解决 DOM 拆分渲染下的折叠项名词（如 `commands >`、`messages >`、`details >` 等）、复合数量计数（如 `13 files, 4 searches >`）和独立时长节点（如 `10 seconds >`、`4s >`）未命中问题。
-   - 补齐进行态思维时长（`Thinking for 4s`）、工作时长（`Working for 4s`）、定时器与调度通知（`Wait <target>: Timer has expired`、`Timer set for <time>`、`Wait <target>: Task finished`）的动态正则解析。
-   - 补齐 32 组核心实体名词单复数对等词典（`Skill`/`Skills`、`Tool`/`Tools`、`Folder`/`Folders`、`Directory`/`Directories` 等）及 60+ 条会话生命周期状态短语（`Applying changes...`、`Changes applied`、`Restored from checkpoint`、`Compacting conversation...` 等）。
-   - 补充行数与差异统计（`N lines changed`、`N lines added`、`N lines deleted`）及计划任务周期（`Runs every ...`、`Next run in ...`）。
-   - 新增两组大型回归测试套件，全套 22 项测试套件全部绿灯通过，验证 `node --check` 语法安全，全部 JSON 解析无异常。
+1. **完成会话 Thinking 时长、浮点时间与带省略号变体的动态汉化与正则增强**：
+   - 升级 `translateTimeSpan` 函数，支持浮点秒数（`5.2s`、`0.4s`）、毫秒（`ms`）、缩写及全称（`s`、`sec`、`second`、`seconds`、`m`、`min`、`minute`、`h`、`hour`、`d`、`day` 等）及常见自然时间短语（`a few seconds` -> `几秒`、`a moment` -> `片刻`、`a second` -> `1 秒` 等）。
+   - 增强 `Thinking for` / `Thought for` / `Working for` / `Worked for` 动态正则，完整支持带省略号（`Thinking for 5s...` -> `正在思考 5 秒...`）、浮点时长与箭头标记。
+2. **完成远程控制 (Remote Control) 全套功能与提示卡片汉化**：
+   - 补齐提示卡片 `Try Remote Control`（`尝试远程控制`）及其完整描述正文。
+   - 补齐设置页中 `Application`（`应用设置`）、`Manage Antigravity app settings.`、`Remote Control`、`Enable Remote Control`、`Work with local agents from another device.`、`Device Name`、`Scan the code to open this device in Remote Control, or copy link.` 及其拆分 DOM 节点、`Open in Remote Control`、`Connected Devices` 等条目。
+3. **完成时间跨度筛选与会话过滤下拉菜单汉化**：
+   - 新增通用动态时间范围正则匹配（`Last 7 days` -> `最近 7 天`、`Past 30 days` -> `过去 30 天` 等）。
+   - 补齐 `Today`（`今天`）、`Yesterday`（`昨天`）、`This week`、`Last week`、`This month`、`Last month`、`All time`、`All tasks`、`All sessions`、`Active sessions`、`Archived sessions`、`Scheduled tasks`（`计划任务`）等静态词条。
+4. **完成初始化登录与账号引导全流程汉化**：
+   - 补齐 `Sign in with Google`、`Sign in to Antigravity`、`Sign in to continue`、`Signed in as`、`Signed in successfully`、`Sign out`、`Signing in...`、`Get Started`、`Getting started`、`Set up your environment`、`Set up workspace`、`Choose your workspace`、`Select a workspace folder to get started`、`Authentication required` 等。
+5. **完成全套回归测试与门禁验证**：
+   - 在 `tests/dict_regressions.test.js` 中新增 2 组大型回归测试套件，全套 24 项测试套件全部 100% 绿灯通过。
+   - 验证 `node --check localization_engine.js` 语法安全，全部 6 个 JSON 词典文件语法解析通过，`git diff --check` 无格式异常。
 
 ## [遗留 Bug]
 - 暂无。

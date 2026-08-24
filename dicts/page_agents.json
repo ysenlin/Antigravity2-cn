@@ -55,5 +55,18 @@
     "Here is what the subagent accomplished before cancellation:": "以下是子智能体在取消前所完成的内容：",
     "Here is what the subagent accomplished before interruption:": "以下是子智能体在中断前所完成的内容：",
     "Here is what the subagent accomplished before the error:": "以下是子智能体在发生错误前所完成的内容：",
-    "Raw logs and artifacts from past conversations.": "来自历史会话的原始日志与交付件。"
+    "Raw logs and artifacts from past conversations.": "来自历史会话的原始日志与交付件。",
+    "Today": "今天",
+    "Yesterday": "昨天",
+    "This week": "本周",
+    "Last week": "上周",
+    "This month": "本月",
+    "Last month": "上月",
+    "All time": "所有时间",
+    "All tasks": "所有任务",
+    "All sessions": "所有会话",
+    "Active sessions": "活动会话",
+    "Archived sessions": "已归档会话",
+    "Scheduled tasks": "计划任务",
+    "Scheduled Tasks": "计划任务"
 }

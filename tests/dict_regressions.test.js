@@ -1010,3 +1010,110 @@ test('translates advanced conversation lifecycle states, diff stats, and executi
     assert.equal(translateTextNode('Message sent'), '消息已发送');
     assert.equal(translateTextNode('Message failed to send'), '消息发送失败');
 });
+
+test('translates conversation thinking durations, floating timestamps, and dynamic time range filters', () => {
+    // 1. Thinking / Thought 各种形态及带省略号/浮点时长
+    assert.equal(translateTextNode('Thinking for 5s'), '正在思考 5 秒');
+    assert.equal(translateTextNode('Thinking for 5s...'), '正在思考 5 秒...');
+    assert.equal(translateTextNode('Thinking for 5.2s'), '正在思考 5.2 秒');
+    assert.equal(translateTextNode('Thinking for 5 seconds'), '正在思考 5 秒');
+    assert.equal(translateTextNode('Thinking for 5s ›'), '正在思考 5 秒 ›');
+    assert.equal(translateTextNode('Thought for 5s'), '已思考 5 秒');
+    assert.equal(translateTextNode('Thought for 5s...'), '已思考 5 秒...');
+    assert.equal(translateTextNode('Thought for 5.2s'), '已思考 5.2 秒');
+    assert.equal(translateTextNode('Thought for 12 seconds ›'), '已思考 12 秒 ›');
+    assert.equal(translateTextNode('Working for 2.5s'), '正在工作 2.5 秒');
+    assert.equal(translateTextNode('Worked for 1.8s ›'), '已工作 1.8 秒 ›');
+    assert.equal(translateTextNode('Timed 0.4s'), '耗时 0.4 秒');
+
+    // 2. 日期与时间跨度下拉筛选
+    assert.equal(translateTextNode('Last 7 days'), '最近 7 天');
+    assert.equal(translateTextNode('Last 14 days'), '最近 14 天');
+    assert.equal(translateTextNode('Last 30 days'), '最近 30 天');
+    assert.equal(translateTextNode('Last 90 days'), '最近 90 天');
+    assert.equal(translateTextNode('Last 24 hours'), '最近 24 小时');
+    assert.equal(translateTextNode('Last 1 hour'), '最近 1 小时');
+    assert.equal(translateTextNode('Past 7 days'), '过去 7 天');
+    assert.equal(translateTextNode('Past 30 days'), '过去 30 天');
+    assert.equal(translateTextNode('Past 24 hours'), '过去 24 小时');
+    assert.equal(translateTextNode('Today'), '今天');
+    assert.equal(translateTextNode('Yesterday'), '昨天');
+    assert.equal(translateTextNode('This week'), '本周');
+    assert.equal(translateTextNode('Last week'), '上周');
+    assert.equal(translateTextNode('This month'), '本月');
+    assert.equal(translateTextNode('Last month'), '上月');
+    assert.equal(translateTextNode('All time'), '所有时间');
+    assert.equal(translateTextNode('All tasks'), '所有任务');
+    assert.equal(translateTextNode('All sessions'), '所有会话');
+    assert.equal(translateTextNode('Active sessions'), '活动会话');
+    assert.equal(translateTextNode('Archived sessions'), '已归档会话');
+});
+
+test('translates Remote Control features, application settings, and onboarding/sign-in flows', () => {
+    // 1. 远程控制相关卡片与设置项
+    assert.equal(translateTextNode('Try Remote Control'), '尝试远程控制');
+    assert.equal(
+        translateTextNode('Kick off work on your computer and continue working with your agents from your phone or another device. Turn on Remote Control in app settings.'),
+        '在电脑上启动工作，并从手机或其他设备继续与 Agent 协同工作。在应用设置中开启“远程控制”。'
+    );
+    assert.equal(translateTextNode('Turn on Remote Control in app settings.'), '在应用设置中开启“远程控制”。');
+    assert.equal(translateTextNode('Turn on Remote Control in app settings'), '在应用设置中开启“远程控制”');
+    assert.equal(translateTextNode('Turn on Remote Control'), '开启远程控制');
+    assert.equal(translateTextNode('Remote Control'), '远程控制');
+    assert.equal(translateTextNode('Enable Remote Control'), '启用远程控制');
+    assert.equal(translateTextNode('Disable Remote Control'), '禁用远程控制');
+    assert.equal(translateTextNode('Work with local agents from another device.'), '从其他设备与本地 Agent 协同工作。');
+    assert.equal(translateTextNode('Device Name'), '设备名称');
+    assert.equal(translateTextNode('Device name'), '设备名称');
+    assert.equal(
+        translateTextNode('Scan the code to open this device in Remote Control, or copy link.'),
+        '扫描二维码以在远程控制中打开此设备，或复制链接。'
+    );
+    assert.equal(translateTextNode('Scan the code to open this device in Remote Control, or '), '扫描二维码以在远程控制中打开此设备，或');
+    assert.equal(translateTextNode('Scan the code to open this device in Remote Control, or'), '扫描二维码以在远程控制中打开此设备，或');
+    assert.equal(translateTextNode('Scan the code to open this device in Remote Control'), '扫描二维码以在远程控制中打开此设备');
+    assert.equal(translateTextNode('copy link'), '复制链接');
+    assert.equal(translateTextNode('Copy link'), '复制链接');
+    assert.equal(translateTextNode('Copy Link'), '复制链接');
+    assert.equal(translateTextNode('Open in Remote Control'), '在远程控制中打开');
+    assert.equal(translateTextNode('Connected Devices'), '已连接设备');
+    assert.equal(translateTextNode('No connected devices'), '暂无已连接设备');
+
+    // 2. Application 设置与管理文案
+    assert.equal(translateTextNode('Application'), '应用设置');
+    assert.equal(translateTextNode('Manage Antigravity app settings.'), '管理 Antigravity 应用程序设置。');
+    assert.equal(translateTextNode('Manage Antigravity settings.'), '管理 Antigravity 设置。');
+    assert.equal(translateTextNode('App settings'), '应用设置');
+
+    // 3. 登录与初始化引导文案
+    assert.equal(translateTextNode('Sign in with Google'), '使用 Google 账号登录');
+    assert.equal(translateTextNode('Sign in to Antigravity'), '登录 Antigravity');
+    assert.equal(translateTextNode('Sign in to continue'), '登录以继续');
+    assert.equal(translateTextNode('Sign in to get started'), '登录以开始使用');
+    assert.equal(translateTextNode('Signed in as'), '已登录为');
+    assert.equal(translateTextNode('Signed in successfully'), '登录成功');
+    assert.equal(translateTextNode('Sign out'), '退出登录');
+    assert.equal(translateTextNode('Signing in...'), '正在登录...');
+    assert.equal(translateTextNode('Signing out...'), '正在退出登录...');
+    assert.equal(translateTextNode('Get Started'), '开始使用');
+    assert.equal(translateTextNode('Get started'), '开始使用');
+    assert.equal(translateTextNode('Getting started'), '快速入门');
+    assert.equal(translateTextNode('Set up your environment'), '配置您的环境');
+    assert.equal(translateTextNode('Set up workspace'), '配置工作区');
+    assert.equal(translateTextNode('Choose your workspace'), '选择您的工作区');
+    assert.equal(translateTextNode('Select a workspace folder to get started'), '选择工作区文件夹以开始使用');
+    assert.equal(translateTextNode('Open a project'), '打开项目');
+    assert.equal(translateTextNode('Open Project'), '打开项目');
+    assert.equal(translateTextNode('Create a new project'), '创建新项目');
+    assert.equal(translateTextNode('Create new project'), '创建新项目');
+    assert.equal(translateTextNode('Connect your account'), '连接您的账号');
+    assert.equal(translateTextNode('Authentication required'), '需要身份验证');
+    assert.equal(translateTextNode('Authentication failed'), '身份验证失败');
+    assert.equal(translateTextNode('Please sign in to continue.'), '请登录以继续。');
+    assert.equal(translateTextNode('Continue with Google'), '使用 Google 继续');
+    assert.equal(translateTextNode('Continue as guest'), '以访客身份继续');
+    assert.equal(translateTextNode('Skip for now'), '暂时跳过');
+    assert.equal(translateTextNode('Skip setup'), '跳过设置');
+    assert.equal(translateTextNode('Finish setup'), '完成设置');
+    assert.equal(translateTextNode('Complete setup'), '完成设置');
+});
