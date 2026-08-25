@@ -9,26 +9,24 @@
 
 | 项目 | 状态 |
 |---|---|
-| 当前标签 | `v2.8.1` |
-| 目标版本 | Antigravity 2.8.1 |
+| 当前标签 | `v2.10.0` |
+| 目标版本 | Antigravity 2.10.0 |
 | 发布语言 | 简体中文 |
 | 支持平台 | Windows、macOS |
 | 运行要求 | Node.js；安装过程通过 npm/npx 准备 ASAR 工具，Windows 还会临时准备 `resedit` |
-| 静态词典 | 6 个模块、1316 条映射 |
-| 自动回归 | 16 项 |
+| 静态词典 | 6 个模块、1754 条映射 |
+| 自动回归 | 30 项 |
 
 本项目以当前官方版本、真实安装包和实际界面为准，不用词典总数代替真实覆盖率，也不承诺每个实验功能、低频错误或延迟加载界面绝对没有英文残留。
 
-## v2.8.1 本次完善
+## v2.10.0 本次完善
 
-- 新增用户内容强隔离：识别 `data-testid="user-input-step"`，不翻译用户发出的消息。
-- 新增显式隔离标记 `data-ag-localization-skip`，组件可以主动声明整棵 DOM 不参与汉化。
-- 隔离判断支持穿透 Shadow DOM 回溯，正文和 `title`、`placeholder`、`aria-label` 属性执行同一边界。
-- 统一核心术语：`Agent` 译为“智能体”、`Conversation` 译为“会话”、`Worktree` 译为“工作树”、`Artifact` 译为“交付件”、`Review` 译为“审查”。
-- 保留 Antigravity、Google、模型名、MCP、路径、URL、错误码等品牌和技术标识，清理旧词典中生硬、夸张或误译的文案。
-- 补充会话选择器、置顶会话、交付件查看器、浏览器子智能体查看器、Hooks、扩展搜索和历史工作区等本机 2.8.1 渲染缓存可证实文案。
-- 保持退出确认、启动错误、更新流程、后台任务、浏览器标签页、动态 Token、配额、文件大小和 MCP 错误链等既有覆盖。
-- 回归测试覆盖用户消息、显式禁区、Shadow DOM、重复 MutationObserver、通知、动态文本和安装安全门禁。
+- 适配内嵌终端、独立终端、终端拆分/删除、新建终端提示和终端功能引导。
+- 补充 Git 审查界面的分支、未提交、暂存更改、智能体修改、提交与动态推送提示，并保留分支名和远端引用。
+- 修复 `Thinking for` / `Thought for` 与时长被拆成多个节点时的组合汉化，避免把思考时长误判为普通时间戳。
+- 补充文档入口、智能体移除、悬浮提示以及 2.10.0 用户反馈中的其他可见漏译。
+- Windows 2.10.0 可在严格哈希校验后等长修改 `language_server.exe` 的标题提示词，使新会话标题跟随用户请求语言；未知版本拒绝修改。
+- Windows 安装、重复安装、失败回滚和官方还原现同时覆盖 `app.asar`、`Antigravity.exe` 与 `language_server.exe`。
 
 ## 汉化范围
 
@@ -77,12 +75,12 @@
 
 ## 工作原理与安全边界
 
-安装流程会定位 Antigravity 的 `resources/app.asar`，从官方备份重新生成汉化包，并定向修改渲染层和独立 Electron 界面。
+安装流程会定位 Antigravity 的 `resources/app.asar`，从官方备份重新生成汉化包，并定向修改渲染层和独立 Electron 界面。Windows 2.10.0 还会对已验证哈希的 `language_server.exe` 执行等长标题提示词补丁。
 
 ### 通用保护
 
 1. 安装前关闭目标 Antigravity 进程，避免资源文件被占用。
-2. 首次安装创建官方 `app.asar.bak`；备份无效、为空或已含汉化标记时拒绝继续。
+2. 首次安装创建官方备份；备份无效、为空、版本不匹配或已含汉化标记时拒绝继续。
 3. 每次重新安装都会先清理旧注入块，保证同一标记和 helper 只保留一份。
 4. 解包、重包、完整性同步或签名失败时返回失败；关键阶段失败会尝试恢复官方文件。
 5. 卸载时直接使用官方备份还原，而不是反向猜测或修改已汉化文件。
@@ -96,10 +94,11 @@
 
 ### Windows
 
-- 同时保留 `app.asar.bak` 和官方 `Antigravity.exe.bak`。
+- 同时保留 `app.asar.bak`、官方 `Antigravity.exe.bak` 和官方 `language_server.exe.bak`。
 - 修改 ASAR 后同步并回读 `Antigravity.exe` 内的 `ElectronAsar` 完整性资源。
 - 修改可执行文件资源后，Google 官方 Authenticode 签名会失效；普通环境可继续使用，强制签名环境需要管理员使用自己的证书重新签名。
-- 卸载时直接恢复官方 EXE 备份，成功后才能恢复官方签名状态。
+- `language_server.exe` 只在文件哈希与已验证的 2.10.0 官方版本完全一致时修改，补丁前后文件大小保持不变。
+- 卸载时直接恢复两份官方 EXE 备份；`Antigravity.exe` 成功恢复后才能恢复官方签名状态。
 
 ## 安装
 
@@ -137,7 +136,7 @@ node localization_engine.js --install-dir /Applications/Antigravity.app
 node localization_engine.js --huifu --install-dir /Applications/Antigravity.app
 ```
 
-还原依赖安装时保存的官方备份。不要手工用其他版本的 `app.asar` 或 `Antigravity.exe` 冒充备份。
+还原依赖安装时保存的官方备份。不要手工用其他版本的 `app.asar`、`Antigravity.exe` 或 `language_server.exe` 冒充备份。
 
 ## 验证口径
 

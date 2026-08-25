@@ -5,3 +5,4 @@ lack_translations.txt
 /tmp/
 scratch/
 _temp_*
+/.tmp-smoke-*/

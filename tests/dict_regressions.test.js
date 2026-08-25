@@ -38,6 +38,31 @@ function generateLocalizationScript() {
     return engineModule.exports.generateJs();
 }
 
+function loadConversationTitlePatch() {
+    const enginePath = require.resolve('../localization_engine.js');
+    const source = fs.readFileSync(enginePath, 'utf8').replace(
+        /\nmain\(\);\s*$/,
+        '\nmodule.exports = { CONVERSATION_TITLE_PROMPT_210, LOCALIZED_CONVERSATION_TITLE_PROMPT_210, patchConversationTitlePromptBuffer };',
+    );
+    const engineModule = { exports: {} };
+
+    vm.runInNewContext(source, {
+        require,
+        module: engineModule,
+        exports: engineModule.exports,
+        process,
+        console,
+        __dirname: path.dirname(enginePath),
+        Buffer,
+        SharedArrayBuffer,
+        Atomics,
+        setTimeout,
+        clearTimeout,
+    });
+
+    return engineModule.exports;
+}
+
 function translateTextNode(sourceText) {
     const textNode = {
         nodeType: 3,
@@ -223,6 +248,107 @@ function translateDomFixture({ boundaryAttributes = {}, shadow = false, directSh
     return { text: textNode.nodeValue, title: target.getAttribute('title') };
 }
 
+function translateSplitThinkingFixture({ completed = false, separator = ' ', duration = '5s', separateComponent = false } = {}) {
+    let notifyMutations;
+
+    class FakeElement {
+        constructor(tagName) {
+            this.nodeType = 1;
+            this.tagName = tagName;
+            this.className = '';
+            this.childNodes = [];
+            this.parentElement = null;
+            this.parentNode = null;
+            this.shadowRoot = null;
+        }
+
+        getAttribute() {
+            return null;
+        }
+
+        setAttribute() {}
+
+        get textContent() {
+            return this.childNodes
+                .map(node => node.nodeType === 3 ? node.nodeValue : node.textContent)
+                .join('');
+        }
+
+        attachShadow() {
+            return this.shadowRoot;
+        }
+    }
+
+    const body = new FakeElement('BODY');
+    const container = new FakeElement('DIV');
+    const prefixText = {
+        nodeType: 3,
+        nodeValue: `${completed ? 'Thought' : 'Thinking'} for${separator}`,
+        parentElement: null,
+        parentNode: null,
+    };
+    const durationText = {
+        nodeType: 3,
+        nodeValue: duration,
+        parentElement: null,
+        parentNode: null,
+    };
+    if (separateComponent) {
+        const prefixNode = new FakeElement('SPAN');
+        const durationNode = new FakeElement('SPAN');
+        prefixNode.childNodes.push(prefixText);
+        durationNode.childNodes.push(durationText);
+        prefixText.parentElement = prefixNode;
+        prefixText.parentNode = prefixNode;
+        durationText.parentElement = durationNode;
+        durationText.parentNode = durationNode;
+        prefixNode.parentElement = container;
+        prefixNode.parentNode = container;
+        durationNode.parentElement = container;
+        durationNode.parentNode = container;
+        assert.equal(prefixNode.parentNode, container);
+        assert.equal(durationNode.parentNode, container);
+        container.childNodes.push(prefixNode, durationNode);
+    } else {
+        prefixText.parentElement = container;
+        prefixText.parentNode = container;
+        durationText.parentElement = container;
+        durationText.parentNode = container;
+        assert.equal(prefixText.parentNode, container);
+        assert.equal(durationText.parentNode, container);
+        container.childNodes.push(prefixText, durationText);
+    }
+    container.parentElement = body;
+    container.parentNode = body;
+    body.childNodes.push(container);
+
+    vm.runInNewContext(generateLocalizationScript(), {
+        Node: { ELEMENT_NODE: 1, TEXT_NODE: 3 },
+        Element: FakeElement,
+        MutationObserver: class {
+            constructor(callback) { notifyMutations = callback; }
+            observe() {}
+        },
+        document: { body, documentElement: body, readyState: 'complete', addEventListener() {} },
+        window: { addEventListener() {} },
+        console,
+        setTimeout: () => 0,
+        require,
+    });
+
+    notifyMutations([
+        { type: 'childList', addedNodes: [container] },
+        { type: 'characterData', target: prefixText },
+        { type: 'characterData', target: durationText },
+    ]);
+
+    return {
+        prefix: prefixText.nodeValue,
+        duration: durationText.nodeValue,
+        childCount: container.childNodes.length,
+    };
+}
+
 test('isolates user messages and explicit localization skip zones across shadow roots', () => {
     assert.deepEqual(
         translateDomFixture({ boundaryAttributes: { 'data-testid': 'user-input-step' } }),
@@ -261,7 +387,7 @@ test('translates only the macOS send-message text and preserves platform key sym
     assert.equal(dictionary['Send message'], '发送消息');
     assert.equal(dictionary['Send message ↵'], '发送消息 ↵');
     assert.equal(dictionary['Send message ↩'], '发送消息 ↩');
-    assert.ok(engineSource.includes('/^(Send message|Skills Used|Cancel|Comment)\\\\b/i'));
+    assert.ok(engineSource.includes('/^(Send message|Skills Used|Cancel|Comment|Add Terminal)\\\\b/i'));
 });
 
 test('translates the skills-used section heading without changing skill names', () => {
@@ -547,6 +673,57 @@ test('translates Antigravity 2.8.1 main process dialogs, updater, and service er
     assert.match(engineSource, /patchDialogOptions\('showOpenDialogSync'/);
 });
 
+test('translates Antigravity 2.10 embedded terminal and Git review surfaces', () => {
+    const cases = [
+        ['Introducing the Terminal', '终端功能介绍'],
+        ['Run commands alongside your agent. Click the terminal icon above to open a terminal in this workspace.', '在与智能体协作的同时运行命令。点击上方的终端图标，在此工作区中打开终端。'],
+        ['Terminals', '终端'],
+        ['No active terminals', '暂无活动终端'],
+        ['Standalone Terminals', '独立终端'],
+        ['Add Terminal', '添加终端'],
+        ['Split Terminal', '拆分终端'],
+        ['Delete Terminal', '删除终端'],
+        ['Open File', '打开文件'],
+        ['New Terminal', '新建终端'],
+        ['Uncommitted', '未提交'],
+        ['Branch', '分支'],
+        ['Push', '推送'],
+        ['Table of contents', '目录'],
+        ['Review Changes', '审查更改'],
+        ['No changes to review', '没有可审查的更改'],
+        ['Staged Changes', '已暂存的更改'],
+        ['Staged index changes and working tree changes', '暂存区和工作树中的更改'],
+        ['Agent Edits', '智能体编辑'],
+        ['Files modified by the agent in this conversation', '智能体在此会话中修改的文件'],
+        ['Commit', '提交'],
+        ['Remove', '移除'],
+        ['No file changes', '无文件更改'],
+    ];
+
+    for (const [source, expected] of cases) {
+        assert.equal(translateTextNode(source), expected, source);
+    }
+});
+
+test('translates Antigravity 2.10 terminal shortcuts and Git review references without changing identifiers', () => {
+    assert.equal(translateAttribute('Add Terminal Ctrl+Shift+`'), '添加终端 Ctrl+Shift+`');
+    assert.equal(translateTextNode('Branch dev'), '分支 dev');
+    assert.equal(translateTextNode('Branch feature/terminal-ui'), '分支 feature/terminal-ui');
+    assert.equal(translateTextNode('All changes since origin/dev'), '自 origin/dev 以来的所有更改');
+    assert.equal(translateTextNode('All changes since upstream/main'), '自 upstream/main 以来的所有更改');
+    assert.equal(translateAttribute('Push 3 commits to origin/dev'), '将 3 个提交推送到 origin/dev');
+    assert.equal(translateAttribute('Push 1 commit to upstream/main'), '将 1 个提交推送到 upstream/main');
+
+    assert.equal(translateTextNode('Push commits to origin/dev'), 'Push commits to origin/dev');
+    assert.equal(translateTextNode('All changes before origin/dev'), 'All changes before origin/dev');
+});
+
+test('translates Antigravity 2.10 documentation tooltip attributes', () => {
+    assert.equal(translateAttribute('Click to open docs'), '点击打开文档');
+    assert.equal(translateAttribute('Split Terminal'), '拆分终端');
+    assert.equal(translateAttribute('Delete Terminal'), '删除终端');
+});
+
 test('translates renderer-cache strings without importing speculative fragments', () => {
     const cases = [
         ['Pinned Conversations', '置顶会话'],
@@ -603,7 +780,7 @@ test('hardens the Windows installer lifecycle and command execution', () => {
     assert.match(engineSource, /return rollbackFailed20\(resourcesDir, 'ASAR 完整性同步失败'\)/);
     assert.match(engineSource, /return rollbackFailed20\(resourcesDir, '应用重签名失败'\)/);
     assert.match(engineSource, /catch \(error\) \{\s*console\.error\(`\[\u9519\u8bef\] ASAR 完整性同步异常/);
-    assert.match(engineSource, /未找到 Antigravity\.exe，无法同步 Windows ElectronAsar 资源[ -￿]*?return false;/);
+    assert.match(engineSource, /未找到 Antigravity\.exe，无法同步 Windows ElectronAsar 资源[\s\S]*?return false;/);
     assert.match(engineSource, /function runNpxCommand\(args\)/);
     assert.match(engineSource, /runNpxCommand\(\['-y', '@electron\/asar', 'extract'/);
     assert.match(engineSource, /runNpxCommand\(\['-y', '@electron\/asar', 'pack'/);
@@ -1049,6 +1226,37 @@ test('translates conversation thinking durations, floating timestamps, and dynam
     assert.equal(translateTextNode('Archived sessions'), '已归档会话');
 });
 
+test('translates split thinking prefixes without treating durations as timestamps', () => {
+    assert.equal(translateTextNode('Thinking for '), '正在思考 ');
+    assert.equal(translateTextNode('Thinking for'), '正在思考');
+    assert.equal(translateTextNode('Thinking for\u00a0'), '正在思考\u00a0');
+    assert.equal(translateTextNode('Thought for '), '已思考 ');
+    assert.equal(translateTextNode('Thought for\u00a0'), '已思考\u00a0');
+
+    assert.deepEqual(
+        translateSplitThinkingFixture(),
+        { prefix: '正在思考 ', duration: '5 秒', childCount: 2 },
+    );
+    assert.deepEqual(
+        translateSplitThinkingFixture({ separator: '\u00a0' }),
+        { prefix: '正在思考\u00a0', duration: '5 秒', childCount: 2 },
+    );
+    assert.deepEqual(
+        translateSplitThinkingFixture({ completed: true }),
+        { prefix: '已思考 ', duration: '5 秒', childCount: 2 },
+    );
+    assert.deepEqual(
+        translateSplitThinkingFixture({ separateComponent: true }),
+        { prefix: '正在思考 ', duration: '5秒前', childCount: 2 },
+    );
+    assert.deepEqual(
+        translateSplitThinkingFixture({ duration: 'unknown duration' }),
+        { prefix: '正在思考 ', duration: 'unknown duration', childCount: 2 },
+    );
+
+    assert.equal(translateTextNode('5s'), '5秒前');
+});
+
 test('translates Remote Control features, application settings, and onboarding/sign-in flows', () => {
     // 1. 远程控制相关卡片与设置项
     assert.equal(translateTextNode('Try Remote Control'), '尝试远程控制');
@@ -1137,4 +1345,43 @@ test('translates Remote Control features, application settings, and onboarding/s
         '从 Build With Google 目录中浏览并启用插件。'
     );
     assert.equal(translateTextNode('Build With Google catalog'), 'Build With Google 目录');
+});
+
+test('patches the 2.10 conversation-title prompt in place and remains idempotent', () => {
+    const {
+        CONVERSATION_TITLE_PROMPT_210,
+        LOCALIZED_CONVERSATION_TITLE_PROMPT_210,
+        patchConversationTitlePromptBuffer,
+    } = loadConversationTitlePatch();
+    const originalPrompt = Buffer.from(CONVERSATION_TITLE_PROMPT_210, 'utf8');
+    const localizedPrompt = Buffer.from(LOCALIZED_CONVERSATION_TITLE_PROMPT_210, 'utf8');
+    const fixture = Buffer.concat([Buffer.from('prefix:'), originalPrompt, Buffer.from(':suffix')]);
+
+    assert.ok(localizedPrompt.length <= originalPrompt.length);
+
+    const first = patchConversationTitlePromptBuffer(fixture);
+    assert.equal(first.changed, true);
+    assert.equal(first.buffer.length, fixture.length);
+    assert.equal(first.buffer.includes(originalPrompt), false);
+    assert.equal(first.buffer.includes(localizedPrompt), true);
+
+    const second = patchConversationTitlePromptBuffer(first.buffer);
+    assert.equal(second.changed, false);
+    assert.equal(second.buffer.length, fixture.length);
+    assert.equal(Buffer.compare(second.buffer, first.buffer), 0);
+
+    assert.throws(
+        () => patchConversationTitlePromptBuffer(Buffer.from('unknown language server')),
+        /expected exactly one original or localized conversation title prompt/,
+    );
+});
+
+test('ties the Windows title-language patch to install rollback and official restore', () => {
+    const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
+
+    assert.match(engineSource, /function patchWindowsConversationTitlePrompt\(resourcesDir\)/);
+    assert.match(engineSource, /return rollbackFailed20\(resourcesDir, '会话标题语言补丁失败'\)/);
+    assert.match(engineSource, /function restoreWindowsConversationTitlePrompt\(resourcesDir\)/);
+    assert.match(engineSource, /const titlePromptRestore = restoreWindowsConversationTitlePrompt\(resourcesDir\)/);
+    assert.match(engineSource, /language_server\.exe\.bak/);
 });

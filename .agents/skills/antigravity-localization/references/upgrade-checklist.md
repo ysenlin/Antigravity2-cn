@@ -3,7 +3,7 @@
 ## 1. 权威输入
 
 - 官方新版本号和安装目录。
-- 未汉化的官方 `resources/app.asar`；Windows 同时记录官方 `Antigravity.exe`。
+- 未汉化的官方 `resources/app.asar`；Windows 同时记录官方 `Antigravity.exe` 和被补丁覆盖的 `language_server.exe`。
 - 上一发布标签和当前 `dev`，只用于差异比较，不能替代官方新包。
 - 用户截图、实际操作路径、错误原文和触发条件。
 
@@ -48,6 +48,7 @@
 - 更新检查菜单和无更新通知。
 - 加载覆盖层。
 - IDE 安装向导等独立窗口。
+- 编译进 `language_server.exe` 的会话标题生成提示词及其请求语言约束。
 
 ## 4. 动态翻译约束
 
@@ -69,18 +70,20 @@
 - 确认写权限并关闭真正的 Antigravity 目标进程。
 - `app.asar.bak` 必须可读、非空且不含汉化标记。
 - `Antigravity.exe.bak` 必须是合理大小且以 `MZ` 开头。
-- 当前 ASAR 已注入但任一官方备份缺失时，拒绝继续。
+- 修改标题提示词时，`language_server.exe.bak` 必须匹配已验证官方 SHA-256，旧提示词唯一命中且替换保持等长。
+- 当前 ASAR 或语言服务已注入，但任一所需官方备份缺失时，拒绝继续。
 
 安装后：
 
 - ASAR 可读，注入开始/结束标记各一份。
 - EXE 内 `ElectronAsar` 资源与新 ASAR 完整性完全一致，并回读验证。
+- 标题提示词旧值消失、新值唯一命中，`language_server.exe` 文件大小不变；未知版本必须拒绝修改。
 - 修改 EXE 会破坏原厂 Authenticode；报告这一事实，不误报签名保持有效。
 - 打包、完整性写入或后续阶段抛异常时，自动恢复官方 ASAR/EXE，并保留无法安全删除的备份。
 
 还原后：
 
-- `app.asar` 与 `Antigravity.exe` 哈希恢复到安装前官方值。
+- `app.asar`、`Antigravity.exe` 与被修改的 `language_server.exe` 哈希恢复到安装前官方值。
 - 官方 EXE 签名状态恢复。
 - 备份仅在完整还原成功后删除；部分成功必须报失败并可重试。
 

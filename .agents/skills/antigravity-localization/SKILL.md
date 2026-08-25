@@ -36,6 +36,7 @@ description: Use when maintaining this repository's Antigravity 2.x Simplified C
 | 错误链、MCP 方法和错误码 | 组合翻译，仅翻译自然语言和已知代码说明 |
 | `title`、`placeholder`、`aria-label` 等 | 属性翻译路径并做实际生成脚本测试 |
 | 原生菜单、托盘、更新菜单、系统通知、独立向导 | 对对应 bundle 做幂等定向注入 |
+| 编译进语言服务的会话标题提示词 | 版本与哈希锁定的等长二进制替换，并保留官方备份 |
 | 内部枚举、协议值、路径、URL、模型名、代码 | 默认不翻译 |
 
 ## 完成标准
@@ -48,7 +49,7 @@ node --test
 git diff --check
 ```
 
-再按任务风险验证 JSON 可解析、注入标记仅一份、ASAR 可读、Windows 双备份与 `ElectronAsar` 回读一致、失败可回滚、还原后官方哈希恢复、应用冷启动稳定。发布前必须重新获取远端，并独立核对 `HEAD`、`origin/dev`、`origin/main` 和注释标签的 peeled commit。
+再按任务风险验证 JSON 可解析、注入标记仅一份、ASAR 可读、Windows 三类官方备份与 `ElectronAsar` 回读一致、标题提示词唯一命中、失败可回滚、还原后官方哈希恢复、应用冷启动稳定。发布前必须重新获取远端，并独立核对 `HEAD`、`origin/dev`、`origin/main` 和注释标签的 peeled commit。
 
 ## 禁止误判
 
