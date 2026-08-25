@@ -349,6 +349,88 @@ function translateSplitThinkingFixture({ completed = false, separator = ' ', dur
     };
 }
 
+function translateSplitDeleteProjectFixture(projectName = '月报审查') {
+    let notifyMutations;
+
+    class FakeElement {
+        constructor(tagName) {
+            this.nodeType = 1;
+            this.tagName = tagName;
+            this.className = '';
+            this.childNodes = [];
+            this.parentElement = null;
+            this.parentNode = null;
+            this.shadowRoot = null;
+        }
+
+        getAttribute() {
+            return null;
+        }
+
+        setAttribute() {}
+
+        get textContent() {
+            return this.childNodes
+                .map(node => node.nodeType === 3 ? node.nodeValue : node.textContent)
+                .join('');
+        }
+
+        attachShadow() {
+            return this.shadowRoot;
+        }
+    }
+
+    const body = new FakeElement('BODY');
+    const container = new FakeElement('DIV');
+    const nounNode = new FakeElement('SPAN');
+    const nameNode = new FakeElement('STRONG');
+    const textNode = (value, parent) => ({
+        nodeType: 3,
+        nodeValue: value,
+        parentElement: parent,
+        parentNode: parent,
+    });
+    const prefixText = textNode('Are you sure you want to delete the ', container);
+    const nounText = textNode('Project', nounNode);
+    const separatorText = textNode(' ', container);
+    const nameText = textNode(projectName, nameNode);
+    const suffixText = textNode('?', container);
+
+    nounNode.childNodes.push(nounText);
+    nameNode.childNodes.push(nameText);
+    for (const child of [nounNode, nameNode]) {
+        child.parentElement = container;
+        child.parentNode = container;
+    }
+    container.childNodes.push(prefixText, nounNode, separatorText, nameNode, suffixText);
+    container.parentElement = body;
+    container.parentNode = body;
+    body.childNodes.push(container);
+
+    vm.runInNewContext(generateLocalizationScript(), {
+        Node: { ELEMENT_NODE: 1, TEXT_NODE: 3 },
+        Element: FakeElement,
+        MutationObserver: class {
+            constructor(callback) { notifyMutations = callback; }
+            observe() {}
+        },
+        document: { body, documentElement: body, readyState: 'complete', addEventListener() {} },
+        window: { addEventListener() {} },
+        console,
+        setTimeout: () => 0,
+        require,
+    });
+
+    notifyMutations([{ type: 'childList', addedNodes: [container] }]);
+
+    return {
+        text: container.textContent,
+        projectName: nameText.nodeValue,
+        projectNameTag: nameNode.tagName,
+        childCount: container.childNodes.length,
+    };
+}
+
 test('isolates user messages and explicit localization skip zones across shadow roots', () => {
     assert.deepEqual(
         translateDomFixture({ boundaryAttributes: { 'data-testid': 'user-input-step' } }),
@@ -1255,6 +1337,23 @@ test('translates split thinking prefixes without treating durations as timestamp
     );
 
     assert.equal(translateTextNode('5s'), '5秒前');
+});
+
+test('translates split delete-project confirmations while preserving the emphasized project name', () => {
+    assert.deepEqual(
+        translateSplitDeleteProjectFixture(),
+        {
+            text: '确定要删除项目 月报审查吗？',
+            projectName: '月报审查',
+            projectNameTag: 'STRONG',
+            childCount: 5,
+        },
+    );
+    assert.equal(translateTextNode('?'), '?');
+    assert.equal(
+        translateTextNode('Are you sure you want to delete the project 月报审查?'),
+        '确定要删除项目 月报审查 吗？',
+    );
 });
 
 test('translates Remote Control features, application settings, and onboarding/sign-in flows', () => {

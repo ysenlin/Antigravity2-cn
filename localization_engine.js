@@ -207,6 +207,32 @@ function generateJs() {
         return typeof node.textContent === 'string' ? node.textContent : '';
     }
 
+    function translateSplitDeleteProjectFragment(node, value) {
+        const normalized = norm(value);
+        const isPrefix = /^Are you sure you want to delete the\\b/i.test(normalized);
+        const isProjectNoun = /^(?:Project|项目)$/i.test(normalized);
+        const isQuestionMark = normalized === '?';
+        if (!isPrefix && !isProjectNoun && !isQuestionMark) return value;
+
+        let context = node && (node.parentElement || node.parentNode);
+        let contextMatched = false;
+        for (let depth = 0; context && depth < 4; depth++) {
+            const contextText = norm(getNodeText(context));
+            if (/^(?:Are you sure you want to delete the (?:Project|项目)|确定要删除项目).+\\?$/i.test(contextText)) {
+                contextMatched = true;
+                break;
+            }
+            context = context.parentElement || context.parentNode;
+        }
+        if (!contextMatched) return value;
+
+        const prefixMatch = value.match(/^(\\s*)Are you sure you want to delete the(?:\\s+(Project|项目))?\\s*$/i);
+        if (prefixMatch) return prefixMatch[1] + '确定要删除项目' + (prefixMatch[2] ? ' ' : '');
+        if (isProjectNoun) return '';
+        if (isQuestionMark) return value.replace(/\\?/, '吗？');
+        return value;
+    }
+
     function getPreviousMeaningfulSibling(node) {
         const parent = node && (node.parentNode || node.parentElement);
         if (!parent || !parent.childNodes) return null;
@@ -530,7 +556,7 @@ function generateJs() {
                     }
                     return;
                 }
-                
+
                 // 2. 只有当确实不在禁区时，才翻译其属性
                 if (!isInBlockedZone(node)) {
                     translateAttributes(node);
@@ -553,12 +579,15 @@ function generateJs() {
                 let newVal = originalVal;
                 const valNorm = normalizedOriginal;
                 const valLower = valNorm.toLowerCase();
+                const translatedDeleteProjectFragment = translateSplitDeleteProjectFragment(node, originalVal);
                 const translatedThinkingPrefix = translateThinkingPrefix(originalVal);
                 const translatedStablePrefix = translateStablePrefix(valNorm);
                 const translatedShortcutTooltip = translateQueueShortcutTooltip(valNorm);
                 
                 // 只翻译稳定文字前缀，原样保留数量和平台快捷键等动态后缀。
-                if (translatedThinkingPrefix !== originalVal) {
+                if (translatedDeleteProjectFragment !== originalVal) {
+                    newVal = translatedDeleteProjectFragment;
+                } else if (translatedThinkingPrefix !== originalVal) {
                     newVal = translatedThinkingPrefix;
                 } else if (isSplitThinkingDuration(node, originalVal)) {
                     newVal = translateThinkingDurationText(originalVal);
