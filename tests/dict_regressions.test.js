@@ -63,6 +63,31 @@ function loadConversationTitlePatch() {
     return engineModule.exports;
 }
 
+function loadInstallerCleaners() {
+    const enginePath = require.resolve('../localization_engine.js');
+    const source = fs.readFileSync(enginePath, 'utf8').replace(
+        /\nmain\(\);\s*$/,
+        '\nmodule.exports = { SIGNATURE_START, SIGNATURE_END, cleanMarkedBlock, cleanJsContent, cleanMenuJsContent, cleanTrayJsContent };',
+    );
+    const engineModule = { exports: {} };
+
+    vm.runInNewContext(source, {
+        require,
+        module: engineModule,
+        exports: engineModule.exports,
+        process,
+        console,
+        __dirname: path.dirname(enginePath),
+        Buffer,
+        SharedArrayBuffer,
+        Atomics,
+        setTimeout,
+        clearTimeout,
+    });
+
+    return engineModule.exports;
+}
+
 function translateTextNode(sourceText) {
     const textNode = {
         nodeType: 3,
@@ -874,6 +899,66 @@ test('hardens the Windows installer lifecycle and command execution', () => {
     assert.match(restoreBat, /^chcp 65001 >nul$/m);
 });
 
+test('removes injected blocks without accumulating whitespace across reinstalls', () => {
+    const {
+        SIGNATURE_START,
+        SIGNATURE_END,
+        cleanMarkedBlock,
+        cleanJsContent,
+        cleanMenuJsContent,
+        cleanTrayJsContent,
+    } = loadInstallerCleaners();
+
+    const officialMain = '"use strict";\nconst value = true;\n';
+    const injectedMain = `/* --- MAIN TRANSLATION START --- */\nbody\n/* --- MAIN TRANSLATION END --- */\n${officialMain}`;
+    assert.equal(
+        cleanMarkedBlock(injectedMain, '/* --- MAIN TRANSLATION START --- */', '/* --- MAIN TRANSLATION END --- */'),
+        officialMain,
+    );
+
+    const officialPreload = "electron.contextBridge.exposeInMainWorld('ide', ideAPI);\n";
+    const injectedPreload = `${officialPreload}\n${SIGNATURE_START}\nbody\r\nbody\n${SIGNATURE_END}`;
+    assert.equal(cleanJsContent(injectedPreload), officialPreload);
+
+    const officialMenu = [
+        'function setupApplicationMenu() {',
+        '    // Re-apply the menu so the change takes effect.',
+        '    electron.Menu.setApplicationMenu(menu);',
+        '}',
+        '',
+    ].join('\n');
+    const injectedMenu = officialMenu.replace(
+        '    electron.Menu.setApplicationMenu(menu);',
+        [
+            '    ',
+            '    // ==========================================',
+            '    // Antigravity Native Menu Chinese Translation',
+            '    // ==========================================',
+            '    translateMenu(menu.items);',
+            '    ',
+            '    electron.Menu.setApplicationMenu(menu);',
+        ].join('\n'),
+    );
+    assert.equal(cleanMenuJsContent(injectedMenu), officialMenu);
+
+    const officialTray = [
+        'function createTray(actions) {',
+        '    // On macOS use a template image.',
+        '}',
+        '',
+    ].join('\n');
+    const injectedTray = officialTray.replace(
+        'function createTray(actions) {',
+        [
+            'function createTray(actions) {',
+            '    /* --- TRAY TRANSLATION START --- */',
+            '    body',
+            '    /* --- TRAY TRANSLATION END --- */',
+        ].join('\n'),
+    );
+    assert.equal(cleanTrayJsContent(injectedTray), officialTray);
+});
+
 test('translates Antigravity 2.9.1 Customizations, Plugins, Project Switcher, and Error Recovery dialogs', () => {
     const cases = [
         ['Customizations', '自定义扩展'],
@@ -1283,6 +1368,7 @@ test('translates conversation thinking durations, floating timestamps, and dynam
     assert.equal(translateTextNode('Thought for 12 seconds ›'), '已思考 12 秒 ›');
     assert.equal(translateTextNode('Working for 2.5s'), '正在工作 2.5 秒');
     assert.equal(translateTextNode('Worked for 1.8s ›'), '已工作 1.8 秒 ›');
+    assert.equal(translateTextNode('Worked for 1m'), '已工作 1 分钟');
     assert.equal(translateTextNode('Timed 0.4s'), '耗时 0.4 秒');
 
     // 2. 日期与时间跨度下拉筛选
@@ -1446,7 +1532,87 @@ test('translates Remote Control features, application settings, and onboarding/s
     assert.equal(translateTextNode('Build With Google catalog'), 'Build With Google 目录');
 });
 
-test('patches the 2.10 conversation-title prompt in place and remains idempotent', () => {
+test('translates Antigravity 2.11 tool output labels', () => {
+    assert.equal(translateTextNode('Tool Output'), '工具输出');
+    assert.equal(translateTextNode('Full output written to'), '完整输出已写入');
+});
+
+test('covers confirmed Antigravity 2.11 skills, inspector, and feedback UI additions', () => {
+    const expected = {
+        'Customizations & Skills': '自定义项与技能',
+        'Active Skills': '已启用的技能',
+        'Available globally': '全局可用',
+        'Also active in': '同时启用于',
+        'Agent Market Search Results': '智能体市场搜索结果',
+        'Search skills…': '搜索技能…',
+        'Search all skills on Agent Market…': '在智能体市场搜索所有技能…',
+        'Searching Agent Market...': '正在搜索智能体市场...',
+        'Show more results on Agent Market': '在智能体市场显示更多结果',
+        'View Installed': '查看已安装项',
+        'No skills available': '暂无可用技能',
+        'No skills loaded.': '未加载技能。',
+        'No recommended skills found in workspace': '工作区中未找到推荐技能',
+        'Loading skills…': '正在加载技能…',
+        'Scanning skills config file...': '正在扫描技能配置文件...',
+        'Refresh skills': '刷新技能',
+        'Close skills panel': '关闭技能面板',
+        'Search customizations...': '搜索自定义项...',
+        'Loading customizations...': '正在加载自定义项...',
+        'Refresh customizations': '刷新自定义项',
+        'No customizations found outside of plugins.': '插件之外未发现自定义项。',
+        'No matching customizations found.': '未找到匹配的自定义项。',
+        'This workspace adds no customizations of its own.': '此工作区未添加自己的自定义项。',
+        "Search and discover customizations to extend your Agent's capabilities.": '搜索并发现自定义项，以扩展智能体能力。',
+        'Describe the plugin you want and let the agent build it': '描述您想要的插件，让智能体为您构建',
+        'Dismiss announcement': '关闭公告',
+        'Everything Else': '其他所有项',
+        'Number of responses': '回复数量',
+        'Use full Git clones for Best of N': 'Best of N 使用完整 Git 克隆',
+        'Inspector': '检查器',
+        'Trajectory': '运行轨迹',
+        'Trajectory Debug View': '轨迹调试视图',
+        'Timeline': '时间线',
+        'Step Details': '步骤详情',
+        'Step Preview': '步骤预览',
+        'Step Timing': '步骤耗时',
+        'Prompt & Tools': '提示词与工具',
+        'Trajectory Metadata': '轨迹元数据',
+        'Execution ID': '执行 ID',
+        'Invocation': '调用',
+        'Tool Execution': '工具执行',
+        'Time to First Token (TTFT)': '首个令牌耗时 (TTFT)',
+        'No trajectory': '暂无运行轨迹',
+        'No trajectory metadata available': '暂无可用的轨迹元数据',
+        'No step data available': '暂无可用的步骤数据',
+        'No steps with timestamps to place on a timeline.': '没有带时间戳的步骤可显示在时间线上。',
+        'No execution metadata available for this step.': '此步骤没有可用的执行元数据。',
+        'This step is not associated with an invocation.': '此步骤未关联任何调用。',
+        'Select a step in the timeline to inspect': '在时间线中选择一个步骤进行检查',
+        'Open in Trajectory Dashboard': '在轨迹面板中打开',
+        'Copy trajectory ID': '复制轨迹 ID',
+        'Go to Latest Invocation': '跳转到最新调用',
+        'Go to Next Invocation': '跳转到下一次调用',
+        'Code search is not available.': '代码搜索不可用。',
+        'No conversations available': '暂无可用会话',
+        'Reload Window': '重新加载窗口',
+        'Fork Conversation': '派生会话',
+        'Creating Fork...': '正在创建派生会话...',
+        'What did you like about this response?': '您喜欢此回复的哪些方面？',
+        'What did you like? Select any that apply (optional).': '您喜欢哪些方面？请选择所有适用项（可选）。',
+        'What was off? Select any that apply (optional).': '哪些方面不理想？请选择所有适用项（可选）。',
+        'Tell us anything else here (optional)': '其他反馈（可选）',
+        'Attach the trajectory ID to the feedback form': '将轨迹 ID 附加到反馈表单',
+    };
+
+    for (const [source, translated] of Object.entries(expected)) {
+        assert.equal(dictionary[source], translated, `missing 2.11 dictionary entry: ${source}`);
+    }
+    assert.equal(translateTextNode('Customizations & Skills'), '自定义项与技能');
+    assert.equal(translateTextNode('Trajectory Debug View'), '轨迹调试视图');
+    assert.equal(translateTextNode('No execution metadata available for this step.'), '此步骤没有可用的执行元数据。');
+});
+
+test('patches the shared 2.10/2.11 conversation-title prompt in place and remains idempotent', () => {
     const {
         CONVERSATION_TITLE_PROMPT_210,
         LOCALIZED_CONVERSATION_TITLE_PROMPT_210,
@@ -1478,6 +1644,8 @@ test('patches the 2.10 conversation-title prompt in place and remains idempotent
 test('ties the Windows title-language patch to install rollback and official restore', () => {
     const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
 
+    assert.match(engineSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_211 = "701d9a66ee57b272fd7961f1a2f380be6e11daa7819530af059bbc4b2e82337d";/);
+    assert.match(engineSource, /SUPPORTED_OFFICIAL_LANGUAGE_SERVER_SHA256/);
     assert.match(engineSource, /function patchWindowsConversationTitlePrompt\(resourcesDir\)/);
     assert.match(engineSource, /return rollbackFailed20\(resourcesDir, '会话标题语言补丁失败'\)/);
     assert.match(engineSource, /function restoreWindowsConversationTitlePrompt\(resourcesDir\)/);
