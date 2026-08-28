@@ -257,6 +257,36 @@ function generateJs() {
         return null;
     }
 
+    function hasFollowingMeaningfulSibling(node) {
+        let current = node;
+        for (let depth = 0; current && depth < 3; depth++) {
+            const parent = current.parentNode || current.parentElement;
+            if (!parent || !parent.childNodes) return false;
+            const siblings = Array.from(parent.childNodes);
+            const index = siblings.indexOf(current);
+            if (index !== -1 && siblings.slice(index + 1).some(sibling => norm(getNodeText(sibling)))) return true;
+            current = parent;
+        }
+        return false;
+    }
+
+    function translateTaskActivityText(node, value) {
+        if (!value) return value;
+        if (/^\\s*(?:Checked|Killed) task(?=\\s|$)/i.test(value)) {
+            return value.replace(/^(\\s*)(Checked|Killed) task(?=\\s|$)/i, (match, leading, action) => {
+                return leading + (action.toLowerCase() === 'checked' ? '已检查任务' : '已终止任务');
+            });
+        }
+        if (/^\\s*Run(?=\\s+\\S)/i.test(value)) {
+            return value.replace(/^(\\s*)Run(?=\\s+\\S)/i, '$1运行');
+        }
+        const splitRun = value.match(/^(\\s*)Run(\\s*)$/i);
+        if (splitRun && hasFollowingMeaningfulSibling(node)) {
+            return splitRun[1] + '运行' + splitRun[2];
+        }
+        return value;
+    }
+
     function isThinkingDurationText(value) {
         const normalized = norm(value);
         return /^(?:\\d+(?:\\.\\d+)?\\s*(?:milliseconds?|ms|seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|s|m|h|d)|a\\s+few\\s+seconds?|a\\s+moment|a\\s+second|a\\s+minute|an\\s+hour|a\\s+day)(?:\\s+\\d+(?:\\.\\d+)?\\s*(?:hours?|hrs?|minutes?|mins?|seconds?|secs?))*$/i.test(normalized);
@@ -585,6 +615,7 @@ function generateJs() {
                 const valNorm = normalizedOriginal;
                 const valLower = valNorm.toLowerCase();
                 const translatedDeleteProjectFragment = translateSplitDeleteProjectFragment(node, originalVal);
+                const translatedTaskActivityText = translateTaskActivityText(node, originalVal);
                 const translatedThinkingPrefix = translateThinkingPrefix(originalVal);
                 const translatedStablePrefix = translateStablePrefix(valNorm);
                 const translatedShortcutTooltip = translateQueueShortcutTooltip(valNorm);
@@ -605,6 +636,8 @@ function generateJs() {
                     newVal = map.get(valNorm);
                 } else if (lowerMap.has(valLower)) {
                     newVal = lowerMap.get(valLower);
+                } else if (translatedTaskActivityText !== originalVal) {
+                    newVal = translatedTaskActivityText;
                 } else if (translateCompositeErrorText(valNorm) !== valNorm) {
                     newVal = translateCompositeErrorText(valNorm);
                 } else if (/^(?:%[0-9a-f]{2}){3,}$/i.test(valNorm)) {

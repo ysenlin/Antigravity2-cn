@@ -109,8 +109,8 @@ Windows 子进程调用使用参数数组，避免通过 `cmd.exe` 拼接带空�
 4. `node --test`，确认输出无失败。
 5. `git diff --check`；只暂存预期文件。
 6. 完成目标平台所需的真实安装、启动、UI 和还原证据。
-7. `git fetch --prune origin` 后确认远端未发生意外移动。
-8. 用户明确授权发布后，再提交、快进 `main`、创建注释标签并原子推送。
-9. 独立核对 `HEAD`、`origin/dev`、`origin/main` 和 `git rev-parse --verify '<tag>^{}'` 指向同一发布提交。
+7. `git fetch --prune --no-tags origin` 后确认远端分支未发生意外移动；标签使用 `git ls-remote` 单独读取，避免本地历史标签冲突污染检查。
+8. 用户明确授权发布后，在 `dev` 提交改动，再用 `--no-ff` 合并到 `main` 生成发布提交，将注释标签创建或迁移到该提交并原子推送。迁移已有标签必须锁定远端旧标签对象并使用 lease 保护。
+9. 独立核对 `origin/main` 与 `git rev-parse --verify '<tag>^{}'` 相同，`origin/dev` 是其祖先但不是同一提交，两者树对象一致，且标签提交不被 `dev` 包含。
 
 禁止自动上传安装附件或创建发行页，除非用户另外明确要求。
