@@ -273,7 +273,7 @@ function translateDomFixture({ boundaryAttributes = {}, shadow = false, directSh
     return { text: textNode.nodeValue, title: target.getAttribute('title') };
 }
 
-function translateSplitThinkingFixture({ completed = false, separator = ' ', duration = '5s', separateComponent = false } = {}) {
+function translateSplitThinkingFixture({ completed = false, separator = ' ', duration = '5s', separateComponent = false, prefixOverride = null } = {}) {
     let notifyMutations;
 
     class FakeElement {
@@ -308,7 +308,7 @@ function translateSplitThinkingFixture({ completed = false, separator = ' ', dur
     const container = new FakeElement('DIV');
     const prefixText = {
         nodeType: 3,
-        nodeValue: `${completed ? 'Thought' : 'Thinking'} for${separator}`,
+        nodeValue: prefixOverride ?? `${completed ? 'Thought' : 'Thinking'} for${separator}`,
         parentElement: null,
         parentNode: null,
     };
@@ -1535,6 +1535,34 @@ test('translates Remote Control features, application settings, and onboarding/s
 test('translates Antigravity 2.11 tool output labels', () => {
     assert.equal(translateTextNode('Tool Output'), '工具输出');
     assert.equal(translateTextNode('Full output written to'), '完整输出已写入');
+});
+
+test('translates Antigravity 2.11 task activity labels while preserving generated content', () => {
+    assert.equal(
+        translateTextNode('Checked task Scan all 82 catalog templates in single process'),
+        '已检查任务 Scan all 82 catalog templates in single process',
+    );
+    assert.equal(
+        translateTextNode('Killed task Find mcp files in AppData'),
+        '已终止任务 Find mcp files in AppData',
+    );
+    assert.equal(
+        translateTextNode('Run $allResults = @()'),
+        '运行 $allResults = @()',
+    );
+    assert.equal(translateTextNode('Task Log'), '任务日志');
+
+    const splitRun = translateSplitThinkingFixture({
+        prefixOverride: 'Run ',
+        duration: '$allResults = @()',
+        separateComponent: true,
+    });
+    assert.equal(splitRun.prefix, '运行 ');
+    assert.equal(splitRun.duration, '$allResults = @()');
+
+    assert.equal(translateTextNode('Run'), 'Run');
+    assert.equal(translateTextNode('Killed process language_server.exe'), 'Killed process language_server.exe');
+    assert.equal(translateTextNode('Checked status'), 'Checked status');
 });
 
 test('covers confirmed Antigravity 2.11 skills, inspector, and feedback UI additions', () => {

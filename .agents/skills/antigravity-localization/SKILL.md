@@ -49,7 +49,7 @@ node --test
 git diff --check
 ```
 
-再按任务风险验证 JSON 可解析、注入标记仅一份、ASAR 可读、Windows 三类官方备份与 `ElectronAsar` 回读一致、标题提示词唯一命中、失败可回滚、还原后官方哈希恢复、应用冷启动稳定。发布前必须重新获取远端，并独立核对 `HEAD`、`origin/dev`、`origin/main` 和注释标签的 peeled commit。
+再按任务风险验证 JSON 可解析、注入标记仅一份、ASAR 可读、Windows 三类官方备份与 `ElectronAsar` 回读一致、标题提示词唯一命中、失败可回滚、还原后官方哈希恢复、应用冷启动稳定。发布前必须重新获取远端，并独立核对 `HEAD`、`origin/dev`、`origin/main` 和注释标签的 peeled commit。发布时在 `dev` 保留开发提交，用 `--no-ff` 合并到 `main` 生成发布提交，标签只指向该 `main` 提交；迁移已有标签时必须以远端旧标签对象作为 lease。
 
 ## 禁止误判
 
