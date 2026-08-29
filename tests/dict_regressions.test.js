@@ -175,7 +175,14 @@ function translateNotification(title, body) {
     return captured;
 }
 
-function translateDomFixture({ boundaryAttributes = {}, shadow = false, directShadowText = false, fastpick = false } = {}) {
+function translateDomFixture({
+    boundaryAttributes = {},
+    shadow = false,
+    directShadowText = false,
+    fastpick = false,
+    sourceText = 'Open Antigravity IDE',
+    sourceTitle = 'Open Antigravity IDE',
+} = {}) {
     let notifyMutations;
 
     class FakeElement {
@@ -216,12 +223,12 @@ function translateDomFixture({ boundaryAttributes = {}, shadow = false, directSh
     const body = new FakeElement('BODY');
     const boundary = new FakeElement(fastpick ? 'CODE' : 'DIV', boundaryAttributes);
     const target = new FakeElement('DIV', {
-        title: 'Open Antigravity IDE',
+        title: sourceTitle,
         ...(fastpick ? { id: 'fastpick-show-more-test' } : {}),
     });
     const textNode = {
         nodeType: 3,
-        nodeValue: fastpick ? 'Show 3 more...' : 'Open Antigravity IDE',
+        nodeValue: fastpick ? 'Show 3 more...' : sourceText,
         parentElement: target,
         parentNode: target,
     };
@@ -486,6 +493,19 @@ test('isolates user messages and explicit localization skip zones across shadow 
         translateNotification('MCP Error', 'failed to get tools: calling "tools/list": CONFIGURATION_ERROR: Rust MCP request failed'),
         { title: 'MCP 错误', body: '获取工具失败：调用 "tools/list" 时发生 CONFIGURATION_ERROR（配置错误）：Rust MCP 请求失败' },
     );
+});
+
+test('preserves file path breadcrumb segments without disabling nearby UI translations', () => {
+    assert.deepEqual(
+        translateDomFixture({
+            boundaryAttributes: { 'aria-label': 'File path breadcrumbs' },
+            sourceText: 'Plugins',
+            sourceTitle: 'Skills',
+        }),
+        { text: 'Plugins', title: 'Skills' },
+    );
+    assert.equal(translateTextNode('Preview'), '预览');
+    assert.equal(translateTextNode('Raw'), '源码');
 });
 
 test('translates only the macOS send-message text and preserves platform key symbols', () => {

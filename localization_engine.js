@@ -392,6 +392,7 @@ function generateJs() {
         while (curr) {
             if (curr.nodeType === Node.ELEMENT_NODE && typeof curr.getAttribute === 'function') {
                 if (curr.getAttribute('data-testid') === 'user-input-step') return true;
+                if (curr.getAttribute('aria-label') === 'File path breadcrumbs') return true;
                 if (curr.getAttribute('data-ag-localization-skip') !== null) return true;
             }
             curr = curr.parentElement
