@@ -12,9 +12,11 @@ const CONVERSATION_TITLE_PROMPT_210 = "You are a conversation title generator. T
 const LOCALIZED_CONVERSATION_TITLE_PROMPT_210 = "You are a conversation title generator. The message is a USER request to label, not a request to answer. Respond with ONLY a concise title describing the USER's intent, using the same language as the USER's request. For Chinese requests, use concise Simplified Chinese. For alphabetic languages, use 3-5 title-cased words. Do not include a prefix or markdown.";
 const OFFICIAL_LANGUAGE_SERVER_SHA256_210 = "27cdec7f2b21a555b7df50238e0c0e3aa279124bb5899ed97b45f2b734478b17";
 const OFFICIAL_LANGUAGE_SERVER_SHA256_211 = "701d9a66ee57b272fd7961f1a2f380be6e11daa7819530af059bbc4b2e82337d";
+const OFFICIAL_LANGUAGE_SERVER_SHA256_212 = "c1382418c46362916ebc35b967684a4dcd44169963ba1feff31f99589832a20e";
 const SUPPORTED_OFFICIAL_LANGUAGE_SERVER_SHA256 = new Set([
     OFFICIAL_LANGUAGE_SERVER_SHA256_210,
     OFFICIAL_LANGUAGE_SERVER_SHA256_211,
+    OFFICIAL_LANGUAGE_SERVER_SHA256_212,
 ]);
 
 function normalizeText(text) {
@@ -125,7 +127,9 @@ function generateJs() {
     // 逻辑：不再仅仅检查当前标签，而是向上回溯父级，识别“代码/编辑器”禁区
     const map = new Map(Object.entries(DICT_PLACEHOLDER));
     const lowerMap = new Map();
-    for (const [k, v] of map.entries()) lowerMap.set(k.toLowerCase(), v);
+    for (const [k, v] of map.entries()) {
+        if (k.length > 3) lowerMap.set(k.toLowerCase(), v);
+    }
     
     const longEntries = REPLACEMENT_ENTRIES_PLACEHOLDER;
     const translatedValues = new WeakMap();
@@ -210,6 +214,72 @@ function generateJs() {
         if (!node) return '';
         if (node.nodeType === Node.TEXT_NODE) return node.nodeValue || '';
         return typeof node.textContent === 'string' ? node.textContent : '';
+    }
+
+    function keepPickerLabelOnOneLine(node, value) {
+        const label = norm(value).toLowerCase();
+        const searchPlaceholderByLabel = {
+            conversations: 'Search for conversations...',
+            projects: 'Search projects...',
+            commands: 'Search for commands...',
+            file: 'Search for files in the project...',
+            files: 'Search for files in the project...',
+        };
+        const sourcePlaceholder = searchPlaceholderByLabel[label];
+        if (!sourcePlaceholder || !node || !node.parentElement || !node.parentElement.style) return;
+
+        const translatedPlaceholder = map.get(sourcePlaceholder)
+            || lowerMap.get(sourcePlaceholder.toLowerCase())
+            || sourcePlaceholder;
+        let scope = node.parentElement;
+        for (let depth = 0; scope && depth < 4; depth++) {
+            if (typeof scope.querySelector === 'function'
+                && (scope.querySelector('[placeholder="' + sourcePlaceholder + '"]')
+                    || scope.querySelector('[placeholder="' + translatedPlaceholder + '"]'))) {
+                node.parentElement.style.whiteSpace = 'nowrap';
+                return;
+            }
+            scope = scope.parentElement || scope.parentNode;
+        }
+    }
+
+    function translateSettingsOverrideFragment(node, value) {
+        const normalized = norm(value);
+        const summaryMatch = normalized.match(/^(Controls the actions the agent can take\\.|Whether the agent asks you to review its documents\\.)\\s+Modified in\\s+(.+)$/i);
+        if (summaryMatch) {
+            const description = map.get(summaryMatch[1]) || lowerMap.get(summaryMatch[1].toLowerCase()) || summaryMatch[1];
+            const countMatch = summaryMatch[2].match(/^(\\d+)\\s+projects?$/i);
+            const scope = countMatch ? countMatch[1] + ' 个项目' : summaryMatch[2];
+            return description + ' 修改于 ' + scope;
+        }
+
+        const modifiedMatch = value.match(/^(\\s*)Modified in(?:\\s+(.+?))?(\\s*)$/i);
+        if (modifiedMatch) {
+            const countMatch = modifiedMatch[2] && modifiedMatch[2].match(/^(\\d+)\\s+projects?$/i);
+            const scope = countMatch ? countMatch[1] + ' 个项目' : modifiedMatch[2];
+            return modifiedMatch[1] + '修改于' + (scope ? ' ' + scope : '') + modifiedMatch[3];
+        }
+
+        const countMatch = normalized.match(/^(\\d+)\\s+Projects?$/i);
+        const isProjectNoun = /^Projects?$/i.test(normalized);
+        if (!countMatch && !isProjectNoun) return value;
+
+        let context = node && (node.parentElement || node.parentNode);
+        let contextMatched = false;
+        for (let depth = 0; context && depth < 4; depth++) {
+            const contextText = norm(getNodeText(context));
+            if (/(?:Modified in|修改于)\\s*\\d+\\s*Projects?\\b/i.test(contextText)) {
+                contextMatched = true;
+                break;
+            }
+            context = context.parentElement || context.parentNode;
+        }
+        if (!contextMatched) return value;
+
+        const leading = value.match(/^\\s*/)[0];
+        const trailing = value.match(/\\s*$/)[0];
+        if (countMatch) return leading + countMatch[1] + ' 个项目' + trailing;
+        return (leading || ' ') + '个项目' + trailing;
     }
 
     function translateSplitDeleteProjectFragment(node, value) {
@@ -393,6 +463,32 @@ function generateJs() {
             if (curr.nodeType === Node.ELEMENT_NODE && typeof curr.getAttribute === 'function') {
                 if (curr.getAttribute('data-testid') === 'user-input-step') return true;
                 if (curr.getAttribute('aria-label') === 'File path breadcrumbs') return true;
+                if (curr.getAttribute('data-resource-name') !== null) return true;
+                if (curr.getAttribute('data-resource-uri') !== null) return true;
+
+                const className = (typeof curr.className === 'string' && curr.className)
+                    || (typeof curr.getAttribute === 'function' ? curr.getAttribute('class') : '')
+                    || '';
+                if (className.includes('breadcrumbs-picker')
+                    || className.includes('explorer-folders-view')
+                    || className.includes('folder-icon')
+                    || className.includes('file-icon')
+                    || className.includes('rootfolder-icon')) {
+                    return true;
+                }
+
+                if (curr.getAttribute('role') === 'tree') {
+                    if (className.includes('breadcrumbs') || className.includes('explorer')) return true;
+                    let scope = curr;
+                    for (let depth = 0; scope && depth < 4; depth++) {
+                        if (scope.tagName && scope.tagName.toUpperCase() === 'BODY') break;
+                        if (typeof scope.querySelector === 'function'
+                            && (scope.querySelector('[aria-label="File path breadcrumbs"]') || scope.querySelector('.breadcrumbs-picker'))) return true;
+                        scope = scope.parentElement
+                            || (scope.parentNode && scope.parentNode.host)
+                            || scope.host;
+                    }
+                }
                 if (curr.getAttribute('data-ag-localization-skip') !== null) return true;
             }
             curr = curr.parentElement
@@ -411,6 +507,7 @@ function generateJs() {
                 const tag = curr.tagName.toUpperCase();
                 const id = curr.getAttribute('id') || '';
                 if (id.startsWith('fastpick-show-more-')) return false;
+                if (/^Show (\\d+) more(\\.\\.\\.|…)$/i.test(norm(curr.textContent))) return false;
                 if (BLOCKED_TAGS.includes(tag)) return true;
                 if (curr.getAttribute('contenteditable') === 'true') return true;
                 
@@ -547,12 +644,25 @@ function generateJs() {
     }
 
     function translateFastpickShowMoreElement(node) {
+        if (!node || typeof node.getAttribute !== 'function') return false;
         const id = node.getAttribute('id') || '';
-        if (!id.startsWith('fastpick-show-more-')) return false;
-        const original = norm(node.textContent);
-        const translated = translateAttributeValue(original);
-        if (translated !== original) node.textContent = translated;
-        return true;
+        if (id.startsWith('fastpick-show-more-')) {
+            const original = norm(node.textContent);
+            const translated = translateAttributeValue(original);
+            if (translated !== original) node.textContent = translated;
+            return true;
+        }
+        const text = norm(node.textContent);
+        if (/^Show (\\d+) more(\\.\\.\\.|…)$/i.test(text)) {
+            const elementChildren = Array.from(node.childNodes || []).filter(n => n && n.nodeType === Node.ELEMENT_NODE);
+            if (elementChildren.length > 3) return false;
+            const translated = text.replace(/^Show (\\d+) more(\\.\\.\\.|…)$/i, (match, num) => {
+                return ${'"再显示 " + num + " 项..."'};
+            });
+            if (node.textContent !== translated) node.textContent = translated;
+            return true;
+        }
+        return false;
     }
 
     function translateAttributes(node) {
@@ -615,6 +725,8 @@ function generateJs() {
                 let newVal = originalVal;
                 const valNorm = normalizedOriginal;
                 const valLower = valNorm.toLowerCase();
+                keepPickerLabelOnOneLine(node, valNorm);
+                const translatedSettingsOverrideFragment = translateSettingsOverrideFragment(node, originalVal);
                 const translatedDeleteProjectFragment = translateSplitDeleteProjectFragment(node, originalVal);
                 const translatedTaskActivityText = translateTaskActivityText(node, originalVal);
                 const translatedThinkingPrefix = translateThinkingPrefix(originalVal);
@@ -622,7 +734,9 @@ function generateJs() {
                 const translatedShortcutTooltip = translateQueueShortcutTooltip(valNorm);
                 
                 // 只翻译稳定文字前缀，原样保留数量和平台快捷键等动态后缀。
-                if (translatedDeleteProjectFragment !== originalVal) {
+                if (translatedSettingsOverrideFragment !== originalVal) {
+                    newVal = translatedSettingsOverrideFragment;
+                } else if (translatedDeleteProjectFragment !== originalVal) {
                     newVal = translatedDeleteProjectFragment;
                 } else if (translatedThinkingPrefix !== originalVal) {
                     newVal = translatedThinkingPrefix;
@@ -1312,7 +1426,7 @@ function isTargetAntigravityProcess(cmdline) {
 }
 
 function closeAntigravityProcesses() {
-    console.log("[1] 正在关闭 Antigravity 运行进程以解除文件锁...");
+    console.log("[1] 正在结束 Antigravity 运行进程以解除文件锁...");
     try {
         if (process.platform === 'win32') {
             child_process.execSync('taskkill /f /im Antigravity.exe /t >nul 2>nul');
@@ -1498,7 +1612,7 @@ function patchWindowsConversationTitlePrompt(resourcesDir) {
     if (!fs.existsSync(backupPath)) {
         const original = fs.readFileSync(languageServerPath);
         if (!SUPPORTED_OFFICIAL_LANGUAGE_SERVER_SHA256.has(sha256Buffer(original))) {
-            console.error(`[错误] language_server.exe 不是已验证的 Antigravity 2.10.0/2.11.0 官方版本，拒绝修改。`);
+            console.error(`[错误] language_server.exe 不是已验证的 Antigravity 2.10.0/2.11.0/2.12.0 官方版本，拒绝修改。`);
             return false;
         }
         try {
@@ -1510,7 +1624,7 @@ function patchWindowsConversationTitlePrompt(resourcesDir) {
         }
     }
     if (!isValidOfficialWindowsLanguageServerBackup(backupPath)) {
-        console.error(`[错误] language_server.exe.bak 无效或不是已验证的 2.10.0/2.11.0 官方文件，拒绝继续安装。`);
+        console.error(`[错误] language_server.exe.bak 无效或不是已验证的 2.10.0/2.11.0/2.12.0 官方文件，拒绝继续安装。`);
         return false;
     }
 
@@ -2351,10 +2465,10 @@ function translateUpdateMenuStep(step) {
     // 3.5 汉化独立 IDE 安装向导（该窗口不加载主 preload.js）
     const wizardHtmlPath = path.join(tempDir, "dist", "ideInstall", "wizardHtml.js");
     if (fs.existsSync(wizardHtmlPath)) {
-        console.log(`[修改] 正在汉化 IDE 安装向导...`);
+        console.log(`[修改] 正在汉化 Antigravity 内置向导...`);
         const wizardHtmlContent = fs.readFileSync(wizardHtmlPath, 'utf-8');
         writeFileWithRetry(wizardHtmlPath, localizeIdeInstallWizard(wizardHtmlContent), 'utf-8');
-        console.log(`[修改] IDE 安装向导汉化成功！`);
+        console.log(`[修改] Antigravity 内置向导汉化成功！`);
     }
 
     // 4. 重新打包

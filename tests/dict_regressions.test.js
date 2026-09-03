@@ -134,6 +134,48 @@ function translateTextNode(sourceText) {
     return textNode.nodeValue;
 }
 
+function translateSplitTextNodes(sourceTexts) {
+    class FakeElement {
+        constructor() {
+            this.nodeType = 1;
+            this.tagName = 'DIV';
+            this.className = '';
+            this.childNodes = [];
+            this.parentElement = null;
+            this.parentNode = null;
+            this.shadowRoot = null;
+        }
+
+        getAttribute() { return null; }
+        setAttribute() {}
+        attachShadow() { return this.shadowRoot; }
+        get textContent() { return this.childNodes.map(node => node.nodeValue || '').join(''); }
+    }
+
+    const body = new FakeElement();
+    body.tagName = 'BODY';
+    const textNodes = sourceTexts.map(nodeValue => ({
+        nodeType: 3,
+        nodeValue,
+        parentElement: body,
+        parentNode: body,
+    }));
+    body.childNodes.push(...textNodes);
+
+    vm.runInNewContext(generateLocalizationScript(), {
+        Node: { ELEMENT_NODE: 1, TEXT_NODE: 3 },
+        Element: FakeElement,
+        MutationObserver: class { observe() {} },
+        document: { body, documentElement: body, readyState: 'complete', addEventListener() {} },
+        window: { addEventListener() {} },
+        console,
+        setTimeout: () => 0,
+        require,
+    });
+
+    return textNodes.map(node => node.nodeValue);
+}
+
 function translateAttribute(sourceText) {
     const attributes = new Map([['title', sourceText]]);
     class FakeElement { attachShadow() { return { nodeType: 1, childNodes: [] }; } }
@@ -180,6 +222,8 @@ function translateDomFixture({
     shadow = false,
     directShadowText = false,
     fastpick = false,
+    fileTree = false,
+    pickerPlaceholder = null,
     sourceText = 'Open Antigravity IDE',
     sourceTitle = 'Open Antigravity IDE',
 } = {}) {
@@ -189,11 +233,12 @@ function translateDomFixture({
         constructor(tagName, attributes = {}) {
             this.nodeType = 1;
             this.tagName = tagName;
-            this.className = '';
+            this.className = attributes.class || attributes.className || '';
             this.childNodes = [];
             this.parentElement = null;
             this.parentNode = null;
             this.shadowRoot = null;
+            this.style = {};
             this.attributes = new Map(Object.entries(attributes));
         }
 
@@ -203,6 +248,21 @@ function translateDomFixture({
 
         setAttribute(name, value) {
             this.attributes.set(name, value);
+        }
+
+        querySelector(selector) {
+            const placeholderMatch = selector.match(/^\[placeholder="(.+)"\]$/);
+            if (selector === '[aria-label="File path breadcrumbs"]'
+                && this.getAttribute('aria-label') === 'File path breadcrumbs') return this;
+            if (placeholderMatch && this.getAttribute('placeholder') === placeholderMatch[1]) return this;
+            if (selector !== '[aria-label="File path breadcrumbs"]' && !placeholderMatch) return null;
+            for (const child of this.childNodes) {
+                if (child.nodeType === 1 && typeof child.querySelector === 'function') {
+                    const match = child.querySelector(selector);
+                    if (match) return match;
+                }
+            }
+            return null;
         }
 
         attachShadow() {
@@ -233,6 +293,9 @@ function translateDomFixture({
         parentNode: target,
     };
     target.childNodes.push(textNode);
+    const pickerInput = pickerPlaceholder
+        ? new FakeElement('INPUT', { placeholder: pickerPlaceholder })
+        : null;
 
     body.childNodes.push(boundary);
     boundary.parentElement = body;
@@ -252,6 +315,23 @@ function translateDomFixture({
         } else {
             target.parentNode = shadowRoot;
         }
+    } else if (fileTree) {
+        const breadcrumb = new FakeElement('NAV', { 'aria-label': 'File path breadcrumbs' });
+        const tree = new FakeElement('DIV', { role: 'tree' });
+        for (const child of [breadcrumb, tree]) {
+            child.parentElement = boundary;
+            child.parentNode = boundary;
+        }
+        tree.childNodes.push(target);
+        target.parentElement = tree;
+        target.parentNode = tree;
+        boundary.childNodes.push(breadcrumb, tree);
+    } else if (pickerInput) {
+        for (const child of [target, pickerInput]) {
+            child.parentElement = boundary;
+            child.parentNode = boundary;
+        }
+        boundary.childNodes.push(target, pickerInput);
     } else {
         boundary.childNodes.push(target);
         target.parentElement = boundary;
@@ -277,7 +357,12 @@ function translateDomFixture({
         ]);
     }
 
-    return { text: textNode.nodeValue, title: target.getAttribute('title') };
+    const result = { text: textNode.nodeValue, title: target.getAttribute('title') };
+    if (pickerInput) {
+        result.placeholder = pickerInput.getAttribute('placeholder');
+        result.whiteSpace = target.style.whiteSpace;
+    }
+    return result;
 }
 
 function translateSplitThinkingFixture({ completed = false, separator = ' ', duration = '5s', separateComponent = false, prefixOverride = null } = {}) {
@@ -504,8 +589,73 @@ test('preserves file path breadcrumb segments without disabling nearby UI transl
         }),
         { text: 'Plugins', title: 'Skills' },
     );
+    assert.deepEqual(
+        translateDomFixture({
+            fileTree: true,
+            sourceText: 'agents',
+            sourceTitle: 'skills',
+        }),
+        { text: 'agents', title: 'skills' },
+    );
+    assert.deepEqual(
+        translateDomFixture({
+            boundaryAttributes: { role: 'tree' },
+            sourceText: 'agents',
+            sourceTitle: 'skills',
+        }),
+        { text: '智能体', title: '技能' },
+    );
     assert.equal(translateTextNode('Preview'), '预览');
     assert.equal(translateTextNode('Raw'), '源码');
+});
+
+test('keeps picker labels on one line and translates picker search placeholders', () => {
+    const fixtures = [
+        ['Conversations', '会话列表', 'Search for conversations...', '搜索会话...'],
+        ['Projects', '项目列表', 'Search projects...', '搜索项目...'],
+        ['Commands', '命令', 'Search for commands...', '搜索命令...'],
+        ['Files', '文件', 'Search for files in the project...', '在项目中搜索文件...'],
+    ];
+
+    for (const [sourceText, translatedText, sourcePlaceholder, translatedPlaceholder] of fixtures) {
+        assert.deepEqual(
+            translateDomFixture({
+                pickerPlaceholder: sourcePlaceholder,
+                sourceText,
+                sourceTitle: sourceText,
+            }),
+            {
+                text: translatedText,
+                title: translatedText,
+                placeholder: translatedPlaceholder,
+                whiteSpace: 'nowrap',
+            },
+        );
+    }
+
+    assert.deepEqual(
+        translateDomFixture({
+            pickerPlaceholder: 'Type to search...',
+            sourceText: 'Files',
+            sourceTitle: 'Files',
+        }),
+        {
+            text: '文件',
+            title: '文件',
+            placeholder: '输入以搜索...',
+            whiteSpace: undefined,
+        },
+    );
+
+    const commands = {
+        'Next Aux Pane Tab': '下一个辅助面板标签页',
+        'Previous Aux Pane Tab': '上一个辅助面板标签页',
+        'New Terminal Tab': '新建终端标签页',
+    };
+    for (const [source, translated] of Object.entries(commands)) {
+        assert.equal(dictionary[source], translated, source);
+        assert.equal(translateTextNode(source), translated, source);
+    }
 });
 
 test('translates only the macOS send-message text and preserves platform key symbols', () => {
@@ -915,6 +1065,8 @@ test('hardens the Windows installer lifecycle and command execution', () => {
     assert.match(engineSource, /Atomics\.wait/);
     assert.match(engineSource, /for \(let attempt = 1; attempt <= 20; attempt\+\+\)/);
     assert.match(engineSource, /setTimeout\(resolve, 500\)/);
+    assert.match(engineSource, /正在结束 Antigravity 运行进程以解除文件锁/);
+    assert.match(engineSource, /taskkill \/f \/im Antigravity\.exe \/t/);
     assert.match(installBat, /^chcp 65001 >nul$/m);
     assert.match(restoreBat, /^chcp 65001 >nul$/m);
 });
@@ -1660,7 +1812,88 @@ test('covers confirmed Antigravity 2.11 skills, inspector, and feedback UI addit
     assert.equal(translateTextNode('No execution metadata available for this step.'), '此步骤没有可用的执行元数据。');
 });
 
-test('patches the shared 2.10/2.11 conversation-title prompt in place and remains idempotent', () => {
+test('covers confirmed Antigravity 2.12 quote and boost UI additions', () => {
+    const expected = {
+        Quote: '引用',
+        'Invoke the Boost multi-agent orchestrator for complex tasks.': '调用 Boost 多智能体编排器处理复杂任务。',
+    };
+
+    for (const [source, translated] of Object.entries(expected)) {
+        assert.equal(dictionary[source], translated, `missing 2.12 dictionary entry: ${source}`);
+        assert.equal(translateTextNode(source), translated, source);
+    }
+    assert.equal(translateTextNode('/boost'), '/boost');
+});
+
+test('covers the first Antigravity 2.12 screenshot localization batch', () => {
+    const expected = {
+        'Controls the actions the agent can take.': '控制智能体可执行的操作。',
+        'Whether the agent asks you to review its documents.': '控制智能体是否要求您审查其交付件。',
+        'Tool Permissions': '工具权限',
+        'Modify permissions for file, terminal, and MCP tools.': '修改文件、终端和 MCP 工具的权限。',
+        'App version': '应用版本',
+        'Browser settings have moved': '浏览器设置已移动',
+        'Browser settings have moved to the Browser section of General settings.': '浏览器设置已移至“常规设置”的“浏览器”部分。',
+        'Go to General settings': '前往常规设置',
+        'Add to Chat/Quote': '添加到会话/引用',
+        'Toggle Terminal': '切换终端',
+        'Specialized suite of skills for data engineers and database practitioners on Google Cloud': '面向 Google Cloud 数据工程师和数据库从业者的专业技能套件。',
+        'Build applications with the Gemini Interactions API and Live API, including text generation, multi-turn chat, streaming, function calling, managed agents, and real-...': '使用 Gemini Interactions API 和 Live API 构建应用，包括文本生成、多轮对话、流式传输、函数调用、托管智能体等……',
+    };
+
+    for (const [source, translated] of Object.entries(expected)) {
+        assert.equal(dictionary[source], translated, `missing screenshot dictionary entry: ${source}`);
+        assert.equal(translateTextNode(source), translated, source);
+    }
+
+    assert.deepEqual(
+        translateSplitTextNodes([
+            'Controls the actions the agent can take. ',
+            'Modified in ',
+            '2',
+            'Projects',
+        ]),
+        ['控制智能体可执行的操作。', '修改于 ', '2', ' 个项目'],
+    );
+    assert.deepEqual(
+        translateSplitTextNodes([
+            'Whether the agent asks you to review its documents. ',
+            'Modified in ',
+            'LATO-AI',
+        ]),
+        ['控制智能体是否要求您审查其交付件。', '修改于 ', 'LATO-AI'],
+    );
+    assert.equal(translateTextNode('Projects'), '项目列表');
+    assert.equal(translateTextNode('Modified elsewhere'), 'Modified elsewhere');
+});
+
+test('covers the second Antigravity 2.12 runtime screenshot batch', () => {
+    const expected = {
+        'Maximize Pane': '最大化面板',
+        'Stage and commit all changes': '暂存并提交所有更改',
+        'No commits to push': '没有可推送的提交',
+        'Run until the specified goal is completely finished.': '持续运行，直到指定的目标完全完成。',
+        'Run an instruction on a recurring schedule or as a one-time timer.': '按周期计划或一次性定时器运行指令。',
+        'All scheduled tasks run as Flash.': '所有计划任务均以 Flash 模型运行。',
+    };
+
+    for (const [source, translated] of Object.entries(expected)) {
+        assert.equal(dictionary[source], translated, `missing runtime screenshot dictionary entry: ${source}`);
+        assert.equal(translateTextNode(source), translated, source);
+    }
+    assert.equal(translateAttribute('Maximize Pane'), '最大化面板');
+    assert.equal(translateAttribute('Stage and commit all changes'), '暂存并提交所有更改');
+});
+
+test('identifies the embedded wizard as part of Antigravity in terminal logs', () => {
+    const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
+
+    assert.match(engineSource, /\[修改\] 正在汉化 Antigravity 内置向导\.\.\./);
+    assert.match(engineSource, /\[修改\] Antigravity 内置向导汉化成功！/);
+    assert.doesNotMatch(engineSource, /console\.log\(`\[修改\].*IDE 安装向导/);
+});
+
+test('patches the shared 2.10/2.11/2.12 conversation-title prompt in place and remains idempotent', () => {
     const {
         CONVERSATION_TITLE_PROMPT_210,
         LOCALIZED_CONVERSATION_TITLE_PROMPT_210,
@@ -1693,10 +1926,89 @@ test('ties the Windows title-language patch to install rollback and official res
     const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
 
     assert.match(engineSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_211 = "701d9a66ee57b272fd7961f1a2f380be6e11daa7819530af059bbc4b2e82337d";/);
+    assert.match(engineSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_212 = "c1382418c46362916ebc35b967684a4dcd44169963ba1feff31f99589832a20e";/);
     assert.match(engineSource, /SUPPORTED_OFFICIAL_LANGUAGE_SERVER_SHA256/);
     assert.match(engineSource, /function patchWindowsConversationTitlePrompt\(resourcesDir\)/);
     assert.match(engineSource, /return rollbackFailed20\(resourcesDir, '会话标题语言补丁失败'\)/);
     assert.match(engineSource, /function restoreWindowsConversationTitlePrompt\(resourcesDir\)/);
     assert.match(engineSource, /const titlePromptRestore = restoreWindowsConversationTitlePrompt\(resourcesDir\)/);
     assert.match(engineSource, /language_server\.exe\.bak/);
+});
+
+test('keeps the conversation-title binary patch Windows-only to preserve macOS code signatures', () => {
+    const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
+
+    assert.match(
+        engineSource,
+        /function patchWindowsConversationTitlePrompt\(resourcesDir\) \{\s*if \(process\.platform !== 'win32'\) return true;/,
+    );
+    assert.match(
+        engineSource,
+        /function restoreWindowsConversationTitlePrompt\(resourcesDir\) \{\s*if \(process\.platform !== 'win32'\) return \{ required: false, restored: false \};/,
+    );
+    assert.doesNotMatch(engineSource, /OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN/);
+    assert.doesNotMatch(engineSource, /targetName = process\.platform === 'win32'/);
+});
+
+test('translates Show N more... in quick pickers without synthetic id and prevents short key overmatching', () => {
+    assert.equal(translateTextNode('Show 4 more...'), '再显示 4 项...');
+    assert.equal(translateTextNode('Show 10 more…'), '再显示 10 项...');
+
+    // 验证普通 DOM 节点（无 fastpick-show-more- 前缀 ID）能被正常汉化
+    assert.equal(
+        translateDomFixture({
+            fastpick: false,
+            sourceText: 'Show 4 more...',
+            sourceTitle: '',
+        }).text,
+        '再显示 4 项...',
+    );
+
+    // 短词严格大小写校验，防止 common.json 被切词后的小写 on 误译为 common.js开启
+    assert.equal(translateTextNode('on'), 'on');
+    assert.equal(translateTextNode('On'), '开启');
+    assert.equal(translateTextNode('off'), 'off');
+    assert.equal(translateTextNode('Off'), '关闭');
+});
+
+test('isolates physical directory and file names in breadcrumbs-picker and explorer', () => {
+    // 1. 面包屑下拉树中的物理文件夹名称（如 skills, docs）必须原样保留
+    assert.deepEqual(
+        translateDomFixture({
+            boundaryAttributes: { class: 'monaco-breadcrumbs-picker' },
+            sourceText: 'skills',
+            sourceTitle: 'docs',
+        }),
+        { text: 'skills', title: 'docs' },
+    );
+
+    // 2. 带有 folder-icon / file-icon 类名的物理文件夹/文件名必须原样保留
+    assert.deepEqual(
+        translateDomFixture({
+            boundaryAttributes: { class: 'monaco-icon-label folder-icon' },
+            sourceText: 'docs',
+            sourceTitle: 'skills',
+        }),
+        { text: 'docs', title: 'skills' },
+    );
+
+    // 3. 文件资源管理器树（explorer-folders-view）中的条目必须原样保留
+    assert.deepEqual(
+        translateDomFixture({
+            boundaryAttributes: { class: 'explorer-folders-view' },
+            sourceText: 'skills',
+            sourceTitle: 'docs',
+        }),
+        { text: 'skills', title: 'docs' },
+    );
+
+    // 4. 带有 data-resource-name 属性的元素原样保留
+    assert.deepEqual(
+        translateDomFixture({
+            boundaryAttributes: { 'data-resource-name': 'skills' },
+            sourceText: 'skills',
+            sourceTitle: 'skills',
+        }),
+        { text: 'skills', title: 'skills' },
+    );
 });
