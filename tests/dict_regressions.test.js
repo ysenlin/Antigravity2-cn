@@ -233,7 +233,7 @@ function translateDomFixture({
         constructor(tagName, attributes = {}) {
             this.nodeType = 1;
             this.tagName = tagName;
-            this.className = '';
+            this.className = attributes.class || attributes.className || '';
             this.childNodes = [];
             this.parentElement = null;
             this.parentNode = null;
@@ -1885,6 +1885,14 @@ test('covers the second Antigravity 2.12 runtime screenshot batch', () => {
     assert.equal(translateAttribute('Stage and commit all changes'), '暂存并提交所有更改');
 });
 
+test('identifies the embedded wizard as part of Antigravity in terminal logs', () => {
+    const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
+
+    assert.match(engineSource, /\[修改\] 正在汉化 Antigravity 内置向导\.\.\./);
+    assert.match(engineSource, /\[修改\] Antigravity 内置向导汉化成功！/);
+    assert.doesNotMatch(engineSource, /console\.log\(`\[修改\].*IDE 安装向导/);
+});
+
 test('patches the shared 2.10/2.11/2.12 conversation-title prompt in place and remains idempotent', () => {
     const {
         CONVERSATION_TITLE_PROMPT_210,
@@ -1925,4 +1933,82 @@ test('ties the Windows title-language patch to install rollback and official res
     assert.match(engineSource, /function restoreWindowsConversationTitlePrompt\(resourcesDir\)/);
     assert.match(engineSource, /const titlePromptRestore = restoreWindowsConversationTitlePrompt\(resourcesDir\)/);
     assert.match(engineSource, /language_server\.exe\.bak/);
+});
+
+test('keeps the conversation-title binary patch Windows-only to preserve macOS code signatures', () => {
+    const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
+
+    assert.match(
+        engineSource,
+        /function patchWindowsConversationTitlePrompt\(resourcesDir\) \{\s*if \(process\.platform !== 'win32'\) return true;/,
+    );
+    assert.match(
+        engineSource,
+        /function restoreWindowsConversationTitlePrompt\(resourcesDir\) \{\s*if \(process\.platform !== 'win32'\) return \{ required: false, restored: false \};/,
+    );
+    assert.doesNotMatch(engineSource, /OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN/);
+    assert.doesNotMatch(engineSource, /targetName = process\.platform === 'win32'/);
+});
+
+test('translates Show N more... in quick pickers without synthetic id and prevents short key overmatching', () => {
+    assert.equal(translateTextNode('Show 4 more...'), '再显示 4 项...');
+    assert.equal(translateTextNode('Show 10 more…'), '再显示 10 项...');
+
+    // 验证普通 DOM 节点（无 fastpick-show-more- 前缀 ID）能被正常汉化
+    assert.equal(
+        translateDomFixture({
+            fastpick: false,
+            sourceText: 'Show 4 more...',
+            sourceTitle: '',
+        }).text,
+        '再显示 4 项...',
+    );
+
+    // 短词严格大小写校验，防止 common.json 被切词后的小写 on 误译为 common.js开启
+    assert.equal(translateTextNode('on'), 'on');
+    assert.equal(translateTextNode('On'), '开启');
+    assert.equal(translateTextNode('off'), 'off');
+    assert.equal(translateTextNode('Off'), '关闭');
+});
+
+test('isolates physical directory and file names in breadcrumbs-picker and explorer', () => {
+    // 1. 面包屑下拉树中的物理文件夹名称（如 skills, docs）必须原样保留
+    assert.deepEqual(
+        translateDomFixture({
+            boundaryAttributes: { class: 'monaco-breadcrumbs-picker' },
+            sourceText: 'skills',
+            sourceTitle: 'docs',
+        }),
+        { text: 'skills', title: 'docs' },
+    );
+
+    // 2. 带有 folder-icon / file-icon 类名的物理文件夹/文件名必须原样保留
+    assert.deepEqual(
+        translateDomFixture({
+            boundaryAttributes: { class: 'monaco-icon-label folder-icon' },
+            sourceText: 'docs',
+            sourceTitle: 'skills',
+        }),
+        { text: 'docs', title: 'skills' },
+    );
+
+    // 3. 文件资源管理器树（explorer-folders-view）中的条目必须原样保留
+    assert.deepEqual(
+        translateDomFixture({
+            boundaryAttributes: { class: 'explorer-folders-view' },
+            sourceText: 'skills',
+            sourceTitle: 'docs',
+        }),
+        { text: 'skills', title: 'docs' },
+    );
+
+    // 4. 带有 data-resource-name 属性的元素原样保留
+    assert.deepEqual(
+        translateDomFixture({
+            boundaryAttributes: { 'data-resource-name': 'skills' },
+            sourceText: 'skills',
+            sourceTitle: 'skills',
+        }),
+        { text: 'skills', title: 'skills' },
+    );
 });

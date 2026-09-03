@@ -127,7 +127,9 @@ function generateJs() {
     // 逻辑：不再仅仅检查当前标签，而是向上回溯父级，识别“代码/编辑器”禁区
     const map = new Map(Object.entries(DICT_PLACEHOLDER));
     const lowerMap = new Map();
-    for (const [k, v] of map.entries()) lowerMap.set(k.toLowerCase(), v);
+    for (const [k, v] of map.entries()) {
+        if (k.length > 3) lowerMap.set(k.toLowerCase(), v);
+    }
     
     const longEntries = REPLACEMENT_ENTRIES_PLACEHOLDER;
     const translatedValues = new WeakMap();
@@ -461,12 +463,27 @@ function generateJs() {
             if (curr.nodeType === Node.ELEMENT_NODE && typeof curr.getAttribute === 'function') {
                 if (curr.getAttribute('data-testid') === 'user-input-step') return true;
                 if (curr.getAttribute('aria-label') === 'File path breadcrumbs') return true;
+                if (curr.getAttribute('data-resource-name') !== null) return true;
+                if (curr.getAttribute('data-resource-uri') !== null) return true;
+
+                const className = (typeof curr.className === 'string' && curr.className)
+                    || (typeof curr.getAttribute === 'function' ? curr.getAttribute('class') : '')
+                    || '';
+                if (className.includes('breadcrumbs-picker')
+                    || className.includes('explorer-folders-view')
+                    || className.includes('folder-icon')
+                    || className.includes('file-icon')
+                    || className.includes('rootfolder-icon')) {
+                    return true;
+                }
+
                 if (curr.getAttribute('role') === 'tree') {
+                    if (className.includes('breadcrumbs') || className.includes('explorer')) return true;
                     let scope = curr;
                     for (let depth = 0; scope && depth < 4; depth++) {
                         if (scope.tagName && scope.tagName.toUpperCase() === 'BODY') break;
                         if (typeof scope.querySelector === 'function'
-                            && scope.querySelector('[aria-label="File path breadcrumbs"]')) return true;
+                            && (scope.querySelector('[aria-label="File path breadcrumbs"]') || scope.querySelector('.breadcrumbs-picker'))) return true;
                         scope = scope.parentElement
                             || (scope.parentNode && scope.parentNode.host)
                             || scope.host;
@@ -490,6 +507,7 @@ function generateJs() {
                 const tag = curr.tagName.toUpperCase();
                 const id = curr.getAttribute('id') || '';
                 if (id.startsWith('fastpick-show-more-')) return false;
+                if (/^Show (\\d+) more(\\.\\.\\.|…)$/i.test(norm(curr.textContent))) return false;
                 if (BLOCKED_TAGS.includes(tag)) return true;
                 if (curr.getAttribute('contenteditable') === 'true') return true;
                 
@@ -626,12 +644,25 @@ function generateJs() {
     }
 
     function translateFastpickShowMoreElement(node) {
+        if (!node || typeof node.getAttribute !== 'function') return false;
         const id = node.getAttribute('id') || '';
-        if (!id.startsWith('fastpick-show-more-')) return false;
-        const original = norm(node.textContent);
-        const translated = translateAttributeValue(original);
-        if (translated !== original) node.textContent = translated;
-        return true;
+        if (id.startsWith('fastpick-show-more-')) {
+            const original = norm(node.textContent);
+            const translated = translateAttributeValue(original);
+            if (translated !== original) node.textContent = translated;
+            return true;
+        }
+        const text = norm(node.textContent);
+        if (/^Show (\\d+) more(\\.\\.\\.|…)$/i.test(text)) {
+            const elementChildren = Array.from(node.childNodes || []).filter(n => n && n.nodeType === Node.ELEMENT_NODE);
+            if (elementChildren.length > 3) return false;
+            const translated = text.replace(/^Show (\\d+) more(\\.\\.\\.|…)$/i, (match, num) => {
+                return ${'"再显示 " + num + " 项..."'};
+            });
+            if (node.textContent !== translated) node.textContent = translated;
+            return true;
+        }
+        return false;
     }
 
     function translateAttributes(node) {
@@ -2434,10 +2465,10 @@ function translateUpdateMenuStep(step) {
     // 3.5 汉化独立 IDE 安装向导（该窗口不加载主 preload.js）
     const wizardHtmlPath = path.join(tempDir, "dist", "ideInstall", "wizardHtml.js");
     if (fs.existsSync(wizardHtmlPath)) {
-        console.log(`[修改] 正在汉化 IDE 安装向导...`);
+        console.log(`[修改] 正在汉化 Antigravity 内置向导...`);
         const wizardHtmlContent = fs.readFileSync(wizardHtmlPath, 'utf-8');
         writeFileWithRetry(wizardHtmlPath, localizeIdeInstallWizard(wizardHtmlContent), 'utf-8');
-        console.log(`[修改] IDE 安装向导汉化成功！`);
+        console.log(`[修改] Antigravity 内置向导汉化成功！`);
     }
 
     // 4. 重新打包
