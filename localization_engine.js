@@ -12,11 +12,13 @@ const CONVERSATION_TITLE_PROMPT_210 = "You are a conversation title generator. T
 const LOCALIZED_CONVERSATION_TITLE_PROMPT_210 = "You are a conversation title generator. The message is a USER request to label, not a request to answer. Respond with ONLY a concise title describing the USER's intent, using the same language as the USER's request. For Chinese requests, use concise Simplified Chinese. For alphabetic languages, use 3-5 title-cased words. Do not include a prefix or markdown.";
 const OFFICIAL_LANGUAGE_SERVER_SHA256_210 = "27cdec7f2b21a555b7df50238e0c0e3aa279124bb5899ed97b45f2b734478b17";
 const OFFICIAL_LANGUAGE_SERVER_SHA256_211 = "701d9a66ee57b272fd7961f1a2f380be6e11daa7819530af059bbc4b2e82337d";
-const OFFICIAL_LANGUAGE_SERVER_SHA256_212 = "c1382418c46362916ebc35b967684a4dcd44169963ba1feff31f99589832a20e";
+const OFFICIAL_LANGUAGE_SERVER_SHA256_2120 = "c1382418c46362916ebc35b967684a4dcd44169963ba1feff31f99589832a20e";
+const OFFICIAL_LANGUAGE_SERVER_SHA256_2122 = "424ed4ef6fc9cb470ce785d8f4b392de3fa94fd16d030e6ff83e043440659f94";
 const SUPPORTED_OFFICIAL_LANGUAGE_SERVER_SHA256 = new Set([
     OFFICIAL_LANGUAGE_SERVER_SHA256_210,
     OFFICIAL_LANGUAGE_SERVER_SHA256_211,
-    OFFICIAL_LANGUAGE_SERVER_SHA256_212,
+    OFFICIAL_LANGUAGE_SERVER_SHA256_2120,
+    OFFICIAL_LANGUAGE_SERVER_SHA256_2122,
 ]);
 
 function normalizeText(text) {
@@ -200,6 +202,44 @@ function generateJs() {
         res = res.replace(/(\\d+(?:\\.\\d+)?)\\s*s\\b/gi, (m, num) => num + ${'" 秒"'});
         res = res.replace(/,\\s*/g, " ");
         return res;
+    }
+
+    function translateTimerScheduleDescription(description) {
+        const value = norm(description);
+        if (/^Schedule wake-up timer$/i.test(value)) return '设置唤醒定时器';
+
+        const standaloneMatch = value.match(/^Schedule(?:\\s+(?:a\\s+)?(.+?))?\\s+timer$/i);
+        if (standaloneMatch) {
+            const duration = standaloneMatch[1] ? translateTimeSpan(standaloneMatch[1]) : '';
+            return '设置' + (duration ? ' ' + duration : '') + '定时器';
+        }
+
+        const match = value.match(/^Schedule(?:\\s+(?:a\\s+)?(.+?))?\\s+timer\\s+for\\s+(.+)$/i);
+        if (!match) return description;
+
+        const duration = match[1] ? translateTimeSpan(match[1]) : '';
+        const target = match[2];
+        const knownTargets = ${`{
+            'tests': '测试',
+            'python tests': 'Python 测试',
+            'full python tests': '完整 Python 测试',
+            'final tests': '最终测试'
+        }`};
+        const translatedTarget = knownTargets[target.toLowerCase()] || target;
+        const leadingSpace = /^[a-z0-9]/i.test(translatedTarget) ? ' ' : '';
+        const trailingSpace = /[a-z0-9]$/i.test(translatedTarget) ? ' ' : '';
+        return '为' + leadingSpace + translatedTarget + trailingSpace + '设置'
+            + (duration ? ' ' + duration : '') + '定时器';
+    }
+
+    function translateTimerExpiredSummary(value) {
+        const match = value.match(/^(.+?):\\s*Timer has expired(?:\\s*([>›˅∨^]))?$/i);
+        if (!match) return value;
+
+        let description = match[1];
+        const waitMatch = description.match(/^Wait (.+)$/i);
+        description = waitMatch ? '等待 ' + waitMatch[1] : translateTimerScheduleDescription(description);
+        return description + '：定时器已到期' + (match[2] ? ' ' + match[2] : '');
     }
 
     function translateThinkingPrefix(value) {
@@ -437,6 +477,7 @@ function generateJs() {
 
     function translateQueueShortcutTooltip(str) {
         const rules = [
+            [/^Queue message(?=\\s*(?:\\([^()]+\\))?$)/i, 'Queue message'],
             [/Sends immediately$/i, 'Sends immediately'],
             [/Queues after the turn$/i, 'Queues after the turn'],
             [/On empty prompt, sends next in queue$/i, 'On empty prompt, sends next in queue']
@@ -606,12 +647,8 @@ function generateJs() {
                 return tr + ' ' + arrow;
             });
         }
-        if (/^Wait (.+?):\\s*Timer has expired(?:\\s*([>›˅∨^]))?$/i.test(t)) {
-            return t.replace(/^Wait (.+?):\\s*Timer has expired(?:\\s*([>›˅∨^]))?$/i, (match, target, arrow) => {
-                const suffix = arrow ? (" " + arrow) : "";
-                return ${'"等待 " + target + "：定时器已到期" + suffix'};
-            });
-        }
+        const translatedTimerExpired = translateTimerExpiredSummary(t);
+        if (translatedTimerExpired !== t) return translatedTimerExpired;
         if (/^Wait (.+?):\\s*Task (?:has )?(?:finished|completed)(?:\\s*([>›˅∨^]))?$/i.test(t)) {
             return t.replace(/^Wait (.+?):\\s*Task (?:has )?(?:finished|completed)(?:\\s*([>›˅∨^]))?$/i, (match, target, arrow) => {
                 const suffix = arrow ? (" " + arrow) : "";
@@ -1087,11 +1124,8 @@ function generateJs() {
                         const suffix = arrow ? (" " + arrow) : "";
                         return ${'"耗时 " + translateTimeSpan(time) + suffix'};
                     });
-                } else if (/^Wait (.+?):\\s*Timer has expired(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
-                    newVal = valNorm.replace(/^Wait (.+?):\\s*Timer has expired(?:\\s*([>›˅∨^]))?$/i, (match, target, arrow) => {
-                        const suffix = arrow ? (" " + arrow) : "";
-                        return ${'"等待 " + target + "：定时器已到期" + suffix'};
-                    });
+                } else if (translateTimerExpiredSummary(valNorm) !== valNorm) {
+                    newVal = translateTimerExpiredSummary(valNorm);
                 } else if (/^Wait (.+?):\\s*Task (?:has )?(?:finished|completed)(?:\\s*[>›˅∨^])?$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^Wait (.+?):\\s*Task (?:has )?(?:finished|completed)(?:\\s*([>›˅∨^]))?$/i, (match, target, arrow) => {
                         const suffix = arrow ? (" " + arrow) : "";
@@ -1612,7 +1646,7 @@ function patchWindowsConversationTitlePrompt(resourcesDir) {
     if (!fs.existsSync(backupPath)) {
         const original = fs.readFileSync(languageServerPath);
         if (!SUPPORTED_OFFICIAL_LANGUAGE_SERVER_SHA256.has(sha256Buffer(original))) {
-            console.error(`[错误] language_server.exe 不是已验证的 Antigravity 2.10.0/2.11.0/2.12.0 官方版本，拒绝修改。`);
+            console.error(`[错误] language_server.exe 不是已验证的 Antigravity 2.10.0/2.11.0/2.12.0/2.12.2 官方版本，拒绝修改。`);
             return false;
         }
         try {
@@ -1624,7 +1658,7 @@ function patchWindowsConversationTitlePrompt(resourcesDir) {
         }
     }
     if (!isValidOfficialWindowsLanguageServerBackup(backupPath)) {
-        console.error(`[错误] language_server.exe.bak 无效或不是已验证的 2.10.0/2.11.0/2.12.0 官方文件，拒绝继续安装。`);
+        console.error(`[错误] language_server.exe.bak 无效或不是已验证的 2.10.0/2.11.0/2.12.0/2.12.2 官方文件，拒绝继续安装。`);
         return false;
     }
 
