@@ -1,6 +1,6 @@
 ---
 name: antigravity-localization
-description: Use when maintaining this repository's Antigravity 2.x Simplified Chinese localization, including version upgrades, missing-English audits, screenshot fixes, dynamic or composite text injection, Electron ASAR installation and restore, Windows ElectronAsar integrity, UI acceptance, or dev/main/tag release preparation.
+description: Use when maintaining this repository's Antigravity 2.x Simplified Chinese localization, including version upgrades, missing-English audits, screenshot fixes, dynamic or composite text injection, Electron ASAR installation and restore, Windows ElectronAsar integrity, UI acceptance, repository governance, or dev/main/tag release preparation.
 ---
 
 # Antigravity 汉化维护
@@ -13,18 +13,19 @@ description: Use when maintaining this repository's Antigravity 2.x Simplified C
 
 - 截图或单条漏译：只定位真实英文、补最小词条或规则、增加定向回归测试，不启动全版本审计。
 - 版本升级或“检查遗漏”：完整执行下方流程，并读取 [references/upgrade-checklist.md](references/upgrade-checklist.md)。
-- 安装/还原：先检查官方备份与目标路径；修改已安装程序属于运行态操作。
+- 仓库结构、注入面或治理调整：读取 [references/repository-map.md](references/repository-map.md)，先判断现有根规则、Skill 和测试是否已足够，不默认增加下层 `AGENTS.md`。
+- 安装/还原：先检查官方备份与目标路径；修改已安装程序和结束进程都属于运行态操作。临时副本只用带标记的 `--isolated-copy` 模式，且不能作为真实安装证据。
 - 发布：只有用户明确授权后才提交、同步 `main`、打标签或推送。
 
 ## 版本升级流程
 
 1. 检查 `AGENTS.md`、`git status`、当前分支和近期提交。保留无关改动。
-2. 记录官方新版本号以及未汉化的 `app.asar`、Windows `Antigravity.exe` 哈希；先只读提取并确认结构，不把旧备份误当新版本。
+2. 记录官方新版本号以及未汉化的 `app.asar`、Windows `Antigravity.exe` 哈希；先只读提取并确认结构，不把旧备份、临时副本或已注入产物误当新版本。
 3. 对比前后版本的 ASAR 文件清单、目标 bundle 和可见英文，分类为：新增、改文案、移动、废弃、动态模板、技术标识。
 4. 静态完整文案写入最合适的 `dicts/*.json`；带数量、大小、路径、错误码、方法名或服务名的文本使用窄范围组合翻译，并原样保留变量和大小写。
 5. 单独检查渲染层、主进程和不加载主 preload 的界面。不要假设 `MutationObserver` 能覆盖原生菜单、托盘、系统通知或安装向导。
 6. 先写能复现遗漏的测试，再改字典或引擎。动态规则至少覆盖原始样例、一个变体和未知输入回退。
-7. 执行静态门禁、真实安装/还原循环和可见 UI 验收；明确哪些结论只来自静态证据。
+7. 先在隔离副本执行 Candidate，再在获得运行态授权后执行真实安装/还原循环和可见 UI 验收；明确每项结论的证据层级。
 8. 删除仅在官方新版本中确实消失且引擎不再需要的旧词条。字符串未出现不等于功能废弃，先检查是否移动、延迟加载或改为动态生成。
 
 ## 翻译决策
@@ -51,10 +52,13 @@ git diff --check
 
 再按任务风险验证 JSON 可解析、注入标记仅一份、ASAR 可读、Windows 三类官方备份与 `ElectronAsar` 回读一致、标题提示词唯一命中、失败可回滚、还原后官方哈希恢复、应用冷启动稳定。发布前必须重新获取远端，并独立核对 `HEAD`、`origin/dev`、`origin/main` 和注释标签的 peeled commit。发布时在 `dev` 保留开发提交，用 `--no-ff` 合并到 `main` 生成发布提交，标签只指向该 `main` 提交；迁移已有标签时必须以远端旧标签对象作为 lease。
 
+结束任务前，按根 `AGENTS.md` 的更新机制检查本轮是否暴露了重复纠错、结构变化或新的安全不变量：实现分布更新仓库地图，版本/平台流程更新升级清单，可执行约束写测试；只有用户明确要求沉淀时才修改 Skill 本身。
+
 ## 禁止误判
 
 - 词典测试通过不代表 UI 无英文残留。
 - 启动成功不代表动态错误、悬浮提示和低频状态已验收。
 - Windows 为同步 ASAR 完整性会修改 EXE 资源并使原厂 Authenticode 签名失效；必须保留并验证 `Antigravity.exe.bak`，不能要求安装后 EXE 哈希保持官方值。
 - 不用词条数量衡量覆盖率，不用模糊短片段替换，不静默吞掉注入点未命中。
+- 不在临时副本或离线 Candidate 中结束本机进程，也不把隔离模式结果写成真实安装验收。
 - 本项目只发布简体中文，不恢复 `dicts_tw`、繁体脚本或繁体文档。

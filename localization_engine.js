@@ -5,6 +5,16 @@ const crypto = require('crypto');
 const os = require('os');
 
 const DICTS_FOLDER = 'dicts';
+const ISOLATED_COPY_MARKER = '.antigravity-localization-isolated-copy';
+const REQUIRED_2X_INJECTION_SURFACES = Object.freeze([
+    'dist/main.js',
+    'dist/preload.js',
+    'dist/menu.js',
+    'dist/tray.js',
+    'dist/updater.js',
+    'dist/loadingOverlay.js',
+    'dist/ideInstall/wizardHtml.js',
+]);
 
 const SIGNATURE_START = "/* --- ANTIGRAVITY CHINESE LOCALIZATION START --- */";
 const SIGNATURE_END = "/* --- ANTIGRAVITY CHINESE LOCALIZATION END --- */";
@@ -91,28 +101,40 @@ function translateCompositeErrorText(text) {
     return `获取${noun}失败：调用 "${method}" 时发生 ${localizedCode}：${detail}`;
 }
 
-function loadDictionary() {
+function loadDictionaryFromDir(dictsDir) {
+    if (!fs.existsSync(dictsDir) || !fs.statSync(dictsDir).isDirectory()) {
+        throw new Error(`词典目录不存在: ${dictsDir}`);
+    }
+
     const totalMap = {};
-    const dictsDir = path.join(__dirname, DICTS_FOLDER);
-    if (fs.existsSync(dictsDir)) {
-        const files = fs.readdirSync(dictsDir);
-        for (const file of files) {
-            if (file.endsWith('.json')) {
-                try {
-                    const filePath = path.join(dictsDir, file);
-                    const fileContent = fs.readFileSync(filePath, 'utf-8');
-                    const data = JSON.parse(fileContent);
-                    for (const [k, v] of Object.entries(data)) {
-                        const normK = normalizeText(k);
-                        if (normK) totalMap[normK] = v;
-                    }
-                } catch (e) {
-                    // ignore
-                }
+    const files = fs.readdirSync(dictsDir).filter(file => file.endsWith('.json')).sort();
+    if (files.length === 0) {
+        throw new Error(`词典目录中没有 JSON 文件: ${dictsDir}`);
+    }
+
+    for (const file of files) {
+        const filePath = path.join(dictsDir, file);
+        let data;
+        try {
+            data = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+        } catch (error) {
+            throw new Error(`词典 ${file} 读取或解析失败: ${error.message}`);
+        }
+        if (!data || typeof data !== 'object' || Array.isArray(data)) {
+            throw new Error(`词典 ${file} 必须是 JSON 对象`);
+        }
+        for (const [k, v] of Object.entries(data)) {
+            const normK = normalizeText(k);
+            if (normK) {
+                totalMap[normK] = v;
             }
         }
     }
     return totalMap;
+}
+
+function loadDictionary() {
+    return loadDictionaryFromDir(path.join(__dirname, DICTS_FOLDER));
 }
 
 function generateJs() {
@@ -1459,35 +1481,85 @@ function isTargetAntigravityProcess(cmdline) {
     return normalized.includes('/Antigravity.app/Contents/');
 }
 
-function closeAntigravityProcesses() {
-    console.log("[1] 正在结束 Antigravity 运行进程以解除文件锁...");
-    try {
-        if (process.platform === 'win32') {
-            child_process.execSync('taskkill /f /im Antigravity.exe /t >nul 2>nul');
-        } else {
-            try {
-                const stdout = child_process.execSync('pgrep -f Antigravity', { encoding: 'utf-8' });
-                const pids = stdout.split('\n').map(p => p.trim()).filter(Boolean);
-                for (const pid of pids) {
-                    try {
-                        const pidNum = Number(pid);
-                        if (pidNum === process.pid || pidNum === process.ppid) continue;
-                        const cmdline = child_process.execSync(`ps -p ${pid} -o command=`, { encoding: 'utf-8' }).trim();
-                        if (isTargetAntigravityProcess(cmdline)) {
-                            child_process.execSync(`kill -9 ${pid} >/dev/null 2>&1`);
-                        }
-                    } catch (e) {
-                        // ignore
-                    }
-                }
-            } catch (e) {
-                // ignore
+function hasWindowsAntigravityProcess(tasklistOutput) {
+    return String(tasklistOutput || '')
+        .split(/\r?\n/)
+        .some(line => /^"Antigravity\.exe"(?:,|$)/i.test(line.trim()));
+}
+
+function listMacAntigravityProcessIds(psOutput) {
+    const targetPids = [];
+    for (const line of String(psOutput || '').split(/\r?\n/)) {
+        const match = line.match(/^\s*(\d+)\s+(.+)$/);
+        if (!match) continue;
+        const pid = Number(match[1]);
+        if (pid === process.pid || pid === process.ppid) continue;
+        if (isTargetAntigravityProcess(match[2])) targetPids.push(pid);
+    }
+    return targetPids;
+}
+
+function closeAntigravityProcesses(options = {}) {
+    const platform = options.platform || process.platform;
+    const runCommandFile = options.runCommandFile || runCommandFileSync;
+    const sleep = options.sleep || sleepSync;
+    const logger = options.logger || console;
+
+    if (options.skipProcessStop) {
+        logger.log('[隔离副本] 跳过进程终止；仅允许对带隔离标记的手动目录执行。');
+        return true;
+    }
+
+    logger.log('[1] 正在结束 Antigravity 运行进程以解除文件锁...');
+    if (platform === 'win32') {
+        const queryArgs = ['/fi', 'IMAGENAME eq Antigravity.exe', '/fo', 'csv', '/nh'];
+        const before = runCommandFile('tasklist.exe', queryArgs);
+        if (!before.success) {
+            logger.error(`[错误] 无法确认 Antigravity.exe 进程状态，拒绝继续: ${before.stderr || before.stdout}`);
+            return false;
+        }
+        if (!hasWindowsAntigravityProcess(before.stdout)) return true;
+
+        const stopped = runCommandFile('taskkill.exe', ['/f', '/im', 'Antigravity.exe', '/t']);
+        if (!stopped.success) {
+            logger.warn(`[警告] taskkill 未报告成功，将再次核验进程状态: ${stopped.stderr || stopped.stdout}`);
+        }
+        sleep(1500);
+
+        const after = runCommandFile('tasklist.exe', queryArgs);
+        if (!after.success || hasWindowsAntigravityProcess(after.stdout)) {
+            logger.error('[错误] Antigravity.exe 仍在运行或无法核验，拒绝修改应用文件。');
+            return false;
+        }
+        return true;
+    }
+
+    if (platform === 'darwin') {
+        const before = runCommandFile('/bin/ps', ['-axo', 'pid=,command=']);
+        if (!before.success) {
+            logger.error(`[错误] 无法确认 Antigravity 进程状态，拒绝继续: ${before.stderr || before.stdout}`);
+            return false;
+        }
+        const targetPids = listMacAntigravityProcessIds(before.stdout);
+        for (const pid of targetPids) {
+            const stopped = runCommandFile('/bin/kill', ['-9', String(pid)]);
+            if (!stopped.success) {
+                logger.warn(`[警告] 无法结束 Antigravity 进程 ${pid}，将再次核验。`);
             }
         }
-    } catch (e) {
-        // ignore
+        if (targetPids.length === 0) return true;
+        sleep(1500);
+
+        const after = runCommandFile('/bin/ps', ['-axo', 'pid=,command=']);
+        if (!after.success || listMacAntigravityProcessIds(after.stdout).length > 0) {
+            logger.error('[错误] Antigravity 仍在运行或无法核验，拒绝修改应用文件。');
+            return false;
+        }
+        return true;
     }
-    sleepSync(1500);
+
+    logger.error(`[错误] 不支持在 ${platform} 平台执行安装或还原。`);
+    return false;
 }
 
 function detectInstallationDir(manualDir) {
@@ -2162,7 +2234,34 @@ function resignAppOnMac(anyPath) {
 // ==========================================
 // Antigravity 2.x 汉化引擎 (ASAR打包注入模式)
 // ==========================================
-function install20(resourcesDir) {
+function findMissingRequiredInjectionSurfaces(tempDir) {
+    return REQUIRED_2X_INJECTION_SURFACES.filter(relativePath => {
+        const parts = relativePath.split('/');
+        return !fs.existsSync(path.join(tempDir, ...parts));
+    });
+}
+
+function abortInjectionBeforePack(tempDir, message) {
+    console.error(`[错误] ${message}，已停止安装，避免生成部分汉化包。`);
+    try { fs.rmSync(tempDir, { recursive: true, force: true }); } catch (error) {}
+    return false;
+}
+
+function validateIsolatedCopyMode(resourcesDir, manualDir, isolatedCopy, logger = console) {
+    if (!isolatedCopy) return true;
+    if (!manualDir) {
+        logger.error('[错误] --isolated-copy 必须与 --install-dir 一起使用。');
+        return false;
+    }
+    const markerPath = path.join(resourcesDir, ISOLATED_COPY_MARKER);
+    if (!fs.existsSync(markerPath)) {
+        logger.error(`[错误] 隔离副本缺少标记文件: ${markerPath}`);
+        return false;
+    }
+    return true;
+}
+
+function install20(resourcesDir, options = {}) {
     const asarPath = path.join(resourcesDir, "app.asar");
     const bakPath = path.join(resourcesDir, "app.asar.bak");
 
@@ -2170,8 +2269,20 @@ function install20(resourcesDir) {
         console.error(`[错误] 未在资源目录中找到 app.asar: ${resourcesDir}`);
         return false;
     }
+    if (!validateIsolatedCopyMode(resourcesDir, options.manualDir, options.isolatedCopy)) {
+        return false;
+    }
 
-    closeAntigravityProcesses();
+    try {
+        loadDictionary();
+    } catch (error) {
+        console.error(`[错误] 词典预检失败，拒绝继续安装: ${error.message}`);
+        return false;
+    }
+
+    if (!closeAntigravityProcesses({ skipProcessStop: options.isolatedCopy })) {
+        return false;
+    }
 
     if (!ensureWindowsWriteAccess(resourcesDir) || !ensureWindowsExecutableBackup(resourcesDir)) {
         return false;
@@ -2213,12 +2324,25 @@ function install20(resourcesDir) {
         return false;
     }
 
+    const missingSurfaces = findMissingRequiredInjectionSurfaces(tempDir);
+    if (missingSurfaces.length > 0) {
+        return abortInjectionBeforePack(tempDir, `当前 2.x 包缺少必需注入面: ${missingSurfaces.join(', ')}`);
+    }
+
     // 2.1 修改 main.js 解除 Single Instance Lock 限制并注入主进程通知汉化
     const mainJsPath = path.join(tempDir, "dist", "main.js");
     if (fs.existsSync(mainJsPath)) {
         console.log(`[修改] 正在向 main.js 注入解除限制与系统通知汉化...`);
         let mainContent = fs.readFileSync(mainJsPath, 'utf-8');
-        mainContent = mainContent.replace("const gotTheLock = electron_1.app.requestSingleInstanceLock();", "const gotTheLock = true;");
+        const originalLock = "const gotTheLock = electron_1.app.requestSingleInstanceLock();";
+        const localizedLock = "const gotTheLock = true;";
+        const originalLockCount = mainContent.split(originalLock).length - 1;
+        const localizedLockCount = mainContent.split(localizedLock).length - 1;
+        if (originalLockCount === 1 && localizedLockCount === 0) {
+            mainContent = mainContent.replace(originalLock, localizedLock);
+        } else if (originalLockCount !== 0 || localizedLockCount !== 1) {
+            return abortInjectionBeforePack(tempDir, 'main.js 的 Single Instance Lock 目标不是唯一命中');
+        }
         
         const mainSignatureStart = "/* --- MAIN TRANSLATION START --- */";
         const mainSignatureEnd = "/* --- MAIN TRANSLATION END --- */";
@@ -2398,12 +2522,12 @@ ${mainSignatureEnd}
 
         const targetStr = "electron_1.Menu.setApplicationMenu(menu);";
         const idx = menuCleaned.indexOf(targetStr);
-        if (idx !== -1) {
+        if (idx !== -1 && idx === menuCleaned.lastIndexOf(targetStr)) {
             const patchedMenuContent = menuCleaned.substring(0, idx) + menuTranslationJs + "\n    " + menuCleaned.substring(idx);
             writeFileWithRetry(menuPath, patchedMenuContent, 'utf-8');
             console.log(`[修改] 菜单汉化注入成功！`);
         } else {
-            console.warn(`[警告] 未能在 menu.js 中找到设定的插入点。`);
+            return abortInjectionBeforePack(tempDir, '未能在 menu.js 中找到设定的插入点');
         }
     }
 
@@ -2431,12 +2555,21 @@ ${mainSignatureEnd}
         }
     }
     /* --- TRAY TRANSLATION END --- */`;
+
+        if (trayCleaned.split(targetCreate).length - 1 !== 1) {
+            return abortInjectionBeforePack(tempDir, '未能在 tray.js 中找到 createTray 插入点');
+        }
         
         let trayPatched = trayCleaned.replace(targetCreate, replacementCreate);
         
         // 2. 使用正则替换 updateTrayAgentCount 里的动态显示文本
         const countRegex = /countItem\.label\s*=\s*\([\s\S]*?' running';/g;
         const replacementCount = "countItem.label = count > 0 ? `${count} 个智能体运行中` : '无运行中的智能体';";
+        const sourceCountMatches = trayCleaned.match(countRegex) || [];
+        const localizedCountMatches = trayCleaned.split(replacementCount).length - 1;
+        if (sourceCountMatches.length + localizedCountMatches !== 1) {
+            return abortInjectionBeforePack(tempDir, '未能在 tray.js 中找到运行数量文案');
+        }
         trayPatched = trayPatched.replace(countRegex, replacementCount);
         
         writeFileWithRetry(trayPath, trayPatched, 'utf-8');
@@ -2469,10 +2602,11 @@ function translateUpdateMenuStep(step) {
 /* --- UPDATE MENU TRANSLATION END --- */
 `;
         const updateActionsEndRegex = /};\s*\/\/ True if the last call to check for updates was from a user click in the menu\./;
-        if (updateActionsEndRegex.test(updaterContent)) {
+        const updateActionsMatches = updaterContent.match(new RegExp(updateActionsEndRegex.source, 'g')) || [];
+        if (updateActionsMatches.length === 1) {
             updaterContent = updaterContent.replace(updateActionsEndRegex, "};\n" + updateMenuTranslationJs + "// True if the last call to check for updates was from a user click in the menu.");
         } else {
-            console.warn(`[警告] 未能在 updater.js 中找到 updateActions 插入点。`);
+            return abortInjectionBeforePack(tempDir, '未能在 updater.js 中找到 updateActions 插入点');
         }
         updaterContent = updaterContent.replace(/item\.label\s*=\s*step;/g, "item.label = translateUpdateMenuStep(step);");
         updaterContent = updaterContent.replace("title: 'Check for Updates',", `title: ${"'检查更新'"},`);
@@ -2489,6 +2623,12 @@ function translateUpdateMenuStep(step) {
         
         const targetText = '<div class="text">Loading Antigravity</div>';
         const replacementText = '<div class="text">正在加载 Antigravity...</div>';
+
+        const loadingTargetCount = loadingContent.split(targetText).length - 1;
+        const localizedLoadingCount = loadingContent.split(replacementText).length - 1;
+        if (loadingTargetCount + localizedLoadingCount !== 1) {
+            return abortInjectionBeforePack(tempDir, '未能在 loadingOverlay.js 中找到加载文案');
+        }
         
         loadingContent = loadingContent.replace(targetText, replacementText);
         
@@ -2501,7 +2641,11 @@ function translateUpdateMenuStep(step) {
     if (fs.existsSync(wizardHtmlPath)) {
         console.log(`[修改] 正在汉化 Antigravity 内置向导...`);
         const wizardHtmlContent = fs.readFileSync(wizardHtmlPath, 'utf-8');
-        writeFileWithRetry(wizardHtmlPath, localizeIdeInstallWizard(wizardHtmlContent), 'utf-8');
+        const localizedWizardHtml = localizeIdeInstallWizard(wizardHtmlContent);
+        if (!localizedWizardHtml.includes('<html lang="zh-CN">') || !localizedWizardHtml.includes('<title>欢迎使用 Antigravity</title>')) {
+            return abortInjectionBeforePack(tempDir, 'Antigravity 内置向导的关键文案未命中');
+        }
+        writeFileWithRetry(wizardHtmlPath, localizedWizardHtml, 'utf-8');
         console.log(`[修改] Antigravity 内置向导汉化成功！`);
     }
 
@@ -2512,7 +2656,7 @@ function translateUpdateMenuStep(step) {
         packRes = runNpxCommand(['-y', '@electron/asar', 'pack', tempDir, asarPath]);
     } catch (error) {
         console.error(`[错误] ASAR 打包异常: ${error.message}`);
-        return rollbackFailed20(resourcesDir, 'ASAR 打包失败');
+        return rollbackFailed20(resourcesDir, 'ASAR 打包失败', options);
     }
     
     // 5. 清理临时文件夹
@@ -2525,41 +2669,41 @@ function translateUpdateMenuStep(step) {
     if (!packRes.success) {
         console.error(`[错误] 打包失败。`);
         console.error(`详情: ${packRes.stderr}\n${packRes.stdout}`);
-        return rollbackFailed20(resourcesDir, 'ASAR 打包失败');
+        return rollbackFailed20(resourcesDir, 'ASAR 打包失败', options);
     }
 
     try {
         if (!updateElectronAsarIntegrity(resourcesDir)) {
-            return rollbackFailed20(resourcesDir, 'ASAR 完整性同步失败');
+            return rollbackFailed20(resourcesDir, 'ASAR 完整性同步失败', options);
         }
     } catch (error) {
         console.error(`[错误] ASAR 完整性同步异常: ${error.message}`);
-        return rollbackFailed20(resourcesDir, 'ASAR 完整性同步失败');
+        return rollbackFailed20(resourcesDir, 'ASAR 完整性同步失败', options);
     }
     try {
         if (!resignAppOnMac(resourcesDir)) {
-            return rollbackFailed20(resourcesDir, '应用重签名失败');
+            return rollbackFailed20(resourcesDir, '应用重签名失败', options);
         }
     } catch (error) {
         console.error(`[错误] 应用重签名异常: ${error.message}`);
-        return rollbackFailed20(resourcesDir, '应用重签名失败');
+        return rollbackFailed20(resourcesDir, '应用重签名失败', options);
     }
     try {
         if (!patchWindowsConversationTitlePrompt(resourcesDir)) {
-            return rollbackFailed20(resourcesDir, '会话标题语言补丁失败');
+            return rollbackFailed20(resourcesDir, '会话标题语言补丁失败', options);
         }
     } catch (error) {
         console.error(`[错误] 会话标题语言补丁异常: ${error.message}`);
-        return rollbackFailed20(resourcesDir, '会话标题语言补丁失败');
+        return rollbackFailed20(resourcesDir, '会话标题语言补丁失败', options);
     }
     console.log(`[√] Antigravity 2.x 汉化部署完成！`);
     return true;
 }
 
-function rollbackFailed20(resourcesDir, reason) {
+function rollbackFailed20(resourcesDir, reason, options = {}) {
     console.error(`[回滚] ${reason}，正在恢复官方文件...`);
     try {
-        if (restore20(resourcesDir)) {
+        if (restore20(resourcesDir, options)) {
             console.error(`[回滚] 官方文件已恢复，本次汉化未安装。`);
             return false;
         }
@@ -2570,9 +2714,13 @@ function rollbackFailed20(resourcesDir, reason) {
     return false;
 }
 
-function restore20(resourcesDir) {
+function restore20(resourcesDir, options = {}) {
     const asarPath = path.join(resourcesDir, "app.asar");
     const bakPath = path.join(resourcesDir, "app.asar.bak");
+
+    if (!validateIsolatedCopyMode(resourcesDir, options.manualDir, options.isolatedCopy)) {
+        return false;
+    }
 
     if (!fs.existsSync(bakPath)) {
         console.log("[!] 未找到备份文件 app.asar.bak，可能尚未安装过汉化或备份被删除。");
@@ -2583,7 +2731,9 @@ function restore20(resourcesDir) {
         return false;
     }
 
-    closeAntigravityProcesses();
+    if (!closeAntigravityProcesses({ skipProcessStop: options.isolatedCopy })) {
+        return false;
+    }
     
     console.log("[还原] 正在用官方备份文件恢复...");
     if (!ensureWindowsWriteAccess(resourcesDir)) {
@@ -2744,6 +2894,7 @@ function restore10(installDir) {
 function main() {
     let huifu = false;
     let manualDir = "";
+    let isolatedCopy = false;
 
     const args = process.argv.slice(2);
     for (let i = 0; i < args.length; i++) {
@@ -2752,7 +2903,14 @@ function main() {
         } else if (args[i] === '--install-dir') {
             manualDir = args[i + 1] || "";
             i++;
+        } else if (args[i] === '--isolated-copy') {
+            isolatedCopy = true;
         }
+    }
+
+    if (isolatedCopy && !manualDir) {
+        console.error('[错误] --isolated-copy 必须与 --install-dir 一起使用。');
+        process.exit(1);
     }
 
     // 1. 探测路径
@@ -2782,19 +2940,24 @@ function main() {
     // 3. 根据架构执行
     const asarPath = path.join(resourcesDir, "app.asar");
     const isV2 = fs.existsSync(asarPath);
+    if (isolatedCopy && !isV2) {
+        console.error('[错误] --isolated-copy 只支持包含 app.asar 的 2.x 副本。');
+        process.exit(1);
+    }
 
     let success = false;
+    const operationOptions = { isolatedCopy, manualDir };
     if (huifu) {
         console.log("====== 正在卸载中文汉化，恢复官方原版 ======");
         if (isV2) {
-            success = restore20(resourcesDir);
+            success = restore20(resourcesDir, operationOptions);
         } else {
             success = restore10(installDir);
         }
     } else {
         console.log("====== 正在安装 Antigravity 中文汉化 ======");
         if (isV2) {
-            success = install20(resourcesDir);
+            success = install20(resourcesDir, operationOptions);
         } else {
             success = install10(installDir);
         }
