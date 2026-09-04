@@ -402,8 +402,24 @@ function generateJs() {
         return false;
     }
 
+    function translateSplitTaskActivityPrefix(node, value) {
+        if (!value) return value;
+        const splitRun = value.match(/^(\\s*)Run(\\s+)$/i);
+        if (splitRun && hasFollowingMeaningfulSibling(node)) {
+            return splitRun[1] + '运行' + splitRun[2];
+        }
+        const splitSearch = value.match(/^(\\s*)Search(\\s+)$/i);
+        if (splitSearch && hasFollowingMeaningfulSibling(node)) {
+            return splitSearch[1] + '搜索' + splitSearch[2];
+        }
+        return value;
+    }
+
     function translateTaskActivityText(node, value) {
         if (!value) return value;
+        const splitPrefix = translateSplitTaskActivityPrefix(node, value);
+        if (splitPrefix !== value) return splitPrefix;
+
         if (/^\\s*(?:Checked|Killed) task(?=\\s|$)/i.test(value)) {
             return value.replace(/^(\\s*)(Checked|Killed) task(?=\\s|$)/i, (match, leading, action) => {
                 return leading + (action.toLowerCase() === 'checked' ? '已检查任务' : '已终止任务');
@@ -412,9 +428,8 @@ function generateJs() {
         if (/^\\s*Run(?=\\s+\\S)/i.test(value)) {
             return value.replace(/^(\\s*)Run(?=\\s+\\S)/i, '$1运行');
         }
-        const splitRun = value.match(/^(\\s*)Run(\\s*)$/i);
-        if (splitRun && hasFollowingMeaningfulSibling(node)) {
-            return splitRun[1] + '运行' + splitRun[2];
+        if (/^\\s*Search(?=\\s+\\S)/i.test(value)) {
+            return value.replace(/^(\\s*)Search(?=\\s+\\S)/i, '$1搜索');
         }
         return value;
     }
@@ -450,6 +465,7 @@ function generateJs() {
         res = res.replace(/(\\d+)\\s+(?:searches|search)/i, (m, num) => num + ${'" 次搜索"'});
         res = res.replace(/(\\d+)\\s+commands?/i, (m, num) => num + ${'" 个命令"'});
         res = res.replace(/(\\d+)\\s+tasks?/i, (m, num) => num + ${'" 个任务"'});
+        res = res.replace(/(\\d+)\\s+subagents?/i, (m, num) => num + ${'" 个子智能体"'});
         res = res.replace(/(\\d+)\\s+tools?/i, (m, num) => num + ${'" 个工具"'});
         res = res.replace(/(\\d+)\\s+breakdowns?/i, (m, num) => num + ${'" 个分解项"'});
         res = res.replace(/(\\d+)\\s+messages?/i, (m, num) => num + ${'" 条消息"'});
@@ -787,6 +803,7 @@ function generateJs() {
                 keepPickerLabelOnOneLine(node, valNorm);
                 const translatedSettingsOverrideFragment = translateSettingsOverrideFragment(node, originalVal);
                 const translatedDeleteProjectFragment = translateSplitDeleteProjectFragment(node, originalVal);
+                const translatedSplitTaskActivityPrefix = translateSplitTaskActivityPrefix(node, originalVal);
                 const translatedTaskActivityText = translateTaskActivityText(node, originalVal);
                 const translatedThinkingPrefix = translateThinkingPrefix(originalVal);
                 const translatedStablePrefix = translateStablePrefix(valNorm);
@@ -797,6 +814,8 @@ function generateJs() {
                     newVal = translatedSettingsOverrideFragment;
                 } else if (translatedDeleteProjectFragment !== originalVal) {
                     newVal = translatedDeleteProjectFragment;
+                } else if (translatedSplitTaskActivityPrefix !== originalVal) {
+                    newVal = translatedSplitTaskActivityPrefix;
                 } else if (translatedThinkingPrefix !== originalVal) {
                     newVal = translatedThinkingPrefix;
                 } else if (isSplitThinkingDuration(node, originalVal)) {
@@ -961,13 +980,37 @@ function generateJs() {
                         const suffix = arrow ? (" " + arrow) : "";
                         return ${'"正在工作 " + translateTimeSpan(time)'} + dots + suffix;
                     });
-                } else if (/^(\\d+)\\s+tasks?\\s+running$/i.test(valNorm)) {
-                    newVal = valNorm.replace(/^(\\d+)\\s+tasks?\\s+running$/i, (match, num) => {
-                        return ${'num + " 个任务正在运行"'};
+                } else if (/^(?:(\\d+)\\s+)?subagents?\\s+running(?:\\s*([>›˅∨^v]))?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^(?:(\\d+)\\s+)?subagents?\\s+running(?:\\s*([>›˅∨^v]))?$/i, (match, num, arrow) => {
+                        const suffix = arrow ? (" " + arrow) : "";
+                        if (num) {
+                            return ${'num + " 个子智能体正在运行"'} + suffix;
+                        }
+                        return ${'"子智能体正在运行"'} + suffix;
                     });
-                } else if (/^(\\d+)\\s+background\\s+tasks?\\s+running$/i.test(valNorm)) {
-                    newVal = valNorm.replace(/^(\\d+)\\s+background\\s+tasks?\\s+running$/i, (match, num) => {
-                        return ${'num + " 个后台任务正在运行"'};
+                } else if (/^(?:(\\d+)\\s+)?background\\s+subagents?\\s+running(?:\\s*([>›˅∨^v]))?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^(?:(\\d+)\\s+)?background\\s+subagents?\\s+running(?:\\s*([>›˅∨^v]))?$/i, (match, num, arrow) => {
+                        const suffix = arrow ? (" " + arrow) : "";
+                        if (num) {
+                            return ${'num + " 个后台子智能体正在运行"'} + suffix;
+                        }
+                        return ${'"后台子智能体正在运行"'} + suffix;
+                    });
+                } else if (/^(?:(\\d+)\\s+)?tasks?\\s+running(?:\\s*([>›˅∨^v]))?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^(?:(\\d+)\\s+)?tasks?\\s+running(?:\\s*([>›˅∨^v]))?$/i, (match, num, arrow) => {
+                        const suffix = arrow ? (" " + arrow) : "";
+                        if (num) {
+                            return ${'num + " 个任务正在运行"'} + suffix;
+                        }
+                        return ${'"任务正在运行"'} + suffix;
+                    });
+                } else if (/^(?:(\\d+)\\s+)?background\\s+tasks?\\s+running(?:\\s*([>›˅∨^v]))?$/i.test(valNorm)) {
+                    newVal = valNorm.replace(/^(?:(\\d+)\\s+)?background\\s+tasks?\\s+running(?:\\s*([>›˅∨^v]))?$/i, (match, num, arrow) => {
+                        const suffix = arrow ? (" " + arrow) : "";
+                        if (num) {
+                            return ${'num + " 个后台任务正在运行"'} + suffix;
+                        }
+                        return ${'"后台任务正在运行"'} + suffix;
                     });
                 } else if (/^(commands|command|searches|search|files|file|folders|folder|directories|directory|results|result|tasks|task|tools|tool|breakdowns|breakdown|messages|message|details|detail|options|option|warnings|warning|errors|error|changes|change|checkpoints|checkpoint|items|item|logs|log|skills|skill|snippets|snippet)(?:\\s*([>›˅∨^]))$/i.test(valNorm)) {
                     newVal = valNorm.replace(/^(commands|command|searches|search|files|file|folders|folder|directories|directory|results|result|tasks|task|tools|tool|breakdowns|breakdown|messages|message|details|detail|options|option|warnings|warning|errors|error|changes|change|checkpoints|checkpoint|items|item|logs|log|skills|skill|snippets|snippet)(?:\\s*([>›˅∨^]))$/i, (match, word, arrow) => {

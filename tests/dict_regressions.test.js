@@ -1917,6 +1917,14 @@ test('translates Antigravity 2.11 task activity labels while preserving generate
         translateTextNode('Run $allResults = @()'),
         '运行 $allResults = @()',
     );
+    assert.equal(
+        translateTextNode('Search GB/T 14885 asset classification'),
+        '搜索 GB/T 14885 asset classification',
+    );
+    assert.equal(
+        translateTextNode('Search GB/T 14885-2010 categories'),
+        '搜索 GB/T 14885-2010 categories',
+    );
     assert.equal(translateTextNode('Task Log'), '任务日志');
 
     const splitRun = translateSplitThinkingFixture({
@@ -1927,9 +1935,32 @@ test('translates Antigravity 2.11 task activity labels while preserving generate
     assert.equal(splitRun.prefix, '运行 ');
     assert.equal(splitRun.duration, '$allResults = @()');
 
+    const splitSearch = translateSplitThinkingFixture({
+        prefixOverride: 'Search ',
+        duration: 'GB/T 14885 asset classification',
+        separateComponent: true,
+    });
+    assert.equal(splitSearch.prefix, '搜索 ');
+    assert.equal(splitSearch.duration, 'GB/T 14885 asset classification');
+
     assert.equal(translateTextNode('Run'), 'Run');
+    assert.equal(translateTextNode('Search'), '搜索');
     assert.equal(translateTextNode('Killed process language_server.exe'), 'Killed process language_server.exe');
     assert.equal(translateTextNode('Checked status'), 'Checked status');
+});
+
+test('translates subagents running status indicators and fold arrows', () => {
+    assert.equal(translateTextNode('2 subagents running'), '2 个子智能体正在运行');
+    assert.equal(translateTextNode('2 subagents running ˅'), '2 个子智能体正在运行 ˅');
+    assert.equal(translateTextNode('2 subagents running v'), '2 个子智能体正在运行 v');
+    assert.equal(translateTextNode('1 subagent running'), '1 个子智能体正在运行');
+    assert.equal(translateTextNode('1 subagent running >'), '1 个子智能体正在运行 >');
+    assert.equal(translateTextNode('2 background subagents running'), '2 个后台子智能体正在运行');
+    assert.equal(translateTextNode('1 background subagent running ˅'), '1 个后台子智能体正在运行 ˅');
+    assert.equal(translateTextNode('Subagents running'), '子智能体正在运行');
+    assert.equal(translateTextNode('Subagent running ˅'), '子智能体正在运行 ˅');
+    assert.equal(translateTextNode('2 tasks running ˅'), '2 个任务正在运行 ˅');
+    assert.equal(translateTextNode('1 background task running >'), '1 个后台任务正在运行 >');
 });
 
 test('covers confirmed Antigravity 2.11 skills, inspector, and feedback UI additions', () => {
