@@ -9,6 +9,15 @@
 
 先记录文件大小、SHA-256、平台和签名状态。官方更新可能覆盖或删除旧 `*.bak`，因此在修改前确认备份内容与版本，不自动信任文件名。
 
+为每项结论标记来源，禁止混用：
+
+| 来源 | 可作为官方基线 | 可修改 | 典型用途 |
+|---|---|---|---|
+| 当前版本官方未汉化安装包 | 是 | 否，只读提取 | 结构、原文、哈希、签名基线 |
+| 带标记的隔离副本 | 否 | 是 | Candidate 打包、失败回滚、还原演练 |
+| 本机真实安装目录 | 仅在修改前核验为官方状态时 | 需明确运行态授权 | 启动、UI、签名、真实还原验收 |
+| 旧标签、旧备份、截图 | 否 | 不适用 | 差异线索和历史回溯 |
+
 ## 2. 版本差异分类
 
 对 ASAR 文件清单和相关 bundle 做差异，形成以下清单：
@@ -22,7 +31,7 @@
 | 已废弃 | 证明在新包和运行路径中均消失后移除 |
 | 技术文本 | 保留错误码、方法、路径、模型名、服务名和协议值 |
 
-建议先查 `dist/main.js`、`dist/preload.js`、`dist/menu.js`、`dist/tray.js`、`dist/updater.js`、`dist/loadingOverlay.js`、`dist/ideInstall/wizardHtml.js`，再从文件差异追踪新增 bundle。若目标文件或稳定插入点消失，应失败或明确警告，不能继续宣称相应界面已汉化。
+先按 [repository-map.md](repository-map.md) 的 2.x 注入面契约检查 `dist/main.js`、`dist/preload.js`、`dist/menu.js`、`dist/tray.js`、`dist/updater.js`、`dist/loadingOverlay.js`、`dist/ideInstall/wizardHtml.js`，再从文件差异追踪新增 bundle。当前必需目标或稳定插入点消失时 Candidate 必须失败；只有先更新契约并给出平台证据，才能把新面标记为条件面或降级面。
 
 ## 3. 漏译覆盖面
 
@@ -65,6 +74,13 @@
 
 ## 5. Windows 安装与还原
 
+先区分两类执行：
+
+- 隔离 Candidate：复制完整安装目录，在副本的 `resources` 中创建空文件 `.antigravity-localization-isolated-copy`，再运行 `node localization_engine.js --install-dir <副本目录> --isolated-copy`。该模式禁止自动探测真实安装目录，并在安装、回滚、还原全程跳过进程终止。
+- 真实安装/还原：只有当前请求明确授权修改本机应用和结束进程时执行。脚本必须先查询精确目标，终止后复核；无法查询、无法终止或仍有目标进程时停止写文件。
+
+隔离 Candidate 的成功只证明副本产物与生命周期，不代表真实应用启动、UI、Windows 签名或系统资源写入已验收。
+
 安装前：
 
 - 确认写权限并关闭真正的 Antigravity 目标进程。
@@ -89,7 +105,19 @@
 
 Windows 子进程调用使用参数数组，避免通过 `cmd.exe` 拼接带空格、中文、`&`、`^`、`%` 或括号的路径。批处理入口保持 UTF-8 代码页。
 
-## 6. 证据层级
+## 6. 平台证据矩阵
+
+| 能力 | Windows | macOS |
+|---|---|---|
+| 运行进程识别 | 精确镜像名 `Antigravity.exe`，终止后复核 | 精确 `.app/Contents/` 命令行，排除 IDE/Tools，终止后复核 |
+| ASAR 完整性 | 更新并回读 `Antigravity.exe` 的 `ElectronAsar` 资源 | 不使用 Windows 资源流程 |
+| 应用签名 | 修改 EXE 后原厂 Authenticode 失效；还原官方 EXE 才恢复 | 修改后 ad-hoc 重签并执行严格校验 |
+| 会话标题提示词 | 受支持哈希、唯一命中、等长替换和官方备份 | 不修改 `language_server` 二进制 |
+| 完成证据 | Candidate + Windows 真实安装/启动/UI/还原 | Candidate + macOS 真实安装/启动/UI/还原 |
+
+一个平台的绿灯不能替代另一平台。只做单平台任务时明确把另一平台列为未测试，不扩大战线。
+
+## 7. 证据层级
 
 | 证据 | 能证明 | 不能证明 |
 |---|---|---|
@@ -101,7 +129,7 @@ Windows 子进程调用使用参数数组，避免通过 `cmd.exe` 拼接带空�
 
 最终报告分别列出已观察、由静态证据推断和未测试项。
 
-## 7. 发布门禁
+## 8. 发布门禁
 
 1. 保持工作先在 `dev` 完成；不要在验证前移动 `main`。
 2. `node --check localization_engine.js`。
@@ -114,3 +142,7 @@ Windows 子进程调用使用参数数组，避免通过 `cmd.exe` 拼接带空�
 9. 独立核对 `origin/main` 与 `git rev-parse --verify '<tag>^{}'` 相同，`origin/dev` 是其祖先但不是同一提交，两者树对象一致，且标签提交不被 `dev` 包含。
 
 禁止自动上传安装附件或创建发行页，除非用户另外明确要求。
+
+## 9. 治理回注
+
+当版本升级或事故暴露新事实时，按根 `AGENTS.md` 的更新机制选择唯一落点：全仓授权边界写根规则，任务路由写 `SKILL.md`，代码位置与注入面写仓库地图，本版本流程写本清单，可执行不变量写测试。提交前检查这些层之间是否重复、冲突或存在失效链接；不要把一次性排障记录永久固化成多份规则。

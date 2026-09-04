@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
@@ -68,6 +69,31 @@ function loadInstallerCleaners() {
     const source = fs.readFileSync(enginePath, 'utf8').replace(
         /\nmain\(\);\s*$/,
         '\nmodule.exports = { SIGNATURE_START, SIGNATURE_END, cleanMarkedBlock, cleanJsContent, cleanMenuJsContent, cleanTrayJsContent };',
+    );
+    const engineModule = { exports: {} };
+
+    vm.runInNewContext(source, {
+        require,
+        module: engineModule,
+        exports: engineModule.exports,
+        process,
+        console,
+        __dirname: path.dirname(enginePath),
+        Buffer,
+        SharedArrayBuffer,
+        Atomics,
+        setTimeout,
+        clearTimeout,
+    });
+
+    return engineModule.exports;
+}
+
+function loadGovernanceControls() {
+    const enginePath = require.resolve('../localization_engine.js');
+    const source = fs.readFileSync(enginePath, 'utf8').replace(
+        /\nmain\(\);\s*$/,
+        '\nmodule.exports = { ISOLATED_COPY_MARKER, REQUIRED_2X_INJECTION_SURFACES, loadDictionaryFromDir, findMissingRequiredInjectionSurfaces, validateIsolatedCopyMode, closeAntigravityProcesses };',
     );
     const engineModule = { exports: {} };
 
@@ -1072,6 +1098,132 @@ test('fails closed on macOS signing errors and verifies Windows ASAR integrity r
     assert.match(engineSource, /options\.body = translateValue\(options\.body\)/);
 });
 
+test('fails closed when a dictionary directory is missing, empty, or malformed', () => {
+    const { loadDictionaryFromDir } = loadGovernanceControls();
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'antigravity-dicts-'));
+    const emptyDir = path.join(tempRoot, 'empty');
+    fs.mkdirSync(emptyDir);
+
+    try {
+        assert.throws(() => loadDictionaryFromDir(path.join(tempRoot, 'missing')), /词典目录不存在/);
+        assert.throws(() => loadDictionaryFromDir(emptyDir), /没有 JSON 文件/);
+
+        fs.writeFileSync(path.join(emptyDir, 'valid.json'), JSON.stringify({ Hello: '你好' }), 'utf8');
+        assert.equal(loadDictionaryFromDir(emptyDir).Hello, '你好');
+
+        fs.writeFileSync(path.join(emptyDir, 'broken.json'), '{', 'utf8');
+        assert.throws(() => loadDictionaryFromDir(emptyDir), /broken\.json 读取或解析失败/);
+    } finally {
+        fs.rmSync(tempRoot, { recursive: true, force: true });
+    }
+});
+
+test('requires an explicit marker for isolated-copy operations and all 2.x injection surfaces', () => {
+    const {
+        ISOLATED_COPY_MARKER,
+        REQUIRED_2X_INJECTION_SURFACES,
+        findMissingRequiredInjectionSurfaces,
+        validateIsolatedCopyMode,
+    } = loadGovernanceControls();
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'antigravity-isolated-'));
+    const resourcesDir = path.join(tempRoot, 'resources');
+    const extractedDir = path.join(tempRoot, 'extracted');
+    const messages = [];
+    const logger = { error: message => messages.push(message) };
+    fs.mkdirSync(resourcesDir);
+    fs.mkdirSync(extractedDir);
+
+    try {
+        assert.equal(validateIsolatedCopyMode(resourcesDir, '', true, logger), false);
+        assert.match(messages.pop(), /必须与 --install-dir 一起使用/);
+        assert.equal(validateIsolatedCopyMode(resourcesDir, tempRoot, true, logger), false);
+        assert.match(messages.pop(), /缺少标记文件/);
+
+        fs.writeFileSync(path.join(resourcesDir, ISOLATED_COPY_MARKER), '', 'utf8');
+        assert.equal(validateIsolatedCopyMode(resourcesDir, tempRoot, true, logger), true);
+        assert.equal(findMissingRequiredInjectionSurfaces(extractedDir).length, REQUIRED_2X_INJECTION_SURFACES.length);
+
+        for (const relativePath of REQUIRED_2X_INJECTION_SURFACES) {
+            const target = path.join(extractedDir, ...relativePath.split('/'));
+            fs.mkdirSync(path.dirname(target), { recursive: true });
+            fs.writeFileSync(target, '', 'utf8');
+        }
+        assert.deepEqual(Array.from(findMissingRequiredInjectionSurfaces(extractedDir)), []);
+    } finally {
+        fs.rmSync(tempRoot, { recursive: true, force: true });
+    }
+});
+
+test('skips process changes for isolated copies and verifies real process termination', () => {
+    const { closeAntigravityProcesses } = loadGovernanceControls();
+    const logs = [];
+    const logger = {
+        log: message => logs.push(message),
+        warn: message => logs.push(message),
+        error: message => logs.push(message),
+    };
+    const skippedCalls = [];
+    assert.equal(closeAntigravityProcesses({
+        skipProcessStop: true,
+        platform: 'win32',
+        runCommandFile: (...args) => skippedCalls.push(args),
+        sleep() {},
+        logger,
+    }), true);
+    assert.equal(skippedCalls.length, 0);
+
+    let windowsQueryCount = 0;
+    const windowsCalls = [];
+    assert.equal(closeAntigravityProcesses({
+        platform: 'win32',
+        runCommandFile(command, args) {
+            windowsCalls.push([command, args]);
+            if (command === 'tasklist.exe') {
+                windowsQueryCount++;
+                return {
+                    success: true,
+                    stdout: windowsQueryCount === 1 ? '"Antigravity.exe","4242","Console","1","50,000 K"' : '',
+                    stderr: '',
+                };
+            }
+            return { success: true, stdout: '', stderr: '' };
+        },
+        sleep() {},
+        logger,
+    }), true);
+    assert.deepEqual(windowsCalls.map(call => call[0]), ['tasklist.exe', 'taskkill.exe', 'tasklist.exe']);
+
+    assert.equal(closeAntigravityProcesses({
+        platform: 'win32',
+        runCommandFile: () => ({ success: false, stdout: '', stderr: 'query failed' }),
+        sleep() {},
+        logger,
+    }), false);
+
+    let macQueryCount = 0;
+    const killedPids = [];
+    assert.equal(closeAntigravityProcesses({
+        platform: 'darwin',
+        runCommandFile(command, args) {
+            if (command === '/bin/kill') {
+                killedPids.push(args[1]);
+                return { success: true, stdout: '', stderr: '' };
+            }
+            macQueryCount++;
+            return {
+                success: true,
+                stdout: macQueryCount === 1
+                    ? ' 4242 /Applications/Antigravity.app/Contents/MacOS/Antigravity\n 4343 /Applications/Antigravity IDE.app/Contents/MacOS/Antigravity IDE'
+                    : ' 4343 /Applications/Antigravity IDE.app/Contents/MacOS/Antigravity IDE',
+                stderr: '',
+            };
+        },
+        sleep() {},
+        logger,
+    }), true);
+    assert.deepEqual(killedPids, ['4242']);
+});
+
 test('hardens the Windows installer lifecycle and command execution', () => {
     const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
     const installBat = fs.readFileSync(require.resolve('../双击安装中文汉化.bat'), 'utf8');
@@ -1080,10 +1232,10 @@ test('hardens the Windows installer lifecycle and command execution', () => {
     assert.match(engineSource, /function ensureWindowsExecutableBackup\(resourcesDir\)/);
     assert.match(engineSource, /function restoreWindowsExecutable\(resourcesDir\)/);
     assert.match(engineSource, /return \{ required: true, restored: false \};\s*}\s*\n\s*try \{\s*copyFileWithRetry\(backupPath, exePath\)/);
-    assert.match(engineSource, /function rollbackFailed20\(resourcesDir, reason\)/);
-    assert.match(engineSource, /return rollbackFailed20\(resourcesDir, 'ASAR 打包失败'\)/);
-    assert.match(engineSource, /return rollbackFailed20\(resourcesDir, 'ASAR 完整性同步失败'\)/);
-    assert.match(engineSource, /return rollbackFailed20\(resourcesDir, '应用重签名失败'\)/);
+    assert.match(engineSource, /function rollbackFailed20\(resourcesDir, reason, options = \{\}\)/);
+    assert.match(engineSource, /return rollbackFailed20\(resourcesDir, 'ASAR 打包失败', options\)/);
+    assert.match(engineSource, /return rollbackFailed20\(resourcesDir, 'ASAR 完整性同步失败', options\)/);
+    assert.match(engineSource, /return rollbackFailed20\(resourcesDir, '应用重签名失败', options\)/);
     assert.match(engineSource, /catch \(error\) \{\s*console\.error\(`\[\u9519\u8bef\] ASAR 完整性同步异常/);
     assert.match(engineSource, /未找到 Antigravity\.exe，无法同步 Windows ElectronAsar 资源[\s\S]*?return false;/);
     assert.match(engineSource, /function runNpxCommand\(args\)/);
@@ -1094,7 +1246,11 @@ test('hardens the Windows installer lifecycle and command execution', () => {
     assert.match(engineSource, /for \(let attempt = 1; attempt <= 20; attempt\+\+\)/);
     assert.match(engineSource, /setTimeout\(resolve, 500\)/);
     assert.match(engineSource, /正在结束 Antigravity 运行进程以解除文件锁/);
-    assert.match(engineSource, /taskkill \/f \/im Antigravity\.exe \/t/);
+    assert.match(engineSource, /runCommandFile\('taskkill\.exe', \['\/f', '\/im', 'Antigravity\.exe', '\/t'\]\)/);
+    assert.doesNotMatch(engineSource, /execSync\('taskkill/);
+    assert.match(engineSource, /--isolated-copy/);
+    assert.match(engineSource, /function install20\(resourcesDir, options = \{\}\)[\s\S]*?validateIsolatedCopyMode\(resourcesDir, options\.manualDir, options\.isolatedCopy\)/);
+    assert.match(engineSource, /function restore20\(resourcesDir, options = \{\}\)[\s\S]*?validateIsolatedCopyMode\(resourcesDir, options\.manualDir, options\.isolatedCopy\)/);
     assert.match(installBat, /^chcp 65001 >nul$/m);
     assert.match(restoreBat, /^chcp 65001 >nul$/m);
 });
@@ -1975,7 +2131,7 @@ test('ties the Windows title-language patch to install rollback and official res
     assert.match(engineSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_2122 = "424ed4ef6fc9cb470ce785d8f4b392de3fa94fd16d030e6ff83e043440659f94";/);
     assert.match(engineSource, /SUPPORTED_OFFICIAL_LANGUAGE_SERVER_SHA256/);
     assert.match(engineSource, /function patchWindowsConversationTitlePrompt\(resourcesDir\)/);
-    assert.match(engineSource, /return rollbackFailed20\(resourcesDir, '会话标题语言补丁失败'\)/);
+    assert.match(engineSource, /return rollbackFailed20\(resourcesDir, '会话标题语言补丁失败', options\)/);
     assert.match(engineSource, /function restoreWindowsConversationTitlePrompt\(resourcesDir\)/);
     assert.match(engineSource, /const titlePromptRestore = restoreWindowsConversationTitlePrompt\(resourcesDir\)/);
     assert.match(engineSource, /language_server\.exe\.bak/);
