@@ -676,6 +676,7 @@ test('translates Antigravity 2.5.0 queued-message controls and tooltips', () => 
     const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
     const cases = [
         ['Queue', '排队发送'],
+        ['Queue message', '排队发送消息'],
         ['Sends immediately', '立即发送'],
         ['↩ Sends immediately', '↩ 立即发送'],
         ['Queues after the turn', '本轮结束后排队发送'],
@@ -692,6 +693,21 @@ test('translates Antigravity 2.5.0 queued-message controls and tooltips', () => 
 
     assert.ok(engineSource.includes("[/Sends immediately$/i, 'Sends immediately']"));
     assert.ok(engineSource.includes("return str.replace(pattern, translated)"));
+    assert.equal(translateTextNode('Queue message (Alt+Enter)'), '排队发送消息 (Alt+Enter)');
+    assert.equal(translateAttribute('Queue message (⌥+Enter)'), '排队发送消息 (⌥+Enter)');
+    assert.equal(translateTextNode('Queue message later'), 'Queue message later');
+});
+
+test('translates attachment-limit media errors', () => {
+    const cases = [
+        ['Invalid Media', '无效媒体'],
+        ['Maximum number of attachments reached', '已达到附件数量上限'],
+    ];
+
+    for (const [source, expected] of cases) {
+        assert.equal(dictionary[source], expected, source);
+        assert.equal(translateTextNode(source), expected, source);
+    }
 });
 
 test('translates Antigravity 2.5.0 model, feedback, error, and archive text', () => {
@@ -711,6 +727,16 @@ test('translates Antigravity 2.5.0 model, feedback, error, and archive text', ()
     for (const [source, expected] of cases) {
         assert.equal(dictionary[source], expected, source);
     }
+});
+
+test('translates Antigravity 2.12.2 ADC errors and preserves model names', () => {
+    const adcError = "GCE metadata token not defined. This usually means Application Default Credentials (ADC) are missing. Please run 'gcloud auth application-default login' on your workstation.";
+
+    assert.equal(
+        translateTextNode(adcError),
+        "未定义 GCE 元数据令牌。这通常意味着缺少应用默认凭据 (ADC)。请在您的工作站上运行 'gcloud auth application-default login'。",
+    );
+    assert.equal(translateTextNode('Gemini 3.8 Flash (Low)'), 'Gemini 3.8 Flash (低)');
 });
 
 test('translates Antigravity 2.6.0 quota, app, MCP, and project controls', () => {
@@ -738,6 +764,8 @@ test('translates Antigravity 2.6.0 archive notifications and exhausted history s
         ['Archive / Restore', '归档 / 恢复'],
         ['Archive this conversation', '归档此会话'],
         ['Conversation Archived', '会话已归档'],
+        ["Couldn't archive conversation", '无法归档会话'],
+        ['This conversation is not on disk. Delete it to remove it from your sidebar.', '此会话未保存在磁盘中。请将其删除，以便从侧边栏中移除。'],
         ['Failed to archive project', '归档项目失败'],
         ['Failed to archive workspace', '归档工作区失败'],
         ['Failed to unarchive project: project management feature not available', '取消归档项目失败：项目管理功能不可用'],
@@ -1133,7 +1161,7 @@ test('removes injected blocks without accumulating whitespace across reinstalls'
 
 test('translates Antigravity 2.9.1 Customizations, Plugins, Project Switcher, and Error Recovery dialogs', () => {
     const cases = [
-        ['Customizations', '自定义扩展'],
+        ['Customizations', '个性化'],
         ['Build with Google Plugins', 'Google 官方推荐插件'],
         ['Installed Plugins', '已安装插件'],
         ['Available plugins:', '可用插件：'],
@@ -1393,8 +1421,19 @@ test('translates conversation progress step fold headers, plural nouns, compound
     assert.equal(translateTextNode('Wait frontend build: Timer has expired >'), '等待 frontend build：定时器已到期 >');
     assert.equal(translateTextNode('Wait task-503: Timer has expired'), '等待 task-503：定时器已到期');
     assert.equal(translateTextNode('Wait native:frontend:build finalize: Timer has expired ›'), '等待 native:frontend:build finalize：定时器已到期 ›');
+    assert.equal(translateTextNode('Schedule wake-up timer: Timer has expired ˅'), '设置唤醒定时器：定时器已到期 ˅');
+    assert.equal(translateTextNode('Schedule 15s timer: Timer has expired ›'), '设置 15 秒定时器：定时器已到期 ›');
+    assert.equal(translateTextNode('Schedule 60s timer for tests: Timer has expired ›'), '为测试设置 60 秒定时器：定时器已到期 ›');
+    assert.equal(translateTextNode('Schedule 30s timer for final tests: Timer has expired ›'), '为最终测试设置 30 秒定时器：定时器已到期 ›');
+    assert.equal(translateAttribute('Schedule timer for python tests: Timer has expired >'), '为 Python 测试设置定时器：定时器已到期 >');
+    assert.equal(translateTextNode('Schedule 15s timer for task-686: Timer has expired'), '为 task-686 设置 15 秒定时器：定时器已到期');
     assert.equal(translateTextNode('Timer has expired'), '定时器已到期');
     assert.equal(translateTextNode('Timer has expired.'), '定时器已到期。');
+    assert.equal(translateTextNode('Schedule wake-up timer: Timer is active'), 'Schedule wake-up timer: Timer is active');
+    assert.equal(
+        translateTextNode('I am waiting for the test suite to finish running. I will review the results as soon as it completes.'),
+        'I am waiting for the test suite to finish running. I will review the results as soon as it completes.',
+    );
 
     // 7. 安全回退（代码标识不误伤）
     assert.equal(translateTextNode('commands.execute()'), 'commands.execute()');
@@ -1645,7 +1684,7 @@ test('translates Remote Control features, application settings, and onboarding/s
     assert.equal(translateTextNode('No connected devices'), '暂无已连接设备');
 
     // 2. Application 设置与管理文案
-    assert.equal(translateTextNode('Application'), '应用设置');
+    assert.equal(translateTextNode('Application'), '通用');
     assert.equal(translateTextNode('Manage Antigravity app settings.'), '管理 Antigravity 应用程序设置。');
     assert.equal(translateTextNode('Manage Antigravity settings.'), '管理 Antigravity 设置。');
     assert.equal(translateTextNode('App settings'), '应用设置');
@@ -1872,6 +1911,9 @@ test('covers the second Antigravity 2.12 runtime screenshot batch', () => {
         'Maximize Pane': '最大化面板',
         'Stage and commit all changes': '暂存并提交所有更改',
         'No commits to push': '没有可推送的提交',
+        'Copy Command': '复制命令',
+        'Open Diff': '查看差异',
+        'At mention code block': '使用 @ 提及代码块',
         'Run until the specified goal is completely finished.': '持续运行，直到指定的目标完全完成。',
         'Run an instruction on a recurring schedule or as a one-time timer.': '按周期计划或一次性定时器运行指令。',
         'All scheduled tasks run as Flash.': '所有计划任务均以 Flash 模型运行。',
@@ -1883,6 +1925,9 @@ test('covers the second Antigravity 2.12 runtime screenshot batch', () => {
     }
     assert.equal(translateAttribute('Maximize Pane'), '最大化面板');
     assert.equal(translateAttribute('Stage and commit all changes'), '暂存并提交所有更改');
+    assert.equal(translateAttribute('Copy Command'), '复制命令');
+    assert.equal(translateAttribute('Open Diff'), '查看差异');
+    assert.equal(translateAttribute('At mention code block'), '使用 @ 提及代码块');
 });
 
 test('identifies the embedded wizard as part of Antigravity in terminal logs', () => {
@@ -1893,7 +1938,7 @@ test('identifies the embedded wizard as part of Antigravity in terminal logs', (
     assert.doesNotMatch(engineSource, /console\.log\(`\[修改\].*IDE 安装向导/);
 });
 
-test('patches the shared 2.10/2.11/2.12 conversation-title prompt in place and remains idempotent', () => {
+test('patches the shared 2.10/2.11/2.12.0/2.12.2 conversation-title prompt in place and remains idempotent', () => {
     const {
         CONVERSATION_TITLE_PROMPT_210,
         LOCALIZED_CONVERSATION_TITLE_PROMPT_210,
@@ -1926,7 +1971,8 @@ test('ties the Windows title-language patch to install rollback and official res
     const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
 
     assert.match(engineSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_211 = "701d9a66ee57b272fd7961f1a2f380be6e11daa7819530af059bbc4b2e82337d";/);
-    assert.match(engineSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_212 = "c1382418c46362916ebc35b967684a4dcd44169963ba1feff31f99589832a20e";/);
+    assert.match(engineSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_2120 = "c1382418c46362916ebc35b967684a4dcd44169963ba1feff31f99589832a20e";/);
+    assert.match(engineSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_2122 = "424ed4ef6fc9cb470ce785d8f4b392de3fa94fd16d030e6ff83e043440659f94";/);
     assert.match(engineSource, /SUPPORTED_OFFICIAL_LANGUAGE_SERVER_SHA256/);
     assert.match(engineSource, /function patchWindowsConversationTitlePrompt\(resourcesDir\)/);
     assert.match(engineSource, /return rollbackFailed20\(resourcesDir, '会话标题语言补丁失败'\)/);
