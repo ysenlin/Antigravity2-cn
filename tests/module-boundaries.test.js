@@ -9,7 +9,7 @@ const test = require('node:test');
 
 const enginePath = require.resolve('../localization_engine');
 
-function runMainInVm(args) {
+function runMainInVm(args, { installDir = null, fs: fsMock, modules = {} } = {}) {
     const calls = [];
     const logs = [];
     const localRequire = createRequire(enginePath);
@@ -22,10 +22,13 @@ function runMainInVm(args) {
             },
             detectInstallationDir: () => {
                 calls.push('detect-installation');
+                if (installDir) return installDir;
                 throw new Error('detectInstallationDir must not run');
             },
         },
+        ...modules,
     };
+    if (fsMock) mocks.fs = fsMock;
     const fakeProcess = {
         argv: ['node', enginePath, ...args],
         exit(code) {
@@ -53,6 +56,107 @@ function runMainInVm(args) {
     }
     return { calls, logs, thrown };
 }
+
+test('rejects a non-2.x directory before stopping processes or writing files', () => {
+    const installDir = path.join(os.tmpdir(), 'unsupported-antigravity');
+    const resourcesDir = path.join(installDir, 'resources');
+    const writes = [];
+    const fakeFs = {
+        existsSync(candidate) {
+            return candidate === resourcesDir;
+        },
+        writeFileSync(...args) {
+            writes.push(args);
+        },
+        mkdirSync(...args) {
+            writes.push(args);
+        },
+    };
+    const { calls, logs, thrown } = runMainInVm([], { installDir, fs: fakeFs });
+    assert.equal(thrown && thrown.code, 1);
+    assert.deepEqual(calls, ['detect-installation', ['exit', 1]]);
+    assert.deepEqual(writes, []);
+    assert.match(logs.map(([, message]) => message).join('\n'), /必须包含 app\.asar/);
+});
+
+test('keeps the 2.x restore path when app.asar is missing but its official backup is valid', () => {
+    const installDir = path.join(os.tmpdir(), 'recoverable-antigravity');
+    const resourcesDir = path.join(installDir, 'resources');
+    const restoreCalls = [];
+    const fakeFs = {
+        existsSync(candidate) {
+            return candidate === resourcesDir || candidate === path.join(resourcesDir, 'app.asar.bak');
+        },
+        unlinkSync(candidate) {
+            restoreCalls.push(['remove-backup', candidate]);
+        },
+    };
+    const modules = {
+        './lib/processes': {
+            closeAntigravityProcesses(options) {
+                restoreCalls.push(['close-processes', options]);
+                return true;
+            },
+            detectInstallationDir: () => {
+                restoreCalls.push('detect-installation');
+                return installDir;
+            },
+        },
+        './lib/io': {
+            copyFileWithRetry: () => restoreCalls.push('restore-asar'),
+            retryFileOperation: operation => operation(),
+        },
+        './lib/integrity': {
+            ensureWindowsWriteAccess: () => true,
+            ensureWindowsExecutableBackup: () => true,
+            isValidOfficialAsarBackup: () => true,
+            restoreWindowsExecutable: () => {
+                restoreCalls.push('restore-exe');
+                return { required: true, restored: true };
+            },
+            updateElectronAsarIntegrity: () => true,
+            resignAppOnMac: () => true,
+        },
+        './lib/title-prompt': {
+            patchWindowsConversationTitlePrompt: () => true,
+            restoreWindowsConversationTitlePrompt: () => {
+                restoreCalls.push('restore-title');
+                return { required: true, restored: true };
+            },
+        },
+    };
+    const { calls, logs, thrown } = runMainInVm(
+        ['--huifu', '--install-dir', installDir],
+        { installDir, fs: fakeFs, modules }
+    );
+    assert.equal(thrown, undefined);
+    assert.deepEqual(calls, []);
+    assert.deepEqual(JSON.parse(JSON.stringify(restoreCalls)), [
+        'detect-installation',
+        ['close-processes', { skipProcessStop: false }],
+        'restore-asar',
+        'restore-title',
+        'restore-exe',
+        ['remove-backup', path.join(resourcesDir, 'app.asar.bak')],
+    ]);
+    assert.match(logs.map(([, message]) => message).join('\n'), /官方 app\.asar 已成功恢复/);
+});
+
+test('does not retain the removed Antigravity 1.x engine or fallback symbols', () => {
+    const source = fs.readFileSync(enginePath, 'utf8');
+    for (const legacySymbol of [
+        'OLD_TARGET_FILES',
+        'backupFiles10',
+        'injectHtml10',
+        'updateChecksums10',
+        'install10',
+        'restore10',
+        'ag_agent_hanhua.js',
+        'Antigravity 1.0',
+    ]) {
+        assert(!source.includes(legacySymbol), `legacy symbol remains: ${legacySymbol}`);
+    }
+});
 
 test('handles --help before probing the installation or starting any operation', () => {
     const { calls, logs, thrown } = runMainInVm(['--help']);

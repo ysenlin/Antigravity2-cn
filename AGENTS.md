@@ -15,8 +15,8 @@
 
 ## 权威文件
 
-- `localization_engine.js`：唯一命令行入口与安装、还原事务调度；`lib/` 承载词典、渲染、原生注入和平台实现。
-- `dicts/*.json`：按页面划分的简体中文静态词典。
+- `localization_engine.js`：唯一 2.x 命令行入口与安装、还原事务调度；被 require 时不执行 CLI，`--help`/`-h` 只显示用法，未知参数或缺少参数在安装目录探测前失败；不再兼容 1.x 目录，`lib/` 承载词典、渲染、原生注入和平台实现。
+- `dicts/*.json`：按原始条目顺序组织的简体中文静态词典分片；连续语义块用于保序，不表示页面完全隔离。
 - `tests/*.test.js`：词条、动态生成脚本和安装生命周期回归门禁；`tests/helpers/` 维护共享夹具。
 - `.agents/skills/antigravity-localization/references/repository-map.md`：代码职责、注入面契约和改动路由。
 - `双击安装中文汉化.*`、`双击卸载还原官方英文.*`：用户入口。

@@ -1,9 +1,7 @@
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
 const { ISOLATED_COPY_MARKER, SIGNATURE_START } = require('./lib/constants');
 const { loadDictionary } = require('./lib/dictionary');
-const { generateJs } = require('./lib/renderer');
 const { closeAntigravityProcesses, detectInstallationDir } = require('./lib/processes');
 const { copyFileWithRetry, retryFileOperation, runNpxCommand } = require('./lib/io');
 const { ensureWindowsWriteAccess, ensureWindowsExecutableBackup, isValidOfficialAsarBackup, restoreWindowsExecutable, updateElectronAsarIntegrity, resignAppOnMac } = require('./lib/integrity');
@@ -222,122 +220,6 @@ function restore20(resourcesDir, options = {}) {
 }
 
 // ==========================================
-// Antigravity 1.0 汉化引擎 (旧版 HTML 注入模式)
-// ==========================================
-const OLD_TARGET_FILES = [
-    path.join("resources", "app", "out", "vs", "code", "electron-browser", "workbench", "workbench-jetski-agent.html"),
-    path.join("resources", "app", "out", "vs", "code", "electron-browser", "workbench", "workbench.html")
-];
-
-function backupFiles10(installDir) {
-    for (const relPath of OLD_TARGET_FILES) {
-        const absPath = path.join(installDir, relPath);
-        const bakPath = absPath + ".bak";
-        if (fs.existsSync(absPath) && !fs.existsSync(bakPath)) {
-            fs.copyFileSync(absPath, bakPath);
-            console.log(`[备份] 已创建旧版 HTML 备份: ${path.basename(absPath)}.bak`);
-        }
-    }
-}
-
-function injectHtml10(installDir, htmlRelPath) {
-    const absPath = path.join(installDir, htmlRelPath);
-    if (!fs.existsSync(absPath)) return false;
-    
-    let content = fs.readFileSync(absPath, 'utf-8');
-    
-    const injectStr = '<script src="../../../../ag_agent_hanhua.js"></script>';
-    content = content.replace(/<script.*ag_agent_hanhua\.js.*><\/script>/g, '');
-    
-    if (content.includes('</body>')) {
-        content = content.replace('</body>', `${injectStr}</body>`);
-    } else {
-        content += injectStr;
-    }
-        
-    fs.writeFileSync(absPath, content, 'utf-8');
-    return true;
-}
-
-function updateChecksums10(installDir) {
-    const productJsonPath = path.join(installDir, "resources", "app", "product.json");
-    if (!fs.existsSync(productJsonPath)) return;
-    
-    const data = JSON.parse(fs.readFileSync(productJsonPath, 'utf-8'));
-    
-    for (const relPath of OLD_TARGET_FILES) {
-        const absPath = path.join(installDir, relPath);
-        if (fs.existsSync(absPath)) {
-            const key = relPath.replace(/\\/g, "/").replace("resources/app/out/", "");
-            
-            const fileBuffer = fs.readFileSync(absPath);
-            const hash = crypto.createHash('sha256').update(fileBuffer).digest();
-            data.checksums[key] = hash.toString('base64').replace(/=/g, '');
-        }
-    }
-    
-    fs.writeFileSync(productJsonPath, JSON.stringify(data, null, '\t'), 'utf-8');
-}
-
-function install10(installDir) {
-    console.log("====== 检测到 Antigravity 1.0 架构，正在使用 HTML 注入引擎 ======");
-    backupFiles10(installDir);
-    
-    // 生成单独的 js 汉化文件
-    const hanhuaJsPath = path.join(installDir, "resources", "app", "out", "ag_agent_hanhua.js");
-    fs.mkdirSync(path.dirname(hanhuaJsPath), { recursive: true });
-    
-    const jsContent = generateJs();
-    fs.writeFileSync(hanhuaJsPath, jsContent, 'utf-8');
-        
-    for (const html of OLD_TARGET_FILES) {
-        if (injectHtml10(installDir, html)) {
-            console.log(`[√] 注入成功: ${path.basename(html)}`);
-        }
-    }
-            
-    updateChecksums10(installDir);
-    if (!resignAppOnMac(installDir)) {
-        return false;
-    }
-    console.log("[√] Antigravity 1.0 汉化部署完成！");
-    return true;
-}
-
-function restore10(installDir) {
-    console.log("====== 正在恢复 Antigravity 1.0 官方原版 ======");
-    let changed = false;
-    for (const relPath of OLD_TARGET_FILES) {
-        const absPath = path.join(installDir, relPath);
-        const bakPath = absPath + ".bak";
-        if (fs.existsSync(bakPath)) {
-            fs.copyFileSync(bakPath, absPath);
-            fs.unlinkSync(bakPath);
-            console.log(`[还原] 已恢复 HTML: ${path.basename(absPath)}`);
-            changed = true;
-        }
-    }
-    
-    const hanhuaJsPath = path.join(installDir, "resources", "app", "out", "ag_agent_hanhua.js");
-    if (fs.existsSync(hanhuaJsPath)) {
-        fs.unlinkSync(hanhuaJsPath);
-        console.log(`[还原] 已删除汉化脚本`);
-        changed = true;
-    }
-        
-    if (changed) {
-        updateChecksums10(installDir);
-        if (!resignAppOnMac(installDir)) {
-            return false;
-        }
-        console.log("[√] 校验值已同步，1.0 软件恢复至原始状态。");
-    } else {
-        console.log("[!] 未找到 1.0 备份文件。");
-    }
-    return true;
-}
-
-// ==========================================
 // 入口
 // ==========================================
 function printUsage(logger = console) {
@@ -423,28 +305,25 @@ function main() {
 
     // 3. 根据架构执行
     const asarPath = path.join(resourcesDir, "app.asar");
-    const isV2 = fs.existsSync(asarPath);
-    if (isolatedCopy && !isV2) {
-        console.error('[错误] --isolated-copy 只支持包含 app.asar 的 2.x 副本。');
+    const asarBackupPath = path.join(resourcesDir, "app.asar.bak");
+    const hasAsar = fs.existsSync(asarPath);
+    const canRestoreMissingAsar = huifu
+        && fs.existsSync(asarBackupPath)
+        && isValidOfficialAsarBackup(asarBackupPath);
+    if (!hasAsar && !canRestoreMissingAsar) {
+        console.error('[错误] 仅支持 Antigravity 2.x 目录：安装必须包含 app.asar；缺失 app.asar 的还原必须包含有效 app.asar.bak。');
         process.exit(1);
+        return;
     }
 
     let success = false;
     const operationOptions = { isolatedCopy, manualDir };
     if (huifu) {
         console.log("====== 正在卸载中文汉化，恢复官方原版 ======");
-        if (isV2) {
-            success = restore20(resourcesDir, operationOptions);
-        } else {
-            success = restore10(installDir);
-        }
+        success = restore20(resourcesDir, operationOptions);
     } else {
         console.log("====== 正在安装 Antigravity 中文汉化 ======");
-        if (isV2) {
-            success = install20(resourcesDir, operationOptions);
-        } else {
-            success = install10(installDir);
-        }
+        success = install20(resourcesDir, operationOptions);
     }
 
     if (!success) {
