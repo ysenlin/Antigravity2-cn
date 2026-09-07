@@ -340,26 +340,61 @@ function restore10(installDir) {
 // ==========================================
 // 入口
 // ==========================================
-function main() {
+function printUsage(logger = console) {
+    logger.log('用法: node localization_engine.js [--huifu] [--install-dir <目录>] [--isolated-copy]');
+    logger.log('  --huifu                 还原官方英文文件');
+    logger.log('  --install-dir <目录>    指定 Antigravity 安装目录');
+    logger.log('  --isolated-copy         仅操作带标记的隔离副本');
+    logger.log('  --help, -h              显示此帮助');
+}
+
+function parseCliArgs(args, logger = console) {
     let huifu = false;
     let manualDir = "";
     let isolatedCopy = false;
 
-    const args = process.argv.slice(2);
     for (let i = 0; i < args.length; i++) {
-        if (args[i] === '--huifu') {
+        const arg = args[i];
+        if (arg === '--help' || arg === '-h') {
+            return { help: true };
+        }
+        if (arg === '--huifu') {
             huifu = true;
-        } else if (args[i] === '--install-dir') {
-            manualDir = args[i + 1] || "";
+        } else if (arg === '--install-dir') {
+            const next = args[i + 1];
+            if (next === undefined || next === '' || next.startsWith('-')) {
+                logger.error('[错误] --install-dir 必须指定路径。');
+                return null;
+            }
+            manualDir = next;
             i++;
-        } else if (args[i] === '--isolated-copy') {
+        } else if (arg === '--isolated-copy') {
             isolatedCopy = true;
+        } else {
+            logger.error(`[错误] 未知参数: ${arg}`);
+            return null;
         }
     }
+
+    return { help: false, huifu, manualDir, isolatedCopy };
+}
+
+function main() {
+    const parsed = parseCliArgs(process.argv.slice(2));
+    if (!parsed) {
+        process.exit(1);
+        return;
+    }
+    if (parsed.help) {
+        printUsage();
+        return;
+    }
+    const { huifu, manualDir, isolatedCopy } = parsed;
 
     if (isolatedCopy && !manualDir) {
         console.error('[错误] --isolated-copy 必须与 --install-dir 一起使用。');
         process.exit(1);
+        return;
     }
 
     // 1. 探测路径
@@ -419,6 +454,8 @@ function main() {
 
 module.exports = {
     validateIsolatedCopyMode,
+    parseCliArgs,
+    printUsage,
     install20,
     restore20,
     rollbackFailed20,

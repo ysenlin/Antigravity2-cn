@@ -8,11 +8,11 @@
 |---|---|---|
 | `localization_engine.js` | CLI、隔离模式检查、安装/还原/回滚事务、遗留 1.x 入口；被 require 时不执行 CLI | 语法、全量测试、JSON 解析；生命周期改动再做目标平台 Candidate/真实验收 |
 | `lib/dictionary.js` / `lib/composite-errors.js` | 词典加载与主进程/渲染层共用错误翻译 | 有序有效词典、技术标识与未知回退 |
-| `lib/renderer.js` / `lib/renderer/*.js` | 依次组装浏览器源文件，生成一个自包含 IIFE | 生成产物语法、DOM 行为、优先级与单一监听器 |
+| `lib/renderer.js` / `lib/renderer/*.js` | 按显式顺序组装浏览器源文件，生成一个自包含 IIFE；包含 3 个动态规则组 | 生成产物语法、DOM 行为、优先级与单一监听器 |
 | `lib/injections.js` / `lib/constants.js` | 七个 ASAR 注入面、清理函数、标记与必需目标 | 插入点、幂等与 ASAR 产物 |
 | `lib/io.js` / `lib/processes.js` | 命令参数、文件重试、进程识别与安装目录探测 | 失败路径、隔离副本不终止进程 |
 | `lib/integrity.js` / `lib/title-prompt.js` | ASAR/EXE 完整性与签名、Windows 标题补丁及官方备份 | 平台生命周期与恢复哈希 |
-| `dicts/*.json` | 按页面维护静态完整文案 | JSON 解析、对应词条回归、全量测试 |
+| `dicts/*.json` | 23 个按文件名顺序加载的静态词典文件；`common.01-*` 至 `common.11-*` 和 `page_settings.01-*` 至 `page_settings.08-*` 为连续语义分片 | JSON 解析、分片完整性、对应词条回归、全量测试 |
 | `tests/*.test.js` / `tests/helpers/` | 按领域分组的回归与共享 DOM 夹具，直接调用模块 API | `node --test` |
 | `双击安装中文汉化.*` / `双击卸载还原官方英文.*` | 用户可见入口与参数转发 | 对应平台脚本解析、编码和真实入口验证 |
 | `README*.md` | 用户安装、还原和版本说明 | 与当前受支持版本和脚本行为核对 |
@@ -22,7 +22,7 @@
 
 ## 核心引擎职责
 
-- `lib/dictionary.js` 的 `loadDictionaryFromDir()` / `loadDictionary()`：按文件名排序加载全部 JSON，按原有规范化规则合并，后加载的同键译文覆盖前者。目录缺失、空目录、文件不可读或 JSON 非对象时失败闭锁。词典路径相对模块定位，不依赖当前工作目录。
+- `lib/dictionary.js` 的 `loadDictionaryFromDir()` / `loadDictionary()`：按文件名排序加载 JSON，按原有规范化规则合并，后加载的同键译文覆盖前者。canonical `loadDictionary()` 要求 23 个清单文件全部存在；缺片或旧 `common.json`、`page_settings.json` 与新分片共存时失败闭锁。通用 `loadDictionaryFromDir()` 仍可用于任意测试目录。目录缺失、空目录、文件不可读或 JSON 非对象时也失败闭锁。词典路径相对模块定位，不依赖当前工作目录。
 - `lib/renderer.js` 的 `generateJs()`：按显式清单读取 `lib/renderer/*.js`，统一换行并注入词典和共享错误函数，覆盖文本节点、属性、Shadow DOM、异步节点和浏览器通知。源码文件属于浏览器 IIFE 的共同作用域，不单独 require，也不分别注册监听器；交付时必须保留完整 `lib/` 目录。
 - `lib/injections.js` 的 `clean*()` / `inject2xBundles()`：移除旧标记并幂等重建；只处理解包目录，返回结果由安装事务入口决定是否继续打包。目标文件或稳定插入点改变时停止 Candidate，不降级成“成功但少一块”。
 - `lib/processes.js` 的 `closeAntigravityProcesses()`：仅用于真实安装/还原，按参数数组查询和终止目标进程，并在写文件前复核退出结果。macOS 必须排除 `Antigravity IDE` 和 `Antigravity Tools`。
@@ -39,12 +39,19 @@
 | `time.js` / `task-status.js` | 时长与定时器、任务/子智能体状态、键值状态和进度比例 |
 | `text-context.js` / `settings.js` | 拆分文本与选择器上下文、设置覆盖说明、删除项目确认 |
 | `task-activity.js` / `labels.js` | 相邻节点判断、任务活动与思考时长、数量/动作/快捷键标签 |
+| `dynamic-quota-settings.js` | 配额刷新、会话更新和权限设置等动态句式 |
+| `dynamic-counts-time.js` | 数量、时长、进度和状态键值等动态句式 |
+| `dynamic-activity-errors.js` | 活动动词、操作详情和错误动态句式 |
 | `guards.js` | 用户内容、代码、路径、资源名和 Shadow DOM 禁区 |
 | `attributes.js` | 属性文案、快捷选择器元素与白名单 |
 | `translate-node.js` | DOM 遍历与有序文本匹配链，避免分组时重排规则 |
 | `observer.js` | 统一 MutationObserver、Shadow DOM 接入和启动时机 |
 
-本轮拆分保留六份静态词典及其覆盖顺序。文件改名、词条归类和废弃清理需要单独核对有效键值与顺序，不能因同名或未搜索到原文直接删除。
+`translateDynamicText()` 按 `lib/renderer.js` 的清单顺序调用 3 个动态规则组：规则组返回 `null` 表示未命中；非 `null` 即表示已命中，即使结果与原文相同。调用方必须按 `!== null` 判断匹配，不能用 `!== originalVal` 把“原文也算命中”的结果误判为未命中。新增动态规则应归入对应职责，不重复实现整套规则清单。
+
+本轮将原 `common.json` 和 `page_settings.json` 保留为有效词典顺序的 11+8 个连续语义分片，连同其他 4 个词典文件共 23 个 JSON。文件改名、词条归类和废弃清理需要单独核对有效键值与顺序，不能因同名或未搜索到原文直接删除；连续语义块允许保留跨领域残余，但不得为分类重排词条。
+
+发布或复制源码时必须保留完整 `lib/`、`lib/renderer/` 和 `dicts/` 目录，不能只带 `localization_engine.js` 或漏掉动态分组/词典分片；canonical 加载器会对缺片和旧整文件共存 fail closed。
 
 ## 2.x 注入面契约
 

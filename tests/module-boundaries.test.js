@@ -9,6 +9,81 @@ const test = require('node:test');
 
 const enginePath = require.resolve('../localization_engine');
 
+function runMainInVm(args) {
+    const calls = [];
+    const logs = [];
+    const localRequire = createRequire(enginePath);
+    const module = { exports: {} };
+    const mocks = {
+        './lib/processes': {
+            closeAntigravityProcesses: () => {
+                calls.push('close-processes');
+                return true;
+            },
+            detectInstallationDir: () => {
+                calls.push('detect-installation');
+                throw new Error('detectInstallationDir must not run');
+            },
+        },
+    };
+    const fakeProcess = {
+        argv: ['node', enginePath, ...args],
+        exit(code) {
+            calls.push(['exit', code]);
+            throw Object.assign(new Error('PROCESS_EXIT'), { code });
+        },
+    };
+    vm.runInNewContext(fs.readFileSync(enginePath, 'utf8'), {
+        require: id => Object.hasOwn(mocks, id) ? mocks[id] : localRequire(id),
+        module,
+        __dirname: path.dirname(enginePath),
+        process: fakeProcess,
+        Buffer,
+        console: {
+            log: message => logs.push(['log', message]),
+            error: message => logs.push(['error', message]),
+        },
+    }, { filename: enginePath });
+
+    let thrown;
+    try {
+        module.exports.main();
+    } catch (error) {
+        thrown = error;
+    }
+    return { calls, logs, thrown };
+}
+
+test('handles --help before probing the installation or starting any operation', () => {
+    const { calls, logs, thrown } = runMainInVm(['--help']);
+    assert.equal(thrown, undefined);
+    assert.deepEqual(calls, []);
+    assert.equal(logs[0][0], 'log');
+    assert.match(logs.map(([, message]) => message).join('\n'), /用法: node localization_engine\.js/);
+});
+
+test('rejects unknown CLI arguments before probing the installation', () => {
+    const { calls, logs, thrown } = runMainInVm(['--unexpected']);
+    assert.equal(thrown.code, 1);
+    assert.deepEqual(calls, [['exit', 1]]);
+    assert.match(logs[0][1], /未知参数: --unexpected/);
+});
+
+test('rejects a missing --install-dir value before probing the installation', () => {
+    for (const args of [
+        ['--install-dir'],
+        ['--install-dir', ''],
+        ['--install-dir', '-h'],
+        ['--install-dir', '-x'],
+        ['--install-dir', '--huifu'],
+    ]) {
+        const { calls, logs, thrown } = runMainInVm(args);
+        assert.equal(thrown.code, 1, args.join(' '));
+        assert.deepEqual(calls, [['exit', 1]], args.join(' '));
+        assert.match(logs[0][1], /--install-dir 必须指定路径/, args.join(' '));
+    }
+});
+
 test('imports the CLI without running installation and resolves renderer sources outside the repository cwd', () => {
     const output = execFileSync(process.execPath, ['-e', `
         const cp = require('node:child_process');
