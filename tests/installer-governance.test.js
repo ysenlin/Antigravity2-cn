@@ -1,0 +1,323 @@
+const test = require('node:test');
+const {
+    assert, fs, os, path, vm, dictionary,
+    generateLocalizationScript,
+    loadConversationTitlePatch,
+    loadInstallerCleaners,
+    loadGovernanceControls,
+    translateTextNode,
+    translateSplitTextNodes,
+    translateAttribute,
+    translateNotification,
+    translateDomFixture,
+    translateSplitThinkingFixture,
+    translateSplitDeleteProjectFixture,
+} = require('./helpers/localization-fixtures');
+test('ships Simplified Chinese localization only', () => {
+    const dictionarySource = fs.readFileSync(require.resolve('../lib/dictionary.js'), 'utf8');
+
+    assert.doesNotMatch(dictionarySource, /USE_TW|--tw|dicts_tw/);
+    assert.doesNotMatch(dictionarySource, /lack_translations|\/Users\/ysl/);
+    for (const removedPath of ['dicts_tw', 'README_TW.md', '双击安装繁体中文.bat', '双击安装繁体中文.command']) {
+        assert.equal(fs.existsSync(path.join(__dirname, '..', removedPath)), false, removedPath);
+    }
+});
+
+test('fails closed on macOS signing errors and verifies Windows ASAR integrity resources', () => {
+    const integritySource = fs.readFileSync(require.resolve('../lib/integrity.js'), 'utf8');
+    const injectionsSource = fs.readFileSync(require.resolve('../lib/injections.js'), 'utf8');
+
+    assert.ok(integritySource.includes("['-dr', 'com.apple.quarantine', targetApp]"));
+    assert.ok(integritySource.includes("['--verify', '--deep', '--strict', '--verbose=2', targetApp]"));
+    assert.ok(integritySource.includes('Windows ELECTRONASAR resource verification failed'));
+    assert.ok(integritySource.includes('Get-AuthenticodeSignature'));
+    assert.match(injectionsSource, /options\.body = translateValue\(options\.body\)/);
+});
+
+test('fails closed when a dictionary directory is missing, empty, or malformed', () => {
+    const { loadDictionaryFromDir } = loadGovernanceControls();
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'antigravity-dicts-'));
+    const emptyDir = path.join(tempRoot, 'empty');
+    fs.mkdirSync(emptyDir);
+
+    try {
+        assert.throws(() => loadDictionaryFromDir(path.join(tempRoot, 'missing')), /词典目录不存在/);
+        assert.throws(() => loadDictionaryFromDir(emptyDir), /没有 JSON 文件/);
+
+        fs.writeFileSync(path.join(emptyDir, 'valid.json'), JSON.stringify({ Hello: '你好' }), 'utf8');
+        assert.equal(loadDictionaryFromDir(emptyDir).Hello, '你好');
+
+        fs.writeFileSync(path.join(emptyDir, 'broken.json'), '{', 'utf8');
+        assert.throws(() => loadDictionaryFromDir(emptyDir), /broken\.json 读取或解析失败/);
+    } finally {
+        fs.rmSync(tempRoot, { recursive: true, force: true });
+    }
+});
+
+test('requires an explicit marker for isolated-copy operations and all 2.x injection surfaces', () => {
+    const {
+        ISOLATED_COPY_MARKER,
+        REQUIRED_2X_INJECTION_SURFACES,
+        findMissingRequiredInjectionSurfaces,
+        validateIsolatedCopyMode,
+    } = loadGovernanceControls();
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'antigravity-isolated-'));
+    const resourcesDir = path.join(tempRoot, 'resources');
+    const extractedDir = path.join(tempRoot, 'extracted');
+    const messages = [];
+    const logger = { error: message => messages.push(message) };
+    fs.mkdirSync(resourcesDir);
+    fs.mkdirSync(extractedDir);
+
+    try {
+        assert.equal(validateIsolatedCopyMode(resourcesDir, '', true, logger), false);
+        assert.match(messages.pop(), /必须与 --install-dir 一起使用/);
+        assert.equal(validateIsolatedCopyMode(resourcesDir, tempRoot, true, logger), false);
+        assert.match(messages.pop(), /缺少标记文件/);
+
+        fs.writeFileSync(path.join(resourcesDir, ISOLATED_COPY_MARKER), '', 'utf8');
+        assert.equal(validateIsolatedCopyMode(resourcesDir, tempRoot, true, logger), true);
+        assert.equal(findMissingRequiredInjectionSurfaces(extractedDir).length, REQUIRED_2X_INJECTION_SURFACES.length);
+
+        for (const relativePath of REQUIRED_2X_INJECTION_SURFACES) {
+            const target = path.join(extractedDir, ...relativePath.split('/'));
+            fs.mkdirSync(path.dirname(target), { recursive: true });
+            fs.writeFileSync(target, '', 'utf8');
+        }
+        assert.deepEqual(Array.from(findMissingRequiredInjectionSurfaces(extractedDir)), []);
+    } finally {
+        fs.rmSync(tempRoot, { recursive: true, force: true });
+    }
+});
+
+test('skips process changes for isolated copies and verifies real process termination', () => {
+    const { closeAntigravityProcesses } = loadGovernanceControls();
+    const logs = [];
+    const logger = {
+        log: message => logs.push(message),
+        warn: message => logs.push(message),
+        error: message => logs.push(message),
+    };
+    const skippedCalls = [];
+    assert.equal(closeAntigravityProcesses({
+        skipProcessStop: true,
+        platform: 'win32',
+        runCommandFile: (...args) => skippedCalls.push(args),
+        sleep() {},
+        logger,
+    }), true);
+    assert.equal(skippedCalls.length, 0);
+
+    let windowsQueryCount = 0;
+    const windowsCalls = [];
+    assert.equal(closeAntigravityProcesses({
+        platform: 'win32',
+        runCommandFile(command, args) {
+            windowsCalls.push([command, args]);
+            if (command === 'tasklist.exe') {
+                windowsQueryCount++;
+                return {
+                    success: true,
+                    stdout: windowsQueryCount === 1 ? '"Antigravity.exe","4242","Console","1","50,000 K"' : '',
+                    stderr: '',
+                };
+            }
+            return { success: true, stdout: '', stderr: '' };
+        },
+        sleep() {},
+        logger,
+    }), true);
+    assert.deepEqual(windowsCalls.map(call => call[0]), ['tasklist.exe', 'taskkill.exe', 'tasklist.exe']);
+
+    assert.equal(closeAntigravityProcesses({
+        platform: 'win32',
+        runCommandFile: () => ({ success: false, stdout: '', stderr: 'query failed' }),
+        sleep() {},
+        logger,
+    }), false);
+
+    let macQueryCount = 0;
+    const killedPids = [];
+    assert.equal(closeAntigravityProcesses({
+        platform: 'darwin',
+        runCommandFile(command, args) {
+            if (command === '/bin/kill') {
+                killedPids.push(args[1]);
+                return { success: true, stdout: '', stderr: '' };
+            }
+            macQueryCount++;
+            return {
+                success: true,
+                stdout: macQueryCount === 1
+                    ? ' 4242 /Applications/Antigravity.app/Contents/MacOS/Antigravity\n 4343 /Applications/Antigravity IDE.app/Contents/MacOS/Antigravity IDE'
+                    : ' 4343 /Applications/Antigravity IDE.app/Contents/MacOS/Antigravity IDE',
+                stderr: '',
+            };
+        },
+        sleep() {},
+        logger,
+    }), true);
+    assert.deepEqual(killedPids, ['4242']);
+});
+
+test('hardens the Windows installer lifecycle and command execution', () => {
+    const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
+    const integritySource = fs.readFileSync(require.resolve('../lib/integrity.js'), 'utf8');
+    const ioSource = fs.readFileSync(require.resolve('../lib/io.js'), 'utf8');
+    const processesSource = fs.readFileSync(require.resolve('../lib/processes.js'), 'utf8');
+    const installBat = fs.readFileSync(require.resolve('../双击安装中文汉化.bat'), 'utf8');
+    const restoreBat = fs.readFileSync(require.resolve('../双击卸载还原官方英文.bat'), 'utf8');
+
+    assert.match(integritySource, /function ensureWindowsExecutableBackup\(resourcesDir\)/);
+    assert.match(integritySource, /function restoreWindowsExecutable\(resourcesDir\)/);
+    assert.match(integritySource, /return \{ required: true, restored: false \};\s*}\s*\n\s*try \{\s*copyFileWithRetry\(backupPath, exePath\)/);
+    assert.match(engineSource, /function rollbackFailed20\(resourcesDir, reason, options = \{\}\)/);
+    assert.match(engineSource, /return rollbackFailed20\(resourcesDir, 'ASAR 打包失败', options\)/);
+    assert.match(engineSource, /return rollbackFailed20\(resourcesDir, 'ASAR 完整性同步失败', options\)/);
+    assert.match(engineSource, /return rollbackFailed20\(resourcesDir, '应用重签名失败', options\)/);
+    assert.match(engineSource, /catch \(error\) \{\s*console\.error\(`\[\u9519\u8bef\] ASAR 完整性同步异常/);
+    assert.match(integritySource, /未找到 Antigravity\.exe，无法同步 Windows ElectronAsar 资源[\s\S]*?return false;/);
+    assert.match(ioSource, /function runNpxCommand\(args\)/);
+    assert.match(engineSource, /runNpxCommand\(\['-y', '@electron\/asar', 'extract'/);
+    assert.match(engineSource, /runNpxCommand\(\['-y', '@electron\/asar', 'pack'/);
+    assert.doesNotMatch(engineSource, /runCommandSync\(`npx -y @electron\/asar/);
+    assert.match(ioSource, /Atomics\.wait/);
+    assert.match(integritySource, /for \(let attempt = 1; attempt <= 20; attempt\+\+\)/);
+    assert.match(integritySource, /setTimeout\(resolve, 500\)/);
+    assert.match(processesSource, /正在结束 Antigravity 运行进程以解除文件锁/);
+    assert.match(processesSource, /runCommandFile\('taskkill\.exe', \['\/f', '\/im', 'Antigravity\.exe', '\/t'\]\)/);
+    assert.doesNotMatch(processesSource, /execSync\('taskkill/);
+    assert.match(engineSource, /--isolated-copy/);
+    assert.match(engineSource, /function install20\(resourcesDir, options = \{\}\)[\s\S]*?validateIsolatedCopyMode\(resourcesDir, options\.manualDir, options\.isolatedCopy\)/);
+    assert.match(engineSource, /function restore20\(resourcesDir, options = \{\}\)[\s\S]*?validateIsolatedCopyMode\(resourcesDir, options\.manualDir, options\.isolatedCopy\)/);
+    assert.match(installBat, /^chcp 65001 >nul$/m);
+    assert.match(restoreBat, /^chcp 65001 >nul$/m);
+});
+
+test('removes injected blocks without accumulating whitespace across reinstalls', () => {
+    const {
+        SIGNATURE_START,
+        SIGNATURE_END,
+        cleanMarkedBlock,
+        cleanJsContent,
+        cleanMenuJsContent,
+        cleanTrayJsContent,
+    } = loadInstallerCleaners();
+
+    const officialMain = '"use strict";\nconst value = true;\n';
+    const injectedMain = `/* --- MAIN TRANSLATION START --- */\nbody\n/* --- MAIN TRANSLATION END --- */\n${officialMain}`;
+    assert.equal(
+        cleanMarkedBlock(injectedMain, '/* --- MAIN TRANSLATION START --- */', '/* --- MAIN TRANSLATION END --- */'),
+        officialMain,
+    );
+
+    const officialPreload = "electron.contextBridge.exposeInMainWorld('ide', ideAPI);\n";
+    const injectedPreload = `${officialPreload}\n${SIGNATURE_START}\nbody\r\nbody\n${SIGNATURE_END}`;
+    assert.equal(cleanJsContent(injectedPreload), officialPreload);
+
+    const officialMenu = [
+        'function setupApplicationMenu() {',
+        '    // Re-apply the menu so the change takes effect.',
+        '    electron.Menu.setApplicationMenu(menu);',
+        '}',
+        '',
+    ].join('\n');
+    const injectedMenu = officialMenu.replace(
+        '    electron.Menu.setApplicationMenu(menu);',
+        [
+            '    ',
+            '    // ==========================================',
+            '    // Antigravity Native Menu Chinese Translation',
+            '    // ==========================================',
+            '    translateMenu(menu.items);',
+            '    ',
+            '    electron.Menu.setApplicationMenu(menu);',
+        ].join('\n'),
+    );
+    assert.equal(cleanMenuJsContent(injectedMenu), officialMenu);
+
+    const officialTray = [
+        'function createTray(actions) {',
+        '    // On macOS use a template image.',
+        '}',
+        '',
+    ].join('\n');
+    const injectedTray = officialTray.replace(
+        'function createTray(actions) {',
+        [
+            'function createTray(actions) {',
+            '    /* --- TRAY TRANSLATION START --- */',
+            '    body',
+            '    /* --- TRAY TRANSLATION END --- */',
+        ].join('\n'),
+    );
+    assert.equal(cleanTrayJsContent(injectedTray), officialTray);
+});
+
+
+test('identifies the embedded wizard as part of Antigravity in terminal logs', () => {
+    const injectionsSource = fs.readFileSync(require.resolve('../lib/injections.js'), 'utf8');
+
+    assert.match(injectionsSource, /\[修改\] 正在汉化 Antigravity 内置向导\.\.\./);
+    assert.match(injectionsSource, /\[修改\] Antigravity 内置向导汉化成功！/);
+    assert.doesNotMatch(injectionsSource, /console\.log\(`\[修改\].*IDE 安装向导/);
+});
+
+test('patches the shared 2.10/2.11/2.12.0/2.12.2 conversation-title prompt in place and remains idempotent', () => {
+    const {
+        CONVERSATION_TITLE_PROMPT_210,
+        LOCALIZED_CONVERSATION_TITLE_PROMPT_210,
+        patchConversationTitlePromptBuffer,
+    } = loadConversationTitlePatch();
+    const originalPrompt = Buffer.from(CONVERSATION_TITLE_PROMPT_210, 'utf8');
+    const localizedPrompt = Buffer.from(LOCALIZED_CONVERSATION_TITLE_PROMPT_210, 'utf8');
+    const fixture = Buffer.concat([Buffer.from('prefix:'), originalPrompt, Buffer.from(':suffix')]);
+
+    assert.ok(localizedPrompt.length <= originalPrompt.length);
+
+    const first = patchConversationTitlePromptBuffer(fixture);
+    assert.equal(first.changed, true);
+    assert.equal(first.buffer.length, fixture.length);
+    assert.equal(first.buffer.includes(originalPrompt), false);
+    assert.equal(first.buffer.includes(localizedPrompt), true);
+
+    const second = patchConversationTitlePromptBuffer(first.buffer);
+    assert.equal(second.changed, false);
+    assert.equal(second.buffer.length, fixture.length);
+    assert.equal(Buffer.compare(second.buffer, first.buffer), 0);
+
+    assert.throws(
+        () => patchConversationTitlePromptBuffer(Buffer.from('unknown language server')),
+        /expected exactly one original or localized conversation title prompt/,
+    );
+});
+
+test('ties the Windows title-language patch to install rollback and official restore', () => {
+    const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
+    const titlePromptSource = fs.readFileSync(require.resolve('../lib/title-prompt.js'), 'utf8');
+
+    assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_211 = "701d9a66ee57b272fd7961f1a2f380be6e11daa7819530af059bbc4b2e82337d";/);
+    assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_2120 = "c1382418c46362916ebc35b967684a4dcd44169963ba1feff31f99589832a20e";/);
+    assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_2122 = "424ed4ef6fc9cb470ce785d8f4b392de3fa94fd16d030e6ff83e043440659f94";/);
+    assert.match(titlePromptSource, /SUPPORTED_OFFICIAL_LANGUAGE_SERVER_SHA256/);
+    assert.match(titlePromptSource, /function patchWindowsConversationTitlePrompt\(resourcesDir\)/);
+    assert.match(engineSource, /return rollbackFailed20\(resourcesDir, '会话标题语言补丁失败', options\)/);
+    assert.match(titlePromptSource, /function restoreWindowsConversationTitlePrompt\(resourcesDir\)/);
+    assert.match(engineSource, /const titlePromptRestore = restoreWindowsConversationTitlePrompt\(resourcesDir\)/);
+    assert.match(titlePromptSource, /language_server\.exe\.bak/);
+});
+
+test('keeps the conversation-title binary patch Windows-only to preserve macOS code signatures', () => {
+    const titlePromptSource = fs.readFileSync(require.resolve('../lib/title-prompt.js'), 'utf8');
+
+    assert.match(
+        titlePromptSource,
+        /function patchWindowsConversationTitlePrompt\(resourcesDir\) \{\s*if \(process\.platform !== 'win32'\) return true;/,
+    );
+    assert.match(
+        titlePromptSource,
+        /function restoreWindowsConversationTitlePrompt\(resourcesDir\) \{\s*if \(process\.platform !== 'win32'\) return \{ required: false, restored: false \};/,
+    );
+    assert.doesNotMatch(titlePromptSource, /OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN/);
+    assert.doesNotMatch(titlePromptSource, /targetName = process\.platform === 'win32'/);
+});

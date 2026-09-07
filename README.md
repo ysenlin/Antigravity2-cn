@@ -14,8 +14,8 @@
 | 发布语言 | 简体中文 |
 | 支持平台 | Windows、macOS |
 | 运行要求 | Node.js；安装过程通过 npm/npx 准备 ASAR 工具，Windows 还会临时准备 `resedit` |
-| 静态词典 | 6 个模块、1854 条映射 |
-| 自动回归 | 46 项 |
+| 静态词典（当前源码） | 6 个模块、2047 条映射，规范化合并后 1963 个键 |
+| 自动回归（当前源码） | 62 项 |
 
 本项目以当前官方版本、真实安装包和实际界面为准，不用词典总数代替真实覆盖率，也不承诺每个实验功能、低频错误或延迟加载界面绝对没有英文残留。
 
@@ -163,12 +163,17 @@ git diff --check
 
 ```text
 dicts/                                  分模块简体中文词典
-localization_engine.js                  安装、注入、还原与完整性逻辑
-tests/dict_regressions.test.js          词典、动态翻译和安装安全回归
+localization_engine.js                  安装与还原入口、事务调度
+lib/                                   词典、原生注入与平台实现
+lib/renderer/                          按职责拆分的浏览器翻译源码
+tests/*.test.js                         词典、动态翻译和安装安全回归
+tests/helpers/                         共享 DOM 与翻译测试夹具
 双击安装中文汉化.bat / .command          Windows / macOS 安装入口
 双击卸载还原官方英文.bat / .command      Windows / macOS 还原入口
 ```
 
+
+运行时请保留仓库中的完整 `lib/` 和 `dicts/` 目录，不要只复制 `localization_engine.js`。浏览器源码会在安装时组装成一份自包含脚本，应用端不需要加载这些仓库模块。
 
 词典模块：
 
