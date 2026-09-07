@@ -14,8 +14,8 @@
 | 发布语言 | 简体中文 |
 | 支持平台 | Windows、macOS |
 | 运行要求 | Node.js；安装过程通过 npm/npx 准备 ASAR 工具，Windows 还会临时准备 `resedit` |
-| 静态词典 | 6 个模块、1854 条映射 |
-| 自动回归 | 46 项 |
+| 静态词典（当前源码） | 23 个有序 JSON 文件、2047 条映射，规范化合并后 1962 个有效键 |
+| 自动回归（当前源码） | 75 项 |
 
 本项目以当前官方版本、真实安装包和实际界面为准，不用词典总数代替真实覆盖率，也不承诺每个实验功能、低频错误或延迟加载界面绝对没有英文残留。
 
@@ -120,6 +120,14 @@
 node localization_engine.js --install-dir /Applications/Antigravity.app
 ```
 
+查看命令帮助而不探测安装目录或执行安装：
+
+```bash
+node localization_engine.js --help
+```
+
+未知参数或 `--install-dir` 缺少有效路径时，入口会在探测安装目录前失败；`--help`/`-h` 只显示用法，不执行安装。仅支持包含 `app.asar` 的 2.x 安装目录；1.x 目录会明确拒绝。
+
 安装成功后重新启动 Antigravity。
 
 ## 还原官方英文
@@ -159,25 +167,35 @@ git diff --check
 
 并使用 Node.js 解析全部 `dicts/*.json`。Windows 和 macOS 的运行验证互不替代。
 
+本轮 2.12.2 模块拆分的验证摘要见 [docs/refactor-2.12.2-validation.md](docs/refactor-2.12.2-validation.md)。`scratch/` 和旧 `.tmp-smoke-2.10` 存放临时验证产物，不属于运行时输入或发布源码，发布源码不应包含它们。
+
 ## 项目结构
 
 ```text
-dicts/                                  分模块简体中文词典
-localization_engine.js                  安装、注入、还原与完整性逻辑
-tests/dict_regressions.test.js          词典、动态翻译和安装安全回归
+dicts/                                  23 个有序分片组成的简体中文词典
+localization_engine.js                  安装与还原入口、事务调度
+lib/                                   词典、原生注入与平台实现
+lib/renderer/                          按职责拆分的浏览器翻译源码
+tests/*.test.js                         词典、动态翻译和安装安全回归
+tests/helpers/                         共享 DOM 与翻译测试夹具
 双击安装中文汉化.bat / .command          Windows / macOS 安装入口
 双击卸载还原官方英文.bat / .command      Windows / macOS 还原入口
 ```
 
+测试按职责分组，具体文件导航见[仓库地图](.agents/skills/antigravity-localization/references/repository-map.md)。
+
+运行时或发布源码时请保留仓库中的完整 `lib/` 和 `dicts/` 目录，不要只复制 `localization_engine.js`，也不要漏掉 `lib/renderer/` 下的动态规则文件或任一词典分片。浏览器源码会在安装时组装成一份自包含脚本，应用端不需要加载这些仓库模块。`loadDictionary()` 会按文件名顺序检查并加载当前 23 个 canonical 词典文件；缺少任一文件，或旧的 `common.json`、`page_settings.json` 与新分片共存，都会拒绝加载。更新源码时应整体替换 `lib/`、`dicts/`，避免新旧词典容器混用。
 
 词典模块：
 
-- `common.json`：通用界面、状态、错误和动态功能文案。
+- `common.01-*.json` 至 `common.11-*.json`：按原始顺序连续拆分的通用界面、状态、错误和动态功能文案，依次覆盖任务状态、智能体进度、会话操作、编辑器与工具、执行检查点、诊断与错误、账户与认证、项目与调度、浏览器与会话、访问与通知、应用生命周期。
 - `menu_nav.json`：应用菜单与导航。
 - `page_agents.json`：智能体相关界面。
 - `page_mcp_knowledge.json`：MCP 与知识库。
-- `page_settings.json`：设置、权限、浏览器、插件和配额。
+- `page_settings.01-*.json` 至 `page_settings.08-*.json`：按原始顺序连续拆分的设置、权限、浏览器、插件和配额文案，依次覆盖智能体/模型/编辑器、配额与定制、安全与自动化、高级与浏览器、队列/权限/外观、应用/浏览器访问、快捷键与模型、插件与远程控制。
 - `page_workspaces.json`：项目、工作区和会话历史。
+
+两组分片都以数字前缀保持原有 `Object.entries` 顺序、规范化覆盖顺序和长句替换顺序；文件名用于导航和加载顺序，不是严格的页面边界。这些是连续语义块，允许保留跨领域残余，未重排、去重或删除词条。完整文件名清单和缺片保护由 `lib/dictionary.js` 维护。
 
 ## 反馈漏译或改进译文
 

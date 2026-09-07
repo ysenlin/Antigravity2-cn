@@ -1,5 +1,7 @@
 # 每日总结 (Daily Summary) - 2026-08-24
 
+> 历史记录：以下文件名、词典数量和测试结果仅描述 2026-08-24 的状态，不代表当前结构。当前导航见[仓库地图](../../.agents/skills/antigravity-localization/references/repository-map.md)。
+
 ## [完成任务]
 1. **完成会话 Thinking 时长、浮点时间与带省略号变体的动态汉化与正则增强**：
    - 升级 `translateTimeSpan` 函数，支持浮点秒数（`5.2s`、`0.4s`）、毫秒（`ms`）、缩写及全称（`s`、`sec`、`second`、`seconds`、`m`、`min`、`minute`、`h`、`hour`、`d`、`day` 等）及常见自然时间短语（`a few seconds` -> `几秒`、`a moment` -> `片刻`、`a second` -> `1 秒` 等）。
