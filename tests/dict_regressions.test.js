@@ -2245,3 +2245,210 @@ test('isolates physical directory and file names in breadcrumbs-picker and explo
         { text: 'skills', title: 'skills' },
     );
 });
+test('translates subagents/tasks composite running/working states, found items, and timer descriptions', () => {
+    // 1. 复合与工作状态（对应 image.png, image copy.png 及状态显示）
+    assert.equal(translateTextNode('4 subagents/tasks running'), '4 个子智能体/任务正在运行');
+    assert.equal(translateTextNode('1 subagent/task running'), '1 个子智能体/任务正在运行');
+    assert.equal(translateTextNode('subagents/tasks running'), '子智能体/任务正在运行');
+    assert.equal(translateTextNode('subagent/task running'), '子智能体/任务正在运行');
+    assert.equal(translateTextNode('4 background subagents/tasks running'), '4 个后台子智能体/任务正在运行');
+    assert.equal(translateTextNode('2 subagents working'), '2 个子智能体正在工作');
+    assert.equal(translateTextNode('1 subagent working'), '1 个子智能体正在工作');
+    assert.equal(translateTextNode('Subagents working'), '子智能体正在工作');
+    assert.equal(translateTextNode('Subagent working'), '子智能体正在工作');
+    assert.equal(translateTextNode('2 agents working'), '2 个智能体正在工作');
+    assert.equal(translateTextNode('1 agent working'), '1 个智能体正在工作');
+    assert.equal(translateTextNode('Agents working'), '智能体正在工作');
+    assert.equal(translateTextNode('Agent working'), '智能体正在工作');
+    assert.equal(translateTextNode('2 agents running'), '2 个智能体正在运行');
+    assert.equal(translateTextNode('1 agent running'), '1 个智能体正在运行');
+    assert.equal(translateTextNode('Agents running'), '智能体正在运行');
+    assert.equal(translateTextNode('Agent running'), '智能体正在运行');
+    assert.equal(translateTextNode('4 subagents/tasks working'), '4 个子智能体/任务正在工作');
+
+    // 2. 折叠动作 Found（对应 image copy 2.png, image copy 5.png）
+    assert.equal(translateTextNode('Found 2 subagents >'), '已找到 2 个子智能体 >');
+    assert.equal(translateTextNode('Found 2 subagents ∨'), '已找到 2 个子智能体 ∨');
+    assert.equal(translateTextNode('Found 1 subagent'), '已找到 1 个子智能体');
+    assert.equal(translateTextNode('Found 3 tasks >'), '已找到 3 个任务 >');
+
+    // 3. 定时器与等待通知事件（对应 image copy 4.png 修复中英混杂）
+    assert.equal(translateTextNode('Wait for subagents: Timer has expired >'), '等待子智能体：定时器已到期 >');
+    assert.equal(translateTextNode('Wait for subagent: Timer has expired ›'), '等待子智能体：定时器已到期 ›');
+    assert.equal(translateTextNode('Wait for tasks: Timer has expired'), '等待任务：定时器已到期');
+    assert.equal(translateTextNode('Wait for task-503: Timer has expired'), '等待 task-503：定时器已到期');
+
+    // 4. 监控与步骤状态（对应 image copy 3.png）
+    assert.equal(translateTextNode('Continue monitoring subagents resolution'), '继续监控子智能体完成情况');
+});
+
+test('translates status displays, task activity completion, and screenshot states', () => {
+    // 1. 截图中的半中半英与漏译修复
+    assert.equal(translateTextNode('Run native:overlay:check finished >'), '运行 native:overlay:check 已完成 >');
+    assert.equal(translateTextNode('Run shadow-compare finished >'), '运行 shadow-compare 已完成 >');
+    assert.equal(translateTextNode('Wait for TestBidDesktop'), '等待 TestBidDesktop');
+    assert.equal(translateTextNode('Pending'), '等待中');
+    assert.equal(translateTextNode('In Progress'), '处理中');
+    assert.equal(translateTextNode('Queued'), '已排队');
+    assert.equal(translateTextNode('Blocked'), '已受阻');
+
+    // 2. 工具调用实时动作状态（不带省略号与带省略号）
+    assert.equal(translateTextNode('Running command'), '正在运行命令');
+    assert.equal(translateTextNode('Running command...'), '正在运行命令...');
+    assert.equal(translateTextNode('Viewing file'), '正在查看文件');
+    assert.equal(translateTextNode('Viewing file...'), '正在查看文件...');
+    assert.equal(translateTextNode('Editing file'), '正在编辑文件');
+    assert.equal(translateTextNode('Editing file...'), '正在编辑文件...');
+    assert.equal(translateTextNode('Analyzing directory'), '正在分析目录');
+    assert.equal(translateTextNode('Analyzing directory...'), '正在分析目录...');
+    assert.equal(translateTextNode('Searching the web'), '正在搜索网络');
+    assert.equal(translateTextNode('Searching the web...'), '正在搜索网页...');
+    assert.equal(translateTextNode('Semantic searching'), '语义搜索中');
+    assert.equal(translateTextNode('Semantic searching...'), '正在进行语义搜索...');
+    assert.equal(translateTextNode('Reading file'), '正在读取文件');
+    assert.equal(translateTextNode('Reading file...'), '正在读取文件...');
+    assert.equal(translateTextNode('Writing file'), '正在写入文件');
+    assert.equal(translateTextNode('Writing file...'), '正在写入文件...');
+    assert.equal(translateTextNode('Listing directory'), '正在列出目录');
+    assert.equal(translateTextNode('Listing directory...'), '正在列出目录...');
+    assert.equal(translateTextNode('Listing directory…'), '正在列出目录…');
+
+    // 3. 等待与交互阻塞状态
+    assert.equal(translateTextNode('Waiting for user input'), '正在等待用户输入');
+    assert.equal(translateTextNode('Waiting for user response'), '正在等待用户响应');
+    assert.equal(translateTextNode('Waiting for user feedback'), '正在等待用户反馈');
+    assert.equal(translateTextNode('Waiting for user confirmation'), '正在等待用户确认');
+    assert.equal(translateTextNode('Waiting for confirmation'), '正在等待确认');
+    assert.equal(translateTextNode('Waiting for input'), '正在等待输入');
+    assert.equal(translateTextNode('Waiting on user'), '正在等待用户');
+    assert.equal(translateTextNode('Wait on user'), '等待用户');
+    assert.equal(translateTextNode('Awaiting user input'), '等待用户输入');
+    assert.equal(translateTextNode('Awaiting user confirmation'), '等待用户确认');
+    assert.equal(translateTextNode('Awaiting approval'), '等待批准');
+    assert.equal(translateTextNode('Awaiting user approval'), '等待用户批准');
+
+    // 4. 工具与步骤执行终态
+    assert.equal(translateTextNode('Tool completed'), '工具已完成');
+    assert.equal(translateTextNode('Tool failed'), '工具执行失败');
+    assert.equal(translateTextNode('Tool timed out'), '工具执行超时');
+    assert.equal(translateTextNode('All subagents completed'), '所有子智能体已完成');
+    assert.equal(translateTextNode('All tasks finished'), '所有任务已完成');
+    assert.equal(translateTextNode('All subagents finished'), '所有子智能体已完成');
+    assert.equal(translateTextNode('Subagent timed out'), '子智能体已超时');
+    assert.equal(translateTextNode('Subagent cancelled'), '子智能体已取消');
+    assert.equal(translateTextNode('Step completed'), '步骤已完成');
+    assert.equal(translateTextNode('Step failed'), '步骤失败');
+    assert.equal(translateTextNode('Step timed out'), '步骤已超时');
+    assert.equal(translateTextNode('Task timed out'), '任务已超时');
+    assert.equal(translateTextNode('Task cancelled'), '任务已取消');
+    assert.equal(translateTextNode('Action completed'), '操作已完成');
+    assert.equal(translateTextNode('Action failed'), '操作失败');
+    assert.equal(translateTextNode('Execution paused'), '执行已暂停');
+    assert.equal(translateTextNode('Execution resumed'), '执行已恢复');
+    assert.equal(translateTextNode('Execution cancelled'), '执行已取消');
+    assert.equal(translateTextNode('Checks completed'), '检查已完成');
+    assert.equal(translateTextNode('Check failed'), '检查失败');
+
+    // 5. 时间线折叠栏动态动作（扩展进行时与过去时）
+    assert.equal(translateTextNode('Checking git status >'), '正在检查 git status >');
+    assert.equal(translateTextNode('Testing changes >'), '正在测试 更改 >');
+    assert.equal(translateTextNode('Building workspace >'), '正在构建 工作区 >');
+    assert.equal(translateTextNode('Fetching URL >'), '正在获取 URL >');
+    assert.equal(translateTextNode('Checked git status >'), '已检查 git status >');
+    assert.equal(translateTextNode('Tested changes >'), '已测试 更改 >');
+    assert.equal(translateTextNode('Built workspace >'), '已构建 工作区 >');
+    assert.equal(translateTextNode('Timer set for subagents: Timer expired >'), '为子智能体设置的定时器：定时器已到期 >');
+    assert.equal(translateTextNode('Running tests >'), '正在运行 测试 >');
+    assert.equal(translateTextNode('Running check'), '正在运行 检查');
+    assert.equal(translateTextNode('Installing packages'), '正在安装软件包');
+    assert.equal(translateTextNode('Installing plugin'), '正在安装 插件');
+    assert.equal(translateTextNode('Installed packages >'), '已安装 软件包 >');
+    assert.equal(translateTextNode('Installed dependencies ∨'), '已安装 依赖 ∨');
+
+    // 6. 多智能体/后台活跃与空闲态
+    assert.equal(translateTextNode('No active subagents'), '无活跃的子智能体');
+    assert.equal(translateTextNode('No active agents'), '无活跃的智能体');
+    assert.equal(translateTextNode('No running tasks'), '没有正在运行的任务');
+    assert.equal(translateTextNode('No running subagents'), '没有正在运行的子智能体');
+    assert.equal(translateTextNode('All agents idle'), '所有智能体均空闲');
+    assert.equal(translateTextNode('All tasks idle'), '所有任务均空闲');
+    assert.equal(translateTextNode('1 task active'), '1 个任务处于活跃状态');
+    assert.equal(translateTextNode('2 tasks active'), '2 个任务处于活跃状态');
+    assert.equal(translateTextNode('1 task idle'), '1 个任务处于空闲状态');
+    assert.equal(translateTextNode('2 tasks idle'), '2 个任务处于空闲状态');
+    assert.equal(translateTextNode('1 agent active'), '1 个智能体处于活跃状态');
+    assert.equal(translateTextNode('2 agents active'), '2 个智能体处于活跃状态');
+    assert.equal(translateTextNode('1 subagent active'), '1 个子智能体处于活跃状态');
+    assert.equal(translateTextNode('2 subagents active'), '2 个子智能体处于活跃状态');
+    assert.equal(translateTextNode('1 subagent idle'), '1 个子智能体处于空闲状态');
+    assert.equal(translateTextNode('2 subagents idle'), '2 个子智能体处于空闲状态');
+
+    // 7. 模型深度思考与流式生成
+    assert.equal(translateTextNode('Deep thinking...'), '深度思考中...');
+    assert.equal(translateTextNode('Deep thinking'), '深度思考');
+    assert.equal(translateTextNode('Generating response'), '正在生成响应');
+    assert.equal(translateTextNode('Streaming response...'), '正在流式传输响应...');
+    assert.equal(translateTextNode('Streaming response'), '正在流式传输响应');
+    assert.equal(translateTextNode('Synthesizing response...'), '正在综合响应...');
+    assert.equal(translateTextNode('Synthesizing response'), '正在综合响应');
+    assert.equal(translateTextNode('Agent is thinking...'), '智能体正在思考...');
+    assert.equal(translateTextNode('Agent is thinking'), '智能体正在思考');
+    assert.equal(translateTextNode('Agent is typing...'), '智能体正在输入...');
+    assert.equal(translateTextNode('Agent is typing'), '智能体正在输入');
+    assert.equal(translateTextNode('Model is thinking...'), '模型正在思考...');
+    assert.equal(translateTextNode('Planning mode'), '规划模式');
+    assert.equal(translateTextNode('Executing plan'), '正在执行计划');
+});
+
+test('translates subagent lifecycle states, execution verbs, progress ratios, and status key-value indicators', () => {
+    // 1. 子智能体/任务执行状态动词全谱（文本与属性）
+    assert.equal(translateTextNode('2 tasks in progress'), '2 个任务处理中');
+    assert.equal(translateTextNode('3 subagents completed'), '3 个子智能体已完成');
+    assert.equal(translateTextNode('1 task failed'), '1 个任务失败');
+    assert.equal(translateTextNode('3 tasks pending'), '3 个任务等待中');
+    assert.equal(translateTextNode('2 subagents blocked'), '2 个子智能体已受阻');
+    assert.equal(translateTextNode('1 task queued'), '1 个任务已排队');
+    assert.equal(translateTextNode('1 task cancelled'), '1 个任务已取消');
+    assert.equal(translateTextNode('1 task interrupted'), '1 个任务已中断');
+    assert.equal(translateTextNode('subagents running >'), '子智能体正在运行 >');
+    assert.equal(translateTextNode('background tasks running >'), '后台任务正在运行 >');
+    assert.equal(translateTextNode('2 background tasks in progress'), '2 个后台任务处理中');
+    assert.equal(translateTextNode('2 subagents/tasks in progress'), '2 个子智能体/任务处理中');
+
+    // 属性层面同样生效
+    assert.equal(translateAttribute('2 tasks in progress'), '2 个任务处理中');
+    assert.equal(translateAttribute('3 subagents completed'), '3 个子智能体已完成');
+    assert.equal(translateAttribute('background tasks running >'), '后台任务正在运行 >');
+
+    // 2. 进度比例 (Progress ratios)
+    assert.equal(translateTextNode('1 of 3 tasks completed'), '1/3 个任务已完成');
+    assert.equal(translateTextNode('2 of 4 subagents completed'), '2/4 个子智能体已完成');
+    assert.equal(translateTextNode('1 of 2 completed'), '1/2 已完成');
+    assert.equal(translateTextNode('0 of 2 tasks running'), '0/2 个任务正在运行');
+    assert.equal(translateTextNode('3 of 5 tasks in progress >'), '3/5 个任务处理中 >');
+    assert.equal(translateAttribute('1 of 3 tasks completed'), '1/3 个任务已完成');
+
+    // 3. 状态键值对 (Status / State / Priority / Mode)
+    assert.equal(translateTextNode('Status: Pending'), '状态: 等待中');
+    assert.equal(translateTextNode('状态: Pending'), '状态: 等待中');
+    assert.equal(translateTextNode('状态：Pending'), '状态：等待中');
+    assert.equal(translateTextNode('Status: In Progress'), '状态: 处理中');
+    assert.equal(translateTextNode('状态: In Progress'), '状态: 处理中');
+    assert.equal(translateTextNode('Status: Blocked'), '状态: 已受阻');
+    assert.equal(translateTextNode('Status: Queued'), '状态: 已排队');
+    assert.equal(translateTextNode('Status: Completed'), '状态: 已完成');
+    assert.equal(translateTextNode('Status: Running'), '状态: 运行中');
+    assert.equal(translateTextNode('Priority: High'), '优先级: 高');
+    assert.equal(translateTextNode('Priority: Medium'), '优先级: 中');
+    assert.equal(translateTextNode('Priority: Low'), '优先级: 低');
+    assert.equal(translateTextNode('Mode: Fast'), '模式: 快速');
+    assert.equal(translateTextNode('Mode: Planning'), '模式: 规划');
+    assert.equal(translateAttribute('Status: Pending'), '状态: 等待中');
+
+    // 4. 统计与完成折叠行
+    assert.equal(translateTextNode('Audit task completed >'), 'Audit 任务 已完成 >');
+    assert.equal(translateTextNode('Found 3 background tasks'), '已找到 3 个后台任务');
+    assert.equal(translateTextNode('Redo'), '重做');
+    assert.equal(translateTextNode('Cut'), '剪切');
+    assert.equal(translateTextNode('Paste'), '粘贴');
+});
