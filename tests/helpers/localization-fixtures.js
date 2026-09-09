@@ -492,6 +492,87 @@ function translateSplitDeleteProjectFixture(projectName = '月报审查') {
     };
 }
 
+function translateSplitProjectExistsFixture(projectName = 'blender') {
+    let notifyMutations;
+
+    class FakeElement {
+        constructor(tagName) {
+            this.nodeType = 1;
+            this.tagName = tagName;
+            this.className = '';
+            this.childNodes = [];
+            this.parentElement = null;
+            this.parentNode = null;
+            this.shadowRoot = null;
+        }
+
+        getAttribute() {
+            return null;
+        }
+
+        setAttribute() {}
+
+        get textContent() {
+            return this.childNodes
+                .map(node => node.nodeType === 3 ? node.nodeValue : node.textContent)
+                .join('');
+        }
+
+        attachShadow() {
+            return this.shadowRoot;
+        }
+    }
+
+    const body = new FakeElement('BODY');
+    const container = new FakeElement('DIV');
+    const nameNode = new FakeElement('STRONG');
+    const folderNode = new FakeElement('SPAN');
+    const textNode = (value, parent) => ({
+        nodeType: 3,
+        nodeValue: value,
+        parentElement: parent,
+        parentNode: parent,
+    });
+    const prefixText = textNode('Project ', container);
+    const nameText = textNode(projectName, nameNode);
+    const middleText = textNode(' already exists for this ', container);
+    const folderText = textNode('folder', folderNode);
+    const suffixText = textNode('. Would you like to continue using it or make a new one?', container);
+
+    nameNode.childNodes.push(nameText);
+    folderNode.childNodes.push(folderText);
+    for (const child of [nameNode, folderNode]) {
+        child.parentElement = container;
+        child.parentNode = container;
+    }
+    container.childNodes.push(prefixText, nameNode, middleText, folderNode, suffixText);
+    container.parentElement = body;
+    container.parentNode = body;
+    body.childNodes.push(container);
+
+    vm.runInNewContext(generateLocalizationScript(), {
+        Node: { ELEMENT_NODE: 1, TEXT_NODE: 3 },
+        Element: FakeElement,
+        MutationObserver: class {
+            constructor(callback) { notifyMutations = callback; }
+            observe() {}
+        },
+        document: { body, documentElement: body, readyState: 'complete', addEventListener() {} },
+        window: { addEventListener() {} },
+        console,
+        setTimeout: () => 0,
+        require,
+    });
+
+    notifyMutations([{ type: 'childList', addedNodes: [container] }]);
+
+    return {
+        text: container.textContent,
+        projectName: nameText.nodeValue,
+        projectNameTag: nameNode.tagName,
+        childCount: container.childNodes.length,
+    };
+}
 
 module.exports = {
     assert, fs, os, path, vm, dictionary,
@@ -506,4 +587,5 @@ module.exports = {
     translateDomFixture,
     translateSplitThinkingFixture,
     translateSplitDeleteProjectFixture,
+    translateSplitProjectExistsFixture,
 };
