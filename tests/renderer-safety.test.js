@@ -284,6 +284,24 @@ test('translates the dynamic MCP configuration error while preserving technical 
         translateNotification('MCP Error', 'failed to get tools: calling "tools/list": CONFIGURATION_ERROR: Rust MCP request failed'),
         { title: 'MCP 错误', body: '获取工具失败：调用 "tools/list" 时发生 CONFIGURATION_ERROR（配置错误）：Rust MCP 请求失败' },
     );
+
+    // 带 MCP 服务名前缀，且无显式大写错误码的直接错误
+    assert.equal(
+        translateTextNode('lato-erp-data: failed to get tools: calling "tools/list": remote service unavailable'),
+        'lato-erp-data: 获取工具失败：调用 "tools/list"：远程服务不可用',
+    );
+    assert.equal(
+        translateTextNode('failed to get tools: calling "tools/list": remote service unavailable'),
+        '获取工具失败：调用 "tools/list"：远程服务不可用',
+    );
+    assert.equal(
+        translateAttribute('lato-erp-data: failed to get tools: calling "tools/list": remote service unavailable'),
+        'lato-erp-data: 获取工具失败：调用 "tools/list"：远程服务不可用',
+    );
+    assert.deepEqual(
+        translateNotification('MCP Error', 'lato-erp-data: failed to get tools: calling "tools/list": remote service unavailable'),
+        { title: 'MCP 错误', body: 'lato-erp-data: 获取工具失败：调用 "tools/list"：远程服务不可用' },
+    );
 });
 
 test('translates dynamic file-size limit errors while preserving measured sizes', () => {

@@ -12,6 +12,7 @@ const {
     translateDomFixture,
     translateSplitThinkingFixture,
     translateSplitDeleteProjectFixture,
+    translateSplitProjectExistsFixture,
 } = require('./helpers/localization-fixtures');
 test('translates conversation progress step fold headers, plural nouns, compound counts, and thinking durations', () => {
     // 1. 纯名词加箭头折叠头（单复数）
@@ -299,6 +300,35 @@ test('translates split delete-project confirmations while preserving the emphasi
     );
 });
 
+test('translates split project-already-exists dialog confirmations and options while preserving project name', () => {
+    assert.deepEqual(
+        translateSplitProjectExistsFixture('blender'),
+        {
+            text: '项目 blender 已存在于此 文件夹。您想继续使用它还是新建一个？',
+            projectName: 'blender',
+            projectNameTag: 'STRONG',
+            childCount: 5,
+        },
+    );
+    assert.equal(
+        translateTextNode('Project blender already exists for this folder. Would you like to continue using it or make a new one?'),
+        '项目 blender 已存在于此 文件夹。您想继续使用它还是新建一个？',
+    );
+    assert.equal(translateTextNode('Project already exists'), '项目已存在');
+    assert.equal(translateTextNode('Create New'), '新建');
+    assert.equal(translateTextNode('Use Existing'), '使用现有');
+
+    // 安全回退：无上下文的不完整片段或不相关文本保持原样
+    assert.equal(
+        translateTextNode('Would you like to continue using it or make a new one?'),
+        'Would you like to continue using it or make a new one?',
+    );
+    assert.equal(
+        translateTextNode('Project does not exist for this repository.'),
+        'Project does not exist for this repository.',
+    );
+});
+
 
 test('translates Antigravity 2.11 tool output labels', () => {
     assert.equal(translateTextNode('Tool Output'), '工具输出');
@@ -343,6 +373,19 @@ test('translates Antigravity 2.11 task activity labels while preserving generate
     });
     assert.equal(splitSearch.prefix, '搜索 ');
     assert.equal(splitSearch.duration, 'GB/T 14885 asset classification');
+
+    const splitRunNoSpace = translateSplitThinkingFixture({
+        prefixOverride: 'Run',
+        duration: 'go test -run "TestBidDesktop" ./...',
+        separateComponent: true,
+    });
+    assert.equal(splitRunNoSpace.prefix, '运行 ');
+    assert.equal(splitRunNoSpace.duration, 'go test -run "TestBidDesktop" ./...');
+
+    assert.equal(
+        translateTextNode('Run go test -run "TestBidDesktop" ./... ↻ v'),
+        '运行 go test -run "TestBidDesktop" ./... ↻ v',
+    );
 
     assert.equal(translateTextNode('Run'), 'Run');
     assert.equal(translateTextNode('Search'), '搜索');
