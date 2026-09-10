@@ -5,6 +5,7 @@
 - 官方新版本号和安装目录。
 - 未汉化的官方 `resources/app.asar`；Windows 同时记录官方 `Antigravity.exe` 和被补丁覆盖的 `language_server.exe`。
 - 上一发布标签和当前 `dev`，只用于差异比较，不能替代官方新包。
+- Chromium/Electron 运行时 V8 代码缓存（Windows: `%APPDATA%\Antigravity\Code Cache\js\`，macOS: `~/Library/Application Support/Antigravity/Code Cache/js/`）：Antigravity 前端 React UI 由语言服务动态加载并生成 V8 缓存，可直接从中提取全量可见英文词条，比纯人工截图更全面。
 - 用户截图、实际操作路径、错误原文和触发条件。
 
 先记录文件大小、SHA-256、平台和签名状态。官方更新可能覆盖或删除旧 `*.bak`，因此在修改前确认备份内容与版本，不自动信任文件名。
@@ -14,6 +15,7 @@
 | 来源 | 可作为官方基线 | 可修改 | 典型用途 |
 |---|---|---|---|
 | 当前版本官方未汉化安装包 | 是 | 否，只读提取 | 结构、原文、哈希、签名基线 |
+| V8 代码缓存 (`Code Cache/js/`) | 是 | 否，只读提取 | 前端 React UI 全量可见文案、条件菜单及属性提取 |
 | 带标记的隔离副本 | 否 | 是 | Candidate 打包、失败回滚、还原演练 |
 | 本机真实安装目录 | 仅在修改前核验为官方状态时 | 需明确运行态授权 | 启动、UI、签名、真实还原验收 |
 | 旧标签、旧备份、截图 | 否 | 不适用 | 差异线索和历史回溯 |
@@ -34,6 +36,18 @@
 先按 [repository-map.md](repository-map.md) 的 2.x 注入面契约检查 `dist/main.js`、`dist/preload.js`、`dist/menu.js`、`dist/tray.js`、`dist/updater.js`、`dist/loadingOverlay.js`、`dist/ideInstall/wizardHtml.js`，再从文件差异追踪新增 bundle。当前必需目标或稳定插入点消失时 Candidate 必须失败；只有先更新契约并给出平台证据，才能把新面标记为条件面或降级面。
 
 ## 3. 漏译覆盖面
+
+### 前端 React Bundle 全量扫描流程（V8 Code Cache 审计）
+
+当进行大版本更新或全面排查 UI 漏译时，优先使用此方法定位所有可能遗漏的可见字符串：
+1. 定位 `Code Cache/js/` 中体积最大的前端主 bundle 缓存文件（通常 > 7MB）；
+2. 提取长度 3-80 的可打印文本，过滤掉纯代码标识符（camelCase、CSS 类名、内部常量）；
+3. 将提取结果与当前 23 份词典及 `map`/`lowerMap` 自动做集合差集对比；
+4. 聚焦关键交互锚点上下文：
+   - 上下文操作菜单（`onClick`、`handle*`、`splitscreen`、`bug_report`、`proceedPlanArtifact`）；
+   - 悬浮提示与无障碍属性（`title`、`placeholder`、`aria-label`、`tooltip`）；
+   - 切换状态反义词（如 `Pin` 对偶的 `Unpin`、`Archive` 对偶的 `Unarchive`、`Split` 对偶的 `Remove From Split`）；
+   - 附件类型标签、表单占位符与反馈弹窗多选标签。
 
 ### 渲染层
 
