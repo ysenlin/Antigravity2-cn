@@ -383,3 +383,18 @@ test('covers the second Antigravity 2.12 runtime screenshot batch', () => {
     assert.equal(translateAttribute('Open Diff'), '查看差异');
     assert.equal(translateAttribute('At mention code block'), '使用 @ 提及代码块');
 });
+
+test('translates conversation multi-pane split context menu actions', () => {
+    const expected = {
+        'Split': '拆分',
+        'Split Right': '向右拆分',
+        'Split Down': '向下拆分',
+        'Replace With New': '替换为新建',
+    };
+
+    for (const [source, translated] of Object.entries(expected)) {
+        assert.equal(dictionary[source], translated, `missing dictionary entry: ${source}`);
+        assert.equal(translateTextNode(source), translated, source);
+        assert.equal(translateAttribute(source), translated, source);
+    }
+});
