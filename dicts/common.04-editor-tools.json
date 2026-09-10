@@ -98,5 +98,16 @@
     "Resumed": "已恢复",
     "Recurring schedule active": "周期计划已激活",
     "One-time timer active": "一次性定时器已激活",
-    "Applying changes...": "正在应用更改..."
+    "Applying changes...": "正在应用更改...",
+    "File attachment": "文件附件",
+    "Image attachment": "图片附件",
+    "Video attachment": "视频附件",
+    "Audio attachment": "音频附件",
+    "PDF attachment": "PDF 附件",
+    "Text attachment": "文本附件",
+    "Markdown attachment": "Markdown 附件",
+    "JSON attachment": "JSON 附件",
+    "CSV spreadsheet attachment": "CSV 表格附件",
+    "Drop to add to Agent": "拖拽以添加到智能体",
+    "Upload to Agent": "上传至智能体"
 }
