@@ -62,6 +62,16 @@ test('translates conversation progress step fold headers, plural nouns, compound
     assert.equal(translateTextNode('Searches'), '搜索');
     assert.equal(translateTextNode('Commands'), '命令');
     assert.equal(translateAttribute('commands >'), '命令 >');
+    assert.equal(translateTextNode('Scratch Files'), '临时文件');
+    assert.equal(translateTextNode('Scratch File'), '临时文件');
+    assert.equal(translateTextNode('Scratch Files 1'), '临时文件 1');
+    assert.equal(translateTextNode('Scratch Files 1 v'), '临时文件 1 v');
+    assert.equal(translateTextNode('Scratch Files 1 ˅'), '临时文件 1 ˅');
+    assert.equal(translateTextNode('Scratch Files v'), '临时文件 v');
+    assert.equal(translateTextNode('Artifacts 1 v'), '交付件 1 v');
+    assert.equal(translateTextNode('1 scratch file'), '1 个临时文件');
+    assert.equal(translateTextNode('2 scratch files'), '2 个临时文件');
+    assert.equal(translateAttribute('Scratch Files 1 v'), '临时文件 1 v');
 
     // 6. 定时器与等待通知事件
     assert.equal(translateTextNode('Wait frontend build: Timer has expired ›'), '等待 frontend build：定时器已到期 ›');
