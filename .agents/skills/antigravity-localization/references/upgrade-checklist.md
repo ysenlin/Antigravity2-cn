@@ -5,7 +5,8 @@
 - 官方新版本号和安装目录。
 - 未汉化的官方 `resources/app.asar`；Windows 同时记录官方 `Antigravity.exe` 和被补丁覆盖的 `language_server.exe`。
 - 上一发布标签和当前 `dev`，只用于差异比较，不能替代官方新包。
-- Chromium/Electron 运行时 V8 代码缓存（Windows: `%APPDATA%\Antigravity\Code Cache\js\`，macOS: `~/Library/Application Support/Antigravity/Code Cache/js/`）：Antigravity 前端 React UI 由语言服务动态加载并生成 V8 缓存，可直接从中提取全量可见英文词条，比纯人工截图更全面。
+- Chromium/Electron 运行时 V8 代码缓存（Windows: `%APPDATA%\Antigravity\Code Cache\js\`，macOS: `~/Library/Application Support/Antigravity/Code Cache/js/`）：Antigravity 前端 React UI 由语言服务动态加载并生成 V8 缓存，可直接从中提取全量可见英文词条，比纯人工截图更全面。优先取体积最大的若干缓存（常 >7MB）并按修改时间核对是否落在当前版本窗口；缓存可能滞后大版本，需与官方包交叉验证。
+- 官方 `app.asar.bak`（已汉化安装时）是未汉化主进程基线；`language_server` 体积大但 UI 英文多不以普通字面量存放，**不要**把对它的全文 grep 当作前端词条权威源。
 - 用户截图、实际操作路径、错误原文和触发条件。
 
 先记录文件大小、SHA-256、平台和签名状态。官方更新可能覆盖或删除旧 `*.bak`，因此在修改前确认备份内容与版本，不自动信任文件名。
@@ -42,7 +43,7 @@
 当进行大版本更新或全面排查 UI 漏译时，优先使用此方法定位所有可能遗漏的可见字符串：
 1. 定位 `Code Cache/js/` 中体积最大的前端主 bundle 缓存文件（通常 > 7MB），并同步扫描体积 > 1MB 的扩展 chunk 分卷缓存；
 2. 提取长度 3-80 的可打印文本，过滤掉纯代码标识符（camelCase、CSS 类名、内部常量）；
-3. 将提取结果与当前 23 份词典及 `map`/`lowerMap` 自动做集合差集对比，结合大小写与去除标点做模糊对账；
+3. 将提取结果与当前 23 份词典做集合差集对比时，**必须同时使用 exact 键与 `lowerMap`（键长>3 的小写表）**。只做 exact 会把 `Pin conversation` / `Pin Conversation` 这类已覆盖文案误报为缺口；差集完成后按业务关键词（瞬间状态、菜单动作、用户错误、设置说明）打分排序，再滤掉主题色描述、CSS 类名、框架内部错误、许可证与二进制截断尾；
 4. 聚焦关键交互锚点上下文：
    - 上下文操作菜单（`onClick`、`handle*`、`splitscreen`、`bug_report`、`proceedPlanArtifact`）；
    - 悬浮提示与无障碍属性（`title`、`placeholder`、`aria-label`、`tooltip`）；
@@ -54,9 +55,9 @@
 从 V8 Cache 或 AST 提取出的纯英文常常包含内部机制字符串，以下模式属于**明确禁止汉化**的伪阳性，必须直接排除：
 
 1. **设置面板搜索倒排索引分词序列（致命高危）**：
-   - **特征**：由分号 `;` 分隔的关键词长串，如 `Permissions;Appearance;Notifications;Shortcuts;Extensions;Telemetry...`。
+   - **特征**：分号 `;` 分隔的关键词长串（如 `Permissions;Appearance;Notifications;...`），或空格分隔的同类分词序列（如 `Permissions Appearance Notifications Models Customizations Browser`），以及带页面前缀的变体（`General;Appearance;...;Developer`）。
    - **危害**：这是前端设置搜索框底层算法直接比对的倒排分词表。一旦汉化为中文，用户在设置搜索栏中输入任何英文关键词（如 `telemetry`、`appearance`）将无法检索到对应设置项。
-   - **规则**：**严禁放入字典，严禁正则替换**。
+   - **规则**：**严禁放入字典，严禁正则替换**。审计过滤器应把「`;`≥2 且各段均为短标识」或「多词 Title Case 且对应设置分区名」的串直接排除。
 2. **内核与编辑器内部控制台报错/调试日志（Console Logs）**：
    - **特征**：Monaco Editor 内部选区日志（如 `[Selection] Selection has collapsed to...`）、Language Server 协议通信跟踪日志（如 `[Language Server] trace:...`）等。
    - **危害**：此类日志仅向开发者工具 DevTools Console 输出，不属于终端用户可见的 UI 界面，汉化反而会破坏排障指引。
@@ -102,13 +103,15 @@
 3. **动态错误前缀家族收敛规范（Prefix Pattern Consistency）**：
    - 诸如 `Failed to <action>: <reason>`、`Attachment error: <msg>`、`Error loading <file>: <msg>`、`Cannot <action>...` 等模式；
    - **坚决禁止**切断半句写入静态字典（例如把 `"Failed to "` 翻译为 `"无法 "`，极易造成断句不自然、破坏英文错误描述，且对不带冒号的同词产生误伤）；
-   - **标准做法**：统一收敛在 `lib/renderInjection.js` 的动态规则中，采用正则捕获组提取动作与动态原因（例如 `/(?:Failed to|Could not) open (.+?): (.+)/i` -> `'无法打开 $1：$2'`），严格保留技术名、路径、文件扩展名和变量大小写。
+   - **标准做法**：统一收敛在 `lib/renderer/dynamic-activity-errors.js`（或对应职责的 `lib/renderer/*.js` 分片）中，采用正则捕获组提取动作与动态原因（例如 `/(?:Failed to|Could not) open (.+?): (.+)/i` -> `'无法打开 $1：$2'`），严格保留技术名、路径、文件扩展名和变量大小写。同族前缀（`Failed to read file` / `Failed to stat file` / `Attachment error:` / `MCP error:`）应成组补齐并各自带回归测试，避免修一条漏一条。
+   - **句尾锚定陷阱**：若真实 DOM 文本节点在前缀后还拼接按钮/链接文案（例如 `... To log in, click here` 整节点），仅匹配「以 `click ` 结尾」的规则会漏译。前缀规则要么按已观测的完整节点写，要么在确认后续为独立节点后再用前缀形态；改完必须用 `translateTextNode` 实测完整句，不能只测理想前缀。
 4. **单复数与三元模板插值复合处理**：
    - 动态文本中常有 `1 conversation` 与 `all ${count} conversations`、`1 file changed` 与 `${n} files changed`；
    - 动态规则必须同时覆盖单数与复数（例如 `/(?:all\s+)?(\d+)\s+conversations?/i`），输出自然的中文表达（如 `全部 $1 个会话` / `$1 个会话`）。
 5. **未知形态原样回退**，不抛异常、不阻断业务。
 6. **同一转换在文本节点、属性和通知中保持一致**。
 7. **重复安装只保留一套注入标记**，不重复声明 helper。
+8. **活动动词规则不得吞长英文句**：`Running|Checking|Creating|...` + 任意详情 的活动行规则只应覆盖短活动文案（如 `Running tests`）。若详情未命中词典且是多词英文错误/说明句，应保持原文，避免出现 `正在运行 this command outside the sandbox` 这类中英混排。收窄时优先「详情为空或命中 map/lowerMap 才改写」，并补「长英文句保持原样」回归。
 
 测试实际由 `generateJs()` 生成的 preload 脚本，而不只复制一份测试版算法。每个新规则至少包含一个真实失败样例、一个边界变体、技术标识保持断言和未知输入回退断言。
 
@@ -192,7 +195,7 @@ Windows 子进程调用使用参数数组，避免通过 `cmd.exe` 拼接带空�
 2. **严格分类研判（执行方）**：
    - 执行方结合真实 bundle 代码与实际交互上下文，按以下标准分类：
      * **[建议补充 - 静态]**：稳定可见的独立文案，归入 23 份字典中最贴合的语义分片；
-     * **[建议补充 - 动态]**：含变量、路径、动态数量或前缀的复合文案，在 `lib/renderInjection.js` 编写窄范围正则与动态生成逻辑；
+     * **[建议补充 - 动态]**：含变量、路径、动态数量或前缀的复合文案，在 `lib/renderer/dynamic-activity-errors.js` 等对应分片编写窄范围正则与动态生成逻辑；
      * **[判定排除 - 伪阳性]**：命中高危过滤器（如倒排索引分词、内部 Console 错误、语法模板碎片、首尾空格陷阱），坚决排除。
 3. **技术理由反写（复审闭环）**：
    - 执行方在实施落地后，**必须将“不建议补充/判定排除项及其技术依据”明确反写回审计报告文档**中；
@@ -200,7 +203,16 @@ Windows 子进程调用使用参数数组，避免通过 `cmd.exe` 拼接带空�
 4. **自动化回归固化**：
    - 所有新增动态规则必须在 `tests/` 对应测试用例中增加断言（至少覆盖基础句型、变体及未知形态安全回退）；
    - 执行 `node --test` 确保全部用例 100% 通过。
-5. **双向真实安装验收**：
+5. **残余复核必须走生成脚本，而不是只 grep 字典**（审计方第二/三轮门禁）：
+   - 对执行方声称已覆盖的 FORCE 清单，用 `tests/helpers/localization-fixtures.js` 的 `translateTextNode` / `translateAttribute` 实跑 `generateJs()` 产物；
+   - 必须翻译项：输出含中文且不再是原文；禁止翻译项（倒排索引、Monaco 调试、路径、用户内容）：输出与原文一致；
+   - 仅在字典里看到同名键、或 `lowerMap` 能对上，**不能**代替该实测；实测通过后再进入真实安装。
+6. **真实安装后的只读核验**（获得运行态授权并完成安装时）：
+   - `app.asar` 内 START/END 标记各一份；抽查本轮新增中文词条字节确实入包；
+   - `app.asar.bak` 仍无汉化标记；
+   - 主进程启动时间 **晚于** ASAR 写入时间，避免用旧内存进程做 UI 验收；
+   - macOS 会话标题提示词未改 `language_server` 属预期，不得记为漏装。
+7. **双向真实安装验收**：
    - 在获得运行态授权后执行本地真实汉化安装与应用启动，对新增的上下文菜单、弹窗和错误提示进行实际 UI 冒烟抽检。
 
 ## 10. 治理回注

@@ -60,9 +60,11 @@ git diff --check
 ## 禁止误判
 
 - 词典测试通过不代表 UI 无英文残留。
-- 启动成功不代表动态错误、悬浮提示和低频状态已验收。
-- 严禁汉化设置搜索倒排索引分词序列（如 `Permissions;Appearance;...`），会导致核心搜索能力失效。
+- 审计差集只做 exact 键会误报；必须并入渲染层 `lowerMap`，并在修复后用 `generateJs()` 产物（`translateTextNode`/`translateAttribute`）对 FORCE 清单做“必须译/禁止译”实测。
+- 启动成功不代表动态错误、悬浮提示和低频状态已验收；主进程启动时间须晚于安装写入时间。
+- 严禁汉化设置搜索倒排索引分词序列（`;` 或空格分隔的分区名序列，如 `Permissions;Appearance;...`），会导致核心搜索能力失效。
 - 严禁将带动态后缀的半截英文（如 `Failed to open `）强行截断存入静态字典，导致拼接断层。
+- 活动动词（`Running`/`Checking`/…）规则不得把长英文说明句改写成“中文动词 + 英文尾巴”混排。
 - 字典键在加载器中会被 `trim()`，依赖首尾空格的 UI 字符串不能作为静态带空格 key。
 - Windows 为同步 ASAR 完整性会修改 EXE 资源并使原厂 Authenticode 签名失效；必须保留并验证 `Antigravity.exe.bak`，不能要求安装后 EXE 哈希保持官方值。
 - 不用词条数量衡量覆盖率，不用模糊短片段替换，不静默吞掉注入点未命中。
