@@ -497,3 +497,447 @@ test('covers Antigravity 2.12 comprehensive UI audit batch (split, actions, atta
         assert.equal(translateAttribute(source), translated, source);
     }
 });
+
+test('covers confirmed Antigravity 2.13 UI additions and browser task activity', () => {
+    const expected = {
+        'Input required': '需要输入',
+        'Waiting for your input': '等待你的输入',
+        'Approval': '需要批准',
+        'Approve this action': '批准此操作',
+        'Open in Code Search': '在代码搜索中打开',
+        'Add to Chat': '添加到对话',
+        'Terminal: Add to Chat': '终端：添加到对话',
+        'Provide feedback': '提供反馈',
+        'Copy conversation markdown': '复制会话 Markdown',
+        'Conversation Sharing': '会话分享',
+        'Custom View': '自定义视图',
+        'Select Worktree': '选择工作树',
+        'Toggle Environment Selector': '切换环境选择器',
+        'Toggle Auxiliary Pane': '切换辅助面板',
+        'Equalize Split Panes': '均分分屏窗格',
+        'Restore Pane': '还原窗格',
+        'View Stacked Diff': '查看堆叠对比',
+        'View Split Diff': '查看分栏对比',
+        'Reason for opting out': '退出原因',
+        '(Optional) Tell us more...': '（可选）告诉我们更多信息…',
+        '(Optional) Tell us more or type your reason...': '（可选）告诉我们更多信息或输入原因…',
+        "Don't show this for 2 days": '2 天内不再显示',
+        'Insert in terminal': '插入到终端',
+        'Select branch': '选择分支',
+        'Branch Changes': '分支更改',
+        'Open a pull request': '发起拉取请求',
+        'Push succeeded': '推送成功',
+        'Show Whitespace Changes': '显示空白字符变动',
+        'Hide Whitespace Changes': '隐藏空白字符变动',
+        'Automations': '自动化',
+        'Search automations...': '搜索自动化…',
+        'Configure the default width of tables.': '配置表格默认宽度。',
+        'Include Jetski Default Customizations': '包含 Jetski 默认自定义项',
+        'Labs': '实验室',
+        'Best of N': 'N 选优模式',
+        'Trigger multiple response variants from the same prompt.': '同一提示词触发多个响应变体。',
+        'Use full VCS clones for Best of N': '为 Best of N 使用完整的 VCS 克隆',
+        'Sandbox Allow Network': '沙箱允许网络访问',
+        'Allow sandboxed commands to make network requests.': '允许沙箱命令发起网络请求。',
+        'When enabled, sandboxed commands are allowed to make network requests.': '启用后，允许沙箱命令发起网络请求。',
+        'Access rules': '访问规则',
+        'Permission Preset': '权限预设',
+        'Read URLs': '读取 URL',
+        'Execute URLs': '执行 URL',
+        'Enter URL pattern...': '输入 URL 匹配规则…',
+        'Enter file or directory path...': '输入文件或目录路径…',
+        'URLs the agent can read or open in this workspace.': '智能体在此工作区中可读取或打开的 URL。',
+        'URLs the agent can actuate on in this workspace.': '智能体在此工作区中可执行操作的 URL。',
+        'Command Setup Script': '命令环境初始化脚本',
+        'A shell setup script run before every command the agent executes.': '智能体执行每个命令前运行的 Shell 初始化脚本。',
+        'MCP Install Error:': 'MCP 安装错误：',
+        'Your administrator has disabled MCP servers for this workspace.': '你的管理员已为此工作区禁用了 MCP 服务器。',
+        'Blocked by organization policy': '被组织策略拦截',
+        'Timed out waiting for commit message generation': '等待生成提交信息超时',
+        'Typing your corp password here may trigger a Password Alert reset.': '在此处输入公司密码可能会触发密码重置警报。',
+        'Voice recording is unavailable while the Concierge mic is on': '当礼宾麦克风开启时语音录制不可用',
+        'Sidecar feature is not available.': 'Sidecar 功能不可用。',
+        'Failed to decode pending agent message:': '无法解码待处理的智能体消息：',
+        'No answer provided': '未提供回答',
+        'Enter device name...': '输入设备名称…',
+        'Remote Control link': '远程控制链接',
+        'Show Remote Control QR code': '显示远程控制二维码',
+        'Whether it never connects or is intermittent/flaky': '是完全无法连接还是偶尔断连/不稳定',
+        'Did restarting the desktop app help?': '重启桌面应用是否解决了问题？',
+        'Pin this conversation': '置顶此会话',
+        'Unpin this conversation': '取消置顶此会话',
+        'Rename this conversation': '重命名此会话',
+        'Remove from Group': '从分组中移除',
+        'Group By Workspace': '按工作区分组',
+        'Group Actions': '分组操作',
+        'Group name': '分组名称',
+        'Search workspaces...': '搜索工作区…',
+        'Search Workspaces': '搜索工作区',
+        'Search Projects': '搜索项目',
+        'Select or enter a workspace URI': '选择或输入工作区 URI',
+        'Send Now': '立即发送',
+        'Open Conversation': '打开会话',
+        'Stage change': '暂存更改',
+        'Unstage change': '取消暂存更改',
+        'Discard unstaged changes': '放弃未暂存的更改',
+        'Open Commit Graph': '打开提交图谱',
+        'Comment on Selection': '对选中文本添加评论',
+        'Open preview in embedded pane': '在嵌入面板中打开预览',
+        'Open in Notebook View': '在笔记本视图中打开',
+        'Toggle File Viewer': '切换文件查看器',
+        'Enter command (e.g., git, blaze)...': '输入命令（例如：git、blaze）…',
+        'Type absolute path or navigate folders...': '输入绝对路径或浏览文件夹…',
+        'Clear search (Esc)': '清除搜索 (Esc)',
+        'All Files': '所有文件',
+        'Sign out of this server?': '退出此服务器？',
+        'Command is required': '命令为必填项',
+        'Configuration saved successfully!': '配置保存成功！',
+        'Hook with this name already exists': '已存在同名 Hook',
+        'Are you sure you want to delete this handler?': '确定要删除此处理器吗？',
+        'Are you sure you want to delete this hook card?': '确定要删除此 Hook 卡片吗？',
+        'Delete MCP Server': '删除 MCP 服务器',
+        'Delete Skill': '删除技能',
+        'Delete Task': '删除任务',
+        'Describe a plugin and the agent builds it': '描述一个插件，智能体将为您构建它',
+        'Skills & rules settings': '技能与规则设置',
+        'This plugin enables the following commands. Type one in the prompt to use it.': '此插件提供以下命令。在输入框中键入命令即可使用。',
+        'Delegated to by the model. Not invocable directly.': '由模型委托调用。不可直接手动调用。',
+        'Extra tools the model can call.': '模型可以调用的额外工具。',
+        'Run automatically on the events they name.': '根据命名的事件自动触发运行。',
+        'Configure the default width of markdown artifacts.': '配置 Markdown 交付件的默认宽度。',
+        'Display and preserve intermediate thinking steps.': '显示并保留思考过程步骤。',
+        'Read Files': '读取文件',
+        'Write Files': '写入文件',
+        'Issue numbers': 'Issue 编号',
+        'Issue actions': 'Issue 操作',
+        'Pull request numbers': '拉取请求编号',
+        'Pull request actions': '拉取请求操作',
+        'Branch names': '分支名称',
+        'Branch actions': '分支操作',
+        'No workspace restrictions or access requested.': '未请求工作区限制或访问权限。',
+        'No special access grants requested.': '未请求特殊访问授权。',
+        'The agent auto-executes commands matched by an allow list entry.': '智能体会自动执行与允许列表条目匹配的命令。',
+        'The agent asks for permission before executing commands matched by a deny list entry.': '智能体在执行与拒绝列表条目匹配的命令前会请求许可。',
+        'Run terminal commands with sandbox restrictions.': '在沙箱限制下运行终端命令。',
+        'Refresh gcert credentials': '刷新 gcert 凭据',
+        'Continue your work from another device with Remote Control. Scan the QR code or open the link below.': '使用远程控制从其他设备继续工作。请扫描下方二维码或打开链接。',
+        'Loading media...': '正在加载媒体...',
+        'Loading recommendations...': '正在加载推荐...',
+        'Enabling...': '正在启用...',
+        'Resolving...': '正在解析...',
+        'Loading plugin...': '正在加载插件...',
+        'Removing...': '正在移除...',
+        'Committing...': '正在提交...',
+        'Amending...': '正在修改提交...',
+        'Pushing...': '正在推送...',
+        'Skipping...': '正在跳过...',
+        'Loading plugins...': '正在加载插件...',
+        'Submitting...': '正在提交...',
+        'Loading licenses...': '正在加载许可证...',
+        'Refreshing...': '正在刷新...',
+        'Loading hooks...': '正在加载 Hook...',
+        'Creating terminal...': '正在创建终端...',
+        'Thinking...': '正在思考...',
+        'Checking...': '正在检查...',
+        'Loading worktrees...': '正在加载工作树...',
+        'Creating environment...': '正在创建环境...',
+        'Finalizing transcription...': '正在完成转写...',
+        'Initializing...': '正在初始化...',
+        'Loading logs...': '正在加载日志...',
+        'Loading events...': '正在加载事件...',
+        'Loading trajectory...': '正在加载轨迹...',
+        'Loading instances...': '正在加载实例...',
+        'Streaming Generation': '流式生成',
+        'Tool Call Generation': '工具调用生成',
+        'Queue Wait': '排队等待',
+        'Canceled bookmark of': '已取消书签',
+        'Canceled edit to': '已取消编辑',
+        'Canceled creation of': '已取消创建',
+        'Canceled removal of bookmark': '已取消移除书签',
+        'Canceled deletion of': '已取消删除',
+        'Added to allowlist': '已添加到允许列表',
+        'Add to allowlist': '添加到允许列表',
+        'Copy prompt': '复制提示词',
+        'Copy code': '复制代码',
+        'Bookmarked': '已添加书签',
+        'Accepted': '已接受',
+        'Rejected': '已拒绝',
+        'Executing': '正在执行',
+        'Executed': '已执行',
+        'Recommended Skills': '推荐技能',
+        'Multi-select': '多选',
+        'Decline': '拒绝',
+        'Go to': '前往',
+        'Debug Mode': '调试模式',
+        'Send Feedback': '发送反馈',
+        'Restart Main Language Server': '重启主语言服务',
+        'Same Project': '同一项目',
+        'Standalone Conversations': '独立会话',
+        'No custom agents yet.': '暂无自定义智能体。',
+        'True changes vs the parent workspace': '相对于父工作区的真实更改',
+        'Tokens:': 'Token 数：',
+        'Source:': '来源：',
+        'Title:': '标题：',
+        'Command:': '命令：',
+        'Timeout:': '超时：',
+        'ID:': 'ID：',
+        'Matcher:': '匹配器：',
+        'Failed target:': '失败目标：',
+        'No quota information available.': '无可用配额信息。',
+        'Are you sure you want to mark 1 conversation as read? This action cannot be undone.': '确定要将 1 个会话标记为已读吗？此操作无法撤销。',
+    };
+
+    for (const [source, translated] of Object.entries(expected)) {
+        assert.equal(dictionary[source], translated, `missing dictionary entry: ${source}`);
+        assert.equal(translateTextNode(source), translated, source);
+        assert.equal(translateAttribute(source), translated, source);
+    }
+
+    assert.equal(translateTextNode('Are you sure you want to mark all 5 conversations as read? This action cannot be undone.'), '确定要将全部 5 个会话标记为已读吗？此操作无法撤销。');
+    assert.equal(translateTextNode('Clicking in Browser'), '正在浏览器中点击');
+    assert.equal(translateTextNode('Clicked in Browser'), '已在浏览器中点击');
+    assert.equal(translateTextNode('Typing into Browser'), '正在浏览器中输入');
+    assert.equal(translateTextNode('Typed into Browser'), '已在浏览器中输入');
+    assert.equal(translateTextNode('Scrolling up in Browser'), '正在浏览器中向上滚动');
+    assert.equal(translateTextNode('Scrolling down in Browser'), '正在浏览器中向下滚动');
+    assert.equal(translateTextNode('Scrolled in Browser'), '已在浏览器中滚动');
+    assert.equal(translateTextNode('Clicking element "#login"'), '正在点击元素 "#login"');
+    assert.equal(translateTextNode('Clicked element ".submit-btn"'), '已点击元素 ".submit-btn"');
+    assert.equal(translateTextNode('Unknown browser operation fallback'), 'Unknown browser operation fallback');
+});
+
+test('covers Antigravity 2.13.0 third-party audit findings (Google Drive, Worktree, Sandbox, Wizard, Viewer)', () => {
+    const expected = {
+        // common.02
+        'Checking agent Google Drive access...': '正在检查智能体对 Google 云端硬盘的访问权限...',
+        'Connecting to language server...': '正在连接到语言服务器...',
+        'Loading token usage...': '正在加载 Token 使用情况...',
+        'Loading workspace customizations...': '正在加载工作区自定义项...',
+        'Creating Sidecar': '正在创建 Sidecar',
+        'Creating Chat Bot': '正在创建聊天机器人',
+        'Creating Cloud Project': '正在创建云项目',
+        'Creating a Project': '正在创建项目',
+        'Installing Chat Bot': '正在安装聊天机器人',
+        'Agent finished': '智能体已完成',
+
+        // page_settings.06
+        'Google Drive': 'Google 云端硬盘',
+        'Google Drive Access': 'Google 云端硬盘访问权限',
+        'Grant the agent access to interact with your Google Drive documents.': '授予智能体访问您的 Google 云端硬盘文档的权限。',
+        'Configure Google Drive access permissions.': '配置 Google 云端硬盘访问权限。',
+        'Manage Google Drive access permissions.': '管理 Google 云端硬盘访问权限。',
+        'Login to give your agent access to Google Drive': '登录以授予智能体对 Google 云端硬盘的访问权限',
+        'The agent can read and edit your Google Drive documents. The agent will only access documents you grant access to.': '智能体可以读取和编辑您的 Google 云端硬盘文档。智能体只会访问您授予权限的文档。',
+        'The agent can read and edit your Google Drive documents. The agent will only access documents that you explicitly grant Permission for.': '智能体可以读取和编辑您的 Google 云端硬盘文档。智能体只会访问您明确授予权限的文档。',
+        'The associated worktree will also be deleted.': '关联的工作树也将被删除。',
+        'Worktrees are not available for this project': '工作树不适用于此项目',
+        'Previous Worktrees': '历史工作树',
+        'Search past worktrees...': '搜索历史工作树…',
+        'Use the environment selector in the input toolbar to switch between folders and your project worktrees.': '使用输入工具栏中的环境选择器在文件夹与项目工作树之间切换。',
+
+        // page_settings.03
+        'Run (unsandboxed)': '运行（非沙箱）',
+        'When enabled, terminal commands run with sandbox restrictions.': '启用后，终端命令将在沙箱限制下运行。',
+        'Commands the agent can run outside the sandbox.': '智能体可在沙箱外部运行的命令。',
+        'Every terminal command requires approval.': '每个终端命令都需要批准。',
+        'Agents run in a secure sandbox that restricts access to external resources outside of your trusted folders.': '智能体在安全的沙箱中运行，限制对受信任文件夹外部资源的访问。',
+        'Agent asks for permission before executing commands matched by a deny list entry.': '智能体在执行与拒绝列表条目匹配的命令前会请求许可。',
+        'Agent auto-executes commands matched by an allow list entry.': '智能体会自动执行与允许列表条目匹配的命令。',
+        'Agent will always ask to review in strict mode.': '在严格模式下，智能体将始终要求审查。',
+        'Agent cannot modify files outside of the workspace in strict mode.': '严格模式下，智能体无法修改工作区之外的文件。',
+        'Terminal commands always require review and the agent cannot access files outside of its given workspaces.': '终端命令始终需要审查，且智能体无法访问其指定工作区之外的文件。',
+        'Ask for permission for sensitive operations.': '对敏感操作请求许可。',
+        'Agent security mode': '智能体安全模式',
+        'Advanced Command Access': '高级命令访问',
+        'Advanced File Access': '高级文件访问',
+        'Advanced Web Access': '高级网络访问',
+        'Paths the agent can modify.': '智能体可以修改的路径。',
+        'Paths the agent can read.': '智能体可以读取的路径。',
+        'Terminal commands the agent can execute.': '智能体可以执行的终端命令。',
+        'URLs the agent can actuate on using the browser.': '智能体可以在浏览器中操作的 URL。',
+        'URLs the agent can read or open in the browser.': '智能体可以在浏览器中读取或打开的 URL。',
+        "When enabled, Agent will use IDE's shell integration to detect and report terminal command execution.": "启用后，智能体将使用 IDE 的 Shell 集成来检测并上报终端命令执行情况。",
+        'When enabled, the agent will include default customizations, including default skills.': '启用后，智能体将包含默认自定义项，包括默认技能。',
+        'When enabled, Agent will show browser notifications when user action is needed or execution finishes.': '启用后，当需要用户操作或执行完成时，智能体将显示浏览器通知。',
+        'Use my conversation history to tell me which skills and plugins would be helpful for me.': '根据我的会话历史记录推荐对我有所帮助的技能和插件。',
+        'Hook will only trigger if the tool name matches run_command or view_file.': '只有当工具名称匹配 run_command 或 view_file 时，Hook 才会触发。',
+        'Hook will only trigger if the tool name matches run_command.': '只有当工具名称匹配 run_command 时，Hook 才会触发。',
+        'Hook will only trigger if the tool name starts with browser_.': '只有当工具名称以 browser_ 开头时，Hook 才会触发。',
+
+        // common.08
+        'Run in a new worktree': '在新工作树中运行',
+        'Run in your current workspace': '在当前工作区中运行',
+        'Create a Project': '创建项目',
+        'Create a new project. You can add folders to it now or later.': '创建新项目。您现在或稍后可以向其添加文件夹。',
+        'Create project from scratch': '从头创建项目',
+        'Get started by creating your first project.': '从创建您的第一个项目开始。',
+        'Getting started with a Project': '开始使用项目',
+        'Import AI Studio Project': '导入 AI Studio 项目',
+        'New Workspace': '新建工作区',
+        'Generate Workspace': '生成工作区',
+        'Unknown Project': '未知项目',
+        'Unknown Workspace': '未知工作区',
+        'Workspace Mismatch': '工作区不匹配',
+        'Project Detected': '检测到项目',
+        'Project picker': '项目选择器',
+        'Command picker': '命令选择器',
+        'Enter directory path...': '输入目录路径…',
+        'Enter nickname...': '输入昵称…',
+        'No project selected': '未选择项目',
+        'No project selected or project management not available.': '未选择项目或项目管理不可用。',
+
+        // common.03
+        'Close Auxiliary Pane': '关闭辅助面板',
+        'Send Queued Message': '发送排队消息',
+        'Switch conversation': '切换会话',
+        'Merge Strategy:': '合并策略：',
+        'Merge with Conflicts': '带冲突合并',
+        'Open Setup Window': '打开设置窗口',
+        'Open in Hub': '在 Hub 中打开',
+        'Clear search': '清除搜索',
+        'Clear & concise': '清晰简练',
+        'Log in to use the agent': '登录以使用智能体',
+        'Paste auth code': '粘贴授权码',
+        'Paste code here': '在此处粘贴代码',
+        'Reset to preset': '重置为预设',
+        'Dismiss side question': '关闭旁支问题',
+        'Generate personalized rules': '生成个性化规则',
+        'Enable Notifications for Agent': '为智能体启用通知',
+        'Manage Hooks': '管理 Hook',
+        'Manage Skills': '管理技能',
+        'Configure agent hooks': '配置智能体 Hook',
+        'Agent Team': '智能体团队',
+        'Step Type': '步骤类型',
+        'Agent Script': '智能体脚本',
+        'No Model Selected': '未选择模型',
+        'Prompt too simple': '提示词过于简单',
+        'Dismiss error': '忽略错误',
+        'Sign in to use': '登录以使用',
+        'To use the agent, please login': '要使用智能体，请登录',
+        'Send feedback as': '以该身份发送反馈：',
+
+        // common.04
+        'Source Control': '源代码管理',
+        'Default Branch': '默认分支',
+        'Directory Viewer': '目录查看器',
+        'File Viewer': '文件查看器',
+        'Virtual File Viewer': '虚拟文件查看器',
+        'Screen Recording': '屏幕录制',
+
+        // common.06
+        'Google Drive integration not available': 'Google 云端硬盘集成不可用',
+        "You can't create new projects in Remote Control mode.": '在远程控制模式下无法创建新项目。',
+        'You cannot modify Remote Control settings from Remote Control. Please modify these settings on your local application.': '无法通过远程控制修改远程控制设置。请在本地应用中修改这些设置。',
+        'Error fetching MCP prompt': '获取 MCP 提示词失败',
+        'MCP Servers Disabled': 'MCP 服务器已禁用',
+        'Failed to download Firebase skill.': '下载 Firebase 技能失败。',
+        'This project uses Firebase. Do you want to download the Firebase skill?': '此项目使用 Firebase。是否要下载 Firebase 技能？',
+        'Failed to check auth status': '检查认证状态失败',
+        'Failed to resolve folder': '解析文件夹失败',
+        'Authorization Required': '需要授权',
+        'Avatar URL': '头像 URL',
+        'Bot Name': 'Bot 名称',
+        'Enter avatar URL (optional)': '输入头像 URL（可选）',
+        'Enter bot name (optional)': '输入 Bot 名称（可选）',
+        'Screenshot must be under 10 MB': '屏幕截图大小必须小于 10 MB',
+        'MB limit': 'MB 限制',
+        'Web (desktop, remote control)': 'Web（桌面，远程控制）',
+        'Web (mobile, remote control)': 'Web（移动，远程控制）',
+        "AI Credits are used when you've exceeded your model quota. Keep track of your current AI Credits in the": '当超出模型配额时将使用 AI 积分。您可以在此处追踪当前的 AI 积分：',
+    };
+
+    for (const [source, translated] of Object.entries(expected)) {
+        assert.equal(dictionary[source], translated, `missing dictionary entry: ${source}`);
+        assert.equal(translateTextNode(source), translated, source);
+        assert.equal(translateAttribute(source), translated, source);
+    }
+
+    // 动态正则测试
+    assert.equal(translateTextNode('Failed to fetch branches for project my-repo'), '获取项目 my-repo 的分支失败');
+    assert.equal(translateTextNode('Failed to refetch project my-repo'), '重新获取项目 my-repo 失败');
+    assert.equal(translateTextNode('Failed to fetch file: /path/to/file.js'), '获取文件失败: /path/to/file.js');
+    assert.equal(translateTextNode('Failed to read file /path/to/file.js'), '读取文件失败: /path/to/file.js');
+    assert.equal(translateTextNode('Failed to save project settings: EACCES'), '保存项目设置失败: EACCES');
+    assert.equal(translateTextNode('Failed to fetch available MCP servers: timeout'), '获取可用 MCP 服务器失败: timeout');
+    assert.equal(translateTextNode('Failed to fetch skills paths: not found'), '获取技能路径失败: not found');
+    assert.equal(translateTextNode('Failed to load skills paths: not found'), '加载技能路径失败: not found');
+    assert.equal(translateTextNode('Failed to fetch turn diff: network error'), '获取轮次差异失败: network error');
+    assert.equal(translateTextNode('Failed to read projects: empty'), '读取项目列表失败: empty');
+    assert.equal(translateTextNode('Upload error: file too large'), '上传错误: file too large');
+    assert.equal(translateTextNode('Skills Configuration Error: invalid json'), '技能配置错误: invalid json');
+    assert.equal(translateTextNode('Total media size exceeds 25 MB limit'), '媒体总大小超过 25 MB 限制');
+    assert.equal(translateTextNode('3 options. Agent settings and permissions can be further customized below.'), '3 个选项。智能体设置与权限可在下方进一步自定义。');
+    assert.equal(translateTextNode('In addition to the custom skills folder, /custom/skills'), '除自定义技能文件夹之外，/custom/skills');
+});
+
+test('covers Antigravity 2.13.0 round2 audit findings (connection, prefixes, subagent, settings)', () => {
+    const expected = {
+        // common.02
+        'Setting up new context...': '正在建立新上下文...',
+
+        // common.06
+        'Lost connection to the language server. Agent features may not work.': '与语言服务器断开连接。智能体功能可能无法正常工作。',
+        'Lost connection to the remote instance. Please wait a minute or refresh the page.': '与远程实例断开连接。请稍候片刻或刷新页面。',
+        'Auto-dismissed due to conversation switching': '因切换会话自动关闭',
+        'Setup may take over 5 minutes. Please keep this screen open during setup.': '设置可能需要 5 分钟以上。设置期间请保持此页面处于打开状态。',
+        'Cannot send message to subagent.': '无法向子智能体发送消息。',
+        "The conversation's workspace does not match the current workspace.": '该会话的工作区与当前工作区不匹配。',
+        'Customization token budget exceeded. Large customizations will be truncated.': '超出自定义项 Token 预算。超大自定义项将被截断。',
+        'AI Credits Used to Generate Response': '用于生成回复的 AI 积分',
+        'Max tokens until compaction info': '压缩前最大 Token 数说明',
+        'Web (desktop)': 'Web（桌面）',
+        'Web (mobile)': 'Web（移动）',
+
+        // common.03
+        'Generate rules': '生成规则',
+        'Subagent Overview': '子智能体概览',
+        'Sidecar View': 'Sidecar 视图',
+        'Safe Merge': '安全合并',
+        'Unknown Environment': '未知环境',
+        'Unknown Server': '未知服务器',
+
+        // common.08
+        'No projects found': '未找到项目',
+
+        // page_settings.01
+        'Configure editor-specific behaviors and shortcuts.': '配置特定于编辑器的行为和快捷键。',
+        'Configure tab completion, suggestions, and navigation behavior.': '配置 Tab 补全、建议和导航行为。',
+
+        // page_settings.02
+        'There are no customizations enabled.': '未启用任何自定义项。',
+        'Configure your content sources or your generated CSS will be missing styles.': '配置您的内容源，否则生成的 CSS 将缺失样式。',
+
+        // page_settings.03
+        'Agent Security Settings': '智能体安全设置',
+        'Agent Host Address': '智能体主机地址',
+        'Allows the agent to access files outside of your current workspace.': '允许智能体访问当前工作区外部的文件。',
+        'A Gemini-powered security agent decides if commands should be auto-approved.': '由 Gemini 驱动的安全智能体决定命令是否应自动批准。',
+
+        // page_settings.04
+        'To configure browser control, please open the machine to enable and configure browser.': '要配置浏览器控制，请打开目标机器以启用并配置浏览器。',
+
+        // page_settings.05
+        'Manage your notification preferences.': '管理您的通知偏好设置。',
+
+        // page_settings.08
+        'Add an MCP server above or add a custom one via the MCP Config.': '在上方添加 MCP 服务器，或通过 MCP 配置文件添加自定义服务器。',
+        'If enabled, you can manage your conversations from the companion website.': '启用后，您可以在配套网站上管理您的会话。',
+        'Open SSH connection in setup window. When finished, you will be able to select the workspace in the sidebar.': '在设置窗口中打开 SSH 连接。完成后，您将能够在侧边栏中选择该工作区。',
+    };
+
+    for (const [source, translated] of Object.entries(expected)) {
+        assert.equal(dictionary[source], translated, `missing dictionary entry: ${source}`);
+        assert.equal(translateTextNode(source), translated, source);
+        assert.equal(translateAttribute(source), translated, source);
+    }
+
+    // 动态错误与连接断开断言
+    assert.equal(translateTextNode('Failed to stat file /path/to/stat.txt'), '无法获取文件状态: /path/to/stat.txt');
+    assert.equal(translateTextNode('Failed to build code block, falling back to plaintext: markdown error'), '构建代码块失败，回退为纯文本: markdown error');
+    assert.equal(translateTextNode('Attachment error: file too large'), '附件错误: file too large');
+    assert.equal(translateTextNode('MCP error: connection refused'), 'MCP 错误: connection refused');
+    assert.equal(translateTextNode('No MCP servers found for "github"'), '未找到匹配“github”的 MCP 服务器');
+    assert.equal(translateTextNode('Successfully imported project: my-ai-project'), '成功导入项目: my-ai-project');
+    assert.equal(translateTextNode('Error checking microphone availability: Permission denied'), '检查麦克风可用性时出错: Permission denied');
+    assert.equal(translateTextNode('There was an error with your authentication. To log in, click '), '您的身份验证出错。如需登录，请点击 ');
+});

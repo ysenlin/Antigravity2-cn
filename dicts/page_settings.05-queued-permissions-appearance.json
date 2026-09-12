@@ -98,5 +98,6 @@
     "Configure global allowed and denied resource permissions.": "配置全局允许和禁止的资源访问权限。",
     "Project-Specific Settings": "特定项目设置",
     "Modify scoped permissions, folders, and agent settings like Sandbox and Terminal Command Execution.": "修改特定范围的权限、文件夹和智能体设置，如沙箱以及终端命令执行。",
-    "Go To Projects": "前往项目列表"
+    "Go To Projects": "前往项目列表",
+    "Manage your notification preferences.": "管理您的通知偏好设置。"
 }
