@@ -148,5 +148,9 @@
     "No tasks running": "没有正在运行的任务",
     "No tasks working": "没有正在工作的任务",
     "No background agents running": "没有正在运行的后台智能体",
-    "All agents idle": "所有智能体均空闲"
+    "All agents idle": "所有智能体均空闲",
+    "Input required": "需要输入",
+    "Waiting for your input": "等待你的输入",
+    "Approval": "需要批准",
+    "Approve this action": "批准此操作"
 }

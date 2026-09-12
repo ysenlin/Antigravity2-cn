@@ -109,5 +109,14 @@
     "Browse and enable plugins from the Build With Google catalog": "从 Build With Google 目录中浏览并启用插件",
     "Browse and enable plugins from the Build with Google catalog": "从 Build With Google 目录中浏览并启用插件",
     "Build With Google catalog": "Build With Google 目录",
-    "Build with Google catalog": "Build with Google 目录"
+    "Build with Google catalog": "Build with Google 目录",
+    "Enter device name...": "输入设备名称…",
+    "Remote Control link": "远程控制链接",
+    "Show Remote Control QR code": "显示远程控制二维码",
+    "Whether it never connects or is intermittent/flaky": "是完全无法连接还是偶尔断连/不稳定",
+    "Did restarting the desktop app help?": "重启桌面应用是否解决了问题？",
+    "Continue your work from another device with Remote Control. Scan the QR code or open the link below.": "使用远程控制从其他设备继续工作。请扫描下方二维码或打开链接。",
+    "Add an MCP server above or add a custom one via the MCP Config.": "在上方添加 MCP 服务器，或通过 MCP 配置文件添加自定义服务器。",
+    "If enabled, you can manage your conversations from the companion website.": "启用后，您可以在配套网站上管理您的会话。",
+    "Open SSH connection in setup window. When finished, you will be able to select the workspace in the sidebar.": "在设置窗口中打开 SSH 连接。完成后，您将能够在侧边栏中选择该工作区。"
 }

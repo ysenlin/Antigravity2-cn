@@ -78,5 +78,6 @@
     "editor": "编辑器",
     "EDITOR": "编辑器",
     "Agent Auto-Fix Lints": "智能体自动修复 Lint",
-    "Auto Execution": "自动执行"
+    "Auto Execution": "自动执行",
+    "To configure browser control, please open the machine to enable and configure browser.": "要配置浏览器控制，请打开目标机器以启用并配置浏览器。"
 }
