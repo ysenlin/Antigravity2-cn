@@ -41,7 +41,7 @@
 | `task-activity.js` / `labels.js` | 相邻节点判断、任务活动与思考时长、数量/动作/快捷键标签 |
 | `dynamic-quota-settings.js` | 配额刷新、会话更新和权限设置等动态句式 |
 | `dynamic-counts-time.js` | 数量、时长、进度和状态键值等动态句式 |
-| `dynamic-activity-errors.js` | 活动动词、操作详情和错误动态句式 |
+| `dynamic-activity-errors.js` | 活动动词、操作详情和错误动态句式。活动动词规则只覆盖短活动行；详情未命中词典的长英文句必须原样回退，避免中英混排。错误前缀同族（`Failed to …` / `Attachment error:` / `MCP error:`）应成组维护 |
 | `guards.js` | 用户内容、代码、路径、资源名和 Shadow DOM 禁区 |
 | `attributes.js` | 属性文案、快捷选择器元素与白名单 |
 | `translate-node.js` | DOM 遍历与有序文本匹配链，避免分组时重排规则 |
