@@ -1,3 +1,4 @@
+// Antigravity 2.x (2.13.0) Simplified Chinese Localization Engine
 const fs = require('fs');
 const path = require('path');
 const { ISOLATED_COPY_MARKER, SIGNATURE_START } = require('./lib/constants');
