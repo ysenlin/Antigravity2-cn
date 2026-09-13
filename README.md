@@ -74,7 +74,7 @@
 
 ## 工作原理与安全边界
 
-安装流程会定位 Antigravity 的 `resources/app.asar`，从官方备份重新生成汉化包，并定向修改渲染层和独立 Electron 界面。Windows 2.10.0 至 2.12.2 的已验证版本还会对匹配哈希的 `language_server.exe` 执行等长标题提示词补丁。
+安装流程会定位 Antigravity 的 `resources/app.asar`，从官方备份重新生成汉化包，并定向修改渲染层和独立 Electron 界面。Windows 2.10.0 至 2.12.2 的已验证版本还会对匹配哈希的 `language_server.exe` 执行等长标题提示词补丁；macOS 2.13.0 已验证版本会对匹配哈希的 `language_server` 执行同样的等长补丁，随后 ad-hoc 重签该二进制与外层 `.app`。
 
 ### 通用保护
 
@@ -89,11 +89,12 @@
 - 更新 `Info.plist` 中的 `ElectronAsarIntegrity`。
 - 移除可能阻止运行的下载隔离属性。
 - 对应用执行 Ad-hoc 深度重签名，并运行 `codesign --verify --deep --strict`。
+- 对匹配已验证官方哈希的 `language_server` 做等长标题提示词补丁，保留 `language_server.bak`，补丁后 ad-hoc 重签该二进制（保留 `allow-jit`），再重签外层 `.app`。
 - 任一完整性或签名步骤失败都会明确报错，不把警告当作安装成功。
 
 ### Windows
 
-- 同时保留 `app.asar.bak`、官方 `Antigravity.exe.bak` 和官方 `language_server.exe.bak`。
+- 同时保留 `app.asar.bak`、官方 `Antigravity.exe.bak` 和被修改时的官方 `language_server.exe.bak`。
 - 修改 ASAR 后同步并回读 `Antigravity.exe` 内的 `ElectronAsar` 完整性资源。
 - 修改可执行文件资源后，Google 官方 Authenticode 签名会失效；普通环境可继续使用，强制签名环境需要管理员使用自己的证书重新签名。
 - `language_server.exe` 只在文件哈希与已验证的 2.10.0、2.11.0、2.12.0 或 2.12.2 官方版本完全一致时修改，补丁前后文件大小保持不变。
@@ -143,7 +144,7 @@ node localization_engine.js --help
 node localization_engine.js --huifu --install-dir /Applications/Antigravity.app
 ```
 
-还原依赖安装时保存的官方备份。不要手工用其他版本的 `app.asar`、`Antigravity.exe` 或 `language_server.exe` 冒充备份。
+还原依赖安装时保存的官方备份。不要手工用其他版本的 `app.asar`、`Antigravity.exe` 或 `language_server` 冒充备份。
 
 ## 验证口径
 

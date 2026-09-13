@@ -6,7 +6,7 @@ const { loadDictionary } = require('./lib/dictionary');
 const { closeAntigravityProcesses, detectInstallationDir } = require('./lib/processes');
 const { copyFileWithRetry, retryFileOperation, runNpxCommand } = require('./lib/io');
 const { ensureWindowsWriteAccess, ensureWindowsExecutableBackup, isValidOfficialAsarBackup, restoreWindowsExecutable, updateElectronAsarIntegrity, resignAppOnMac } = require('./lib/integrity');
-const { patchWindowsConversationTitlePrompt, restoreWindowsConversationTitlePrompt } = require('./lib/title-prompt');
+const { patchConversationTitlePrompt, restoreConversationTitlePrompt } = require('./lib/title-prompt');
 const { findMissingRequiredInjectionSurfaces, abortInjectionBeforePack, inject2xBundles } = require('./lib/injections');
 
 function validateIsolatedCopyMode(resourcesDir, manualDir, isolatedCopy, logger = console) {
@@ -128,6 +128,15 @@ function install20(resourcesDir, options = {}) {
         console.error(`[错误] ASAR 完整性同步异常: ${error.message}`);
         return rollbackFailed20(resourcesDir, 'ASAR 完整性同步失败', options);
     }
+    // 标题补丁必须在外层重签之前：macOS 上改 language_server 字节后需先重签该二进制，再重签 .app。
+    try {
+        if (!patchConversationTitlePrompt(resourcesDir)) {
+            return rollbackFailed20(resourcesDir, '会话标题语言补丁失败', options);
+        }
+    } catch (error) {
+        console.error(`[错误] 会话标题语言补丁异常: ${error.message}`);
+        return rollbackFailed20(resourcesDir, '会话标题语言补丁失败', options);
+    }
     try {
         if (!resignAppOnMac(resourcesDir)) {
             return rollbackFailed20(resourcesDir, '应用重签名失败', options);
@@ -135,14 +144,6 @@ function install20(resourcesDir, options = {}) {
     } catch (error) {
         console.error(`[错误] 应用重签名异常: ${error.message}`);
         return rollbackFailed20(resourcesDir, '应用重签名失败', options);
-    }
-    try {
-        if (!patchWindowsConversationTitlePrompt(resourcesDir)) {
-            return rollbackFailed20(resourcesDir, '会话标题语言补丁失败', options);
-        }
-    } catch (error) {
-        console.error(`[错误] 会话标题语言补丁异常: ${error.message}`);
-        return rollbackFailed20(resourcesDir, '会话标题语言补丁失败', options);
     }
     console.log(`[√] Antigravity 2.x 汉化部署完成！`);
     return true;
@@ -195,7 +196,7 @@ function restore20(resourcesDir, options = {}) {
         return false;
     }
 
-    const titlePromptRestore = restoreWindowsConversationTitlePrompt(resourcesDir);
+    const titlePromptRestore = restoreConversationTitlePrompt(resourcesDir);
     if (titlePromptRestore.required && !titlePromptRestore.restored) {
         return false;
     }

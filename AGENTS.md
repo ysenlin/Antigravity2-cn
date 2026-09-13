@@ -38,15 +38,15 @@
 - 浏览器 `window.Notification` 和 Electron 主进程 `Notification`。
 - `menu.js`、`tray.js`、`updater.js`、`loadingOverlay.js`。
 - 不加载主 preload 的 `ideInstall/wizardHtml.js` 等独立窗口。
-- Windows `language_server.exe` 中独立执行的会话标题生成提示词。
+- 平台 `language_server` 中独立执行的会话标题生成提示词（Windows 为 `.exe`，macOS 为无后缀二进制并需重签）。
 - 错误、超时、权限、认证、MCP、文件大小、截断、空状态和未知错误回退。
 
 ## 安装与还原安全边界
 
 - 修改已安装程序前确认目标目录、官方版本和备份；未经请求不安装、不启动、不结束用户进程。
-- Windows 必须同时验证 `app.asar.bak`、`Antigravity.exe.bak` 和被修改时的 `language_server.exe.bak`。备份缺失、无效、版本不匹配或已被汉化时 fail closed。
+- Windows 必须同时验证 `app.asar.bak`、`Antigravity.exe.bak` 和被修改时的 `language_server.exe.bak`；macOS 必须验证 `app.asar.bak` 和被修改时的 `language_server.bak`。备份缺失、无效、版本不匹配或已被汉化时 fail closed。
 - Windows 修改 ASAR 后必须更新并回读 EXE 内 `ElectronAsar` 资源。这会使原厂 Authenticode 签名失效；还原时必须直接恢复官方 EXE 备份。
-- 修改 `language_server.exe` 前必须锁定官方版本、SHA-256、唯一旧提示词和等长替换；还原时直接恢复官方备份，不反向修改二进制。
+- 修改 `language_server` 前必须锁定官方版本、SHA-256、唯一旧提示词和等长替换；macOS 还必须在补丁后重签该二进制再重签外层 `.app`；还原时直接恢复官方备份，不反向修改二进制。
 - 打包、完整性同步或签名阶段失败必须回滚；不能把警告当成功。
 - macOS 与 Windows 的通过互不替代。用户明确只要求一个平台时，不扩大到另一平台。
 
