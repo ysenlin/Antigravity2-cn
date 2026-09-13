@@ -40,7 +40,7 @@ description: Use when maintaining this repository's Antigravity 2.x Simplified C
 | 错误链、MCP 方法和错误码 | 组合翻译，仅翻译自然语言和已知代码说明 |
 | `title`、`placeholder`、`aria-label` 等 | 属性翻译路径并做实际生成脚本测试 |
 | 原生菜单、托盘、更新菜单、系统通知、独立向导 | 对对应 bundle 做幂等定向注入 |
-| 编译进语言服务的会话标题提示词 | 版本与哈希锁定的等长二进制替换，并保留官方备份 |
+| 编译进语言服务的会话标题提示词 | 版本与哈希锁定的等长二进制替换，保留官方备份；macOS 补丁后重签 `language_server` |
 | 内部枚举、协议值、路径、URL、模型名、代码、控制台日志 | 默认不翻译 |
 
 ## 完成标准

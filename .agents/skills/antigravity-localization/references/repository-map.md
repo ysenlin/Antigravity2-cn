@@ -11,7 +11,7 @@
 | `lib/renderer.js` / `lib/renderer/*.js` | `renderer.js` 按显式清单组装浏览器源码并生成一个自包含 IIFE；动态规则实现位于分片文件 | 生成产物语法、DOM 行为、优先级与单一监听器 |
 | `lib/injections.js` / `lib/constants.js` | 七个 ASAR 注入面、清理函数、标记与必需目标 | 插入点、幂等与 ASAR 产物 |
 | `lib/io.js` / `lib/processes.js` | 命令参数、文件重试、进程识别与安装目录探测 | 失败路径、隔离副本不终止进程 |
-| `lib/integrity.js` / `lib/title-prompt.js` | ASAR/EXE 完整性与签名、Windows 标题补丁及官方备份 | 平台生命周期与恢复哈希 |
+| `lib/integrity.js` / `lib/title-prompt.js` | ASAR/EXE 完整性与签名、平台会话标题补丁（Windows EXE / macOS 重签）及官方备份 | 平台生命周期与恢复哈希 |
 | `dicts/*.json` | 23 个按文件名顺序加载的静态词典文件；`common.01-*` 至 `common.11-*` 和 `page_settings.01-*` 至 `page_settings.08-*` 为连续语义分片 | JSON 解析、分片完整性、对应词条回归、全量测试 |
 | `tests/*.test.js` / `tests/helpers/` | 按领域分组的回归与共享 DOM 夹具，直接调用模块 API | `node --test` |
 | `双击安装中文汉化.*` / `双击卸载还原官方英文.*` | 用户可见入口与参数转发 | 对应平台脚本解析、编码和真实入口验证 |
@@ -26,7 +26,7 @@
 - `lib/renderer.js` 的 `generateJs()`：按显式清单读取 `lib/renderer/*.js`，统一换行并注入词典和共享错误函数，生成一个共同作用域的浏览器 IIFE。清单只负责源码拼接顺序；源码文件不单独 require，也不分别注册监听器，交付时必须保留完整 `lib/` 目录。
 - `lib/injections.js` 的 `clean*()` / `inject2xBundles()`：移除旧标记并幂等重建；只处理解包目录，返回结果由安装事务入口决定是否继续打包。目标文件或稳定插入点改变时停止 Candidate，不降级成“成功但少一块”。
 - `lib/processes.js` 的 `closeAntigravityProcesses()`：仅用于真实安装/还原，按参数数组查询和终止目标进程，并在写文件前复核退出结果。macOS 必须排除 `Antigravity IDE` 和 `Antigravity Tools`。
-- `install20()` / `restore20()` / `rollbackFailed20()`：统一维护备份、ASAR、Windows `ElectronAsar`、macOS 重签名和 Windows 会话标题补丁的事务边界。
+- `install20()` / `restore20()` / `rollbackFailed20()`：统一维护备份、ASAR、Windows `ElectronAsar`、macOS 重签名和平台会话标题补丁的事务边界。
 - 不再提供 1.x 安装／还原入口。安装要求存在 `app.asar`；使用 `--huifu` 时，主 ASAR 缺失但有有效官方 `app.asar.bak` 仍可进入 2.x 还原事务，否则在结束进程或写文件前拒绝。
 
 ## 渲染规则导航
@@ -85,7 +85,7 @@
 | `dist/loadingOverlay.js` | 加载覆盖层 | 必需；原文或已汉化结果必须可识别 |
 | `dist/ideInstall/wizardHtml.js` | 不加载主 preload 的独立向导 | 必需；关键语言和标题必须验证 |
 
-Windows `language_server.exe` 会话标题补丁属于平台条件面：文件存在并命中受支持哈希时必须完成；未知版本、非唯一提示词或缺失所需备份时失败闭锁。macOS 不修改该二进制，避免破坏其签名。
+会话标题补丁属于平台条件面：Windows 修改 `language_server.exe`，macOS 修改 `language_server` 后必须 ad-hoc 重签该二进制（保留 `allow-jit`），再重签外层 `.app`。文件存在并命中受支持官方哈希时必须完成；未知版本、非唯一提示词或缺失所需备份时失败闭锁。安装顺序为「标题补丁 → 外层重签」。
 
 ## 运行态与隔离副本
 

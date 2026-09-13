@@ -92,7 +92,7 @@
 - 更新检查菜单和无更新通知。
 - 加载覆盖层。
 - IDE 安装向导等独立窗口。
-- 编译进 `language_server.exe` 的会话标题生成提示词及其请求语言约束。
+- 编译进 `language_server` 的会话标题生成提示词及其请求语言约束（Windows 为 `.exe`，macOS 为无后缀二进制并需重签）。
 
 ## 4. 动态翻译约束
 
@@ -155,7 +155,7 @@ Windows 子进程调用使用参数数组，避免通过 `cmd.exe` 拼接带空�
 | 运行进程识别 | 精确镜像名 `Antigravity.exe`，终止后复核 | 精确 `.app/Contents/` 命令行，排除 IDE/Tools，终止后复核 |
 | ASAR 完整性 | 更新并回读 `Antigravity.exe` 的 `ElectronAsar` 资源 | 不使用 Windows 资源流程 |
 | 应用签名 | 修改 EXE 后原厂 Authenticode 失效；还原官方 EXE 才恢复 | 修改后 ad-hoc 重签并执行严格校验 |
-| 会话标题提示词 | 受支持哈希、唯一命中、等长替换和官方备份 | 不修改 `language_server` 二进制 |
+| 会话标题提示词 | 受支持哈希、唯一命中、等长替换和官方备份 | 受支持哈希、唯一命中、等长替换；补丁后重签 `language_server` 并再重签 `.app` |
 | 完成证据 | Candidate + Windows 真实安装/启动/UI/还原 | Candidate + macOS 真实安装/启动/UI/还原 |
 
 一个平台的绿灯不能替代另一平台。只做单平台任务时明确把另一平台列为未测试，不扩大战线。
@@ -211,7 +211,7 @@ Windows 子进程调用使用参数数组，避免通过 `cmd.exe` 拼接带空�
    - `app.asar` 内 START/END 标记各一份；抽查本轮新增中文词条字节确实入包；
    - `app.asar.bak` 仍无汉化标记；
    - 主进程启动时间 **晚于** ASAR 写入时间，避免用旧内存进程做 UI 验收；
-   - macOS 会话标题提示词未改 `language_server` 属预期，不得记为漏装。
+   - macOS 会话标题补丁必须在等长替换后重签 `language_server`，再重签外层 `.app`；漏签记为未完成，不得记为可选。
 7. **双向真实安装验收**：
    - 在获得运行态授权后执行本地真实汉化安装与应用启动，对新增的上下文菜单、弹窗和错误提示进行实际 UI 冒烟抽检。
 

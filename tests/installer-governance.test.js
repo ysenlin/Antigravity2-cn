@@ -292,32 +292,85 @@ test('patches the shared 2.10/2.11/2.12.0/2.12.2 conversation-title prompt in pl
     );
 });
 
-test('ties the Windows title-language patch to install rollback and official restore', () => {
+test('ties the conversation-title language patch to install rollback and official restore', () => {
     const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
     const titlePromptSource = fs.readFileSync(require.resolve('../lib/title-prompt.js'), 'utf8');
 
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_211 = "701d9a66ee57b272fd7961f1a2f380be6e11daa7819530af059bbc4b2e82337d";/);
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_2120 = "c1382418c46362916ebc35b967684a4dcd44169963ba1feff31f99589832a20e";/);
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_2122 = "424ed4ef6fc9cb470ce785d8f4b392de3fa94fd16d030e6ff83e043440659f94";/);
-    assert.match(titlePromptSource, /SUPPORTED_OFFICIAL_LANGUAGE_SERVER_SHA256/);
-    assert.match(titlePromptSource, /function patchWindowsConversationTitlePrompt\(resourcesDir\)/);
+    assert.match(titlePromptSource, /SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256/);
+    assert.match(titlePromptSource, /function patchConversationTitlePrompt\(resourcesDir\)/);
     assert.match(engineSource, /return rollbackFailed20\(resourcesDir, '会话标题语言补丁失败', options\)/);
-    assert.match(titlePromptSource, /function restoreWindowsConversationTitlePrompt\(resourcesDir\)/);
-    assert.match(engineSource, /const titlePromptRestore = restoreWindowsConversationTitlePrompt\(resourcesDir\)/);
-    assert.match(titlePromptSource, /language_server\.exe\.bak/);
+    assert.match(titlePromptSource, /function restoreConversationTitlePrompt\(resourcesDir\)/);
+    assert.match(engineSource, /const titlePromptRestore = restoreConversationTitlePrompt\(resourcesDir\)/);
+    assert.match(titlePromptSource, /language_server\.exe/);
+    assert.match(titlePromptSource, /\$\{languageServerPath\}\.bak/);
+    assert.match(engineSource, /patchConversationTitlePrompt\(resourcesDir\)/);
+    assert.match(
+        engineSource,
+        /patchConversationTitlePrompt\(resourcesDir\)[\s\S]*?resignAppOnMac\(resourcesDir\)/,
+        'title patch must run before outer app re-sign on macOS',
+    );
 });
 
-test('keeps the conversation-title binary patch Windows-only to preserve macOS code signatures', () => {
+test('locks a verified macOS language_server hash and re-signs the binary after the equal-length patch', () => {
     const titlePromptSource = fs.readFileSync(require.resolve('../lib/title-prompt.js'), 'utf8');
 
+    assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_213 = "5aa1a93c49bc0149cab4e3d8ae811223041a1564a1e0fd822e9b6badb443b5aa";/);
+    assert.match(titlePromptSource, /SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256/);
+    assert.match(titlePromptSource, /com\.apple\.security\.cs\.allow-jit/);
+    assert.match(titlePromptSource, /codesign/);
+    assert.match(titlePromptSource, /if \(process\.platform === 'darwin' && options\.resign !== false\)/);
+    assert.match(titlePromptSource, /function resignLanguageServerOnMac\(/);
     assert.match(
         titlePromptSource,
-        /function patchWindowsConversationTitlePrompt\(resourcesDir\) \{\s*if \(process\.platform !== 'win32'\) return true;/,
+        /if \(process\.platform !== 'win32' && process\.platform !== 'darwin'\) return true;/,
     );
-    assert.match(
+    assert.doesNotMatch(
         titlePromptSource,
-        /function restoreWindowsConversationTitlePrompt\(resourcesDir\) \{\s*if \(process\.platform !== 'win32'\) return \{ required: false, restored: false \};/,
+        /function patchConversationTitlePrompt\(resourcesDir\) \{\s*if \(process\.platform !== 'win32'\) return true;/,
     );
-    assert.doesNotMatch(titlePromptSource, /OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN/);
-    assert.doesNotMatch(titlePromptSource, /targetName = process\.platform === 'win32'/);
+});
+
+test('patches a darwin language_server fixture, stays idempotent, and restores the official backup', () => {
+    const {
+        CONVERSATION_TITLE_PROMPT_210,
+        LOCALIZED_CONVERSATION_TITLE_PROMPT_210,
+        patchLanguageServerInPlace,
+        restoreLanguageServerFromBackup,
+    } = loadConversationTitlePatch();
+    const crypto = require('node:crypto');
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-title-darwin-'));
+    const binDir = path.join(tmpRoot, 'bin');
+    fs.mkdirSync(binDir);
+    const languageServerPath = path.join(binDir, 'language_server');
+    const originalPrompt = Buffer.from(CONVERSATION_TITLE_PROMPT_210, 'utf8');
+    const localizedPrompt = Buffer.from(LOCALIZED_CONVERSATION_TITLE_PROMPT_210, 'utf8');
+    // Keep the fixture large enough to satisfy the official-backup size guard.
+    const official = Buffer.concat([
+        Buffer.from('official-prefix'),
+        originalPrompt,
+        Buffer.alloc(1024 * 1024, 0x41),
+    ]);
+    fs.writeFileSync(languageServerPath, official);
+    const officialHash = crypto.createHash('sha256').update(official).digest('hex');
+    const supported = new Set([officialHash]);
+
+    assert.equal(patchLanguageServerInPlace(languageServerPath, supported, { resign: false }), true);
+    const patched = fs.readFileSync(languageServerPath);
+    assert.equal(patched.length, official.length);
+    assert.equal(patched.includes(originalPrompt), false);
+    assert.ok(patched.includes(localizedPrompt));
+    assert.ok(fs.existsSync(`${languageServerPath}.bak`));
+
+    assert.equal(patchLanguageServerInPlace(languageServerPath, supported, { resign: false }), true);
+
+    const restore = restoreLanguageServerFromBackup(languageServerPath, supported);
+    assert.equal(restore.required, true);
+    assert.equal(restore.restored, true);
+    assert.equal(fs.existsSync(`${languageServerPath}.bak`), false);
+    assert.equal(crypto.createHash('sha256').update(fs.readFileSync(languageServerPath)).digest('hex'), officialHash);
+
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
 });

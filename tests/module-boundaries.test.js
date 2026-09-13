@@ -118,8 +118,8 @@ test('keeps the 2.x restore path when app.asar is missing but its official backu
             resignAppOnMac: () => true,
         },
         './lib/title-prompt': {
-            patchWindowsConversationTitlePrompt: () => true,
-            restoreWindowsConversationTitlePrompt: () => {
+            patchConversationTitlePrompt: () => true,
+            restoreConversationTitlePrompt: () => {
                 restoreCalls.push('restore-title');
                 return { required: true, restored: true };
             },
@@ -279,8 +279,8 @@ function transaction({ failStage, throws = false } = {}) {
             resignAppOnMac: () => stage('sign'),
         },
         './lib/title-prompt': {
-            patchWindowsConversationTitlePrompt: () => stage('title'),
-            restoreWindowsConversationTitlePrompt: () => {
+            patchConversationTitlePrompt: () => stage('title'),
+            restoreConversationTitlePrompt: () => {
                 calls.push('restore-title');
                 return { required: true, restored: true };
             },
@@ -309,10 +309,10 @@ function transaction({ failStage, throws = false } = {}) {
     return { calls, result, logs };
 }
 
-test('keeps injection, pack, integrity, signing and title patch in transaction order', () => {
+test('keeps injection, pack, integrity, title patch and signing in transaction order', () => {
     const { calls, result } = transaction();
     assert.equal(result, true);
-    assert.deepEqual(calls, ['skip-processes', 'cleanup', 'extract', 'inject', 'pack', 'cleanup', 'integrity', 'sign', 'title']);
+    assert.deepEqual(calls, ['skip-processes', 'cleanup', 'extract', 'inject', 'pack', 'cleanup', 'integrity', 'title', 'sign']);
 });
 
 test('stops before packing when an extracted bundle rejects injection', () => {
