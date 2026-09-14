@@ -74,7 +74,7 @@
 
 ## 工作原理与安全边界
 
-安装流程会定位 Antigravity 的 `resources/app.asar`，从官方备份重新生成汉化包，并定向修改渲染层和独立 Electron 界面。Windows 2.10.0 至 2.12.2 的已验证版本还会对匹配哈希的 `language_server.exe` 执行等长标题提示词补丁；macOS 2.13.0 已验证版本会对匹配哈希的 `language_server` 执行同样的等长补丁，随后 ad-hoc 重签该二进制与外层 `.app`。
+安装流程会定位 Antigravity 的 `resources/app.asar`，从官方备份重新生成汉化包，并定向修改渲染层和独立 Electron 界面。Windows 2.10.0 至 2.13.0 的已验证版本还会对匹配哈希的 `language_server.exe` 执行等长标题提示词补丁；macOS 2.13.0 已验证版本会对匹配哈希的 `language_server` 执行同样的等长补丁，随后 ad-hoc 重签该二进制与外层 `.app`。
 
 ### 通用保护
 
