@@ -156,5 +156,11 @@
     "AI Credits Used to Generate Response": "用于生成回复的 AI 积分",
     "Max tokens until compaction info": "压缩前最大 Token 数说明",
     "Web (desktop)": "Web（桌面）",
-    "Web (mobile)": "Web（移动）"
+    "Web (mobile)": "Web（移动）",
+    "Your AI credits balance is too low to continue.": "您的 AI 额度余额过低，无法继续。",
+    "Too many requests, please try again in a bit!": "请求过于频繁，请稍后再试！",
+    "Verification required": "需要身份验证",
+    "Complete verification": "完成验证",
+    "Please verify your account to continue using": "请验证您的账号以继续使用",
+    "troubleshooting guide": "排错指南"
 }
