@@ -941,3 +941,43 @@ test('covers Antigravity 2.13.0 round2 audit findings (connection, prefixes, sub
     assert.equal(translateTextNode('Error checking microphone availability: Permission denied'), '检查麦克风可用性时出错: Permission denied');
     assert.equal(translateTextNode('There was an error with your authentication. To log in, click '), '您的身份验证出错。如需登录，请点击 ');
 });
+
+test('covers exhausted quota, credits deficit, and rate limit notification findings', () => {
+    // 静态词条
+    const staticEntries = {
+        'Select another model': '选择其他模型',
+        'Your AI credits balance is too low to continue.': '您的 AI 额度余额过低，无法继续。',
+        'Too many requests, please try again in a bit!': '请求过于频繁，请稍后再试！',
+        'Verification required': '需要身份验证',
+        'Complete verification': '完成验证',
+        'Please verify your account to continue using': '请验证您的账号以继续使用',
+        'troubleshooting guide': '排错指南',
+    };
+
+    for (const [source, expected] of Object.entries(staticEntries)) {
+        assert.equal(dictionary[source], expected, `missing dictionary entry: ${source}`);
+        assert.equal(translateTextNode(source), expected, `translateTextNode: ${source}`);
+    }
+
+    // 复合配额与额度不足动态长句翻译
+    assert.equal(
+        translateTextNode("Your plan's baseline quota will refresh on 2026/9/14 15:30:00. To continue using this model now, enable AI Credit overages."),
+        '您的计划基准配额将在 2026/9/14 15:30:00 刷新。若要立即继续使用此模型，请启用 AI 额度超量使用。',
+    );
+    assert.equal(
+        translateTextNode("You need at least 50 AI Credits to send messages. To continue using this model now, purchase more AI Credits. Your plan's baseline quota will refresh on 2026/9/14 15:30:00."),
+        '您需要至少 50 个 AI 额度才能发送消息。若要立即继续使用此模型，请购买更多 AI 额度。您的计划基准配额将在 2026/9/14 15:30:00 刷新。',
+    );
+    assert.equal(
+        translateTextNode("You need at least 50 AI Credits to send messages. To continue using Claude 3.7 Sonnet now, purchase more AI Credits. Your plan's baseline quota will refresh on 2026/9/14 15:30:00."),
+        '您需要至少 50 个 AI 额度才能发送消息。若要立即继续使用 Claude 3.7 Sonnet，请购买更多 AI 额度。您的计划基准配额将在 2026/9/14 15:30:00 刷新。',
+    );
+    assert.equal(
+        translateTextNode("You need more AI Credits to send messages. To continue using this model now, purchase more AI Credits."),
+        '您需要更多 AI 额度才能发送消息。若要立即继续使用此模型，请购买更多 AI 额度。',
+    );
+    assert.equal(
+        translateTextNode("Your plan's baseline quota will refresh on 2026/9/14 15:30:00. To continue using this model now, enable AI Credit overages. Upgrade to Pro for more quota."),
+        '您的计划基准配额将在 2026/9/14 15:30:00 刷新。若要立即继续使用此模型，请启用 AI 额度超量使用。升级到 Pro 获取更多配额。',
+    );
+});
