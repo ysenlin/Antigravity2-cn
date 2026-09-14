@@ -263,7 +263,7 @@ test('identifies the embedded wizard as part of Antigravity in terminal logs', (
     assert.doesNotMatch(injectionsSource, /console\.log\(`\[修改\].*IDE 安装向导/);
 });
 
-test('patches the shared 2.10/2.11/2.12.0/2.12.2 conversation-title prompt in place and remains idempotent', () => {
+test('patches the shared 2.10/2.11/2.12/2.13 conversation-title prompt in place and remains idempotent', () => {
     const {
         CONVERSATION_TITLE_PROMPT_210,
         LOCALIZED_CONVERSATION_TITLE_PROMPT_210,
