@@ -14,6 +14,52 @@ const {
     translateSplitDeleteProjectFixture,
     translateSplitProjectExistsFixture,
 } = require('./helpers/localization-fixtures');
+test('covers 2.14 audit gaps for plural titles, activity fallback, and error prefixes', () => {
+    // Search X 前缀保留技术形态；UI 按钮走整句字典
+    assert.equal(translateTextNode('Search Conversations'), '搜索会话');
+    assert.equal(translateTextNode('Search Recents'), '搜索最近项目');
+    assert.equal(translateTextNode('Search Projects'), '搜索项目');
+    assert.equal(translateTextNode('Search GB/T 14885 asset classification'), '搜索 GB/T 14885 asset classification');
+
+    // 活动动词详情未命中词典时整句回退
+    assert.equal(translateTextNode('Running this command outside the sandbox is not allowed'), 'Running this command outside the sandbox is not allowed');
+    assert.equal(translateTextNode('Creating or removing a listener requires one of the known fields'), 'Creating or removing a listener requires one of the known fields');
+    assert.equal(translateTextNode('Fetching data'), 'Fetching data');
+    assert.equal(translateTextNode('Running tests'), '正在运行测试');
+    assert.equal(translateTextNode('Checking tools'), '正在检查 工具');
+    assert.equal(translateTextNode('Checking git status >'), '正在检查 git status >');
+
+    // Side Questions 标题与括号计数
+    assert.equal(translateTextNode('Side Questions'), '附加提问');
+    assert.equal(translateTextNode('Side Questions (3)'), '附加提问 (3)');
+    assert.equal(translateTextNode('3 Side Questions'), '3 个附加提问');
+
+    // Failed to 读写/导出
+    assert.equal(translateTextNode('Failed to read file: /tmp/a'), '读取文件失败: /tmp/a');
+    assert.equal(translateTextNode('Failed to read file /path/to/file.js'), '读取文件失败: /path/to/file.js');
+    assert.equal(translateTextNode('Failed to export file: report.pdf'), '导出文件失败: report.pdf');
+    assert.equal(translateTextNode('Failed to export file:'), '导出文件失败');
+
+    // 完成态仍要求箭头，避免与裸状态词冲突
+    assert.equal(translateTextNode('Checked tools >'), '已检查 工具 >');
+    assert.equal(translateTextNode('Checked status'), 'Checked status');
+    assert.equal(translateTextNode('Checked something unknown here >'), 'Checked something unknown here >');
+
+    // P1 静态漏译
+    assert.equal(translateTextNode('Review pending conversations'), '审查待处理会话');
+    assert.equal(translateTextNode('Review permissions'), '审查权限');
+    assert.equal(translateTextNode('Confirm Window Reload'), '确认窗口重新加载');
+    assert.equal(translateTextNode("Folder doesn't exist"), '文件夹不存在');
+    assert.equal(translateTextNode('Selected model does not support this media type'), '所选模型不支持此媒体类型');
+    assert.equal(translateTextNode('Type validation failed'), '类型校验失败');
+    assert.equal(translateTextNode('There was an error with your authentication. To log in, click here'), '身份验证时出错。要登录，请点击此处');
+    assert.equal(translateAttribute('Search Conversations'), '搜索会话');
+    assert.equal(translateAttribute('Review permissions'), '审查权限');
+
+    // 伪阳性保护
+    assert.equal(translateTextNode('Permissions;Appearance;Notifications;Models;Customizations;Browser'), 'Permissions;Appearance;Notifications;Models;Customizations;Browser');
+});
+
 test('translates conversation progress step fold headers, plural nouns, compound counts, and thinking durations', () => {
     // 1. 纯名词加箭头折叠头（单复数）
     assert.equal(translateTextNode('commands >'), '命令 >');

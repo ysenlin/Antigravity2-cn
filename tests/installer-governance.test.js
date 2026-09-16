@@ -320,6 +320,7 @@ test('locks a verified macOS language_server hash and re-signs the binary after 
     const titlePromptSource = fs.readFileSync(require.resolve('../lib/title-prompt.js'), 'utf8');
 
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_213 = "5aa1a93c49bc0149cab4e3d8ae811223041a1564a1e0fd822e9b6badb443b5aa";/);
+    assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_214 = "978c3352f64c2c6bd627640392539aa29c1123b7f95b1fdde024ded96f30cf31";/);
     assert.match(titlePromptSource, /SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256/);
     assert.match(titlePromptSource, /com\.apple\.security\.cs\.allow-jit/);
     assert.match(titlePromptSource, /codesign/);
