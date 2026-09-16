@@ -98,5 +98,10 @@
     "App": "应用设置",
     "Show all": "显示全部",
     "e.g., /path/to/file": "例如：/path/to/file",
-    "Bug Report": "缺陷报告"
+    "Bug Report": "缺陷报告",
+    "Select your license": "选择您的许可证",
+    "No License Found": "未找到许可证",
+    "Verify that these licenses were provided by your administrator and that you trust the project ID before proceeding. Account activity and data may be logged by your organization.": "在继续之前，请确认这些许可证是由您的管理员提供的，并且您信任该项目 ID。您的组织可能会记录账户活动和数据。",
+    "No Gemini Enterprise license was found for this project and location.": "在此项目和位置下未找到 Gemini Enterprise 许可证。",
+    "Location:": "位置："
 }

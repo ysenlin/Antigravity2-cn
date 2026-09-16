@@ -132,6 +132,8 @@
     "Discard unstaged changes": "放弃未暂存的更改",
     "Open Commit Graph": "打开提交图谱",
     "Comment on Selection": "对选中文本添加评论",
+    "Open Preview": "打开预览",
+    "Opens in the in-app preview pane. Some sites don't support iframe embedding and may not load.": "在应用内预览面板中打开。部分网站不支持 iframe 嵌入，可能无法加载。",
     "Open preview in embedded pane": "在嵌入面板中打开预览",
     "Open in Notebook View": "在笔记本视图中打开",
     "Toggle File Viewer": "切换文件查看器",

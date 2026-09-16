@@ -1,5 +1,5 @@
 #!/bin/bash
-# Antigravity 2.13.0 (2.x) Chinese Localization Restore Tool
+# Antigravity 2.14.0 (2.x) Chinese Localization Restore Tool
 cd "$(dirname "$0")"
 echo "====== 正在还原 macOS 版 Antigravity 官方英文 ======"
 node localization_engine.js --huifu --install-dir /Applications/Antigravity.app
