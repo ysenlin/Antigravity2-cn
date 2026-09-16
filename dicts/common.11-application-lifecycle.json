@@ -37,6 +37,8 @@
     "Generate tests": "生成测试",
     "Fix lint errors": "修复 Lint 错误",
     "Confirm Quit": "确认退出",
+    "Confirm Window Reload": "确认窗口重新加载",
+    "Review permissions": "审查权限",
     "Are you sure you want to quit?": "您确定要退出吗？",
     "There may be agents or background tasks running.": "可能有正在运行的智能体或后台任务。",
     "Binary not found": "未找到二进制文件",
