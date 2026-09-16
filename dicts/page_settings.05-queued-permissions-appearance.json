@@ -29,6 +29,11 @@
     "Choose a predefined security preset for the agent. This controls terminal auto-execution policy, and file access policy.": "为智能体选择预定义的安全预设。这控制了终端自动执行策略和文件访问策略。",
     "Use Global": "使用全局设置",
     "Inherit General": "继承常规设置",
+    "Inherit Global": "继承全局设置",
+    "Global Permissions": "全局权限",
+    "Inherits your Global Permissions when working in this project.": "在此项目中工作时继承您的全局权限。",
+    "Automations do not inherit Global Permissions.": "自动化任务不会继承全局权限。",
+    "Permission Settings": "权限设置",
     "Inherits your General settings when working in this project.": "在此项目中工作时继承常规设置。",
     "Uses global settings when working in this project.": "在此项目中工作时使用全局设置。",
     "Use global settings when working in this project.": "在此项目中工作时使用全局设置。",
@@ -99,5 +104,9 @@
     "Project-Specific Settings": "特定项目设置",
     "Modify scoped permissions, folders, and agent settings like Sandbox and Terminal Command Execution.": "修改特定范围的权限、文件夹和智能体设置，如沙箱以及终端命令执行。",
     "Go To Projects": "前往项目列表",
-    "Manage your notification preferences.": "管理您的通知偏好设置。"
+    "Manage your notification preferences.": "管理您的通知偏好设置。",
+    "Queued message loaded into editor": "排队消息已载入编辑器",
+    "Queued message sent": "排队消息已发送",
+    "Failed to send queued message": "发送排队消息失败",
+    "Queued message deleted": "排队消息已删除"
 }

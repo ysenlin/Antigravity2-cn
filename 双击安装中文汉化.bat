@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 :: ========================================================
-:: Antigravity 2.13.0 (2.x) Chinese Localization Tool
+:: Antigravity 2.14.0 (2.x) Chinese Localization Tool
 :: ========================================================
 title Antigravity HanHua Tool
 

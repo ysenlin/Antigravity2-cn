@@ -981,3 +981,86 @@ test('covers exhausted quota, credits deficit, and rate limit notification findi
         '您的计划基准配额将在 2026/9/14 15:30:00 刷新。若要立即继续使用此模型，请启用 AI 额度超量使用。升级到 Pro 获取更多配额。',
     );
 });
+
+test('covers Antigravity 2.14.0 UI additions (groups, permissions, queued messages, side questions, quota countdown, license)', () => {
+    // 1. 2.14.0 静态词典检查
+    const staticEntries = {
+        'Inherit Global': '继承全局设置',
+        'Global Permissions': '全局权限',
+        'Inherits your Global Permissions when working in this project.': '在此项目中工作时继承您的全局权限。',
+        'Automations do not inherit Global Permissions.': '自动化任务不会继承全局权限。',
+        'Permission Settings': '权限设置',
+        'Move to Group': '移动到分组',
+        'New Group': '新建分组',
+        'Create Group': '创建分组',
+        'Rename Group': '重命名分组',
+        'Delete Group': '删除分组',
+        'Group Actions': '分组操作',
+        'Remove from Group': '从分组中移除',
+        'Group name': '分组名称',
+        'A group with this name already exists.': '已存在同名的分组。',
+        'No groups yet': '暂无分组',
+        'Sidebar grouped by workspace': '侧边栏已按工作区组织',
+        'Sidebar grouped by project': '侧边栏已按项目组织',
+        'Updated sidebar grouping': '已更新侧边栏分组',
+        'Select your license': '选择您的许可证',
+        'No License Found': '未找到许可证',
+        'Verify that these licenses were provided by your administrator and that you trust the project ID before proceeding. Account activity and data may be logged by your organization.': '在继续之前，请确认这些许可证是由您的管理员提供的，并且您信任该项目 ID。您的组织可能会记录账户活动和数据。',
+        'No Gemini Enterprise license was found for this project and location.': '在此项目和位置下未找到 Gemini Enterprise 许可证。',
+        'Location:': '位置：',
+        'Open Preview': '打开预览',
+        "Opens in the in-app preview pane. Some sites don't support iframe embedding and may not load.": '在应用内预览面板中打开。部分网站不支持 iframe 嵌入，可能无法加载。',
+        'Resize side question panel': '调整附加提问面板大小',
+        'Previous side question': '上一个附加提问',
+        'Previous question': '上一个问题',
+        'Next side question': '下一个附加提问',
+        'Next question': '下一个问题',
+        'Delete side question': '删除附加提问',
+        'Minimize side question': '最小化附加提问',
+        'Side question answered.': '附加提问已回答。',
+        'Queued message loaded into editor': '排队消息已载入编辑器',
+        'Queued message sent': '排队消息已发送',
+        'Failed to send queued message': '发送排队消息失败',
+        'Queued message deleted': '排队消息已删除',
+    };
+
+    for (const [source, expected] of Object.entries(staticEntries)) {
+        assert.equal(dictionary[source], expected, `missing dictionary entry: ${source}`);
+        assert.equal(translateTextNode(source), expected, `translateTextNode: ${source}`);
+        assert.equal(translateAttribute(source), expected, `translateAttribute: ${source}`);
+    }
+
+    assert.equal(translateTextNode('Location: '), '位置：');
+
+    // 2. 2.14.0 模型选择器配额紧凑倒计时
+    assert.equal(translateTextNode('Resets in <1m'), '< 1 分钟后重置');
+    assert.equal(translateTextNode('Resets in 2d'), '2 天后重置');
+    assert.equal(translateTextNode('Resets in 3d 5h'), '3 天 5 小时后重置');
+    assert.equal(translateTextNode('Resets in 4h 30m'), '4 小时 30 分钟后重置');
+    assert.equal(translateTextNode('Resets in 15m'), '15 分钟后重置');
+
+    // 3. 2.14.0 附加提问工具栏数量与失败提示
+    assert.equal(translateTextNode('1 Side Question'), '1 个附加提问');
+    assert.equal(translateTextNode('2 Side Questions'), '2 个附加提问');
+    assert.equal(translateTextNode('View 1 side question'), '查看 1 个附加提问');
+    assert.equal(translateTextNode('View 3 side questions'), '查看 3 个附加提问');
+    assert.equal(translateTextNode('Side question failed: Context deadline exceeded'), '附加提问失败: Context deadline exceeded');
+
+    // 4. 2.14.0 排队消息朗读与带标签按钮
+    assert.equal(
+        translateTextNode('Message queued. Sends after agent finishes working. Actions available: Send Now, Edit, Delete.'),
+        '消息已排队。将在智能体完成工作后发送。可用操作：立即发送、编辑、删除。',
+    );
+    assert.equal(
+        translateTextNode('Message queued. 3 messages in queue. Sends after agent finishes working. Actions available: Send Now, Edit, Delete.'),
+        '消息已排队。队列中有 3 条消息。将在智能体完成工作后发送。可用操作：立即发送、编辑、删除。',
+    );
+    assert.equal(translateTextNode('Send now: Run tests'), '立即发送: Run tests');
+    assert.equal(translateTextNode('Edit: Update docs'), '编辑: Update docs');
+    assert.equal(translateTextNode('Delete: Draft message'), '删除: Draft message');
+    assert.equal(translateAttribute('Send now: Run tests'), '立即发送: Run tests');
+
+    // 5. 2.14.0 命令面板动态会话分组
+    assert.equal(translateTextNode('Move to Group: Backend Tasks'), '移动到分组: Backend Tasks');
+    assert.equal(translateAttribute('Move to Group: Backend Tasks'), '移动到分组: Backend Tasks');
+});
