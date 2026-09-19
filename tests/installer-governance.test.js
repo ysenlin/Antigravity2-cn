@@ -356,7 +356,21 @@ test('locks a verified macOS language_server hash and re-signs the binary after 
 
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_213 = "5aa1a93c49bc0149cab4e3d8ae811223041a1564a1e0fd822e9b6badb443b5aa";/);
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_214 = "978c3352f64c2c6bd627640392539aa29c1123b7f95b1fdde024ded96f30cf31";/);
+    assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_215 = "bc21e4e26f86e8de001a9257750fbc59dcf912fbf2707f73bd050e86eff6502f";/);
     assert.match(titlePromptSource, /SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256/);
+    assert.match(titlePromptSource, /OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_215,\r?\n\]\);/);
+    const {
+        OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_215,
+        SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256,
+    } = require('../lib/title-prompt');
+    assert.equal(
+        OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_215,
+        'bc21e4e26f86e8de001a9257750fbc59dcf912fbf2707f73bd050e86eff6502f',
+    );
+    assert.equal(
+        SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256.has(OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_215),
+        true,
+    );
     assert.match(titlePromptSource, /com\.apple\.security\.cs\.allow-jit/);
     assert.match(titlePromptSource, /codesign/);
     assert.match(titlePromptSource, /if \(process\.platform === 'darwin' && options\.resign !== false\)/);
