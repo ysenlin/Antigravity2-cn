@@ -10,16 +10,24 @@
 | 项目 | 状态 |
 |---|---|
 | 当前标签 | `v2.14.0` |
-| 目标版本 | Antigravity 2.14.0 |
+| 目标版本 | Antigravity 2.15.0（源码适配进行中；标签仍为 v2.14.0） |
 | 发布语言 | 简体中文 |
 | 支持平台 | Windows、macOS |
 | 运行要求 | Node.js；安装过程通过 npm/npx 准备 ASAR 工具，Windows 还会临时准备 `resedit` |
-| 静态词典（当前源码） | 23 个有序 JSON 文件、2545 条映射，规范化合并后 2452 个有效键 |
-| 自动回归（当前源码） | 84 项全部通过 |
+| 静态词典（当前源码） | 23 个有序 JSON 文件 |
+| 自动回归（当前源码） | 85 项全部通过 |
 
 本项目以当前官方版本、真实安装包和实际界面为准，不用词典总数代替真实覆盖率，也不承诺每个实验功能、低频错误或延迟加载界面绝对没有英文残留。
 
-## v2.14.0 对齐状态
+## v2.15.0 对齐状态
+
+- **官方包证据**：Windows 安装包 `Antigravity-x64（2.15.0）.exe`（ProductVersion 2.15.0）；`package.json` version `2.15.0`。
+- **注入面契约**：`dist/main.js`、`preload.js`、`menu.js`、`tray.js`、`updater.js`、`loadingOverlay.js`、`ideInstall/wizardHtml.js` 均仍存在。
+- **updater.js**：相对 2.14.0 仅新增 `autoUpdater.requestHeaders = { 'x-app-version': app.getVersion() }` 一行；`updateActions` 插入点与更新对话框原文仍在。
+- **Windows 会话标题语言服务锁定**：支持官方 Windows 2.15.0 `language_server.exe` 哈希锁定（`3f1d5996...`）；标题提示词原文唯一命中，等长补丁逻辑沿用。
+- **证据边界**：本轮覆盖 Windows 官方包结构、注入面与标题提示词哈希。macOS 2.15.0、真实 UI 全量漏译审计与运行态验收须以对应平台证据单独声明，不能由 Windows 静态检查替代。
+
+## v2.14.0 对齐状态（历史）
 
 - **会话分组与组织管理**：全面适配 2.14.0 新增的会话分组功能，覆盖新建、移动、重命名、删除及侧边栏工作区/项目组织视图。
 - **全局权限体系重构**：对齐 2.14.0 将 General Permissions 重构为 Global Permissions 及其继承规则说明。
@@ -77,7 +85,7 @@
 
 ## 工作原理与安全边界
 
-安装流程会定位 Antigravity 的 `resources/app.asar`，从官方备份重新生成汉化包，并定向修改渲染层和独立 Electron 界面。Windows 2.10.0 至 2.14.0 的已验证版本还会对匹配哈希的 `language_server.exe` 执行等长标题提示词补丁；macOS 2.13.0 至 2.14.0 已验证版本会对匹配哈希的 `language_server` 执行同样的等长补丁，随后 ad-hoc 重签该二进制与外层 `.app`。
+安装流程会定位 Antigravity 的 `resources/app.asar`，从官方备份重新生成汉化包，并定向修改渲染层和独立 Electron 界面。Windows 2.10.0 至 2.15.0 的已验证版本还会对匹配哈希的 `language_server.exe` 执行等长标题提示词补丁；macOS 2.13.0 至 2.14.0 已验证版本会对匹配哈希的 `language_server` 执行同样的等长补丁，随后 ad-hoc 重签该二进制与外层 `.app`（macOS 2.15.0 哈希尚未登记）。
 
 ### 通用保护
 
@@ -100,7 +108,7 @@
 - 同时保留 `app.asar.bak`、官方 `Antigravity.exe.bak` 和被修改时的官方 `language_server.exe.bak`。
 - 修改 ASAR 后同步并回读 `Antigravity.exe` 内的 `ElectronAsar` 完整性资源。
 - 修改可执行文件资源后，Google 官方 Authenticode 签名会失效；普通环境可继续使用，强制签名环境需要管理员使用自己的证书重新签名。
-- `language_server.exe` 只在文件哈希与已验证的 2.10.0、2.11.0、2.12.0、2.12.2、2.13.0 或 2.14.0 官方版本完全一致时修改，补丁前后文件大小保持不变。
+- `language_server.exe` 只在文件哈希与已验证的 2.10.0、2.11.0、2.12.0、2.12.2、2.13.0、2.14.0 或 2.15.0 官方版本完全一致时修改，补丁前后文件大小保持不变。
 - 卸载时直接恢复两份官方 EXE 备份；`Antigravity.exe` 成功恢复后才能恢复官方签名状态。
 
 ## 安装
