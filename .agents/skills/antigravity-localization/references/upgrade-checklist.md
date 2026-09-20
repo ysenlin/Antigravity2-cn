@@ -6,6 +6,7 @@
 - 未汉化的官方 `resources/app.asar`；Windows 同时记录官方 `Antigravity.exe` 和被补丁覆盖的 `language_server.exe`。
 - 上一发布标签和当前 `dev`，只用于差异比较，不能替代官方新包。
 - Chromium/Electron 运行时 V8 代码缓存（Windows: `%APPDATA%\Antigravity\Code Cache\js\`，macOS: `~/Library/Application Support/Antigravity/Code Cache/js/`）：Antigravity 前端 React UI 由语言服务动态加载并生成 V8 缓存，可直接从中提取全量可见英文词条，比纯人工截图更全面。优先取体积最大的若干缓存（常 >7MB）并按修改时间核对是否落在当前版本窗口；缓存可能滞后大版本，需与官方包交叉验证。
+- **审计前缓存刷新（可自动重建缓存）**：在确认 `Antigravity` / `language_server` 等目标进程已退出后，只删除可自动重建的代码缓存目录内容，例如 Windows `%APPDATA%\Antigravity\Code Cache\js\` 与 `Code Cache\wasm\`、macOS 对应 `Code Cache/`。**禁止**清理 `Local Storage`、`Session Storage`、`Preferences`、`User`、`Network`、`Dictionaries`、`app_storage.json`、业务数据库与备份。清理后启动目标官方/已汉化版本，主动打开待审计界面（设置二级页、下拉菜单、计划任务、项目菜单等），等待语言服务生成新的大体积缓存分卷后再做差集。小体积新缓存（<100KB）通常只表示刚启动，不能当作全量前端文案证据。
 - 官方 `app.asar.bak`（已汉化安装时）是未汉化主进程基线；`language_server` 体积大但 UI 英文多不以普通字面量存放，**不要**把对它的全文 grep 当作前端词条权威源。
 - 用户截图、实际操作路径、错误原文和触发条件。
 
@@ -112,6 +113,7 @@
 6. **同一转换在文本节点、属性和通知中保持一致**。
 7. **重复安装只保留一套注入标记**，不重复声明 helper。
 8. **活动动词规则不得吞长英文句**：`Running|Checking|Creating|...` + 任意详情 的活动行规则只应覆盖短活动文案（如 `Running tests`）。若详情未命中词典且是多词英文错误/说明句，应保持原文，避免出现 `正在运行 this command outside the sandbox` 这类中英混排。收窄时优先「详情为空或命中 map/lowerMap 才改写」，并补「长英文句保持原样」回归。
+9. **禁止中英混排译文**：静态词典值与动态输出都不得保留无必要的英文尾巴（如 `自定义 (Custom)`、`All 计划任务s run as Flash.`）。`longEntries` 子串替换必须做词边界，避免只替换单数短语后残留复数 `s`；出现混排时先写失败回归，再收窄规则或改为整句重组。
 
 测试实际由 `generateJs()` 生成的 preload 脚本，而不只复制一份测试版算法。每个新规则至少包含一个真实失败样例、一个边界变体、技术标识保持断言和未知输入回退断言。
 

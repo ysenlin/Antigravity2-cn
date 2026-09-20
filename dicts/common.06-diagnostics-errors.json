@@ -1,6 +1,7 @@
 {
     "Task Log": "任务日志",
     "Implementation Plan": "实施计划",
+    "No models are available for your current project or account. Please check your permissions and try again.": "当前项目或账号没有可用模型。请检查权限后重试。",
     "No background tasks": "没有后台任务",
     "Task killed": "任务已终止",
     "Planning...": "正在规划...",

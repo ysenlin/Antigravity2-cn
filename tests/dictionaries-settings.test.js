@@ -1064,3 +1064,109 @@ test('covers Antigravity 2.14.0 UI additions (groups, permissions, queued messag
     assert.equal(translateTextNode('Move to Group: Backend Tasks'), '移动到分组: Backend Tasks');
     assert.equal(translateAttribute('Move to Group: Backend Tasks'), '移动到分组: Backend Tasks');
 });
+
+test('covers Antigravity 2.15.0 screenshot gaps (scheduled Flash footer, Show Less, appearance Contrast/Strong)', () => {
+    const staticEntries = {
+        'Show Less': '收起',
+        'Show less': '收起',
+        'Show More': '显示更多',
+        'Show more': '显示更多',
+        'Contrast': '对比度',
+        'Strong': '增强',
+        'All scheduled tasks run as Flash.': '所有计划任务均以 Flash 模型运行。',
+        'All tasks run as Flash.': '所有任务均以 Flash 模型运行。',
+    };
+    for (const [source, expected] of Object.entries(staticEntries)) {
+        assert.equal(dictionary[source], expected, `missing dictionary entry: ${source}`);
+        assert.equal(translateTextNode(source), expected, `translateTextNode: ${source}`);
+        assert.equal(translateAttribute(source), expected, `translateAttribute: ${source}`);
+    }
+
+    // Model-name family and split-prefix fallbacks (exact Flash key already covered above).
+    assert.equal(
+        translateTextNode('All scheduled tasks run as Gemini 3 Flash.'),
+        '所有计划任务均以 Gemini 3 Flash 模型运行。',
+    );
+    assert.equal(
+        translateTextNode('All tasks run as Gemini Flash.'),
+        '所有任务均以 Gemini Flash 模型运行。',
+    );
+    assert.equal(
+        translateTextNode('All scheduled tasks run as '),
+        '所有计划任务均以 ',
+    );
+    assert.equal(
+        translateTextNode('All scheduled tasks run as Flash'),
+        '所有计划任务均以 Flash 模型运行。',
+    );
+    assert.equal(translateTextNode('See less'), '收起');
+    assert.equal(translateTextNode('Not in Project'), '不在项目中');
+    assert.equal(translateTextNode('Default'), '默认');
+});
+
+test('covers additional Antigravity 2.15 product UI gaps found in cache/dist audit', () => {
+    const staticEntries = {
+        'See more': '查看更多',
+        'Scheduled Task': '计划任务',
+        'Upload error': '上传错误',
+        'Project Agent': '项目智能体',
+        'Best-of-N': 'N 选优模式',
+        'best-of-N': 'N 选优模式',
+        'Cannot start best-of-N mode while the agent is running': '智能体运行时无法启动 N 选优模式。',
+        'Create CitC Workspace': '创建 CitC 工作区',
+        'Select CitC Workspace': '选择 CitC 工作区',
+        'Create ABFS Workspace (Alpha)': '创建 ABFS 工作区（Alpha）',
+        'Create Cog Workspace': '创建 Cog 工作区',
+        'CitC Settings': 'CitC 设置',
+        'Google3 projects are being deprecated. Select a CitC workspace instead.': 'Google3 项目已弃用。请选择 CitC 工作区。',
+        'Workspace File Explorer': '工作区文件浏览器',
+        'Other Projects': '其他项目',
+        'Project Folders': '项目文件夹',
+        'Set Project Name': '设置项目名称',
+        'Successfully imported project': '项目导入成功',
+        'Some subagents are still running.': '仍有部分子智能体在运行。',
+        'No update service found': '未找到更新服务',
+        'Checking for update': '正在检查更新',
+        'Update downloaded': '更新已下载',
+        'Failed to check for updates': '检查更新失败',
+        'Download updates automatically in the background.': '在后台自动下载更新。',
+        'Confirming this undo action will make the following changes': '确认此撤销操作将进行以下更改',
+        'Run in a new git worktree': '在新的 git 工作树中运行',
+        'New Preview': '新建预览',
+        'No models are available for your current project or account. Please check your permissions and try again.': '当前项目或账号没有可用模型。请检查权限后重试。',
+    };
+    for (const [source, expected] of Object.entries(staticEntries)) {
+        assert.equal(dictionary[source], expected, `missing dictionary entry: ${source}`);
+        assert.equal(translateTextNode(source), expected, `translateTextNode: ${source}`);
+        assert.equal(translateAttribute(source), expected, `translateAttribute: ${source}`);
+    }
+
+    // Ensure inverted-index and theme-color noise stays untranslated.
+    assert.equal(
+        translateTextNode('Permissions;Appearance;Notifications;Models;Customizations;Browser'),
+        'Permissions;Appearance;Notifications;Models;Customizations;Browser',
+    );
+});
+
+test('covers scheduled-task dropdown labels and blocks mixed CJK/English leftovers', () => {
+    const staticEntries = {
+        'Hourly': '每小时',
+        'Weekly': '每周',
+        'Daily': '每天',
+        'Monthly': '每月',
+        'Every hour': '每小时',
+        'Every day': '每天',
+        'Every week': '每周',
+        'Custom': '自定义',
+        'Default': '默认',
+    };
+    for (const [source, expected] of Object.entries(staticEntries)) {
+        assert.equal(dictionary[source], expected, `missing dictionary entry: ${source}`);
+        assert.equal(translateTextNode(source), expected, `translateTextNode: ${source}`);
+    }
+    assert.equal(dictionary.Custom !== '自定义 (Custom)', true);
+    assert.equal(translateTextNode('Learn more about Custom'), '了解更多关于 自定义 的信息');
+    assert.equal(translateTextNode('All scheduled tasks run as Flash.'), '所有计划任务均以 Flash 模型运行。');
+    assert.equal(translateTextNode('All 计划任务s run as Flash.'), '所有计划任务均以 Flash 模型运行。');
+    assert.equal(translateTextNode('All scheduled task run as Flash.'), '所有计划任务均以 Flash 模型运行。');
+});

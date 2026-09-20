@@ -31,5 +31,19 @@
     "Add folder to workspace": "添加文件夹至工作区",
     "Remove folder from workspace": "从工作区中移除文件夹",
     "Workspace settings": "工作区设置",
-    "Open Workspace Settings": "打开工作区设置"
+    "Open Workspace Settings": "打开工作区设置",
+    "Create ABFS Workspace (Alpha)": "创建 ABFS 工作区（Alpha）",
+    "Create CitC Workspace": "创建 CitC 工作区",
+    "Create Cog Workspace": "创建 Cog 工作区",
+    "Select ABFS Workspace (Alpha)": "选择 ABFS 工作区（Alpha）",
+    "Select CitC Workspace": "选择 CitC 工作区",
+    "Select Cog Workspace": "选择 Cog 工作区",
+    "CitC Settings": "CitC 设置",
+    "Change VCS in CitC settings": "在 CitC 设置中更改版本控制系统",
+    "Google3 projects are being deprecated. Select a CitC workspace instead.": "Google3 项目已弃用。请选择 CitC 工作区。",
+    "Regroup Google3 Chats": "重新分组 Google3 会话",
+    "This is a CitC workspace (Fig share)": "这是 CitC 工作区（Fig share）",
+    "Workspace File Explorer": "工作区文件浏览器",
+    "Loaded in workspace": "已在工作区中加载",
+    "Open in Cider": "在 Cider 中打开"
 }
