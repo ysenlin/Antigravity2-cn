@@ -302,15 +302,17 @@ test('ties the conversation-title language patch to install rollback and officia
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_213 = "a027c2931cb4d8440403006dc1cb4c91e14faa169a537517124c54eb74203354";/);
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_214 = "d2e5f72249082f895785303108152e51954389b50b133392e32e284867dd7b5f";/);
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_215 = "3f1d5996fe3af7c2556db7f580b76b4231857a5b20d53e90b2c4135f75a297a3";/);
+    assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_2151 = "fd40688084a6b5a84ce0f0d6b44f142c88929f11ba47a823c4bdf055ac8864b7";/);
     assert.match(titlePromptSource, /SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256/);
-    assert.match(titlePromptSource, /OFFICIAL_LANGUAGE_SERVER_SHA256_215,\r?\n\]\);/);
+    assert.match(titlePromptSource, /OFFICIAL_LANGUAGE_SERVER_SHA256_2151,\r?\n\]\);/);
     assert.match(
         titlePromptSource,
-        /module\.exports = \{[\s\S]*OFFICIAL_LANGUAGE_SERVER_SHA256_215,/,
+        /module\.exports = \{[\s\S]*OFFICIAL_LANGUAGE_SERVER_SHA256_2151,/,
     );
 
     const {
         OFFICIAL_LANGUAGE_SERVER_SHA256_215,
+        OFFICIAL_LANGUAGE_SERVER_SHA256_2151,
         SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256,
         patchConversationTitlePromptBuffer,
         CONVERSATION_TITLE_PROMPT_210,
@@ -320,33 +322,38 @@ test('ties the conversation-title language patch to install rollback and officia
         OFFICIAL_LANGUAGE_SERVER_SHA256_215,
         '3f1d5996fe3af7c2556db7f580b76b4231857a5b20d53e90b2c4135f75a297a3',
     );
+    assert.equal(
+        OFFICIAL_LANGUAGE_SERVER_SHA256_2151,
+        'fd40688084a6b5a84ce0f0d6b44f142c88929f11ba47a823c4bdf055ac8864b7',
+    );
     assert.equal(SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256.has(OFFICIAL_LANGUAGE_SERVER_SHA256_215), true);
+    assert.equal(SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256.has(OFFICIAL_LANGUAGE_SERVER_SHA256_2151), true);
 
     const officialPrompt = Buffer.from(CONVERSATION_TITLE_PROMPT_210, 'utf8');
     const localizedPrompt = Buffer.from(LOCALIZED_CONVERSATION_TITLE_PROMPT_210, 'utf8');
-    const fixture215 = Buffer.concat([
-        Buffer.from('ls215-prefix'),
+    const fixture2151 = Buffer.concat([
+        Buffer.from('ls2151-prefix'),
         officialPrompt,
         Buffer.alloc(64, 0x20),
-        Buffer.from('ls215-suffix'),
+        Buffer.from('ls2151-suffix'),
     ]);
-    const patched215 = patchConversationTitlePromptBuffer(fixture215);
-    assert.equal(patched215.changed, true);
-    assert.equal(patched215.buffer.length, fixture215.length);
-    assert.equal(patched215.buffer.includes(officialPrompt), false);
-    assert.equal(patched215.buffer.includes(localizedPrompt), true);
-    assert.equal(patched215.buffer.includes(Buffer.from('ls215-prefix')), true);
-    assert.equal(patched215.buffer.includes(Buffer.from('ls215-suffix')), true);
-    assert.match(titlePromptSource, /function patchConversationTitlePrompt\(resourcesDir\)/);
+    const patched2151 = patchConversationTitlePromptBuffer(fixture2151);
+    assert.equal(patched2151.changed, true);
+    assert.equal(patched2151.buffer.length, fixture2151.length);
+    assert.equal(patched2151.buffer.includes(officialPrompt), false);
+    assert.equal(patched2151.buffer.includes(localizedPrompt), true);
+    assert.equal(patched2151.buffer.includes(Buffer.from('ls2151-prefix')), true);
+    assert.equal(patched2151.buffer.includes(Buffer.from('ls2151-suffix')), true);
+    assert.match(titlePromptSource, /function patchConversationTitlePrompt\(resourcesDir(?:, options = \{\})?\)/);
     assert.match(engineSource, /return rollbackFailed20\(resourcesDir, '会话标题语言补丁失败', options\)/);
-    assert.match(titlePromptSource, /function restoreConversationTitlePrompt\(resourcesDir\)/);
-    assert.match(engineSource, /const titlePromptRestore = restoreConversationTitlePrompt\(resourcesDir\)/);
+    assert.match(titlePromptSource, /function restoreConversationTitlePrompt\(resourcesDir(?:, options = \{\})?\)/);
+    assert.match(engineSource, /const titlePromptRestore = restoreConversationTitlePrompt\(resourcesDir/);
     assert.match(titlePromptSource, /language_server\.exe/);
     assert.match(titlePromptSource, /\$\{languageServerPath\}\.bak/);
-    assert.match(engineSource, /patchConversationTitlePrompt\(resourcesDir\)/);
+    assert.match(engineSource, /patchConversationTitlePrompt\(resourcesDir/);
     assert.match(
         engineSource,
-        /patchConversationTitlePrompt\(resourcesDir\)[\s\S]*?resignAppOnMac\(resourcesDir\)/,
+        /patchConversationTitlePrompt\(resourcesDir[\s\S]*?resignAppOnMac\(resourcesDir\)/,
         'title patch must run before outer app re-sign on macOS',
     );
 });
@@ -431,4 +438,113 @@ test('patches a darwin language_server fixture, stays idempotent, and restores t
     assert.equal(crypto.createHash('sha256').update(fs.readFileSync(languageServerPath)).digest('hex'), officialHash);
 
     fs.rmSync(tmpRoot, { recursive: true, force: true });
+});
+
+function writeLanguageServerFixture(filePath, { includeOfficial = true, includeLocalized = false, padding = 1024 * 1024 } = {}) {
+    const {
+        CONVERSATION_TITLE_PROMPT_210,
+        LOCALIZED_CONVERSATION_TITLE_PROMPT_210,
+    } = loadConversationTitlePatch();
+    const parts = [Buffer.from('fixture-prefix')];
+    if (includeOfficial) parts.push(Buffer.from(CONVERSATION_TITLE_PROMPT_210, 'utf8'));
+    if (includeLocalized) parts.push(Buffer.from(LOCALIZED_CONVERSATION_TITLE_PROMPT_210, 'utf8'));
+    parts.push(Buffer.alloc(padding, 0x42));
+    const buf = Buffer.concat(parts);
+    fs.writeFileSync(filePath, buf);
+    return buf;
+}
+
+test('bootstraps language_server official hash without allowlist and locks sidecar metadata', () => {
+    const {
+        patchLanguageServerInPlace,
+        restoreLanguageServerFromBackup,
+        getLanguageServerMetaPath,
+    } = loadConversationTitlePatch();
+    const crypto = require('node:crypto');
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-title-bootstrap-'));
+    const binDir = path.join(tmpRoot, 'bin');
+    fs.mkdirSync(binDir);
+    const languageServerPath = path.join(binDir, 'language_server');
+    const official = writeLanguageServerFixture(languageServerPath);
+    const officialHash = crypto.createHash('sha256').update(official).digest('hex');
+    const emptyAllowlist = new Set();
+
+    assert.equal(patchLanguageServerInPlace(languageServerPath, emptyAllowlist, { resign: false }), true);
+    const metaPath = getLanguageServerMetaPath(languageServerPath);
+    assert.ok(fs.existsSync(`${languageServerPath}.bak`));
+    assert.ok(fs.existsSync(metaPath));
+    const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+    assert.equal(meta.sha256, officialHash);
+    assert.equal(meta.source, 'bootstrap');
+
+    // reinstall remains idempotent via bak + meta
+    assert.equal(patchLanguageServerInPlace(languageServerPath, emptyAllowlist, { resign: false }), true);
+
+    const restore = restoreLanguageServerFromBackup(languageServerPath, emptyAllowlist, { strictHash: false });
+    assert.equal(restore.required, true);
+    assert.equal(restore.restored, true);
+    assert.equal(fs.existsSync(`${languageServerPath}.bak`), false);
+    assert.equal(fs.existsSync(metaPath), false);
+    assert.equal(crypto.createHash('sha256').update(fs.readFileSync(languageServerPath)).digest('hex'), officialHash);
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+});
+
+test('fails closed on non-official language_server shapes and honors strict hash mode', () => {
+    const {
+        patchLanguageServerInPlace,
+        evaluateLanguageServerOfficiality,
+    } = loadConversationTitlePatch();
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-title-bootstrap-guard-'));
+    const binDir = path.join(tmpRoot, 'bin');
+    fs.mkdirSync(binDir);
+    const emptyAllowlist = new Set();
+
+    const localizedPath = path.join(binDir, 'language_server_localized');
+    writeLanguageServerFixture(localizedPath, { includeOfficial: false, includeLocalized: true });
+    assert.equal(patchLanguageServerInPlace(localizedPath, emptyAllowlist, { resign: false }), false);
+
+    const tinyPath = path.join(binDir, 'language_server_tiny');
+    writeLanguageServerFixture(tinyPath, { padding: 16 });
+    assert.equal(patchLanguageServerInPlace(tinyPath, emptyAllowlist, { resign: false }), false);
+
+    const duplicatePath = path.join(binDir, 'language_server_dup');
+    const { CONVERSATION_TITLE_PROMPT_210 } = loadConversationTitlePatch();
+    const prompt = Buffer.from(CONVERSATION_TITLE_PROMPT_210, 'utf8');
+    fs.writeFileSync(duplicatePath, Buffer.concat([
+        Buffer.from('a'),
+        prompt,
+        Buffer.from('b'),
+        prompt,
+        Buffer.alloc(1024 * 1024, 0x43),
+    ]));
+    assert.equal(patchLanguageServerInPlace(duplicatePath, emptyAllowlist, { resign: false }), false);
+
+    const unknownPath = path.join(binDir, 'language_server_unknown');
+    const unknown = writeLanguageServerFixture(unknownPath);
+    const unknownHash = require('node:crypto').createHash('sha256').update(unknown).digest('hex');
+    const evaluation = evaluateLanguageServerOfficiality(unknown, emptyAllowlist, { strictHash: true });
+    assert.equal(evaluation.ok, false);
+    assert.equal(evaluation.reason, 'strict-hash-miss');
+    assert.equal(patchLanguageServerInPlace(unknownPath, emptyAllowlist, { resign: false, strictHash: true }), false);
+
+    // allowlisted strict mode still accepts
+    const allowlistedPath = path.join(binDir, 'language_server_allowlisted');
+    const allowlisted = writeLanguageServerFixture(allowlistedPath);
+    const allowlistedHash = require('node:crypto').createHash('sha256').update(allowlisted).digest('hex');
+    assert.equal(patchLanguageServerInPlace(allowlistedPath, new Set([allowlistedHash]), { resign: false, strictHash: true }), true);
+
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+});
+
+test('parses --strict-language-server-hash and forwards it into install options', () => {
+    const { parseCliArgs } = require('../localization_engine');
+    const parsed = parseCliArgs(['--install-dir', '/tmp/ag', '--strict-language-server-hash']);
+    assert.equal(parsed.strictLanguageServerHash, true);
+    const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
+    const titlePromptSource = fs.readFileSync(require.resolve('../lib/title-prompt.js'), 'utf8');
+    assert.match(engineSource, /--strict-language-server-hash/);
+    assert.match(engineSource, /patchConversationTitlePrompt\(resourcesDir/);
+    assert.match(titlePromptSource, /function evaluateLanguageServerOfficiality/);
+    assert.match(titlePromptSource, /getLanguageServerMetaPath/);
+    assert.match(titlePromptSource, /strictHash/);
 });

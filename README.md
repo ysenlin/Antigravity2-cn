@@ -9,26 +9,25 @@
 
 | 项目 | 状态 |
 |---|---|
-| 当前标签 | `v2.15.0` |
-| 目标版本 | Antigravity 2.15.0 |
+| 当前标签 | `v2.15.1` |
+| 目标版本 | Antigravity 2.15.1 |
 | 发布语言 | 简体中文 |
 | 支持平台 | Windows、macOS |
 | 运行要求 | Node.js；安装过程通过 npm/npx 准备 ASAR 工具，Windows 还会临时准备 `resedit` |
 | 静态词典（当前源码） | 23 个有序 JSON 文件 |
-| 自动回归（当前源码） | 88 项全部通过 |
+| 自动回归（当前源码） | 89 项全部通过 |
 
 本项目以当前官方版本、真实安装包和实际界面为准，不用词典总数代替真实覆盖率，也不承诺每个实验功能、低频错误或延迟加载界面绝对没有英文残留。
 
-## v2.15.0 对齐状态
+## v2.15.1 对齐状态
 
-- **官方包证据**：Windows 安装包 `Antigravity-x64（2.15.0）.exe`（ProductVersion 2.15.0）；`package.json` version `2.15.0`。
-- **注入面契约**：`dist/main.js`、`preload.js`、`menu.js`、`tray.js`、`updater.js`、`loadingOverlay.js`、`ideInstall/wizardHtml.js` 均仍存在。
-- **updater.js**：相对 2.14.0 仅新增 `autoUpdater.requestHeaders = { 'x-app-version': app.getVersion() }` 一行；`updateActions` 插入点与更新对话框原文仍在。
-- **Windows 会话标题语言服务锁定**：支持官方 Windows 2.15.0 `language_server.exe` 哈希锁定（`3f1d5996...`）；标题提示词原文唯一命中，等长补丁逻辑沿用。
+- **官方包证据**：Windows 官方安装包（ProductVersion 2.15.1，`package.json` version `2.15.1`）；macOS 官方包 `Antigravity(2.15.1).dmg`。
+- **注入面契约**：`dist/main.js`、`preload.js`、`menu.js`、`tray.js`、`updater.js`、`loadingOverlay.js`、`ideInstall/wizardHtml.js` 均完整存在且通过注入实测。
+- **Windows 会话标题语言服务锁定**：支持官方 Windows 2.15.0/2.15.1 `language_server.exe` 哈希锁定（`3f1d5996...` / `fd406880...`）；标题提示词原文唯一命中，等长补丁逻辑沿用。
 - **macOS 会话标题语言服务锁定**：支持官方 macOS 2.15.0/2.15.1 `language_server` 哈希锁定（`bc21e4e2...` / `46a296d0...`，来自对应官方 DMG）；英文标题提示词唯一命中，补丁后仍 ad-hoc 重签。
-- **2.15 UI 定向补译**：覆盖计划任务频率下拉（Hourly/Weekly 等）、外观 Contrast/Strong、Show Less/Show More、CitC/ABFS/Cog 工作区与更新状态等截图与审计缺口；计划任务底部 Flash 说明支持模型名变体与混排还原。
+- **2.15.x UI 定向补译**：补齐企业账号登录按钮（`Use business account`）、账号年龄与资格限制界面（`Sorry, this account is ineligible...`）以及通知偏好气泡（`Notification Preferences` / `Open Preferences`）；覆盖计划任务频率下拉（Hourly/Weekly 等）、外观 Contrast/Strong、Show Less/Show More、CitC/ABFS/Cog 工作区与更新状态；计划任务底部 Flash 说明支持模型名变体与混排还原。
 - **审计流程**：升级前仅清理可自动重建的 V8 `Code Cache`，不清理登录态与用户数据（见项目 Skill 升级清单）。
-- **证据边界**：本轮已覆盖 Windows 2.15.0 与 macOS 2.15.0/2.15.1 官方语言服务哈希，以及 Windows 本机安装/还原与定向 UI 抽检。Windows 2.15.1 哈希尚未登记；全量前端漏译仍以运行态界面为准。
+- **证据边界**：本轮已覆盖 Windows 与 macOS 官方 2.15.1 语言服务哈希，以及 Windows 本机安装/还原与定向 UI 抽检。全量前端漏译仍以运行态界面为准，不能由静态哈希检查替代。
 
 ## v2.14.0 对齐状态（历史）
 
@@ -88,7 +87,7 @@
 
 ## 工作原理与安全边界
 
-安装流程会定位 Antigravity 的 `resources/app.asar`，从官方备份重新生成汉化包，并定向修改渲染层和独立 Electron 界面。Windows 2.10.0 至 2.15.0 的已验证版本还会对匹配哈希的 `language_server.exe` 执行等长标题提示词补丁；macOS 2.13.0 至 2.15.1 已验证版本会对匹配哈希的 `language_server` 执行同样的等长补丁，随后 ad-hoc 重签该二进制与外层 `.app`。
+安装流程会定位 Antigravity 的 `resources/app.asar`，从官方备份重新生成汉化包，并定向修改渲染层和独立 Electron 界面。Windows 2.10.0 至 2.15.1 的已验证版本还会对匹配哈希的 `language_server.exe` 执行等长标题提示词补丁；macOS 2.13.0 至 2.15.1 已验证版本会对匹配哈希的 `language_server` 执行同样的等长补丁，随后 ad-hoc 重签该二进制与外层 `.app`。
 
 ### 通用保护
 
@@ -104,6 +103,7 @@
 - 移除可能阻止运行的下载隔离属性。
 - 对应用执行 Ad-hoc 深度重签名，并运行 `codesign --verify --deep --strict`。
 - 对匹配已验证官方哈希的 `language_server` 做等长标题提示词补丁，保留 `language_server.bak`，补丁后 ad-hoc 重签该二进制（保留 `allow-jit`），再重签外层 `.app`。
+- `language_server` 默认**哈希自举**：官方结构门禁（体积 > 1MB、英文标题提示词唯一、未本地化）通过时，首次安装写入 `language_server.bak` 与 `language_server.meta.json` 锁定本机官方哈希；内置白名单仍可用于审计。企业/不可信源可用 `--strict-language-server-hash` 强制仅接受内置哈希。
 - 任一完整性或签名步骤失败都会明确报错，不把警告当作安装成功。
 
 ### Windows
@@ -111,7 +111,7 @@
 - 同时保留 `app.asar.bak`、官方 `Antigravity.exe.bak` 和被修改时的官方 `language_server.exe.bak`。
 - 修改 ASAR 后同步并回读 `Antigravity.exe` 内的 `ElectronAsar` 完整性资源。
 - 修改可执行文件资源后，Google 官方 Authenticode 签名会失效；普通环境可继续使用，强制签名环境需要管理员使用自己的证书重新签名。
-- `language_server.exe` 只在文件哈希与已验证的 2.10.0、2.11.0、2.12.0、2.12.2、2.13.0、2.14.0 或 2.15.0 官方版本完全一致时修改，补丁前后文件大小保持不变。
+- `language_server.exe` 只在文件哈希与已验证的 2.10.0、2.11.0、2.12.0、2.12.2、2.13.0、2.14.0、2.15.0 或 2.15.1 官方版本完全一致时修改，补丁前后文件大小保持不变。
 - 卸载时直接恢复两份官方 EXE 备份；`Antigravity.exe` 成功恢复后才能恢复官方签名状态。
 
 ## 安装

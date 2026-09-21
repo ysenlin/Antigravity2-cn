@@ -1,4 +1,4 @@
-// Antigravity 2.x (2.15.0) Simplified Chinese Localization Engine
+// Antigravity 2.x (2.15.1) Simplified Chinese Localization Engine
 const fs = require('fs');
 const path = require('path');
 const { ISOLATED_COPY_MARKER, SIGNATURE_START } = require('./lib/constants');
@@ -130,7 +130,9 @@ function install20(resourcesDir, options = {}) {
     }
     // 标题补丁必须在外层重签之前：macOS 上改 language_server 字节后需先重签该二进制，再重签 .app。
     try {
-        if (!patchConversationTitlePrompt(resourcesDir)) {
+        if (!patchConversationTitlePrompt(resourcesDir, {
+            strictHash: options.strictLanguageServerHash === true,
+        })) {
             return rollbackFailed20(resourcesDir, '会话标题语言补丁失败', options);
         }
     } catch (error) {
@@ -196,7 +198,9 @@ function restore20(resourcesDir, options = {}) {
         return false;
     }
 
-    const titlePromptRestore = restoreConversationTitlePrompt(resourcesDir);
+    const titlePromptRestore = restoreConversationTitlePrompt(resourcesDir, {
+        strictHash: options.strictLanguageServerHash === true,
+    });
     if (titlePromptRestore.required && !titlePromptRestore.restored) {
         return false;
     }
@@ -225,10 +229,11 @@ function restore20(resourcesDir, options = {}) {
 // 入口
 // ==========================================
 function printUsage(logger = console) {
-    logger.log('用法: node localization_engine.js [--huifu] [--install-dir <目录>] [--isolated-copy]');
+    logger.log('用法: node localization_engine.js [--huifu] [--install-dir <目录>] [--isolated-copy] [--strict-language-server-hash]');
     logger.log('  --huifu                 还原官方英文文件');
     logger.log('  --install-dir <目录>    指定 Antigravity 安装目录');
     logger.log('  --isolated-copy         仅操作带标记的隔离副本');
+    logger.log('  --strict-language-server-hash  language_server 仅接受内置官方哈希（关闭自举）');
     logger.log('  --help, -h              显示此帮助');
 }
 
@@ -236,6 +241,7 @@ function parseCliArgs(args, logger = console) {
     let huifu = false;
     let manualDir = "";
     let isolatedCopy = false;
+    let strictLanguageServerHash = false;
 
     for (let i = 0; i < args.length; i++) {
         const arg = args[i];
@@ -254,13 +260,15 @@ function parseCliArgs(args, logger = console) {
             i++;
         } else if (arg === '--isolated-copy') {
             isolatedCopy = true;
+        } else if (arg === '--strict-language-server-hash') {
+            strictLanguageServerHash = true;
         } else {
             logger.error(`[错误] 未知参数: ${arg}`);
             return null;
         }
     }
 
-    return { help: false, huifu, manualDir, isolatedCopy };
+    return { help: false, huifu, manualDir, isolatedCopy, strictLanguageServerHash };
 }
 
 function main() {
@@ -273,7 +281,7 @@ function main() {
         printUsage();
         return;
     }
-    const { huifu, manualDir, isolatedCopy } = parsed;
+    const { huifu, manualDir, isolatedCopy, strictLanguageServerHash } = parsed;
 
     if (isolatedCopy && !manualDir) {
         console.error('[错误] --isolated-copy 必须与 --install-dir 一起使用。');
@@ -319,7 +327,7 @@ function main() {
     }
 
     let success = false;
-    const operationOptions = { isolatedCopy, manualDir };
+    const operationOptions = { isolatedCopy, manualDir, strictLanguageServerHash };
     if (huifu) {
         console.log("====== 正在卸载中文汉化，恢复官方原版 ======");
         success = restore20(resourcesDir, operationOptions);

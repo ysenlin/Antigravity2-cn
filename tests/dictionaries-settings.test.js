@@ -1170,3 +1170,25 @@ test('covers scheduled-task dropdown labels and blocks mixed CJK/English leftove
     assert.equal(translateTextNode('All 计划任务s run as Flash.'), '所有计划任务均以 Flash 模型运行。');
     assert.equal(translateTextNode('All scheduled task run as Flash.'), '所有计划任务均以 Flash 模型运行。');
 });
+
+test('covers business account, account eligibility, and notification preferences localization', () => {
+    const staticEntries = {
+        'Use business account': '使用企业账号',
+        'Sorry, this account is ineligible to use Antigravity': '抱歉，此账号不符合使用 Antigravity 的条件',
+        'Your current account is not eligible for Antigravity. To use Antigravity you must be 18 years old or older. If you think you are receiving this message in error, please ensure you have verified your age and try to log in again. Learn more by visiting our FAQ.': '您的当前账号不符合使用 Antigravity 的条件。使用 Antigravity 必须年满 18 周岁。如果您认为这是误判，请确保您已完成年龄验证并尝试重新登录。如需了解更多信息，请访问我们的常见问题解答 (FAQ)。',
+        'Your current account is not eligible for Antigravity. To use Antigravity you must be 18 years old or older. If you think you are receiving this message in error, please ensure you have verified your age and try to log in again. Learn more by visiting our': '您的当前账号不符合使用 Antigravity 的条件。使用 Antigravity 必须年满 18 周岁。如果您认为这是误判，请确保您已完成年龄验证并尝试重新登录。如需了解更多信息，请访问我们的',
+        'FAQ': '常见问题解答',
+        'Notification Preferences': '通知偏好设置',
+        'Choose whether to be notified when the agent needs your attention or completes a task.': '选择当智能体需要您的注意或完成任务时是否接收通知。',
+        'Open Preferences': '打开偏好设置',
+    };
+    for (const [source, expected] of Object.entries(staticEntries)) {
+        assert.equal(dictionary[source], expected, `missing dictionary entry: ${source}`);
+        assert.equal(translateTextNode(source), expected, `translateTextNode: ${source}`);
+    }
+    // Also verify text node with trailing space normalizes and translates correctly
+    assert.equal(
+        translateTextNode('Your current account is not eligible for Antigravity. To use Antigravity you must be 18 years old or older. If you think you are receiving this message in error, please ensure you have verified your age and try to log in again. Learn more by visiting our '),
+        '您的当前账号不符合使用 Antigravity 的条件。使用 Antigravity 必须年满 18 周岁。如果您认为这是误判，请确保您已完成年龄验证并尝试重新登录。如需了解更多信息，请访问我们的',
+    );
+});
