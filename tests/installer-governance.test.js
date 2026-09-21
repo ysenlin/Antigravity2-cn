@@ -302,15 +302,17 @@ test('ties the conversation-title language patch to install rollback and officia
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_213 = "a027c2931cb4d8440403006dc1cb4c91e14faa169a537517124c54eb74203354";/);
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_214 = "d2e5f72249082f895785303108152e51954389b50b133392e32e284867dd7b5f";/);
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_215 = "3f1d5996fe3af7c2556db7f580b76b4231857a5b20d53e90b2c4135f75a297a3";/);
+    assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_2151 = "fd40688084a6b5a84ce0f0d6b44f142c88929f11ba47a823c4bdf055ac8864b7";/);
     assert.match(titlePromptSource, /SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256/);
-    assert.match(titlePromptSource, /OFFICIAL_LANGUAGE_SERVER_SHA256_215,\r?\n\]\);/);
+    assert.match(titlePromptSource, /OFFICIAL_LANGUAGE_SERVER_SHA256_2151,\r?\n\]\);/);
     assert.match(
         titlePromptSource,
-        /module\.exports = \{[\s\S]*OFFICIAL_LANGUAGE_SERVER_SHA256_215,/,
+        /module\.exports = \{[\s\S]*OFFICIAL_LANGUAGE_SERVER_SHA256_2151,/,
     );
 
     const {
         OFFICIAL_LANGUAGE_SERVER_SHA256_215,
+        OFFICIAL_LANGUAGE_SERVER_SHA256_2151,
         SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256,
         patchConversationTitlePromptBuffer,
         CONVERSATION_TITLE_PROMPT_210,
@@ -320,23 +322,28 @@ test('ties the conversation-title language patch to install rollback and officia
         OFFICIAL_LANGUAGE_SERVER_SHA256_215,
         '3f1d5996fe3af7c2556db7f580b76b4231857a5b20d53e90b2c4135f75a297a3',
     );
+    assert.equal(
+        OFFICIAL_LANGUAGE_SERVER_SHA256_2151,
+        'fd40688084a6b5a84ce0f0d6b44f142c88929f11ba47a823c4bdf055ac8864b7',
+    );
     assert.equal(SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256.has(OFFICIAL_LANGUAGE_SERVER_SHA256_215), true);
+    assert.equal(SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256.has(OFFICIAL_LANGUAGE_SERVER_SHA256_2151), true);
 
     const officialPrompt = Buffer.from(CONVERSATION_TITLE_PROMPT_210, 'utf8');
     const localizedPrompt = Buffer.from(LOCALIZED_CONVERSATION_TITLE_PROMPT_210, 'utf8');
-    const fixture215 = Buffer.concat([
-        Buffer.from('ls215-prefix'),
+    const fixture2151 = Buffer.concat([
+        Buffer.from('ls2151-prefix'),
         officialPrompt,
         Buffer.alloc(64, 0x20),
-        Buffer.from('ls215-suffix'),
+        Buffer.from('ls2151-suffix'),
     ]);
-    const patched215 = patchConversationTitlePromptBuffer(fixture215);
-    assert.equal(patched215.changed, true);
-    assert.equal(patched215.buffer.length, fixture215.length);
-    assert.equal(patched215.buffer.includes(officialPrompt), false);
-    assert.equal(patched215.buffer.includes(localizedPrompt), true);
-    assert.equal(patched215.buffer.includes(Buffer.from('ls215-prefix')), true);
-    assert.equal(patched215.buffer.includes(Buffer.from('ls215-suffix')), true);
+    const patched2151 = patchConversationTitlePromptBuffer(fixture2151);
+    assert.equal(patched2151.changed, true);
+    assert.equal(patched2151.buffer.length, fixture2151.length);
+    assert.equal(patched2151.buffer.includes(officialPrompt), false);
+    assert.equal(patched2151.buffer.includes(localizedPrompt), true);
+    assert.equal(patched2151.buffer.includes(Buffer.from('ls2151-prefix')), true);
+    assert.equal(patched2151.buffer.includes(Buffer.from('ls2151-suffix')), true);
     assert.match(titlePromptSource, /function patchConversationTitlePrompt\(resourcesDir\)/);
     assert.match(engineSource, /return rollbackFailed20\(resourcesDir, '会话标题语言补丁失败', options\)/);
     assert.match(titlePromptSource, /function restoreConversationTitlePrompt\(resourcesDir\)/);
@@ -357,10 +364,12 @@ test('locks a verified macOS language_server hash and re-signs the binary after 
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_213 = "5aa1a93c49bc0149cab4e3d8ae811223041a1564a1e0fd822e9b6badb443b5aa";/);
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_214 = "978c3352f64c2c6bd627640392539aa29c1123b7f95b1fdde024ded96f30cf31";/);
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_215 = "bc21e4e26f86e8de001a9257750fbc59dcf912fbf2707f73bd050e86eff6502f";/);
+    assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_2151 = "46a296d040163fd311948fbcb3ff0c9fb4ebf153083b4c17a89039e64fe85354";/);
     assert.match(titlePromptSource, /SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256/);
-    assert.match(titlePromptSource, /OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_215,\r?\n\]\);/);
+    assert.match(titlePromptSource, /OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_2151,\r?\n\]\);/);
     const {
         OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_215,
+        OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_2151,
         SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256,
     } = require('../lib/title-prompt');
     assert.equal(
@@ -368,7 +377,11 @@ test('locks a verified macOS language_server hash and re-signs the binary after 
         'bc21e4e26f86e8de001a9257750fbc59dcf912fbf2707f73bd050e86eff6502f',
     );
     assert.equal(
-        SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256.has(OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_215),
+        OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_2151,
+        '46a296d040163fd311948fbcb3ff0c9fb4ebf153083b4c17a89039e64fe85354',
+    );
+    assert.equal(
+        SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256.has(OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_2151),
         true,
     );
     assert.match(titlePromptSource, /com\.apple\.security\.cs\.allow-jit/);
