@@ -25,10 +25,10 @@
 - **注入面契约**：`dist/main.js`、`preload.js`、`menu.js`、`tray.js`、`updater.js`、`loadingOverlay.js`、`ideInstall/wizardHtml.js` 均仍存在。
 - **updater.js**：相对 2.14.0 仅新增 `autoUpdater.requestHeaders = { 'x-app-version': app.getVersion() }` 一行；`updateActions` 插入点与更新对话框原文仍在。
 - **Windows 会话标题语言服务锁定**：支持官方 Windows 2.15.0 `language_server.exe` 哈希锁定（`3f1d5996...`）；标题提示词原文唯一命中，等长补丁逻辑沿用。
-- **macOS 会话标题语言服务锁定**：支持官方 macOS 2.15.0 `language_server` 哈希锁定（`bc21e4e2...`，来自 `Antigravity(2.15.0).dmg`）；英文标题提示词唯一命中，补丁后仍 ad-hoc 重签。
+- **macOS 会话标题语言服务锁定**：支持官方 macOS 2.15.0/2.15.1 `language_server` 哈希锁定（`bc21e4e2...` / `46a296d0...`，来自对应官方 DMG）；英文标题提示词唯一命中，补丁后仍 ad-hoc 重签。
 - **2.15 UI 定向补译**：覆盖计划任务频率下拉（Hourly/Weekly 等）、外观 Contrast/Strong、Show Less/Show More、CitC/ABFS/Cog 工作区与更新状态等截图与审计缺口；计划任务底部 Flash 说明支持模型名变体与混排还原。
 - **审计流程**：升级前仅清理可自动重建的 V8 `Code Cache`，不清理登录态与用户数据（见项目 Skill 升级清单）。
-- **证据边界**：本轮已覆盖 Windows 与 macOS 官方 2.15.0 语言服务哈希，以及 Windows 本机安装/还原与定向 UI 抽检。全量前端漏译仍以运行态界面为准，不能由静态哈希检查替代。
+- **证据边界**：本轮已覆盖 Windows 2.15.0 与 macOS 2.15.0/2.15.1 官方语言服务哈希，以及 Windows 本机安装/还原与定向 UI 抽检。Windows 2.15.1 哈希尚未登记；全量前端漏译仍以运行态界面为准。
 
 ## v2.14.0 对齐状态（历史）
 
@@ -88,7 +88,7 @@
 
 ## 工作原理与安全边界
 
-安装流程会定位 Antigravity 的 `resources/app.asar`，从官方备份重新生成汉化包，并定向修改渲染层和独立 Electron 界面。Windows 2.10.0 至 2.15.0 的已验证版本还会对匹配哈希的 `language_server.exe` 执行等长标题提示词补丁；macOS 2.13.0 至 2.15.0 已验证版本会对匹配哈希的 `language_server` 执行同样的等长补丁，随后 ad-hoc 重签该二进制与外层 `.app`。
+安装流程会定位 Antigravity 的 `resources/app.asar`，从官方备份重新生成汉化包，并定向修改渲染层和独立 Electron 界面。Windows 2.10.0 至 2.15.0 的已验证版本还会对匹配哈希的 `language_server.exe` 执行等长标题提示词补丁；macOS 2.13.0 至 2.15.1 已验证版本会对匹配哈希的 `language_server` 执行同样的等长补丁，随后 ad-hoc 重签该二进制与外层 `.app`。
 
 ### 通用保护
 
