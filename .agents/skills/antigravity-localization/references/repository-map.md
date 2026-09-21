@@ -85,7 +85,7 @@
 | `dist/loadingOverlay.js` | 加载覆盖层 | 必需；原文或已汉化结果必须可识别 |
 | `dist/ideInstall/wizardHtml.js` | 不加载主 preload 的独立向导 | 必需；关键语言和标题必须验证 |
 
-会话标题补丁属于平台条件面：Windows 修改 `language_server.exe`，macOS 修改 `language_server` 后必须 ad-hoc 重签该二进制（保留 `allow-jit`），再重签外层 `.app`。文件存在并命中受支持官方哈希时必须完成；未知版本、非唯一提示词或缺失所需备份时失败闭锁。安装顺序为「标题补丁 → 外层重签」。
+会话标题补丁属于平台条件面：Windows 修改 `language_server.exe`，macOS 修改 `language_server` 后必须 ad-hoc 重签该二进制（保留 `allow-jit`），再重签外层 `.app`。默认哈希策略为**安装时自举**：体积与英文标题提示词结构门禁通过后写入 `.bak` + `.meta.json` 锁定本机官方哈希；内置 SHA-256 白名单保留作审计与 `--strict-language-server-hash` 强制模式。未知结构、已本地化无备份、提示词非唯一或备份/meta 不一致时 fail closed。安装顺序为「标题补丁 → 外层重签」。
 
 ## 运行态与隔离副本
 
