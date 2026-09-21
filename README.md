@@ -103,6 +103,7 @@
 - 移除可能阻止运行的下载隔离属性。
 - 对应用执行 Ad-hoc 深度重签名，并运行 `codesign --verify --deep --strict`。
 - 对匹配已验证官方哈希的 `language_server` 做等长标题提示词补丁，保留 `language_server.bak`，补丁后 ad-hoc 重签该二进制（保留 `allow-jit`），再重签外层 `.app`。
+- `language_server` 默认**哈希自举**：官方结构门禁（体积 > 1MB、英文标题提示词唯一、未本地化）通过时，首次安装写入 `language_server.bak` 与 `language_server.meta.json` 锁定本机官方哈希；内置白名单仍可用于审计。企业/不可信源可用 `--strict-language-server-hash` 强制仅接受内置哈希。
 - 任一完整性或签名步骤失败都会明确报错，不把警告当作安装成功。
 
 ### Windows
