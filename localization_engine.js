@@ -4,7 +4,7 @@ const path = require('path');
 const { ISOLATED_COPY_MARKER, SIGNATURE_START } = require('./lib/constants');
 const { loadDictionary } = require('./lib/dictionary');
 const { closeAntigravityProcesses, detectInstallationDir } = require('./lib/processes');
-const { copyFileWithRetry, retryFileOperation, runNpxCommand } = require('./lib/io');
+const { copyFileWithRetry, retryFileOperation } = require('./lib/io');
 const { ensureWindowsWriteAccess, ensureWindowsExecutableBackup, isValidOfficialAsarBackup, restoreWindowsExecutable, updateElectronAsarIntegrity, resignAppOnMac } = require('./lib/integrity');
 const { patchConversationTitlePrompt, restoreConversationTitlePrompt } = require('./lib/title-prompt');
 const { findMissingRequiredInjectionSurfaces, abortInjectionBeforePack, inject2xBundles } = require('./lib/injections');
@@ -77,12 +77,17 @@ function install20(resourcesDir, options = {}) {
         fs.rmSync(tempDir, { recursive: true, force: true });
     }
 
-    console.log(`[解包] 正在使用 npx 提取 app.asar...`);
-    const extractRes = runNpxCommand(['-y', '@electron/asar', 'extract', asarPath, tempDir]);
-    if (!extractRes.success || !fs.existsSync(tempDir)) {
-        console.error(`[错误] 解包失败，可能是由于系统未安装 Node.js/npm 或者网络限制。`);
-        console.error(`详情: ${extractRes.stderr}\n${extractRes.stdout}`);
-        try { fs.rmSync(tempDir, { recursive: true, force: true }); } catch (error) {}
+    console.log(`[解包] 正在提取 app.asar...`);
+    try {
+        require('./lib/asar').extractAll(asarPath, tempDir);
+    } catch (error) {
+        console.error(`[错误] 解包失败: ${error.message}`);
+        try { fs.rmSync(tempDir, { recursive: true, force: true }); } catch (cleanupError) {}
+        return false;
+    }
+    if (!fs.existsSync(tempDir)) {
+        console.error(`[错误] 解包失败：输出目录不存在。`);
+        try { fs.rmSync(tempDir, { recursive: true, force: true }); } catch (cleanupError) {}
         return false;
     }
 
@@ -99,25 +104,18 @@ function install20(resourcesDir, options = {}) {
 
     // 4. 重新打包
     console.log(`[打包] 正在将修改后的内容打包回 app.asar...`);
-    let packRes;
     try {
-        packRes = runNpxCommand(['-y', '@electron/asar', 'pack', tempDir, asarPath]);
+        require('./lib/asar').pack(tempDir, asarPath);
     } catch (error) {
         console.error(`[错误] ASAR 打包异常: ${error.message}`);
         return rollbackFailed20(resourcesDir, 'ASAR 打包失败', options);
     }
-    
+
     // 5. 清理临时文件夹
     try {
         fs.rmSync(tempDir, { recursive: true, force: true });
     } catch (error) {
         console.warn(`[警告] 无法清理临时 ASAR 目录: ${error.message}`);
-    }
-
-    if (!packRes.success) {
-        console.error(`[错误] 打包失败。`);
-        console.error(`详情: ${packRes.stderr}\n${packRes.stdout}`);
-        return rollbackFailed20(resourcesDir, 'ASAR 打包失败', options);
     }
 
     try {

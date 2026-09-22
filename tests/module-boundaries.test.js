@@ -267,6 +267,14 @@ function transaction({ failStage, throws = false } = {}) {
             retryFileOperation: operation => operation(),
             runNpxCommand: args => ({ success: stage(args[2]) }),
         },
+        './lib/asar': {
+            extractAll: () => {
+                if (!stage('extract')) throw new Error('extract failed');
+            },
+            pack: () => {
+                if (!stage('pack')) throw new Error('pack failed');
+            },
+        },
         './lib/integrity': {
             ensureWindowsWriteAccess: () => true,
             ensureWindowsExecutableBackup: () => true,

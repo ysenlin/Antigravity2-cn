@@ -13,7 +13,7 @@
 | 目标版本 | Antigravity 2.15.1 |
 | 发布语言 | 简体中文 |
 | 支持平台 | Windows、macOS |
-| 运行要求 | Node.js；安装过程通过 npm/npx 准备 ASAR 工具，Windows 还会临时准备 `resedit` |
+| 运行要求 | Node.js；解包/打包 ASAR 为内置纯 Node 实现，无需联网。Windows 完整性写入优先使用仓库内 `vendor/resedit`，缺失时才回退 npm 安装 |
 | 静态词典（当前源码） | 23 个有序 JSON 文件 |
 | 自动回归（当前源码） | 89 项全部通过 |
 
@@ -227,7 +227,7 @@ tests/helpers/                         共享 DOM 与翻译测试夹具
 
 ### 提示缺少 Node.js、npm 或 ASAR 工具
 
-安装脚本需要 Node.js，并会通过 npm/npx 准备所需工具。请安装当前 Node.js LTS，确认 `node`、`npm` 和 `npx` 可在终端运行后重试；首次准备工具可能需要网络连接。
+安装脚本需要 Node.js。ASAR 解包/打包已内置，离线环境可直接安装。若 Windows 完整性写入回退到 npm 安装 `resedit` 失败，请确认仓库内 `vendor/node_modules/resedit` 与 `pe-library` 完整，或在有网环境预先安装 Node.js LTS 后重试。
 
 ### macOS 提示脚本无法打开或没有执行权限
 

@@ -178,9 +178,15 @@ test('hardens the Windows installer lifecycle and command execution', () => {
     assert.match(engineSource, /catch \(error\) \{\s*console\.error\(`\[\u9519\u8bef\] ASAR 完整性同步异常/);
     assert.match(integritySource, /未找到 Antigravity\.exe，无法同步 Windows ElectronAsar 资源[\s\S]*?return false;/);
     assert.match(ioSource, /function runNpxCommand\(args\)/);
-    assert.match(engineSource, /runNpxCommand\(\['-y', '@electron\/asar', 'extract'/);
-    assert.match(engineSource, /runNpxCommand\(\['-y', '@electron\/asar', 'pack'/);
-    assert.doesNotMatch(engineSource, /runCommandSync\(`npx -y @electron\/asar/);
+    assert.match(engineSource, /require\('\.\/lib\/asar'\)\.extractAll/);
+    assert.match(engineSource, /require\('\.\/lib\/asar'\)\.pack/);
+    assert.doesNotMatch(engineSource, /@electron\/asar/);
+    assert.doesNotMatch(engineSource, /runNpxCommand\(\['-y'/);
+    const asarSource = fs.readFileSync(require.resolve('../lib/asar.js'), 'utf8');
+    assert.match(asarSource, /function extractAll\(/);
+    assert.match(asarSource, /function pack\(/);
+    const integritySource2 = fs.readFileSync(require.resolve('../lib/integrity.js'), 'utf8');
+    assert.match(integritySource2, /vendoredResedit|vendor[\\/]node_modules[\\/]resedit/);
     assert.match(ioSource, /Atomics\.wait/);
     assert.match(integritySource, /for \(let attempt = 1; attempt <= 20; attempt\+\+\)/);
     assert.match(integritySource, /setTimeout\(resolve, 500\)/);
@@ -547,4 +553,51 @@ test('parses --strict-language-server-hash and forwards it into install options'
     assert.match(titlePromptSource, /function evaluateLanguageServerOfficiality/);
     assert.match(titlePromptSource, /getLanguageServerMetaPath/);
     assert.match(titlePromptSource, /strictHash/);
+});
+
+test('packs and extracts asar archives offline without npx', () => {
+    const asar = require('../lib/asar');
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-asar-'));
+    const srcDir = path.join(tmpRoot, 'src');
+    const outDir = path.join(tmpRoot, 'out');
+    fs.mkdirSync(path.join(srcDir, 'dist', 'nested'), { recursive: true });
+    fs.writeFileSync(path.join(srcDir, 'package.json'), '{"name":"demo"}\n');
+    fs.writeFileSync(path.join(srcDir, 'dist', 'main.js'), 'console.log(1);\n');
+    fs.writeFileSync(path.join(srcDir, 'dist', 'nested', 'a.bin'), Buffer.from([0, 1, 2, 255]));
+    const archivePath = path.join(tmpRoot, 'app.asar');
+
+    asar.pack(srcDir, archivePath);
+    assert.ok(fs.existsSync(archivePath));
+    asar.extractAll(archivePath, outDir);
+    assert.equal(fs.readFileSync(path.join(outDir, 'package.json'), 'utf8'), '{"name":"demo"}\n');
+    assert.equal(fs.readFileSync(path.join(outDir, 'dist', 'main.js'), 'utf8'), 'console.log(1);\n');
+    assert.deepEqual([...fs.readFileSync(path.join(outDir, 'dist', 'nested', 'a.bin'))], [0, 1, 2, 255]);
+
+    // re-pack extracted tree and read again (idempotent format)
+    const archivePath2 = path.join(tmpRoot, 'app2.asar');
+    asar.pack(outDir, archivePath2);
+    const outDir2 = path.join(tmpRoot, 'out2');
+    asar.extractAll(archivePath2, outDir2);
+    assert.equal(fs.readFileSync(path.join(outDir2, 'dist', 'main.js'), 'utf8'), 'console.log(1);\n');
+
+    // real Antigravity app.asar remains readable by the same extractor when present
+    const realAsar = '/Applications/Antigravity.app/Contents/Resources/app.asar';
+    if (fs.existsSync(realAsar)) {
+        const realOut = path.join(tmpRoot, 'real');
+        asar.extractAll(realAsar, realOut);
+        assert.ok(fs.existsSync(path.join(realOut, 'package.json')) || fs.existsSync(path.join(realOut, 'dist', 'main.js')));
+    }
+
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+});
+
+test('vendors resedit offline packages for Windows integrity updates', () => {
+    const vendorResedit = path.join(__dirname, '..', 'vendor', 'node_modules', 'resedit', 'package.json');
+    const vendorPe = path.join(__dirname, '..', 'vendor', 'node_modules', 'pe-library', 'package.json');
+    assert.ok(fs.existsSync(vendorResedit), 'vendor/resedit missing');
+    assert.ok(fs.existsSync(vendorPe), 'vendor/pe-library missing');
+    const resedit = JSON.parse(fs.readFileSync(vendorResedit, 'utf8'));
+    const pe = JSON.parse(fs.readFileSync(vendorPe, 'utf8'));
+    assert.equal(resedit.name, 'resedit');
+    assert.equal(pe.name, 'pe-library');
 });
