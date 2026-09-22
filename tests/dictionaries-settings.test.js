@@ -1192,3 +1192,32 @@ test('covers business account, account eligibility, and notification preferences
         '您的当前账号不符合使用 Antigravity 的条件。使用 Antigravity 必须年满 18 周岁。如果您认为这是误判，请确保您已完成年龄验证并尝试重新登录。如需了解更多信息，请访问我们的',
     );
 });
+
+test('covers account plan eligibility and weekly limit dynamic upgrade prompt', () => {
+    // 1. Static entry:
+    const staticKey = 'This account is ineligible for higher rate limits through a Google AI plan at this time.';
+    const expectedStatic = '此账号目前不符合通过 Google AI 计划获取更高速率限制的条件。';
+    assert.equal(dictionary[staticKey], expectedStatic, 'missing dictionary entry: ' + staticKey);
+    assert.equal(translateTextNode(staticKey), expectedStatic);
+
+    // 2. Dynamic weekly limit with upgrade tier:
+    const dynamicWeekly1 = 'You have hit your weekly limit, it refreshes in 5 days, 21 hours. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier.';
+    assert.equal(
+        translateTextNode(dynamicWeekly1),
+        '您已达到每周限额，将在 5 天 21 小时 后刷新。如果您使用受支持的付费方案，可在此期间使用 AI 额度或升级到更高级别方案。',
+    );
+
+    // Variant: different timespan and without trailing dot
+    const dynamicWeekly2 = 'You have hit your weekly limit, it refreshes in 2 days, 3 hours. If on a supported paid plan, you can use AI credits in the interim or upgrade to a higher tier';
+    assert.equal(
+        translateTextNode(dynamicWeekly2),
+        '您已达到每周限额，将在 2 天 3 小时 后刷新。如果您使用受支持的付费方案，可在此期间使用 AI 额度或升级到更高级别方案。',
+    );
+
+    // Variant without upgrade tier
+    const dynamicWeekly3 = 'You have hit your weekly limit, it refreshes in 1 day. If on a supported paid plan, you can use AI credits in the interim.';
+    assert.equal(
+        translateTextNode(dynamicWeekly3),
+        '您已达到每周限额，将在 1 天 后刷新。如果您使用受支持的付费方案，可在此期间使用 AI 额度。',
+    );
+});
