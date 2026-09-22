@@ -670,3 +670,38 @@ test('translates subagent lifecycle states, execution verbs, progress ratios, an
     assert.equal(translateTextNode('Cut'), '剪切');
     assert.equal(translateTextNode('Paste'), '粘贴');
 });
+
+test('translates agent search query activities cleanly without dangling prepositions or broken version numbers', () => {
+    assert.equal(
+        translateTextNode('Searching for Xiaomi MiMo v2.6'),
+        '正在搜索 Xiaomi MiMo v2.6',
+    );
+    assert.equal(
+        translateTextNode('Searching for MiMo-V2.6 pricing and benchmarks'),
+        '正在搜索 MiMo-V2.6 pricing and benchmarks',
+    );
+    assert.equal(
+        translateTextNode('Searching for Chinese coverage of Xiaomi MiMo-V2.6'),
+        '正在搜索 Chinese coverage of Xiaomi MiMo-V2.6',
+    );
+    assert.equal(
+        translateTextNode('Searching for Gemini latest model releases'),
+        '正在搜索 Gemini latest model releases',
+    );
+    assert.equal(
+        translateTextNode('Searching for Gemini 3.8 details'),
+        '正在搜索 Gemini 3.8 details',
+    );
+    assert.equal(
+        translateTextNode('Searching Artificial Analysis benchmark details'),
+        '正在搜索 Artificial Analysis benchmark details',
+    );
+    assert.equal(
+        translateTextNode('Searched for Xiaomi MiMo v2.6'),
+        '已搜索 Xiaomi MiMo v2.6',
+    );
+    assert.equal(
+        translateTextNode('Searched Artificial Analysis benchmark details'),
+        '已搜索 Artificial Analysis benchmark details',
+    );
+});
