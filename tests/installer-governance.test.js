@@ -85,6 +85,16 @@ test('requires an explicit marker for isolated-copy operations and all 2.x injec
             fs.writeFileSync(target, '', 'utf8');
         }
         assert.deepEqual(Array.from(findMissingRequiredInjectionSurfaces(extractedDir)), []);
+
+        const mainPath = path.join(extractedDir, 'dist', 'main.js');
+        fs.writeFileSync(mainPath, 'const provisionSplash_1 = require("./provisionSplash");\n', 'utf8');
+        assert.deepEqual(Array.from(findMissingRequiredInjectionSurfaces(extractedDir)), ['dist/provisionSplash.js']);
+        fs.writeFileSync(path.join(extractedDir, 'dist', 'provisionSplash.js'), '', 'utf8');
+        assert.deepEqual(Array.from(findMissingRequiredInjectionSurfaces(extractedDir)), []);
+
+        fs.rmSync(path.join(extractedDir, 'dist', 'provisionSplash.js'));
+        fs.writeFileSync(mainPath, 'const gotTheLock = electron_1.app.requestSingleInstanceLock();\n', 'utf8');
+        assert.deepEqual(Array.from(findMissingRequiredInjectionSurfaces(extractedDir)), []);
     } finally {
         fs.rmSync(tempRoot, { recursive: true, force: true });
     }
@@ -267,6 +277,112 @@ test('identifies the embedded wizard as part of Antigravity in terminal logs', (
     assert.match(injectionsSource, /\[修改\] 正在汉化 Antigravity 内置向导\.\.\./);
     assert.match(injectionsSource, /\[修改\] Antigravity 内置向导汉化成功！/);
     assert.doesNotMatch(injectionsSource, /console\.log\(`\[修改\].*IDE 安装向导/);
+});
+
+test('2.16 menu injection translates after asynchronous WSL items are added', async () => {
+    const { patchMenuJsContent, cleanMenuJsContent } = require('../lib/injections');
+    const officialMenu = [
+        'function setupApplicationMenu() {',
+        '    const menu = electron_1.Menu.getApplicationMenu();',
+        '    electron_1.Menu.setApplicationMenu(menu);',
+        '    void addWslConnectMenu(menu);',
+        '}',
+        'async function addWslConnectMenu(menu) {',
+        '    const template = await Promise.resolve(wslEnabled ? { label: "Connect to WSL", submenu: { items: [{ label: "Ubuntu-24.04" }] } } : null);',
+        '    if (!template) return;',
+        '    const file = menu.items.find((item) => item.label === "File");',
+        '    if (file) file.submenu.items.push(template);',
+        '    electron_1.Menu.setApplicationMenu(menu);',
+        '}',
+        '',
+    ].join('\n');
+    const patched = patchMenuJsContent(officialMenu);
+    assert.ok(patched);
+    assert.equal(cleanMenuJsContent(patched), officialMenu);
+    assert.equal(patchMenuJsContent(patched), patched);
+
+    for (const wslEnabled of [false, true]) {
+        const menu = { items: [{ label: 'File', submenu: { items: [] } }] };
+        const applied = [];
+        vm.runInNewContext(`${patched}\nsetupApplicationMenu();`, {
+            wslEnabled,
+            electron_1: { Menu: { getApplicationMenu: () => menu, setApplicationMenu: () => applied.push(menu.items[0].label) } },
+        });
+        await new Promise(setImmediate);
+        assert.equal(menu.items[0].label, '文件');
+        assert.equal(applied.at(-1), '文件');
+        assert.equal(menu.items[0].submenu.items.length, wslEnabled ? 1 : 0);
+        if (wslEnabled) {
+            assert.equal(menu.items[0].submenu.items[0].label, '连接到 WSL');
+            assert.equal(menu.items[0].submenu.items[0].submenu.items[0].label, 'Ubuntu-24.04');
+        }
+    }
+});
+
+test('menu injection rejects unrecognized duplicate application-menu calls', () => {
+    const { patchMenuJsContent, cleanMenuJsContent } = require('../lib/injections');
+    const legacyMenu = [
+        'function setupApplicationMenu() {',
+        "    const menu = { items: [{ label: 'File', submenu: { items: [{ label: 'New Window' }] } }] };",
+        '    electron_1.Menu.setApplicationMenu(menu);',
+        '}',
+    ].join('\n');
+    const patchedLegacy = patchMenuJsContent(legacyMenu);
+    const applied = [];
+    vm.runInNewContext(`${patchedLegacy}\nsetupApplicationMenu();`, {
+        electron_1: { Menu: { setApplicationMenu: menu => applied.push(menu) } },
+    });
+    assert.equal(applied[0].items[0].label, '文件');
+    assert.equal(applied[0].items[0].submenu.items[0].label, '新建窗口');
+    assert.equal(cleanMenuJsContent(patchedLegacy), legacyMenu);
+    assert.equal(patchMenuJsContent(patchedLegacy), patchedLegacy);
+    assert.equal(patchMenuJsContent('electron_1.Menu.setApplicationMenu(menu);\nelectron_1.Menu.setApplicationMenu(menu);'), null);
+});
+
+test('2.16 main and tray patches localize Dock and asynchronous WSL menus without changing distro names', () => {
+    const { patchMainDockMenuContent, patchTrayJsContent } = require('../lib/injections');
+    const mainSource = [
+        'if (electron_1.app.dock) {',
+        '  const dockMenu = electron_1.Menu.buildFromTemplate([{',
+        "    label: 'New Window',",
+        '    click() {},',
+        '  }]);',
+        '  electron_1.app.dock.setMenu(dockMenu);',
+        '}',
+    ].join('\n');
+    const patchedMain = patchMainDockMenuContent(mainSource);
+    assert.match(patchedMain, /label: '新建窗口'/);
+    assert.equal(patchMainDockMenuContent(patchedMain), patchedMain);
+    assert.equal(patchMainDockMenuContent(mainSource.replace("label: 'New Window',", "label: 'Open Window',")), null);
+
+    const traySource = [
+        'let tray = null;',
+        'let contextMenu = null;',
+        'function createTray(actions) {',
+        '  tray = { setContextMenu(menu) { this.menu = menu; } };',
+        '  contextMenu = electron_1.Menu.buildFromTemplate(actions);',
+        '  tray.setContextMenu(contextMenu);',
+        '}',
+        'function insertTrayMenuItem(position, options) {',
+        '  contextMenu.insert(Math.min(position, contextMenu.items.length), new electron_1.MenuItem(options));',
+        '  tray.setContextMenu(contextMenu);',
+        '}',
+    ].join('\n');
+    const patchedTray = patchTrayJsContent(traySource);
+    assert.ok(patchedTray);
+    assert.equal(patchTrayJsContent(patchedTray), patchedTray);
+    const menu = { items: [], insert(position, item) { this.items.splice(position, 0, item); } };
+    const context = {
+        electron_1: {
+            Menu: { buildFromTemplate(actions) { menu.items.push(...actions); return menu; } },
+            MenuItem: function MenuItem(options) { Object.assign(this, options); },
+        },
+    };
+    vm.runInNewContext(`${patchedTray}\ncreateTray([{ label: 'No agents running' }]);\ninsertTrayMenuItem(1, { label: 'Connect to WSL', submenu: [{ label: 'Ubuntu-24.04' }] });\ninsertTrayMenuItem(2, { label: 'Reopen Locally' });`, context);
+    assert.equal(menu.items[0].label, '无运行中的智能体');
+    assert.equal(menu.items[1].label, '连接到 WSL');
+    assert.equal(menu.items[1].submenu[0].label, 'Ubuntu-24.04');
+    assert.equal(menu.items[2].label, '在本地重新打开');
 });
 
 test('patches the shared 2.10/2.11/2.12/2.13 conversation-title prompt in place and remains idempotent', () => {

@@ -34,6 +34,10 @@ test('covers 2.14 audit gaps for plural titles, activity fallback, and error pre
     assert.equal(translateTextNode('Side Questions (3)'), '附加提问 (3)');
     assert.equal(translateTextNode('3 Side Questions'), '3 个附加提问');
 
+    // See all (N) 动态计数
+    assert.equal(translateTextNode('See all (244)'), '显示全部 (244)');
+    assert.equal(translateTextNode('See all (7)'), '显示全部 (7)');
+
     // Failed to 读写/导出
     assert.equal(translateTextNode('Failed to read file: /tmp/a'), '读取文件失败: /tmp/a');
     assert.equal(translateTextNode('Failed to read file /path/to/file.js'), '读取文件失败: /path/to/file.js');

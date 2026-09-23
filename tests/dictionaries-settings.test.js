@@ -1221,3 +1221,49 @@ test('covers account plan eligibility and weekly limit dynamic upgrade prompt', 
         '您已达到每周限额，将在 1 天 后刷新。如果您使用受支持的付费方案，可在此期间使用 AI 额度。',
     );
 });
+
+test('covers Antigravity 2.16.0 screenshot gaps (feedback category, permission preset, terminal, display menu)', () => {
+    const expected = {
+        // 反馈类别（与既有四项同级）
+        'Remote Control Issue': '远程控制问题',
+        'Bug Report': '缺陷报告',
+        'Feature Request': '功能建议',
+        'Auth and Billing': '身份验证与计费',
+        'General Feedback': '常规反馈',
+
+        // 权限预设下拉：名称与短说明
+        'Turbo': '极速',
+        'Turbo Mode': '极速模式',
+        'Allow the agent to run without restrictions.': '允许智能体无限制运行。',
+        'Every terminal command requires approval.': '每个终端命令都需要批准。',
+        'Ask for permission for sensitive operations.': '对敏感操作请求许可。',
+        'Permission Preset': '权限预设',
+
+        // 进程/终端面板
+        'Open Terminal': '打开终端',
+        'Open in terminal': '在终端中打开',
+
+        // 会话列表显示子菜单
+        'Display': '显示',
+        'Display Options': '显示选项',
+        'Subtitles': '副标题',
+        'Worktree': '工作树',
+    };
+    for (const [source, target] of Object.entries(expected)) {
+        assert.equal(translateTextNode(source), target, 'missing or wrong translation for: ' + source);
+    }
+
+    // See all (N) 动态计数；未知输入原样回退
+    assert.equal(translateTextNode('See all (244)'), '显示全部 (244)');
+    assert.equal(translateTextNode('See all (1)'), '显示全部 (1)');
+    assert.equal(translateTextNode('See all'), 'See all');
+    assert.equal(translateTextNode('See all (abc)'), 'See all (abc)');
+
+    // 属性路径同步
+    assert.equal(translateAttribute('Open Terminal'), '打开终端');
+    assert.equal(translateAttribute('Remote Control Issue'), '远程控制问题');
+
+    // 技术标识保持原样
+    assert.equal(translateTextNode('PID 33864'), 'PID 33864');
+    assert.equal(translateTextNode('t29-a'), 't29-a');
+});
