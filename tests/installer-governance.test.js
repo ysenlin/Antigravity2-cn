@@ -379,6 +379,54 @@ test('menu injection translates Electron default Edit substitutions and speech t
     assert.equal(speech.submenu.items[1].label, '停止朗读');
 });
 
+test('menu and tray injection upgrade an older translation map without requiring byte-identical content', () => {
+    const { patchMenuJsContent, patchTrayJsContent, cleanMenuJsContent, cleanTrayJsContent } = require('../lib/injections');
+    const officialMenu = [
+        'function setupApplicationMenu() {',
+        '    const menu = electron_1.Menu.getApplicationMenu();',
+        '    electron_1.Menu.setApplicationMenu(menu);',
+        '    void addWslConnectMenu(menu);',
+        '}',
+        '',
+    ].join('\n');
+    const freshMenu = patchMenuJsContent(officialMenu);
+    assert.ok(freshMenu);
+    assert.equal(patchMenuJsContent(freshMenu), freshMenu);
+
+    // 模拟旧映射：去掉 Show Substitutions 等新键后的标记块
+    const olderMenu = freshMenu.replace(
+        "    'Show Substitutions': '显示替换', 'Smart Quotes': '智能引号', 'Smart Dashes': '智能破折号',\n    'Text Replacement': '文本替换', 'Start Speaking': '开始朗读', 'Stop Speaking': '停止朗读',\n",
+        '',
+    );
+    assert.notEqual(olderMenu, freshMenu);
+    const upgradedMenu = patchMenuJsContent(olderMenu);
+    assert.equal(upgradedMenu, freshMenu);
+    assert.equal(cleanMenuJsContent(upgradedMenu), cleanMenuJsContent(freshMenu));
+
+    const officialTray = [
+        'let tray = null;',
+        'function createTray(actions) {',
+        '    tray = electron_1.Menu.buildFromTemplate(actions);',
+        '}',
+        'function insertTrayMenuItem(options) {',
+        '    return new electron_1.MenuItem(options);',
+        '}',
+        '',
+    ].join('\n');
+    const freshTray = patchTrayJsContent(officialTray);
+    assert.ok(freshTray);
+    assert.equal(patchTrayJsContent(freshTray), freshTray);
+    const olderTray = freshTray.replace("'Connect to WSL': '连接到 WSL',\n    'Reopen Locally': '在本地重新打开'", '');
+    assert.notEqual(olderTray, freshTray);
+    const upgradedTray = patchTrayJsContent(olderTray);
+    assert.equal(upgradedTray, freshTray);
+    assert.equal(cleanTrayJsContent(upgradedTray), cleanTrayJsContent(freshTray));
+
+    // 锚点丢失时仍 fail closed
+    assert.equal(patchMenuJsContent(freshMenu.replace('electron_1.Menu.setApplicationMenu(menu);', '')), null);
+    assert.equal(patchTrayJsContent(freshTray.replace('function createTray(actions) {', 'function createTray() {')), null);
+});
+
 test('menu injection rejects unrecognized duplicate application-menu calls', () => {
     const { patchMenuJsContent, cleanMenuJsContent } = require('../lib/injections');
     const legacyMenu = [

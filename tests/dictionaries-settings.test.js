@@ -1267,3 +1267,22 @@ test('covers Antigravity 2.16.0 screenshot gaps (feedback category, permission p
     assert.equal(translateTextNode('PID 33864'), 'PID 33864');
     assert.equal(translateTextNode('t29-a'), 't29-a');
 });
+
+test('covers message toolbar undo tooltip and conversation log label without touching long undo copy', () => {
+    assert.equal(translateTextNode('Undo to this point'), '撤销到此处');
+    assert.equal(translateTextNode('Redo to this point'), '重做到此处');
+    assert.equal(translateAttribute('Undo to this point'), '撤销到此处');
+    assert.equal(translateAttribute('Redo to this point'), '重做到此处');
+    assert.equal(translateTextNode('Conversation Log'), '会话日志');
+    assert.equal(translateAttribute('Conversation Log'), '会话日志');
+
+    // 既有长句与相邻键不得被短键误伤
+    assert.equal(translateTextNode('Undo changes up to this point'), '撤销到此处之前的更改');
+    assert.equal(
+        translateTextNode('Undo restores your entire workspace to its state at this point.'),
+        '撤销将把整个工作区恢复到此时的状态。',
+    );
+    assert.equal(translateTextNode('Undo'), '撤销');
+    assert.equal(translateTextNode('Copy'), '复制');
+    assert.equal(translateTextNode('Conversation Logs'), '会话日志');
+});
