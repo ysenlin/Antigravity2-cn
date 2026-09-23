@@ -319,6 +319,66 @@ test('2.16 menu injection translates after asynchronous WSL items are added', as
     }
 });
 
+test('menu injection translates Electron default Edit substitutions and speech third-level items', () => {
+    const { patchMenuJsContent } = require('../lib/injections');
+    const officialMenu = [
+        'function setupApplicationMenu() {',
+        '    const menu = electron_1.Menu.getApplicationMenu();',
+        '    electron_1.Menu.setApplicationMenu(menu);',
+        '}',
+        '',
+    ].join('\n');
+    const patched = patchMenuJsContent(officialMenu);
+    assert.ok(patched);
+
+    const menu = {
+        items: [{
+            label: 'Edit',
+            submenu: {
+                items: [
+                    { label: 'Undo' },
+                    {
+                        label: 'Substitutions',
+                        submenu: {
+                            items: [
+                                { label: 'Show Substitutions' },
+                                { label: 'Smart Quotes' },
+                                { label: 'Smart Dashes' },
+                                { label: 'Text Replacement' },
+                            ],
+                        },
+                    },
+                    {
+                        label: 'Speech',
+                        submenu: {
+                            items: [
+                                { label: 'Start Speaking' },
+                                { label: 'Stop Speaking' },
+                            ],
+                        },
+                    },
+                ],
+            },
+        }],
+    };
+    vm.runInNewContext(`${patched}\nsetupApplicationMenu();`, {
+        electron_1: { Menu: { getApplicationMenu: () => menu, setApplicationMenu: () => {} } },
+    });
+    const edit = menu.items[0];
+    assert.equal(edit.label, '编辑');
+    assert.equal(edit.submenu.items[0].label, '撤销');
+    const substitutions = edit.submenu.items[1];
+    assert.equal(substitutions.label, '替换');
+    assert.equal(substitutions.submenu.items[0].label, '显示替换');
+    assert.equal(substitutions.submenu.items[1].label, '智能引号');
+    assert.equal(substitutions.submenu.items[2].label, '智能破折号');
+    assert.equal(substitutions.submenu.items[3].label, '文本替换');
+    const speech = edit.submenu.items[2];
+    assert.equal(speech.label, '语音');
+    assert.equal(speech.submenu.items[0].label, '开始朗读');
+    assert.equal(speech.submenu.items[1].label, '停止朗读');
+});
+
 test('menu injection rejects unrecognized duplicate application-menu calls', () => {
     const { patchMenuJsContent, cleanMenuJsContent } = require('../lib/injections');
     const legacyMenu = [
