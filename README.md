@@ -9,17 +9,27 @@
 
 | 项目 | 状态 |
 |---|---|
-| 当前标签 | `v2.15.1` |
-| 目标版本 | Antigravity 2.15.1 |
+| 当前标签 | `v2.16.0` |
+| 目标版本 | Antigravity 2.16.0 |
 | 发布语言 | 简体中文 |
 | 支持平台 | Windows、macOS |
 | 运行要求 | Node.js；解包/打包 ASAR 为内置纯 Node 实现，无需联网。Windows 完整性写入优先使用仓库内 `vendor/resedit`，缺失时才回退 npm 安装 |
 | 静态词典（当前源码） | 23 个有序 JSON 文件 |
-| 自动回归（当前源码） | 89 项全部通过 |
+| 自动回归（当前源码） | 110 项全部通过 |
 
 本项目以当前官方版本、真实安装包和实际界面为准，不用词典总数代替真实覆盖率，也不承诺每个实验功能、低频错误或延迟加载界面绝对没有英文残留。
 
-## v2.15.1 对齐状态
+## v2.16.0 对齐状态
+
+- **官方包证据**：macOS 官方应用 `2.16.0`（`CFBundleShortVersionString=2.16.0`），未汉化 `app.asar` SHA-256 `053e8dce84698f8dc295ba7caa9d1e3879e49da3f63a9b54159eef43d607e24e`。
+- **注入面扩展**：在原有 `dist/main.js`、`preload.js`、`menu.js`、`tray.js`、`updater.js`、`loadingOverlay.js`、`ideInstall/wizardHtml.js` 基础上，新增 WSL 独立 splash（`lib/wsl-splash.js` / `provisionSplash` 路径）条件注入面，并覆盖 Dock 菜单与异步插入的 WSL 菜单项；菜单映射支持热升级。
+- **原生菜单补齐**：覆盖 `编辑 > 替换` / `编辑 > 语音` 下的 Show Substitutions、Smart Quotes、Smart Dashes、Text Replacement、Start Speaking、Stop Speaking。
+- **2.16.0 漏点补译**：补齐反馈类别 `Remote Control Issue`、消息工具条 `Undo to this point`、`Conversation Log`、权限预设说明、`Open Terminal`、`Display`、`Turbo` 等截图与抽检漏点；WSL 异常标题（`Cannot open folder`、`Folder is on the Windows filesystem`、`WSL setup failed`）进入主进程对话框词典。
+- **会话标题语言服务**：内置白名单仍锁定至 2.15.1；2.16.0 走默认哈希自举（结构门禁通过后写入 `language_server.bak` + `language_server.meta.json`），企业/不可信源可用 `--strict-language-server-hash` 强制仅接受内置哈希。macOS 补丁后仍须重签该二进制与外层 `.app`。
+- **审计流程**：升级前仅清理可自动重建的 V8 `Code Cache`，不清理登录态与用户数据；差集同时比对 exact 键与 `lowerMap`，并排除设置搜索倒排索引等伪阳性（见项目 Skill 升级清单与 `docs/work/2.16.0-ui-coverage-audit.md`）。
+- **证据边界**：macOS 已做部分真实 UI 验收与安装观察；Windows WSL 条件路径主要为静态确认。全量前端漏译仍以运行态界面为准，不能由静态检查或旧缓存替代。
+
+## v2.15.1 对齐状态（历史）
 
 - **官方包证据**：Windows 官方安装包（ProductVersion 2.15.1，`package.json` version `2.15.1`）；macOS 官方包 `Antigravity(2.15.1).dmg`。
 - **注入面契约**：`dist/main.js`、`preload.js`、`menu.js`、`tray.js`、`updater.js`、`loadingOverlay.js`、`ideInstall/wizardHtml.js` 均完整存在且通过注入实测。
@@ -87,7 +97,7 @@
 
 ## 工作原理与安全边界
 
-安装流程会定位 Antigravity 的 `resources/app.asar`，从官方备份重新生成汉化包，并定向修改渲染层和独立 Electron 界面。Windows 2.10.0 至 2.15.1 的已验证版本还会对匹配哈希的 `language_server.exe` 执行等长标题提示词补丁；macOS 2.13.0 至 2.15.1 已验证版本会对匹配哈希的 `language_server` 执行同样的等长补丁，随后 ad-hoc 重签该二进制与外层 `.app`。
+安装流程会定位 Antigravity 的 `resources/app.asar`，从官方备份重新生成汉化包，并定向修改渲染层和独立 Electron 界面。Windows 2.10.0 至 2.15.1 的已验证版本会对匹配内置白名单哈希的 `language_server.exe` 执行等长标题提示词补丁；macOS 2.13.0 至 2.15.1 已验证版本会对匹配内置白名单哈希的 `language_server` 执行同样的等长补丁。2.16.0 及后续新版本默认走官方结构门禁 + 哈希自举，不限于内置白名单。macOS 补丁后须 ad-hoc 重签该二进制与外层 `.app`。
 
 ### 通用保护
 
@@ -111,7 +121,7 @@
 - 同时保留 `app.asar.bak`、官方 `Antigravity.exe.bak` 和被修改时的官方 `language_server.exe.bak`。
 - 修改 ASAR 后同步并回读 `Antigravity.exe` 内的 `ElectronAsar` 完整性资源。
 - 修改可执行文件资源后，Google 官方 Authenticode 签名会失效；普通环境可继续使用，强制签名环境需要管理员使用自己的证书重新签名。
-- `language_server.exe` 只在文件哈希与已验证的 2.10.0、2.11.0、2.12.0、2.12.2、2.13.0、2.14.0、2.15.0 或 2.15.1 官方版本完全一致时修改，补丁前后文件大小保持不变。
+- `language_server.exe` 在文件哈希命中已验证的 2.10.0、2.11.0、2.12.0、2.12.2、2.13.0、2.14.0、2.15.0、2.15.1 内置白名单，或通过官方结构门禁并完成哈希自举时修改；补丁前后文件大小保持不变。
 - 卸载时直接恢复两份官方 EXE 备份；`Antigravity.exe` 成功恢复后才能恢复官方签名状态。
 
 ## 安装
