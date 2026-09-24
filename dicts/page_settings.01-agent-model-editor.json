@@ -33,6 +33,7 @@
     "Enable Browser Tools": "启用浏览器工具",
     "Enable Terminal Sandbox": "启用终端沙箱",
     "Review Policy": "审查策略",
+    "Plan Review Policy": "计划审查策略",
     "Terminal execution policy": "终端执行策略",
     "Browser Javascript Execution Policy": "浏览器 JS 执行策略",
     "Browser user profile path": "浏览器用户配置文件路径",

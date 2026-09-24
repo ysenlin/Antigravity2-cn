@@ -1268,6 +1268,28 @@ test('covers Antigravity 2.16.0 screenshot gaps (feedback category, permission p
     assert.equal(translateTextNode('t29-a'), 't29-a');
 });
 
+test('covers Antigravity 2.16/2.17 media menus and plan/theme settings labels', () => {
+    const expected = {
+        'Save Video': '保存视频',
+        'Save Image': '保存图片',
+        'Copy Image': '复制图片',
+        'Toggle Between Light/Dark Themes': '在浅色/深色主题间切换',
+        'Plan Review Policy': '计划审查策略',
+        'Narrow conversation width': '收窄对话宽度',
+    };
+    for (const [source, target] of Object.entries(expected)) {
+        assert.equal(translateTextNode(source), target, 'missing or wrong translation for: ' + source);
+        assert.equal(translateAttribute(source), target, 'attribute missing for: ' + source);
+    }
+
+    // 相邻短键不得误伤
+    assert.equal(translateTextNode('Save'), '保存');
+    assert.equal(translateTextNode('Copy'), '复制');
+    assert.equal(translateTextNode('Light Theme'), '浅色主题');
+    assert.equal(translateTextNode('Review Policy'), '审查策略');
+    assert.equal(translateTextNode('Theme'), '主题');
+});
+
 test('covers message toolbar undo tooltip and conversation log label without touching long undo copy', () => {
     assert.equal(translateTextNode('Undo to this point'), '撤销到此处');
     assert.equal(translateTextNode('Redo to this point'), '重做到此处');
