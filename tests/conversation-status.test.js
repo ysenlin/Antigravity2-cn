@@ -37,6 +37,25 @@ test('covers 2.14 audit gaps for plural titles, activity fallback, and error pre
     // See all (N) 动态计数
     assert.equal(translateTextNode('See all (244)'), '显示全部 (244)');
     assert.equal(translateTextNode('See all (7)'), '显示全部 (7)');
+    // 属性路径（title/aria-label）
+    assert.equal(translateAttribute('See all (26)'), '显示全部 (26)');
+    assert.equal(translateAttribute('See all (1)'), '显示全部 (1)');
+    // React 将 See all ({count}) 拆成多个文本节点时仍须命中
+    assert.deepEqual(
+        translateSplitTextNodes(['See all', ' (26)']),
+        ['显示全部', ' (26)'],
+    );
+    assert.deepEqual(
+        translateSplitTextNodes(['See all (', '26', ')']),
+        ['显示全部 (', '26', ')'],
+    );
+    assert.deepEqual(
+        translateSplitTextNodes(['See all ', '(26)']),
+        ['显示全部 ', '(26)'],
+    );
+    // 无计数上下文的孤立 See all 不误伤
+    assert.equal(translateTextNode('See all'), 'See all');
+    assert.deepEqual(translateSplitTextNodes(['See all']), ['See all']);
 
     // Failed to 读写/导出
     assert.equal(translateTextNode('Failed to read file: /tmp/a'), '读取文件失败: /tmp/a');

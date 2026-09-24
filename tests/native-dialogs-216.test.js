@@ -53,3 +53,20 @@ test('translates 2.16.0 native workspace and WSL dialog titles through the main-
     electron.dialog.showOpenDialog({ title: 'wsl.exe --install' });
     assert.equal(captured.at(-1).title, 'wsl.exe --install');
 });
+
+test('waits for local language-server HTTPS readiness before loading the home URL', t => {
+    const { inject2xBundles } = loadInstallerCleaners();
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'antigravity-https-ready-'));
+    t.after(() => fs.rmSync(tempDir, { recursive: true, force: true }));
+    const distDir = path.join(tempDir, 'dist');
+    fs.mkdirSync(distDir);
+    const mainPath = path.join(distDir, 'main.js');
+    fs.writeFileSync(mainPath, 'const gotTheLock = electron_1.app.requestSingleInstanceLock();\n');
+    fs.writeFileSync(path.join(distDir, 'preload.js'), '');
+
+    assert.equal(inject2xBundles(tempDir), true);
+    const injectedMain = fs.readFileSync(mainPath, 'utf8');
+    assert.match(injectedMain, /BrowserWindow\.prototype\.loadURL/);
+    assert.match(injectedMain, /waitLocalHttpsReady/);
+    assert.match(injectedMain, /127\.0\.0\.1/);
+});
