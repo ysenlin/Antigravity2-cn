@@ -93,6 +93,8 @@
     "Conversation archived": "会话已归档",
     "Conversation Archived": "会话已归档",
     "Undo": "撤销",
+    "Undo to this point": "撤销到此处",
+    "Redo to this point": "重做到此处",
     "Confirm Undo": "确认撤销",
     "This undo action will not make any code changes.": "此撤销操作不会对代码进行任何更改。",
     "Confirming this undo action will make the following changes": "确认此撤销操作将进行以下更改",

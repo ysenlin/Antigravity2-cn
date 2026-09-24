@@ -1,6 +1,7 @@
 {
     "Feature Request": "功能建议",
     "Auth and Billing": "身份验证与计费",
+    "Remote Control Issue": "远程控制问题",
     "General Feedback": "常规反馈",
     "Description": "描述",
     "Please describe the issue in detail. The more actionable your feedback, the quicker our team can address your request. Some helpful information includes:": "请详细描述您遇到的问题。您的反馈越具体，我们的团队就能越快处理您的请求。一些有帮助的信息包括：",
@@ -30,6 +31,7 @@
     "Select a folder.": "选择文件夹",
     "+ Add Folder": "+ 添加文件夹",
     "Add Folder": "添加文件夹",
+    "Display": "显示",
     "Display Options": "显示选项",
     "Toggle Project Selector": "切换项目选择器",
     "Main Agent": "主智能体",

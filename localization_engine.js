@@ -1,6 +1,7 @@
-// Antigravity 2.x (2.15.1) Simplified Chinese Localization Engine
+// Antigravity 2.x (2.16.0) Simplified Chinese Localization Engine
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const { ISOLATED_COPY_MARKER, SIGNATURE_START } = require('./lib/constants');
 const { loadDictionary } = require('./lib/dictionary');
 const { closeAntigravityProcesses, detectInstallationDir } = require('./lib/processes');
@@ -26,6 +27,16 @@ function validateIsolatedCopyMode(resourcesDir, manualDir, isolatedCopy, logger 
 function install20(resourcesDir, options = {}) {
     const asarPath = path.join(resourcesDir, "app.asar");
     const bakPath = path.join(resourcesDir, "app.asar.bak");
+    let createdBackupByThisRun = false;
+    const discardNewBackupBeforePack = () => {
+        if (!createdBackupByThisRun) return;
+        try {
+            fs.rmSync(bakPath, { force: true });
+            createdBackupByThisRun = false;
+        } catch (error) {
+            console.error(`[严重错误] 打包前失败，无法清理本次新建的 app.asar.bak；请检查应用包状态。详情: ${error.message}`);
+        }
+    };
 
     if (!fs.existsSync(asarPath)) {
         console.error(`[错误] 未在资源目录中找到 app.asar: ${resourcesDir}`);
@@ -58,10 +69,17 @@ function install20(resourcesDir, options = {}) {
             return false;
         } else {
             console.log(`[备份] 正在创建官方原始包备份: app.asar.bak ...`);
-            copyFileWithRetry(asarPath, bakPath);
+            createdBackupByThisRun = true;
+            try {
+                copyFileWithRetry(asarPath, bakPath);
+            } catch (error) {
+                console.error(`[错误] 创建 app.asar.bak 失败: ${error.message}`);
+                discardNewBackupBeforePack();
+                return false;
+            }
             if (!isValidOfficialAsarBackup(bakPath)) {
-                fs.rmSync(bakPath, { force: true });
                 console.error(`[错误] 创建的 app.asar.bak 校验失败，已停止安装。`);
+                discardNewBackupBeforePack();
                 return false;
             }
             console.log(`[备份] 备份成功！`);
@@ -83,23 +101,32 @@ function install20(resourcesDir, options = {}) {
     } catch (error) {
         console.error(`[错误] 解包失败: ${error.message}`);
         try { fs.rmSync(tempDir, { recursive: true, force: true }); } catch (cleanupError) {}
+        discardNewBackupBeforePack();
         return false;
     }
     if (!fs.existsSync(tempDir)) {
         console.error(`[错误] 解包失败：输出目录不存在。`);
         try { fs.rmSync(tempDir, { recursive: true, force: true }); } catch (cleanupError) {}
+        discardNewBackupBeforePack();
         return false;
     }
 
     const missingSurfaces = findMissingRequiredInjectionSurfaces(tempDir);
     if (missingSurfaces.length > 0) {
-        return abortInjectionBeforePack(tempDir, `当前 2.x 包缺少必需注入面: ${missingSurfaces.join(', ')}`);
+        const result = abortInjectionBeforePack(tempDir, `当前 2.x 包缺少必需注入面: ${missingSurfaces.join(', ')}`);
+        discardNewBackupBeforePack();
+        return result;
     }
 
     try {
-        if (!inject2xBundles(tempDir)) return false;
+        if (!inject2xBundles(tempDir)) {
+            discardNewBackupBeforePack();
+            return false;
+        }
     } catch (error) {
-        return abortInjectionBeforePack(tempDir, `ASAR 注入异常: ${error.message}`);
+        const result = abortInjectionBeforePack(tempDir, `ASAR 注入异常: ${error.message}`);
+        discardNewBackupBeforePack();
+        return result;
     }
 
     // 4. 重新打包
@@ -163,6 +190,49 @@ function rollbackFailed20(resourcesDir, reason, options = {}) {
     return false;
 }
 
+function finalizeMacRestore(resourcesDir, bakPath, sign = resignAppOnMac) {
+    let stagingDir;
+    try {
+        stagingDir = fs.mkdtempSync(path.join(os.tmpdir(), 'antigravity-restore-'));
+    } catch (error) {
+        console.error(`[错误] 无法创建官方备份暂存目录: ${error.message}`);
+        return false;
+    }
+    const stagedBackup = path.join(stagingDir, 'app.asar.bak');
+    let removedBackup = false;
+    let retainStaging = false;
+    try {
+        copyFileWithRetry(bakPath, stagedBackup);
+        if (!fs.readFileSync(bakPath).equals(fs.readFileSync(stagedBackup))) {
+            throw new Error('暂存的官方 ASAR 备份校验失败');
+        }
+        retryFileOperation(() => fs.unlinkSync(bakPath), `stage ${bakPath}`);
+        removedBackup = true;
+        if (!sign(resourcesDir)) {
+            throw new Error('应用重签名失败');
+        }
+        return true;
+    } catch (error) {
+        console.error(`[错误] macOS 还原收尾失败: ${error.message}`);
+        if (removedBackup) {
+            try {
+                copyFileWithRetry(stagedBackup, bakPath);
+            } catch (restoreError) {
+                retainStaging = true;
+                console.error(`[严重错误] 无法恢复官方 app.asar.bak: ${restoreError.message}；暂存备份位于 ${stagedBackup}`);
+                return false;
+            }
+        }
+        return false;
+    } finally {
+        if (!retainStaging) {
+            try { fs.rmSync(stagingDir, { recursive: true, force: true }); } catch (error) {
+                console.warn(`[警告] 无法清理安装目录外的暂存目录: ${stagingDir}，详情: ${error.message}`);
+            }
+        }
+    }
+}
+
 function restore20(resourcesDir, options = {}) {
     const asarPath = path.join(resourcesDir, "app.asar");
     const bakPath = path.join(resourcesDir, "app.asar.bak");
@@ -210,14 +280,16 @@ function restore20(resourcesDir, options = {}) {
     if (!executableRestore.restored && !updateElectronAsarIntegrity(resourcesDir)) {
         return false;
     }
-    if (!resignAppOnMac(resourcesDir)) {
-        return false;
-    }
-    try {
-        retryFileOperation(() => fs.unlinkSync(bakPath), `delete ${bakPath}`);
-    } catch (error) {
-        console.error(`[错误] 官方文件已恢复，但无法删除 app.asar.bak。请关闭占用程序后重试。详情: ${error.message}`);
-        return false;
+    if (process.platform === 'darwin') {
+        if (!finalizeMacRestore(resourcesDir, bakPath)) return false;
+    } else {
+        if (!resignAppOnMac(resourcesDir)) return false;
+        try {
+            retryFileOperation(() => fs.unlinkSync(bakPath), `delete ${bakPath}`);
+        } catch (error) {
+            console.error(`[错误] 官方文件已恢复，但无法删除 app.asar.bak。请关闭占用程序后重试。详情: ${error.message}`);
+            return false;
+        }
     }
     console.log("[√] 官方 app.asar 已成功恢复！");
     return true;
@@ -340,6 +412,7 @@ function main() {
 }
 
 module.exports = {
+    finalizeMacRestore,
     validateIsolatedCopyMode,
     parseCliArgs,
     printUsage,

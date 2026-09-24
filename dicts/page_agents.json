@@ -76,6 +76,7 @@
     "Subagent failed": "子智能体失败",
     "Agent running in background": "智能体正在后台运行",
     "Active agent count:": "活跃智能体数量：",
+    "Conversation Log": "会话日志",
     "Conversation Logs": "会话日志",
     "System Prompt:": "系统提示词：",
     "Tool Call Response:": "工具调用响应：",

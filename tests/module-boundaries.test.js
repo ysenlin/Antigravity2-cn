@@ -9,6 +9,27 @@ const test = require('node:test');
 
 const enginePath = require.resolve('../localization_engine');
 
+test('macOS restore signs only after removing the in-app backup and preserves it on signing failure', t => {
+    const { finalizeMacRestore } = require('../localization_engine');
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'antigravity-restore-signing-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const backup = path.join(root, 'app.asar.bak');
+    const official = Buffer.from('official asar fixture');
+
+    fs.writeFileSync(backup, official);
+    assert.equal(finalizeMacRestore(root, backup, () => {
+        assert.equal(fs.existsSync(backup), false);
+        return false;
+    }), false);
+    assert.deepEqual(fs.readFileSync(backup), official);
+
+    assert.equal(finalizeMacRestore(root, backup, () => {
+        assert.equal(fs.existsSync(backup), false);
+        return true;
+    }), true);
+    assert.equal(fs.existsSync(backup), false);
+});
+
 function runMainInVm(args, { installDir = null, fs: fsMock, modules = {} } = {}) {
     const calls = [];
     const logs = [];
@@ -232,8 +253,9 @@ test('refuses to generate a partial renderer when a browser source is missing', 
 
 // Exercise the real transaction coordinator across module boundaries. All OS,
 // ASAR and file operations are replaced locally; no installed application is used.
-function transaction({ failStage, throws = false } = {}) {
+function transaction({ failStage, throws = false, existingBackup = true, backupCleanupThrows = false } = {}) {
     const calls = [];
+    let backupExists = existingBackup;
     const attempts = new Map();
     const stage = name => {
         calls.push(name);
@@ -246,9 +268,17 @@ function transaction({ failStage, throws = false } = {}) {
         return true;
     };
     const fakeFs = {
-        existsSync: () => true,
+        existsSync: candidate => path.basename(candidate) === 'app.asar.bak' ? backupExists : true,
         readFileSync: () => Buffer.from('official package'),
-        rmSync: () => calls.push('cleanup'),
+        rmSync: candidate => {
+            if (path.basename(candidate) === 'app.asar.bak') {
+                calls.push('remove-new-backup');
+                if (backupCleanupThrows) throw new Error('simulated backup cleanup failure');
+                backupExists = false;
+                return;
+            }
+            calls.push('cleanup');
+        },
         unlinkSync: () => calls.push('remove-backup'),
     };
     const mocks = {
@@ -263,7 +293,14 @@ function transaction({ failStage, throws = false } = {}) {
             },
         },
         './lib/io': {
-            copyFileWithRetry: () => calls.push('restore-asar'),
+            copyFileWithRetry: (source, target) => {
+                if (path.basename(target) === 'app.asar.bak') {
+                    backupExists = true;
+                    calls.push('create-backup');
+                } else {
+                    calls.push('restore-asar');
+                }
+            },
             retryFileOperation: operation => operation(),
             runNpxCommand: args => ({ success: stage(args[2]) }),
         },
@@ -309,6 +346,7 @@ function transaction({ failStage, throws = false } = {}) {
         require: id => Object.hasOwn(mocks, id) ? mocks[id] : localRequire(id),
         module,
         __dirname: path.dirname(enginePath),
+        process: { platform: 'win32' },
         Buffer,
         console: Object.fromEntries(['log', 'warn', 'error'].map(name => [name, message => logs.push(message)])),
     }, { filename: enginePath });
@@ -327,6 +365,25 @@ test('stops before packing when an extracted bundle rejects injection', () => {
     const { calls, result } = transaction({ failStage: 'inject' });
     assert.equal(result, false);
     assert.deepEqual(calls, ['skip-processes', 'cleanup', 'extract', 'inject']);
+});
+
+test('removes only the backup created by this run when injection fails before packing', () => {
+    const { calls, result } = transaction({ failStage: 'inject', existingBackup: false });
+    assert.equal(result, false);
+    assert.deepEqual(calls, ['skip-processes', 'create-backup', 'cleanup', 'extract', 'inject', 'remove-new-backup']);
+    assert(!calls.includes('pack'));
+});
+
+test('reports when a newly created backup cannot be removed after a pre-pack failure', () => {
+    const { calls, result, logs } = transaction({
+        failStage: 'inject',
+        existingBackup: false,
+        backupCleanupThrows: true,
+    });
+    assert.equal(result, false);
+    assert(calls.includes('remove-new-backup'));
+    assert(logs.some(line => line.includes('无法清理本次新建的 app.asar.bak')));
+    assert(logs.some(line => line.includes('simulated backup cleanup failure')));
 });
 
 test('routes bundle injection exceptions to the abort helper before packing', () => {

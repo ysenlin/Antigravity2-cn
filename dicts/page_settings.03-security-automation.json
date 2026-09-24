@@ -111,6 +111,7 @@
     "When enabled, terminal commands run with sandbox restrictions.": "启用后，终端命令将在沙箱限制下运行。",
     "Commands the agent can run outside the sandbox.": "智能体可在沙箱外部运行的命令。",
     "Every terminal command requires approval.": "每个终端命令都需要批准。",
+    "Allow the agent to run without restrictions.": "允许智能体无限制运行。",
     "Agents run in a secure sandbox that restricts access to external resources outside of your trusted folders.": "智能体在安全的沙箱中运行，限制对受信任文件夹外部资源的访问。",
     "Agent asks for permission before executing commands matched by a deny list entry.": "智能体在执行与拒绝列表条目匹配的命令前会请求许可。",
     "Agent auto-executes commands matched by an allow list entry.": "智能体会自动执行与允许列表条目匹配的命令。",

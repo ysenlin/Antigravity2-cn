@@ -9,7 +9,7 @@
 | `localization_engine.js` | 2.x CLI、隔离模式检查、安装/还原/回滚事务；被 require 时不执行 CLI，帮助和未知参数在安装目录探测前结束；1.x 目录明确拒绝 | 语法、全量测试、JSON 解析；生命周期改动再做目标平台 Candidate/真实验收 |
 | `lib/dictionary.js` / `lib/composite-errors.js` | 词典加载与主进程/渲染层共用错误翻译 | 有序有效词典、技术标识与未知回退 |
 | `lib/renderer.js` / `lib/renderer/*.js` | `renderer.js` 按显式清单组装浏览器源码并生成一个自包含 IIFE；动态规则实现位于分片文件 | 生成产物语法、DOM 行为、优先级与单一监听器 |
-| `lib/injections.js` / `lib/constants.js` | 七个 ASAR 注入面、清理函数、标记与必需目标 | 插入点、幂等与 ASAR 产物 |
+| `lib/injections.js` / `lib/constants.js` / `lib/wsl-splash.js` | 七个常驻 ASAR 注入面、条件面 `dist/provisionSplash.js`、清理函数、标记与必需目标 | 插入点、幂等与 ASAR 产物 |
 | `lib/io.js` / `lib/processes.js` | 命令参数、文件重试、进程识别与安装目录探测 | 失败路径、隔离副本不终止进程 |
 | `lib/integrity.js` / `lib/title-prompt.js` | ASAR/EXE 完整性与签名、平台会话标题补丁（Windows EXE / macOS 重签）及官方备份 | 平台生命周期与恢复哈希 |
 | `dicts/*.json` | 23 个按文件名顺序加载的静态词典文件；`common.01-*` 至 `common.11-*` 和 `page_settings.01-*` 至 `page_settings.08-*` 为连续语义分片 | JSON 解析、分片完整性、对应词条回归、全量测试 |
@@ -84,6 +84,7 @@
 | `dist/updater.js` | 更新菜单及通知 | 必需；`updateActions` 插入点必须命中 |
 | `dist/loadingOverlay.js` | 加载覆盖层 | 必需；原文或已汉化结果必须可识别 |
 | `dist/ideInstall/wizardHtml.js` | 不加载主 preload 的独立向导 | 必需；关键语言和标题必须验证 |
+| `dist/provisionSplash.js` | Windows WSL 首次配置独立 splash | 条件面：检测到 WSL 结构时必需；标题与 `setStatus` 状态经 `lib/wsl-splash.js` 幂等注入，发行版名保留 |
 
 会话标题补丁属于平台条件面：Windows 修改 `language_server.exe`，macOS 修改 `language_server` 后必须 ad-hoc 重签该二进制（保留 `allow-jit`），再重签外层 `.app`。默认哈希策略为**安装时自举**：体积与英文标题提示词结构门禁通过后写入 `.bak` + `.meta.json` 锁定本机官方哈希；内置 SHA-256 白名单保留作审计与 `--strict-language-server-hash` 强制模式。未知结构、已本地化无备份、提示词非唯一或备份/meta 不一致时 fail closed。安装顺序为「标题补丁 → 外层重签」。
 
