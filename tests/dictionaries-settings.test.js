@@ -1258,6 +1258,44 @@ test('covers Antigravity 2.16.0 screenshot gaps (feedback category, permission p
     assert.equal(translateTextNode('See all (1)'), '显示全部 (1)');
     assert.equal(translateTextNode('See all'), 'See all');
     assert.equal(translateTextNode('See all (abc)'), 'See all (abc)');
+    assert.equal(translateAttribute('See all (26)'), '显示全部 (26)');
+    assert.deepEqual(
+        translateSplitTextNodes(['See all', ' (26)']),
+        ['显示全部', ' (26)'],
+    );
+
+    // 2.17 /plan 引导与计划审查策略说明
+    assert.equal(translateTextNode('Try Planning with /plan'), '尝试使用 /plan 进行规划');
+    assert.equal(
+        translateTextNode('Add /plan to explicitly ask your agent to generate a structured plan before implementation.'),
+        '添加 /plan 以明确要求智能体在实施前生成结构化计划。',
+    );
+    assert.equal(translateTextNode('Plan carefully before executing a task.'), '执行任务前仔细制定计划。');
+    assert.equal(
+        translateTextNode('Type / and select plan to have the agent generate a plan.'),
+        '输入 / 并选择 plan，让智能体生成计划。',
+    );
+    // 设置里 / 与 plan 是独立 pill，整串键无法命中；拆分后须译英文碎句且保留命令名 plan
+    assert.deepEqual(
+        translateSplitTextNodes([
+            'Type ',
+            '/',
+            ' and select ',
+            'plan',
+            ' to have the agent generate a plan.',
+        ]),
+        ['输入 ', '/', ' 并选择 ', 'plan', '，让智能体生成计划。'],
+    );
+    assert.deepEqual(
+        translateSplitTextNodes([
+            'Type',
+            ' / ',
+            'and select',
+            ' plan ',
+            'to have the agent generate a plan.',
+        ]),
+        ['输入', ' / ', '并选择', ' plan ', '，让智能体生成计划。'],
+    );
 
     // 属性路径同步
     assert.equal(translateAttribute('Open Terminal'), '打开终端');

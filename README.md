@@ -9,15 +9,25 @@
 
 | 项目 | 状态 |
 |---|---|
-| 当前标签 | `v2.17.0` |
+| 当前标签 | `v2.17.1` |
 | 目标版本 | Antigravity 2.17.0 |
 | 发布语言 | 简体中文 |
 | 支持平台 | Windows、macOS |
 | 运行要求 | Node.js；解包/打包 ASAR 为内置纯 Node 实现，无需联网。Windows 完整性写入优先使用仓库内 `vendor/resedit`，缺失时才回退 npm 安装 |
 | 静态词典（当前源码） | 23 个有序 JSON 文件 |
-| 自动回归（当前源码） | 114 项全部通过 |
+| 自动回归（当前源码） | 115 项全部通过 |
 
 本项目以当前官方版本、真实安装包和实际界面为准，不用词典总数代替真实覆盖率，也不承诺每个实验功能、低频错误或延迟加载界面绝对没有英文残留。
+
+## v2.17.1 修复与行为说明
+
+- **拆分文本节点补译**：React 将完整句拆成多段时整串词典会漏译。本版覆盖：
+  - 会话历史 `See all (N)`（含 `See all` + ` (N)`、`See all (` + `N` + `)` 等拆分，以及 `title`/`aria-label` 属性路径）→ `显示全部 (N)`；
+  - 设置「计划审查策略」下的 `Type / and select plan to have the agent generate a plan.`（`/` 与 `plan` 为独立代码片）→ `输入 / 并选择 plan，让智能体生成计划。`，并**保留命令名 `plan`**，避免误译为「订阅计划」。
+- **`/plan` 引导文案**：`Try Planning with /plan`、`Add /plan to explicitly ask...`、`Plan carefully before executing a task.` 等已入词典。
+- **首页加载时序（有意改写原版行为）**：官方在语言服务端口就绪后立刻 `loadURL`，而 `language_server` 的 HTTPS/TLS 可能晚于 TCP listen 才能完成握手。网络或代理较慢时，Chromium 会在约 30s 后报 `ERR_TIMED_OUT`，需 Ctrl+R。本版在主进程包一层 `BrowserWindow.prototype.loadURL`：对 `https://127.0.0.1:*` **先探测 TLS，就绪后再加载**。这是对官方启动竞态的绕过，不是文案翻译；卸载还原官方 `app.asar` 后行为即恢复。
+- **TLS 就绪慢的原因（已知）**：对照实验中，独立进程官方/补丁 `language_server` 约 5–7s 可完成 TLS；完整 Electron 启动链（host bridge、sidecar、`loadCodeAssist` 等外网初始化）会到约 10s 以上，代理慢时更久。全官方与全汉化耗时同一量级，**不是译文或标题补丁导致**。
+- **分流边界**：请勿用「按进程 DIRECT」处理本机回环问题，否则 Google 登录/更新等外网流量会被直连掐断。本项目只应改 UI 与已声明的启动时序，不修改系统代理分流。
 
 ## v2.17.0 对齐状态
 
