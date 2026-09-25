@@ -106,6 +106,13 @@ test('translates conversation progress step fold headers, plural nouns, compound
     assert.equal(translateTextNode('1 file, 2 searches >'), '1 个文件, 2 次搜索 >');
     assert.equal(translateTextNode('2 commands, 1 search >'), '2 个命令, 1 次搜索 >');
     assert.equal(translateTextNode('Explored 13 files, 4 searches >'), '已探索 13 个文件, 4 次搜索 >');
+    assert.equal(translateTextNode('Exploring 4 files, running 11 commands >'), '正在探索 4 个文件, 正在运行 11 个命令 >');
+    assert.equal(translateTextNode('Explored 4 files, running 11 commands >'), '已探索 4 个文件, 正在运行 11 个命令 >');
+    assert.equal(translateTextNode('Ran 14 commands >'), '已运行 14 个命令 >');
+    assert.equal(translateTextNode('Ran 14 commands'), '已运行 14 个命令');
+    assert.equal(translateTextNode('Canceled 14 commands >'), '已取消 14 个命令 >');
+    assert.equal(translateTextNode('Ran npm install'), '已运行 npm install');
+    assert.equal(translateTextNode('Canceled npm install'), '已取消 npm install');
 
     // 3. 正在思考与耗时时长标签
     assert.equal(translateTextNode('Thinking for 4s'), '正在思考 4 秒');
@@ -224,6 +231,8 @@ test('translates comprehensive singular-plural nouns, fold headers, and process 
     assert.equal(translateTextNode('Waiting for subagent-1'), '正在等待 subagent-1');
     assert.equal(translateTextNode('Waiting on build task'), '正在等待 build task');
     assert.equal(translateTextNode('Compacting conversation...'), '正在压缩会话...');
+    assert.equal(translateTextNode('Compacting'), '正在压缩');
+    assert.equal(translateTextNode('Compacting...'), '正在压缩...');
     assert.equal(translateTextNode('Compacted conversation'), '已压缩会话');
     assert.equal(translateTextNode('Retrying...'), '正在重试...');
     assert.equal(translateTextNode('Retrying tool call'), '正在重试 tool call');

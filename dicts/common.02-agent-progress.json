@@ -58,6 +58,8 @@
     "Running": "正在运行",
     "Planning": "正在规划",
     "Generating": "正在生成",
+    "Compacting": "正在压缩",
+    "Compacting...": "正在压缩...",
     "Creating": "正在创建",
     "Saving": "正在保存",
     "Deleting": "正在删除",
