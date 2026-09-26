@@ -542,6 +542,8 @@ test('translates status displays, task activity completion, and screenshot state
     assert.equal(translateTextNode('Testing go get wails in composed finished ∨'), '测试 go get wails in composed 已完成 ∨');
     assert.equal(translateTextNode('Building frontend finished'), '构建 frontend 已完成');
     assert.equal(translateTextNode('Testing frontend finished'), '测试 frontend 已完成');
+    assert.equal(translateTextNode('Test frontend build finished'), '测试 frontend build 已完成');
+    assert.equal(translateTextNode('Run npm test finished'), '运行 npm test 已完成');
     assert.equal(translateTextNode('Wait for TestBidDesktop'), '等待 TestBidDesktop');
     assert.equal(translateTextNode('Pending'), '等待中');
     assert.equal(translateTextNode('In Progress'), '处理中');
