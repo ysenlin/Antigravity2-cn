@@ -106,6 +106,15 @@ test('translates conversation progress step fold headers, plural nouns, compound
     assert.equal(translateTextNode('1 file, 2 searches >'), '1 个文件, 2 次搜索 >');
     assert.equal(translateTextNode('2 commands, 1 search >'), '2 个命令, 1 次搜索 >');
     assert.equal(translateTextNode('Explored 13 files, 4 searches >'), '已探索 13 个文件, 4 次搜索 >');
+    assert.equal(translateTextNode('Exploring 4 files, running 11 commands >'), '正在探索 4 个文件, 正在运行 11 个命令 >');
+    assert.equal(translateTextNode('Explored 4 files, running 11 commands >'), '已探索 4 个文件, 正在运行 11 个命令 >');
+    assert.equal(translateTextNode('Explored 3 files, ran 16 commands >'), '已探索 3 个文件, 已运行 16 个命令 >');
+    assert.equal(translateTextNode('Explored 3 files and ran 16 commands'), '已探索 3 个文件 and 已运行 16 个命令');
+    assert.equal(translateTextNode('Ran 14 commands >'), '已运行 14 个命令 >');
+    assert.equal(translateTextNode('Ran 14 commands'), '已运行 14 个命令');
+    assert.equal(translateTextNode('Canceled 14 commands >'), '已取消 14 个命令 >');
+    assert.equal(translateTextNode('Ran npm install'), '已运行 npm install');
+    assert.equal(translateTextNode('Canceled npm install'), '已取消 npm install');
 
     // 3. 正在思考与耗时时长标签
     assert.equal(translateTextNode('Thinking for 4s'), '正在思考 4 秒');
@@ -224,6 +233,8 @@ test('translates comprehensive singular-plural nouns, fold headers, and process 
     assert.equal(translateTextNode('Waiting for subagent-1'), '正在等待 subagent-1');
     assert.equal(translateTextNode('Waiting on build task'), '正在等待 build task');
     assert.equal(translateTextNode('Compacting conversation...'), '正在压缩会话...');
+    assert.equal(translateTextNode('Compacting'), '正在压缩');
+    assert.equal(translateTextNode('Compacting...'), '正在压缩...');
     assert.equal(translateTextNode('Compacted conversation'), '已压缩会话');
     assert.equal(translateTextNode('Retrying...'), '正在重试...');
     assert.equal(translateTextNode('Retrying tool call'), '正在重试 tool call');
@@ -527,6 +538,12 @@ test('translates status displays, task activity completion, and screenshot state
     // 1. 截图中的半中半英与漏译修复
     assert.equal(translateTextNode('Run native:overlay:check finished >'), '运行 native:overlay:check 已完成 >');
     assert.equal(translateTextNode('Run shadow-compare finished >'), '运行 shadow-compare 已完成 >');
+    assert.equal(translateTextNode('Test go get wails in composed finished ∨'), '测试 go get wails in composed 已完成 ∨');
+    assert.equal(translateTextNode('Testing go get wails in composed finished ∨'), '测试 go get wails in composed 已完成 ∨');
+    assert.equal(translateTextNode('Building frontend finished'), '构建 frontend 已完成');
+    assert.equal(translateTextNode('Testing frontend finished'), '测试 frontend 已完成');
+    assert.equal(translateTextNode('Test frontend build finished'), '测试 frontend build 已完成');
+    assert.equal(translateTextNode('Run npm test finished'), '运行 npm test 已完成');
     assert.equal(translateTextNode('Wait for TestBidDesktop'), '等待 TestBidDesktop');
     assert.equal(translateTextNode('Pending'), '等待中');
     assert.equal(translateTextNode('In Progress'), '处理中');

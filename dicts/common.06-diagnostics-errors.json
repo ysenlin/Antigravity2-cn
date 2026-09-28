@@ -105,6 +105,7 @@
     "Validation failed. Please verify requirements and try again.": "验证失败。请检查要求后重试。",
     "Validation timed out.": "验证超时。",
     "Unknown error": "未知错误",
+    "Unknown": "未知",
     "View could not be opened": "无法打开视图",
     "Failed to create worktree": "创建工作树失败",
     "Failed to create workspace.": "创建工作区失败。",
