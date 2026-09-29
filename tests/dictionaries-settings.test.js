@@ -1264,7 +1264,22 @@ test('covers Antigravity 2.16.0 screenshot gaps (feedback category, permission p
         ['显示全部', ' (26)'],
     );
 
-    // 2.17 /plan 引导与计划审查策略说明
+    // 2.18 插件市场 / 显示选项 / 个性化 Token 用量
+    assert.equal(translateTextNode('Archived Only'), '仅归档');
+    assert.equal(translateTextNode('Show Archived Only'), '仅显示归档');
+    assert.equal(translateTextNode('Other Customizations'), '其他自定义项');
+    assert.equal(
+        translateTextNode('The breakdown below shows token usage from customizations like rules, skills, and MCP. If a budget is exceeded, large rules are demoted to path pointers and large customizations are excluded automatically.'),
+        '下方细目展示规则、技能、MCP 等自定义项的 Token 用量。若超出预算，过大的规则会降级为路径指针，过大的自定义项会被自动排除。',
+    );
+    assert.equal(
+        translateTextNode('Build applications with the Gemini Interactions API and Live API, including text generation, multi-turn chat, streaming, function calling, managed agents, and real-...'),
+        '使用 Gemini Interactions API 和 Live API 构建应用，包括文本生成、多轮对话、流式传输、函数调用、托管智能体等……',
+    );
+    assert.equal(
+        translateTextNode('Build applications with the Gemini Interactions API and Live API, including text generation, multi-turn chat, streaming, function calling, managed agents, and real-time audio and video.'),
+        '使用 Gemini Interactions API 和 Live API 构建应用，包括文本生成、多轮对话、流式传输、函数调用、托管智能体等……',
+    );
     assert.equal(translateTextNode('Try Planning with /plan'), '尝试使用 /plan 进行规划');
     assert.equal(
         translateTextNode('Add /plan to explicitly ask your agent to generate a structured plan before implementation.'),
@@ -1294,7 +1309,12 @@ test('covers Antigravity 2.16.0 screenshot gaps (feedback category, permission p
             ' plan ',
             'to have the agent generate a plan.',
         ]),
-        ['输入', ' / ', '并选择', ' plan ', '，让智能体生成计划。'],
+        ['输入 ', ' / ', ' 并选择 ', ' plan ', '，让智能体生成计划。'],
+    );
+    // pill 间距在 CSS 上、文本节点无空格
+    assert.deepEqual(
+        translateSplitTextNodes(['Type', '/', 'and select', 'plan', 'to have the agent generate a plan.']),
+        ['输入 ', '/', ' 并选择 ', 'plan', '，让智能体生成计划。'],
     );
 
     // 属性路径同步
