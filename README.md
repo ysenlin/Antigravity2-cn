@@ -9,27 +9,30 @@
 
 | 项目 | 状态 |
 |---|---|
-| 当前标签 | `v2.17.0` |
-| 目标版本 | Antigravity 2.17.0 |
+| 当前标签 | `v2.18.1` |
+| 目标版本 | Antigravity 2.18.1 |
 | 发布语言 | 简体中文 |
 | 支持平台 | Windows、macOS |
 | 运行要求 | Node.js；解包/打包 ASAR 为内置纯 Node 实现，无需联网。Windows 完整性写入优先使用仓库内 `vendor/resedit`，缺失时才回退 npm 安装 |
 | 静态词典（当前源码） | 23 个有序 JSON 文件 |
-| 自动回归（当前源码） | 115 项全部通过 |
+| 自动回归（当前源码） | 118 项全部通过 |
 
 本项目以当前官方版本、真实安装包和实际界面为准，不用词典总数代替真实覆盖率，也不承诺每个实验功能、低频错误或延迟加载界面绝对没有英文残留。
 
-## v2.17.0 修复与行为说明
+## v2.18.1 对齐状态
 
-- **拆分文本节点补译**：React 将完整句拆成多段时整串词典会漏译。本版覆盖：
-  - 会话历史 `See all (N)`（含 `See all` + ` (N)`、`See all (` + `N` + `)` 等拆分，以及 `title`/`aria-label` 属性路径）→ `显示全部 (N)`；
-  - 设置「计划审查策略」下的 `Type / and select plan to have the agent generate a plan.`（`/` 与 `plan` 为独立代码片）→ `输入 / 并选择 plan，让智能体生成计划。`，并**保留命令名 `plan`**，避免误译为「订阅计划」。
-- **`/plan` 引导文案**：`Try Planning with /plan`、`Add /plan to explicitly ask...`、`Plan carefully before executing a task.` 等已入词典。
-- **首页加载时序（有意改写原版行为）**：官方在语言服务端口就绪后立刻 `loadURL`，而 `language_server` 的 HTTPS/TLS 可能晚于 TCP listen 才能完成握手。网络或代理较慢时，Chromium 会在约 30s 后报 `ERR_TIMED_OUT`，需 Ctrl+R。本版在主进程包一层 `BrowserWindow.prototype.loadURL`：对 `https://127.0.0.1:*` **先探测 TLS，就绪后再加载**。这是对官方启动竞态的绕过，不是文案翻译；卸载还原官方 `app.asar` 后行为即恢复。
-- **TLS 就绪慢的原因（已知）**：对照实验中，独立进程官方/补丁 `language_server` 约 5–7s 可完成 TLS；完整 Electron 启动链（host bridge、sidecar、`loadCodeAssist` 等外网初始化）会到约 10s 以上，代理慢时更久。全官方与全汉化耗时同一量级，**不是译文或标题补丁导致**。
-- **分流边界**：请勿用「按进程 DIRECT」处理本机回环问题，否则 Google 登录/更新等外网流量会被直连掐断。本项目只应改 UI 与已声明的启动时序，不修改系统代理分流。
+- **官方包证据**：Windows 官方安装包 `Antigravity-x64(2.18.1).exe`（SHA-256 `0c591d59…`）；未汉化 `app.asar` SHA-256 `3c03ce35…`；官方 `language_server.exe` SHA-256 `1ed84e6a…`（163,640,320 字节）。`package.json` version `2.18.1`。
+- **注入面契约**：`dist/main.js`、`preload.js`、`menu.js`、`tray.js`、`updater.js`、`loadingOverlay.js`、`ideInstall/wizardHtml.js` 与条件面 `provisionSplash.js` 均存在。
+- **加载页形态**：2.18 起启动层为纯 logo 动画、无英文文案；注入在识别到该形态时跳过文本替换，旧版 `Loading Antigravity` 形态仍会翻译，未知形态继续 fail closed。
+- **会话标题语言服务**：内置白名单新增官方 Windows 2.18.1 `language_server.exe` 哈希（`1ed84e6a…`）；英文标题提示词唯一命中，等长补丁沿用。
+- **2.18 界面补译**：
+  - 个性化 Token 用量区 2.18 新句式（`Other Customizations`、`large rules are demoted to path pointers...`）；
+  - 插件市场 `Gemini API` 描述（含截断 `real-...` 与完整句）；
+  - 显示选项 `Archived Only`；
+  - 设置「计划审查策略」说明句在无空格拆分节点下的补译（pill 间距在 CSS）。
+- **Windows 安装验证**：官方 2.18.1 安装后完成汉化部署，ElectronAsar 完整性同步、官方备份与标题补丁已核对。
 
-## v2.17.0 对齐状态
+## v2.17.0 对齐状态（历史）
 
 - **官方包证据**：Windows 官方安装包 `Antigravity-x64(2.17.0).exe`（SHA-256 `aba1ae5c…`）；未汉化 `app.asar` SHA-256 `85c97057…`；官方 `language_server.exe` SHA-256 `a2d7b87f…`（162,706,944 字节）。`package.json` version `2.17.0`。
 - **注入面契约**：`dist/main.js`、`preload.js`、`menu.js`、`tray.js`、`updater.js`、`loadingOverlay.js`、`ideInstall/wizardHtml.js` 与条件面 `provisionSplash.js` 均存在；2.17.0 仍保留 WSL 异步菜单与 splash 路径。
@@ -37,6 +40,8 @@
 - **2.16/2.17 界面补译**：媒体右键 `Save Video` / `Save Image` / `Copy Image`，命令面板 `Toggle Between Light/Dark Themes`，设置 `Plan Review Policy` / `Narrow conversation width`。
 - **会话标题语言服务**：内置白名单新增官方 Windows 2.17.0 `language_server.exe` 哈希（`a2d7b87f…`）；英文标题提示词唯一命中，等长补丁逻辑沿用，哈希自举仍为默认回退。
 - **Windows 安装验证**：官方 2.17.0 安装后完成汉化部署，ElectronAsar 完整性同步、官方备份哈希与冷启动存活均已核对；会话标题提示词等长替换成功。
+- **拆分文本与加载时序**：覆盖 `See all (N)`、`Type / and select plan...` 等拆分节点；并在主进程对 `https://127.0.0.1:*` 先探测 TLS 再 `loadURL`，绕过官方启动竞态（非文案翻译，卸载即恢复）。
+- **分流边界**：请勿用「按进程 DIRECT」处理本机回环问题，否则 Google 登录/更新等外网流量会被直连掐断。
 
 ## v2.16.0 对齐状态（历史）
 
