@@ -168,6 +168,8 @@ function translateDomFixture({
     fastpick = false,
     fileTree = false,
     pickerPlaceholder = null,
+    siblingText = null,
+    targetTag = 'DIV',
     sourceText = 'Open Antigravity IDE',
     sourceTitle = 'Open Antigravity IDE',
 } = {}) {
@@ -226,7 +228,7 @@ function translateDomFixture({
 
     const body = new FakeElement('BODY');
     const boundary = new FakeElement(fastpick ? 'CODE' : 'DIV', boundaryAttributes);
-    const target = new FakeElement('DIV', {
+    const target = new FakeElement(targetTag, {
         title: sourceTitle,
         ...(fastpick ? { id: 'fastpick-show-more-test' } : {}),
     });
@@ -280,6 +282,14 @@ function translateDomFixture({
         boundary.childNodes.push(target);
         target.parentElement = boundary;
         target.parentNode = boundary;
+    }
+
+    if (siblingText !== null) {
+        const sibling = new FakeElement('DIV');
+        sibling.childNodes.push({ nodeType: 3, nodeValue: siblingText, parentElement: sibling, parentNode: sibling });
+        sibling.parentElement = boundary;
+        sibling.parentNode = boundary;
+        boundary.childNodes.unshift(sibling);
     }
 
     vm.runInNewContext(generateLocalizationScript(), {
