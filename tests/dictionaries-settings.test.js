@@ -1344,7 +1344,15 @@ test('covers Antigravity 2.19.1 changelog strings (PDF export, conversation-only
     assert.deepEqual(translateSplitTextNodes(['+', '15', ' more', ' ', 'lines']), ['+', '15', '', ' ', '行']);
 
     // Isolation: Sibling buttons with text "more" inside containers with lines info must not be modified
-    assert.equal(translateTextNode('more'), 'more');
+    for (const siblingText of ['12 lines changed', '+12 more lines']) {
+        const button = translateDomFixture({
+            siblingText,
+            targetTag: 'BUTTON',
+            sourceText: 'more',
+            sourceTitle: 'more',
+        });
+        assert.deepEqual(button, { text: 'more', title: 'more' }, siblingText);
+    }
 
     // Anti-mix regression tests: Full English sentences must NOT be partially translated into CJK verb + English tail
     assert.equal(translateTextNode('Run all commands without restrictions.'), '无限制地运行所有命令。');

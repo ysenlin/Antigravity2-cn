@@ -1,4 +1,5 @@
 const test = require('node:test');
+const { format } = require('node:util');
 const {
     assert, fs, os, path, vm, dictionary,
     generateLocalizationScript,
@@ -13,6 +14,15 @@ const {
     translateSplitThinkingFixture,
     translateSplitDeleteProjectFixture,
 } = require('./helpers/localization-fixtures');
+
+// Keep Chinese installer logs in the runner's serialized diagnostic channel.
+// Raw stdout can corrupt IPC on affected Node versions: nodejs/node#64706.
+test.beforeEach(t => {
+    for (const method of ['log', 'warn', 'error']) {
+        t.mock.method(console, method, (...args) => t.diagnostic(`[${method}] ${format(...args)}`));
+    }
+});
+
 test('ships Simplified Chinese localization only', () => {
     const dictionarySource = fs.readFileSync(require.resolve('../lib/dictionary.js'), 'utf8');
 
