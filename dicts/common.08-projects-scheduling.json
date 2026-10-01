@@ -52,6 +52,7 @@
     "+ New": "+ 新建",
     "Search tasks...": "搜索任务...",
     "No scheduled tasks configured.": "未配置计划任务。",
+    "Prompt to execute on schedule...": "按计划执行的提示词...",
     "Search conversations...": "搜索会话...",
     "Pin Conversation": "置顶会话",
     "Pin": "置顶",

@@ -4,6 +4,8 @@
 lack_translations.txt
 .reasonix/
 /tmp/
+tmp-*/
+.tmp-*/
 scratch/
 _temp_*
 /.tmp-smoke-*/

@@ -427,6 +427,37 @@ test('menu and tray injection upgrade an older translation map without requiring
     assert.equal(patchTrayJsContent(freshTray.replace('function createTray(actions) {', 'function createTray() {')), null);
 });
 
+test('tray injection accepts 2.19 createTray(actions, onClick) and still rejects unknown signatures', () => {
+    const { patchTrayJsContent, cleanTrayJsContent } = require('../lib/injections');
+    const tray219 = [
+        'let tray = null;',
+        'function createTray(actions, onClick) {',
+        '    tray = electron_1.Menu.buildFromTemplate(actions);',
+        '    if (onClick && !utils_1.isMacOS()) {',
+        '        tray.on("click", onClick);',
+        '    }',
+        '}',
+        'function insertTrayMenuItem(options) {',
+        '    return new electron_1.MenuItem(options);',
+        '}',
+        'function updateTrayAgentCount(count) {',
+        '    countItem.label =',
+        '        (count > 0 ? `${count}` : \'No\') +',
+        '            \' agent\' +',
+        '            (count === 1 ? \'\' : \'s\') +',
+        '            \' running\';',
+        '}',
+        '',
+    ].join('\n');
+    const patched = patchTrayJsContent(tray219);
+    assert.ok(patched, '2.19 createTray(actions, onClick) must be accepted');
+    assert.equal(patched.includes('translateTrayMenuItem'), true);
+    assert.equal(patched.includes('function createTray(actions, onClick) {'), true);
+    assert.equal(patchTrayJsContent(patched), patched);
+    assert.equal(cleanTrayJsContent(patched).includes('translateTrayMenuItem'), false);
+    assert.equal(patchTrayJsContent(tray219.replace('function createTray(actions, onClick) {', 'function createTray(actions, opts) {')), null);
+});
+
 test('menu injection rejects unrecognized duplicate application-menu calls', () => {
     const { patchMenuJsContent, cleanMenuJsContent } = require('../lib/injections');
     const legacyMenu = [

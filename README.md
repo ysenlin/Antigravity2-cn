@@ -9,17 +9,32 @@
 
 | 项目 | 状态 |
 |---|---|
-| 当前标签 | `v2.18.1` |
-| 目标版本 | Antigravity 2.18.1 |
+| 当前标签 | `v2.19.1` |
+| 目标版本 | Antigravity 2.19.1 |
 | 发布语言 | 简体中文 |
 | 支持平台 | Windows、macOS |
 | 运行要求 | Node.js；解包/打包 ASAR 为内置纯 Node 实现，无需联网。Windows 完整性写入优先使用仓库内 `vendor/resedit`，缺失时才回退 npm 安装 |
 | 静态词典（当前源码） | 23 个有序 JSON 文件 |
-| 自动回归（当前源码） | 118 项全部通过 |
+| 自动回归（当前源码） | 120 项全部通过 |
 
 本项目以当前官方版本、真实安装包和实际界面为准，不用词典总数代替真实覆盖率，也不承诺每个实验功能、低频错误或延迟加载界面绝对没有英文残留。
 
-## v2.18.1 对齐状态
+## v2.19.1 对齐状态
+
+- **官方包证据**：Windows 官方安装包 `Antigravity-x64(2.19.1).exe`；未汉化 `app.asar` 与官方 `language_server.exe`。`package.json` version `2.19.1`。
+- **注入面契约**：`dist/main.js`、`preload.js`、`menu.js`、`tray.js`（兼容 2.19 的 `createTray(actions, onClick)` 托盘单击重新激活）、`updater.js`、`loadingOverlay.js`、`ideInstall/wizardHtml.js` 与条件面 `provisionSplash.js` 均完整适配。
+- **PDF 与 Mermaid 视图补译**：
+  - PDF 评论、导航与工具栏：`Write a comment...`、`Previous Page`、`Next Page`、`Open Search`、`Fit to Width` / `Fit to Page`、`Toggle Thumbnails`、`Enable Text Selection` 等；
+  - Mermaid 灯箱工具栏：`Zoom out (-)`、`Reset zoom (0)`、`Zoom in (+)`、`Download SVG`、`Close (Esc)` 等；
+  - 动态与复合错误：覆盖 `Unable to load PDF: ...`、`Failed to fetch PDF: ...`、`Failed to render Mermaid diagram: ...` 等前缀。
+- **2.19 会话与设置补译**：
+  - 会话操作菜单：`Undo To Here`、`Move to New Group`、`Remove from Group`、`Pin This Conversation`、`Unpin This Conversation`、`Rename This Conversation`、`Copy Conversation ID`、`Copy Trajectory ID`；
+  - 权限预设：`Turbo` / `Vetted (Preview)` / `Auto (Preview)` 及其描述文案（`Run all commands without restrictions.` 等）；
+  - 计划任务与自动化：弹窗表单、提示词输入框、空状态提示与多节点拆分（`All ... run as Flash.`）自然中文化；
+  - 修复过度贪婪的活动动词前缀匹配，杜绝长句中英混排。
+- **Windows 安装验证**：支持 Windows 2.19.1 真实安装、ASAR 注入、ElectronAsar 完整性同步及会话标题语言服务等长补丁。
+
+## v2.18.1 对齐状态（历史）
 
 - **官方包证据**：Windows 官方安装包 `Antigravity-x64(2.18.1).exe`（SHA-256 `0c591d59…`）；未汉化 `app.asar` SHA-256 `3c03ce35…`；官方 `language_server.exe` SHA-256 `1ed84e6a…`（163,640,320 字节）。`package.json` version `2.18.1`。
 - **注入面契约**：`dist/main.js`、`preload.js`、`menu.js`、`tray.js`、`updater.js`、`loadingOverlay.js`、`ideInstall/wizardHtml.js` 与条件面 `provisionSplash.js` 均存在。
