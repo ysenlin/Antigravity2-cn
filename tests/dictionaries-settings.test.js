@@ -1169,6 +1169,188 @@ test('covers scheduled-task dropdown labels and blocks mixed CJK/English leftove
     assert.equal(translateTextNode('All scheduled tasks run as Flash.'), '所有计划任务均以 Flash 模型运行。');
     assert.equal(translateTextNode('All 计划任务s run as Flash.'), '所有计划任务均以 Flash 模型运行。');
     assert.equal(translateTextNode('All scheduled task run as Flash.'), '所有计划任务均以 Flash 模型运行。');
+
+    // Attribute path must recover the same mixed leftovers (title/aria-label/placeholder).
+    assert.equal(translateAttribute('All scheduled tasks run as Flash.'), '所有计划任务均以 Flash 模型运行。');
+    assert.equal(translateAttribute('All 计划任务s run as Flash.'), '所有计划任务均以 Flash 模型运行。');
+    assert.equal(translateAttribute('All scheduled tasks run as Gemini 3 Flash.'), '所有计划任务均以 Gemini 3 Flash 模型运行。');
+    assert.equal(translateAttribute('All 计划任务s run as Gemini 3 Flash.'), '所有计划任务均以 Gemini 3 Flash 模型运行。');
+    assert.equal(translateAttribute('计划任务s run as Flash.'), '所有计划任务均以 Flash 模型运行。');
+    assert.equal(translateAttribute('All tasks run as Flash.'), '所有任务均以 Flash 模型运行。');
+    assert.equal(translateTextNode('All 计划任务s run as Gemini 3 Flash.'), '所有计划任务均以 Gemini 3 Flash 模型运行。');
+
+    // React 2.19 splits the footer as "All " + label + "s run as Flash." Concatenation must stay natural Chinese.
+    const splitScheduled = translateSplitTextNodes(['All ', 'Scheduled Task', 's run as Flash.']);
+    assert.equal(splitScheduled.join(''), '所有计划任务均以 Flash 模型运行。', JSON.stringify(splitScheduled));
+    const splitTask = translateSplitTextNodes(['All ', 'task', 's run as Flash.']);
+    assert.equal(splitTask.join(''), '所有任务均以 Flash 模型运行。', JSON.stringify(splitTask));
+    const splitAutomation = translateSplitTextNodes(['All ', 'Automation', 's run as Flash.']);
+    assert.equal(splitAutomation.join(''), '所有自动化均以 Flash 模型运行。', JSON.stringify(splitAutomation));
+});
+
+test('covers Antigravity 2.19.1 changelog strings (PDF export, conversation-only undo, fork tooltips)', () => {
+    const staticEntries = {
+        'Export as PDF': '导出为 PDF',
+        'Download PDF': '下载 PDF',
+        'Saved!': '已保存！',
+        'Revert file changes': '还原文件更改',
+        'Only the conversation will be rewound; your files will be left as-is.': '仅回退会话；您的文件将保持原样。',
+        'Rewinds the conversation only. Files in this workspace stay as they are now.': '仅回退会话。此工作区中的文件保持现状。',
+        'Cannot revert this message': '无法撤销此消息',
+        'Cannot revert messages with artifact comments': '无法撤销带交付件评论的消息',
+        'Create fork in current workspace': '在当前工作区创建分支副本',
+        'Create fork in shared workspace': '在共享工作区创建分支副本',
+        'Create fork in new workspace': '在新工作区创建分支副本',
+        // Conversation & context menu actions
+        'Undo To Here': '撤销至此处',
+        'Move to New Group': '移动到新分组',
+        'Remove from Group': '从分组中移除',
+        'Pin This Conversation': '固定此会话',
+        'Unpin This Conversation': '取消固定此会话',
+        'Rename This Conversation': '重命名此会话',
+        'Open Trajectory Debug View': '打开轨迹调试视图',
+        'Copy Conversation ID': '复制会话 ID',
+        'Copy Trajectory ID': '复制轨迹 ID',
+        // Git Commit / Amend dropdown menu
+        'Amend': '修改提交',
+        'No changes to amend': '无可修改的更改',
+        'No commit to amend': '无可修改的提交',
+        'Resolve conflicts first': '请先解决冲突',
+        'No remote configured': '未配置远程仓库',
+        'No commits to push': '没有可推送的提交',
+        'Not on a branch': '不在分支上',
+        'Amend staged changes into the current commit': '将已暂存的更改合并到当前提交',
+        'Stage and amend all changes into the current commit': '暂存所有更改并合并到当前提交',
+        'Stage and commit all changes': '暂存并提交所有更改',
+        'Amend succeeded': '修改提交成功',
+        'Failed to Amend': '修改提交失败',
+        'Failed to Commit': '提交失败',
+        'Failed to Push': '推送失败',
+        'Include unstaged changes': '包含未暂存的更改',
+        'Edit comment': '编辑评论',
+        'Delete comment': '删除评论',
+        'Save Comment': '保存评论',
+        // Permission presets and descriptions
+        'Run all commands without restrictions.': '无限制地运行所有命令。',
+        'Security agent decides if commands run.': '由安全智能体决定是否运行命令。',
+        'Automatically decide if commands run.': '自动决定是否运行命令。',
+        'Every command requires approval.': '每个命令都需要批准。',
+        'Ask before sensitive operations.': '执行敏感操作前询问。',
+        'Vetted (Preview)': '受审查 (预览)',
+        'Auto (Preview)': '自动 (预览)',
+        'Turbo': '极速',
+        // PDF navigation, comments, and toolbar
+        'Write a comment...': '写评论...',
+        'Target text in PDF...': 'PDF 中的目标文本...',
+        'Select text in the PDF and click + Add to start commenting.': '在 PDF 中选择文本并点击“+ 添加”开始评论。',
+        'No comments yet': '暂无评论',
+        'Comments unavailable at this screen size': '当前屏幕尺寸下无法使用评论',
+        'Posting...': '正在发布...',
+        'Previous Page': '上一页',
+        'Next Page': '下一页',
+        'Open Search': '打开搜索',
+        'Current Page': '当前页',
+        'Previous match': '上一处匹配',
+        'Next match': '下一处匹配',
+        'Clear Search': '清除搜索',
+        'Searching…': '正在搜索…',
+        '0 results': '0 个结果',
+        'Zoom Level': '缩放级别',
+        'Zoom Out': '缩小',
+        'Zoom In': '放大',
+        'Fit to Width': '适应宽度',
+        'Fit to Page': '适应页面',
+        'Toggle Thumbnails': '切换缩略图',
+        'Show Thumbnail Sidebar': '显示缩略图侧边栏',
+        'Hide Thumbnail Sidebar': '隐藏缩略图侧边栏',
+        'Enter Fullscreen': '进入全屏',
+        'Exit Fullscreen': '退出全屏',
+        'Switch to Light Mode': '切换到浅色模式',
+        'Switch to Dark Mode': '切换到深色模式',
+        'Enable Text Selection': '启用文本选择',
+        'Disable Text Selection': '禁用文本选择',
+        'More toolbar actions': '更多工具栏操作',
+        'Scroll position': '滚动位置',
+        'Unable to resolve PDF source URL': '无法解析 PDF 来源 URL',
+        // Mermaid lightbox toolbar
+        'Zoom out (-)': '缩小 (-)',
+        'Reset zoom (0)': '重置缩放 (0)',
+        'Zoom in (+)': '放大 (+)',
+        'Download SVG': '下载 SVG',
+        'Close (Esc)': '关闭 (Esc)',
+        'Zoom out': '缩小',
+        'Reset zoom': '重置缩放',
+        'Zoom in': '放大',
+        'Enlarged Mermaid diagram': '放大的 Mermaid 图表',
+        'Mermaid diagram': 'Mermaid 图表',
+        'Failed to render Mermaid diagram': '渲染 Mermaid 图表失败',
+        // Scheduled task & automation modals
+        'New Scheduled Task': '新建计划任务',
+        'New Automation': '新建自动化',
+        'Delete Task': '删除任务',
+        'Create with Prompt': '使用提示词创建',
+        'Prompt to execute on schedule...': '按计划执行的提示词...',
+        'Enter a prompt for the agent to run...': '输入供智能体运行的提示词...',
+        'Enter scheduled task name...': '输入计划任务名称...',
+        'Enter automation name...': '输入自动化名称...',
+        'No scheduled tasks matching your search': '未找到匹配搜索的计划任务',
+        'No automations matching your search': '未找到匹配搜索的自动化',
+        'No scheduled tasks configured.': '未配置计划任务。',
+        'No automations configured.': '未配置自动化。',
+        'No plugins configured.': '未配置插件。',
+        'Search tasks...': '搜索任务...',
+        'Search automations...': '搜索自动化…',
+        'Search plugins...': '搜索插件...',
+        'You don\'t have any projects created. Please create a project first.': '您尚未创建任何项目。请先创建项目。',
+        'No projects created': '未创建项目',
+    };
+    for (const [source, expected] of Object.entries(staticEntries)) {
+        assert.equal(dictionary[source], expected, `missing dictionary entry: ${source}`);
+        assert.equal(translateTextNode(source), expected, `translateTextNode: ${source}`);
+        assert.equal(translateAttribute(source), expected, `translateAttribute: ${source}`);
+    }
+
+    // Dynamic error and composite string tests
+    assert.equal(translateTextNode('Unable to load PDF: file not found'), '无法加载 PDF: file not found');
+    assert.equal(translateAttribute('Unable to load PDF: NetworkError'), '无法加载 PDF: NetworkError');
+    assert.equal(translateTextNode('Failed to fetch PDF: 404 Not Found'), '获取 PDF 失败: 404 Not Found');
+    assert.equal(translateTextNode('Failed to render Mermaid diagram: Syntax error in graph'), '渲染 Mermaid 图表失败：Syntax error in graph');
+    assert.equal(translateTextNode('Page 3 failed to load'), '第 3 页加载失败');
+    assert.equal(translateTextNode('Failed to load page 5: corrupt stream'), '加载第 5 页失败: corrupt stream');
+
+    // Git success notification dynamic tests
+    assert.equal(translateTextNode('Pushed 2 commits to origin/dev.'), '已将 2 个提交推送到 origin/dev。');
+    assert.equal(translateTextNode('Pushed 2 commits to origin/dev'), '已将 2 个提交推送到 origin/dev。');
+    assert.equal(translateNotification('Pushed 2 commits to origin/dev.').title, '已将 2 个提交推送到 origin/dev。');
+    assert.equal(translateTextNode('Amended commit on feature/demo.'), '已修改 feature/demo 上的提交。');
+    assert.equal(translateTextNode('Pushed to origin/main.'), '已推送到 origin/main。');
+    assert.equal(translateTextNode('Committed to master.'), '已提交到 master。');
+    assert.equal(translateTextNode('Published feature/foo to origin.'), '已将 feature/foo 发布到 origin。');
+
+    // Activity commands ending in 'v' (dev, env, csv) must not be corrupted
+    assert.equal(translateTextNode('Run npm run dev'), '运行 npm run dev');
+    assert.notEqual(translateTextNode('Run npm run dev'), '运行 npm run de v');
+    assert.equal(translateTextNode('Search env'), '搜索 env');
+    assert.notEqual(translateTextNode('Search env'), '搜索 en v');
+    assert.equal(translateTextNode('Run npm run dev ∨'), '运行 npm run dev ∨');
+
+    // Collapsed diff lines: more lines / +N more lines (both text node and attributes)
+    assert.equal(translateTextNode('+12 more lines'), '+12 行');
+    assert.equal(translateTextNode('+ 10 more lines'), '+10 行');
+    assert.equal(translateAttribute('+ 10 more lines'), '+10 行');
+    assert.equal(translateAttribute('+10 more lines'), '+10 行');
+    assert.equal(translateAttribute('+ 1 more line'), '+1 行');
+    assert.equal(translateTextNode('12 more lines'), '12 更多行');
+    assert.deepEqual(translateSplitTextNodes(['+', '15', ' more', ' ', 'lines']), ['+', '15', '', ' ', '行']);
+
+    // Isolation: Sibling buttons with text "more" inside containers with lines info must not be modified
+    assert.equal(translateTextNode('more'), 'more');
+
+    // Anti-mix regression tests: Full English sentences must NOT be partially translated into CJK verb + English tail
+    assert.equal(translateTextNode('Run all commands without restrictions.'), '无限制地运行所有命令。');
+    assert.notEqual(translateTextNode('Run all commands without restrictions.'), '运行 all commands without restrictions.');
+    assert.equal(translateTextNode('Search tasks...'), '搜索任务...');
+    assert.notEqual(translateTextNode('Search tasks...'), '搜索 tasks...');
 });
 
 test('covers business account, account eligibility, and notification preferences localization', () => {
