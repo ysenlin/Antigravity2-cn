@@ -9,7 +9,7 @@
 | `localization_engine.js` | 2.x CLI、隔离模式检查、安装/还原/回滚事务；被 require 时不执行 CLI，帮助和未知参数在安装目录探测前结束；1.x 目录明确拒绝 | 语法、全量测试、JSON 解析；生命周期改动再做目标平台 Candidate/真实验收 |
 | `lib/dictionary.js` / `lib/composite-errors.js` | 词典加载与主进程/渲染层共用错误翻译 | 有序有效词典、技术标识与未知回退 |
 | `lib/renderer.js` / `lib/renderer/*.js` | `renderer.js` 按显式清单组装浏览器源码并生成一个自包含 IIFE；动态规则实现位于分片文件 | 生成产物语法、DOM 行为、优先级与单一监听器 |
-| `lib/injections.js` / `lib/constants.js` / `lib/wsl-splash.js` | 七个常驻 ASAR 注入面、条件面 `dist/provisionSplash.js`、清理函数、标记与必需目标 | 插入点、幂等与 ASAR 产物 |
+| `lib/injections.js` / `lib/constants.js` / `lib/wsl-splash.js` | 八个常驻 ASAR 注入面、条件面 `dist/provisionSplash.js`、清理函数、标记与必需目标 | 插入点、幂等与 ASAR 产物 |
 | `lib/io.js` / `lib/processes.js` | 命令参数、文件重试、进程识别与安装目录探测 | 失败路径、隔离副本不终止进程 |
 | `lib/integrity.js` / `lib/title-prompt.js` | ASAR/EXE 完整性与签名、平台会话标题补丁（Windows EXE / macOS 重签）及官方备份 | 平台生命周期与恢复哈希 |
 | `dicts/*.json` | 23 个按文件名顺序加载的静态词典文件；`common.01-*` 至 `common.11-*` 和 `page_settings.01-*` 至 `page_settings.08-*` 为连续语义分片 | JSON 解析、分片完整性、对应词条回归、全量测试 |
@@ -63,6 +63,7 @@
 | `tests/renderer-rule-order.test.js` | 生成浏览器脚本的规则优先级、动态分组顺序和原文命中语义 |
 | `tests/renderer-safety.test.js` | 用户内容、代码、路径、Shadow DOM 和属性翻译的安全边界 |
 | `tests/installer-governance.test.js` | 词典完整性、注入面、隔离副本、平台完整性和备份约束 |
+| `tests/native-context-menu.test.js` | 原生右键菜单复用词典、递归标签、动作保持、未知回退与幂等/插入点拒绝 |
 | `tests/module-boundaries.test.js` | 模块导入/CWD、CLI 前置拒绝、源码缺失和事务失败边界 |
 | `tests/helpers/localization-fixtures.js` | 共享生成脚本、DOM、通知和安装器夹具 |
 
@@ -79,6 +80,7 @@
 |---|---|---|
 | `dist/main.js` | 主进程通知、对话框和单实例逻辑 | 必需；锁定目标必须唯一处于官方或已补丁状态 |
 | `dist/preload.js` | 渲染层词典与动态规则 | 必需；注入标记必须单一且可清理 |
+| `dist/ipcHandlers.js` | `window:show-context-menu` 原生右键菜单 | 必需；唯一 `buildContextMenuTemplate(items, onSelect)` 中的两处标签接入同一静态词典；递归子菜单自然复用，保留 ID、回调、状态、快捷键和未知标签 |
 | `dist/menu.js` | 原生应用菜单 | 必需；菜单插入点必须命中 |
 | `dist/tray.js` | 托盘菜单和运行数量 | 必需；静态与动态目标都必须命中或已是幂等结果 |
 | `dist/updater.js` | 更新菜单及通知 | 必需；`updateActions` 插入点必须命中 |

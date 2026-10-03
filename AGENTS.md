@@ -37,6 +37,7 @@
 - 渲染层文本节点、属性、Shadow DOM、异步 DOM 与 React portal。
 - 浏览器 `window.Notification` 和 Electron 主进程 `Notification`。
 - `menu.js`、`tray.js`、`updater.js`、`loadingOverlay.js`。
+- `ipcHandlers.js` 中 `window:show-context-menu` 的原生右键菜单；复用静态词典，只改标签，保留菜单 ID、回调、状态和快捷键。
 - 不加载主 preload 的 `ideInstall/wizardHtml.js` 等独立窗口。
 - 平台 `language_server` 中独立执行的会话标题生成提示词（Windows 为 `.exe`，macOS 为无后缀二进制并需重签）。
 - 错误、超时、权限、认证、MCP、文件大小、截断、空状态和未知错误回退。
