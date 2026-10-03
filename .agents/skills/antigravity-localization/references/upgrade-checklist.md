@@ -35,7 +35,7 @@
 | 已废弃 | 证明在新包和运行路径中均消失后移除 |
 | 技术文本 | 保留错误码、方法、路径、模型名、服务名和协议值 |
 
-先按 [repository-map.md](repository-map.md) 的 2.x 注入面契约检查 `dist/main.js`、`dist/preload.js`、`dist/menu.js`、`dist/tray.js`、`dist/updater.js`、`dist/loadingOverlay.js`、`dist/ideInstall/wizardHtml.js`，再从文件差异追踪新增 bundle。当前必需目标或稳定插入点消失时 Candidate 必须失败；只有先更新契约并给出平台证据，才能把新面标记为条件面或降级面。
+先按 [repository-map.md](repository-map.md) 的 2.x 注入面契约检查 `dist/main.js`、`dist/preload.js`、`dist/ipcHandlers.js`、`dist/menu.js`、`dist/tray.js`、`dist/updater.js`、`dist/loadingOverlay.js`、`dist/ideInstall/wizardHtml.js`，再从文件差异追踪新增 bundle。当前必需目标或稳定插入点消失时 Candidate 必须失败；只有先更新契约并给出平台证据，才能把新面标记为条件面或降级面。
 
 ## 3. 漏译覆盖面
 
@@ -89,6 +89,7 @@
 ### 非主 preload 界面
 
 - Electron 原生应用菜单及快捷键助记符。
+- `dist/ipcHandlers.js` 的原生右键菜单（`window:show-context-menu`）：叶项和递归子菜单标签须使用现有词典，菜单 ID、选择回调、勾选/禁用状态和快捷键须保持原样。
 - 托盘菜单和动态运行数量。
 - 更新检查菜单和无更新通知。
 - 加载覆盖层。

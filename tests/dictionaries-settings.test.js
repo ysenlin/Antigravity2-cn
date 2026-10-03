@@ -1556,3 +1556,32 @@ test('covers message toolbar undo tooltip and conversation log label without tou
     assert.equal(translateTextNode('Copy'), '复制');
     assert.equal(translateTextNode('Conversation Logs'), '会话日志');
 });
+
+test('covers model selector notice badge and cloud deprecation notices', () => {
+    assert.equal(translateTextNode('Notice'), '通知');
+    assert.equal(translateAttribute('Notice'), '通知');
+    assert.equal(
+        translateTextNode('GPT-OSS will be removed from Antigravity on November 2, 2026.'),
+        'GPT-OSS 将于 2026 年 11 月 2 日从 Antigravity 中移除。',
+    );
+    assert.equal(
+        translateAttribute('GPT-OSS will be removed from Antigravity on November 2, 2026.'),
+        'GPT-OSS 将于 2026 年 11 月 2 日从 Antigravity 中移除。',
+    );
+    assert.equal(
+        translateTextNode('Sonnet 5.5 is now available on paid Pro and Ultra plans. Third-party model access will no longer be available on your current plan starting on November 2, 2026.'),
+        'Sonnet 5.5 现已向付费 Pro 和 Ultra 计划开放。自 2026 年 11 月 2 日起，您当前的计划将不再支持访问第三方模型。',
+    );
+    assert.equal(
+        translateAttribute('Sonnet 5.5 is now available on paid Pro and Ultra plans. Third-party model access will no longer be available on your current plan starting on November 2, 2026.'),
+        'Sonnet 5.5 现已向付费 Pro 和 Ultra 计划开放。自 2026 年 11 月 2 日起，您当前的计划将不再支持访问第三方模型。',
+    );
+    assert.equal(
+        translateTextNode('Sonnet 5.5 is now available on paid Pro and Ultra plans.'),
+        'Sonnet 5.5 现已向付费 Pro 和 Ultra 计划开放。',
+    );
+    assert.equal(
+        translateTextNode('Third-party model access will no longer be available on your current plan starting on November 2, 2026.'),
+        '自 2026 年 11 月 2 日起，您当前的计划将不再支持访问第三方模型。',
+    );
+});

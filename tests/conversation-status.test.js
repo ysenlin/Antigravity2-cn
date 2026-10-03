@@ -83,6 +83,25 @@ test('covers 2.14 audit gaps for plural titles, activity fallback, and error pre
     assert.equal(translateTextNode('Permissions;Appearance;Notifications;Models;Customizations;Browser'), 'Permissions;Appearance;Notifications;Models;Customizations;Browser');
 });
 
+test('translates action counts in exploration summaries and separate count nodes', () => {
+    const source = 'Exploring 3 files, 2 folders, 2 actions, running 1 command';
+    const expected = '正在探索 3 个文件, 2 个文件夹, 2 个操作, 正在运行 1 个命令';
+    assert.equal(translateTextNode(source), expected);
+    assert.equal(translateTextNode(source + ' ˅'), expected + ' ˅');
+    assert.equal(translateTextNode('Explored 1 file, 1 action >'), '已探索 1 个文件, 1 个操作 >');
+    assert.equal(translateTextNode('1 action'), '1 个操作');
+    assert.equal(translateTextNode('2 actions >'), '2 个操作 >');
+    assert.equal(translateTextNode('2 actions, 1 command'), '2 个操作, 1 个命令');
+    assert.equal(translateTextNode('Ran 2 actions'), '已运行 2 个操作');
+    assert.deepEqual(
+        translateSplitTextNodes(['Exploring ', '3 files', ', ', '2 folders', ', ', '2 actions', ', ', 'running 1 command']),
+        ['正在探索', '3 个文件', ', ', '2 个文件夹', ', ', '2 个操作', ', ', '正在运行 1 个命令'],
+    );
+    for (const unknown of ['2 actionItems', '2 actions pending review', 'Exploring unfamiliar activity details for review']) {
+        assert.equal(translateTextNode(unknown), unknown);
+    }
+});
+
 test('translates conversation progress step fold headers, plural nouns, compound counts, and thinking durations', () => {
     // 1. 纯名词加箭头折叠头（单复数）
     assert.equal(translateTextNode('commands >'), '命令 >');
