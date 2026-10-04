@@ -1584,4 +1584,65 @@ test('covers model selector notice badge and cloud deprecation notices', () => {
         translateTextNode('Third-party model access will no longer be available on your current plan starting on November 2, 2026.'),
         '自 2026 年 11 月 2 日起，您当前的计划将不再支持访问第三方模型。',
     );
+    // Gemini 3.6 & 3.7 Flash Deprecation 横幅（服务端下发，由 dynamic-announcements.js 动态泛化支持）
+    assert.equal(
+        translateTextNode('Gemini 3.6 & 3.7 Flash Deprecation'),
+        'Gemini 3.6 & 3.7 Flash 版本弃用通知',
+    );
+    assert.equal(
+        translateAttribute('Gemini 3.6 & 3.7 Flash Deprecation'),
+        'Gemini 3.6 & 3.7 Flash 版本弃用通知',
+    );
+    assert.equal(
+        translateTextNode('Make sure you are using Gemini 3.8 Flash! We will be turning down Gemini 3.6 Flash and Gemini 3.7 Flash shortly.'),
+        '请确保您正在使用 Gemini 3.8 Flash！我们即将停用 Gemini 3.6 Flash 和 Gemini 3.7 Flash。',
+    );
+    assert.equal(
+        translateAttribute('Make sure you are using Gemini 3.8 Flash! We will be turning down Gemini 3.6 Flash and Gemini 3.7 Flash shortly.'),
+        '请确保您正在使用 Gemini 3.8 Flash！我们即将停用 Gemini 3.6 Flash 和 Gemini 3.7 Flash。',
+    );
+
+    // 泛化用例测试：未来新模型与不同日期的公告也能自动生效
+    assert.equal(
+        translateTextNode('Claude 3.7 Sonnet Deprecation'),
+        'Claude 3.7 Sonnet 版本弃用通知',
+    );
+    assert.equal(
+        translateTextNode('Make sure you are using Gemini 4.0 Pro! We will be turning down Gemini 3.5 Pro shortly.'),
+        '请确保您正在使用 Gemini 4.0 Pro！我们即将停用 Gemini 3.5 Pro。',
+    );
+    assert.equal(
+        translateTextNode('Model XYZ will be removed from Antigravity on December 31, 2026.'),
+        'Model XYZ 将于 December 31, 2026 从 Antigravity 中移除。',
+    );
+    assert.equal(
+        translateTextNode('Gemini 4.0 Ultra is now available on paid Pro and Enterprise plans.'),
+        'Gemini 4.0 Ultra 现已向付费 Pro and Enterprise 计划开放。',
+    );
+    assert.equal(
+        translateTextNode('Claude 4.0 Haiku is now available'),
+        'Claude 4.0 Haiku 现已可用',
+    );
+    assert.equal(
+        translateTextNode('The same fast Pro experience, now more efficient and higher quality.'),
+        '保持相同的快速 Pro 体验，现在效率更高、质量更好。',
+    );
+    assert.equal(
+        translateTextNode('Legacy workspaces are being deprecated. Select a modern workspace instead.'),
+        'Legacy workspaces 已弃用。请选择 a modern workspace。',
+    );
+    assert.equal(
+        translateTextNode('Support for Gemini 1.5 Pro will end on October 31, 2026.'),
+        '对 Gemini 1.5 Pro 的支持将于 October 31, 2026 终止。',
+    );
+    assert.equal(
+        translateTextNode('Claude 3.0 Opus will be sunset on January 1, 2027.'),
+        'Claude 3.0 Opus 将于 January 1, 2027 停止服务。',
+    );
+
+    // 未知输入回退
+    assert.equal(
+        translateTextNode('Random text that does not look like an announcement'),
+        'Random text that does not look like an announcement',
+    );
 });

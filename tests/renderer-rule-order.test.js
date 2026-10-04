@@ -9,6 +9,7 @@ const {
 
 function instrumentDynamicDispatcher(source, firstRuleUnchanged = false) {
     const names = [
+        ['translateAnnouncementRules', 'originalAnnouncementRules'],
         ['translateQuotaSettingsRules', 'originalQuotaSettingsRules'],
         ['translateCountTimeRules', 'originalCountTimeRules'],
         ['translateActivityErrorRules', 'originalActivityErrorRules'],
@@ -21,9 +22,13 @@ function instrumentDynamicDispatcher(source, firstRuleUnchanged = false) {
     }
     const wrappers = firstRuleUnchanged
         ? `
+    function translateAnnouncementRules(valNorm) {
+        calls.push('announcement');
+        return valNorm;
+    }
     function translateQuotaSettingsRules(valNorm) {
         calls.push('quota');
-        return valNorm;
+        return originalQuotaSettingsRules(valNorm);
     }
     function translateCountTimeRules(valNorm) {
         calls.push('count');
@@ -35,6 +40,10 @@ function instrumentDynamicDispatcher(source, firstRuleUnchanged = false) {
     }
 `
         : `
+    function translateAnnouncementRules(valNorm) {
+        calls.push('announcement');
+        return originalAnnouncementRules(valNorm);
+    }
     function translateQuotaSettingsRules(valNorm) {
         calls.push('quota');
         return originalQuotaSettingsRules(valNorm);
@@ -94,6 +103,7 @@ function runInstrumentedRenderer(source, sourceText) {
 test('keeps ordered renderer rules and dynamic fallbacks behaviorally stable', () => {
     const generated = generateLocalizationScript();
     assert.match(generated, /function translateNode\(node\)/);
+    assert.match(generated, /function translateAnnouncementRules\(valNorm\)/);
     assert.match(generated, /function translateQuotaSettingsRules\(valNorm\)/);
     assert.match(generated, /function translateCountTimeRules\(valNorm\)/);
     assert.match(generated, /function translateActivityErrorRules\(valNorm, originalVal\)/);
@@ -156,10 +166,10 @@ test('keeps dynamic dispatcher order and stops after an unchanged match', () => 
     const probe = '__unmatched_dispatcher_probe__';
     assert.deepEqual(
         runInstrumentedRenderer(instrumentDynamicDispatcher(generated), probe),
-        { calls: ['quota', 'count', 'activity'], value: probe },
+        { calls: ['announcement', 'quota', 'count', 'activity'], value: probe },
     );
     assert.deepEqual(
         runInstrumentedRenderer(instrumentDynamicDispatcher(generated, true), probe),
-        { calls: ['quota'], value: probe },
+        { calls: ['announcement'], value: probe },
     );
 });

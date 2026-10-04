@@ -42,12 +42,13 @@
 | `dynamic-quota-settings.js` | 配额刷新、会话更新和权限设置等动态句式 |
 | `dynamic-counts-time.js` | 数量、时长、进度和状态键值等动态句式 |
 | `dynamic-activity-errors.js` | 活动动词、操作详情和错误动态句式。活动动词规则只覆盖短活动行；详情未命中词典的长英文句必须原样回退，避免中英混排。错误前缀同族（`Failed to …` / `Attachment error:` / `MCP error:`）应成组维护 |
+| `dynamic-announcements.js` | 服务端动态下发通知、模型弃用/下线公告、新特性与订阅计划开放等动态句式 |
 | `guards.js` | 用户内容、代码、路径、资源名和 Shadow DOM 禁区 |
 | `attributes.js` | 属性文案、快捷选择器元素与白名单 |
 | `translate-node.js` | DOM 遍历与有序文本匹配链，避免分组时重排规则 |
 | `observer.js` | 统一 MutationObserver、Shadow DOM 接入和启动时机 |
 
-`lib/renderer/translate-node.js` 的 `translateDynamicText()` 按 `quota → count → activity-error` 顺序调用 3 个动态规则组；`lib/renderer.js` 的清单只负责这些源码文件的拼接顺序。规则组返回 `null` 表示未命中；非 `null` 即表示已命中，即使结果与原文相同。调用方必须按 `!== null` 判断匹配，不能用 `!== originalVal` 把“原文也算命中”的结果误判为未命中。新增动态规则应归入对应职责，不重复实现整套规则清单。
+`lib/renderer/translate-node.js` 的 `translateDynamicText()` 按 `announcement → quota → count → activity-error` 顺序调用 4 个动态规则组；`lib/renderer.js` 的清单只负责这些源码文件的拼接顺序。规则组返回 `null` 表示未命中；非 `null` 即表示已命中，即使结果与原文相同。调用方必须按 `!== null` 判断匹配，不能用 `!== originalVal` 把“原文也算命中”的结果误判为未命中。新增动态规则应归入对应职责，不重复实现整套规则清单。
 
 本轮将原 `common.json` 和 `page_settings.json` 保留为有效词典顺序的 11+8 个连续语义分片，连同其他 4 个词典文件共 23 个 JSON。它们是连续语义块，不是纯页面隔离；文件改名、词条归类和废弃清理需要单独核对有效键值与顺序，不能因同名或未搜索到原文直接删除，跨领域残余应保留，不得为分类重排词条。
 
