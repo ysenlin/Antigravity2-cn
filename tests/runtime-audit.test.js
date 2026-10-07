@@ -12,7 +12,7 @@ test('runtime collection is opt-in, bounded, preserves sources and excludes sens
     audit.record('Unknown UI message', 'text');
     audit.record('Unknown UI message', 'title');
     audit.record('Unknown blocked UI', 'text', 'blocked');
-    for (const text of ['https://example.com', 'Error at /Users/example/private.txt', 'Contact private@example.com', 'C:\\private\\data', 'Permissions;Appearance;Models']) audit.record(text, 'text');
+    for (const text of ['https://example.com', 'Error at /Users/example/private.txt', 'Contact private@example.com', 'C:\\private\\data', 'Permissions;Appearance;Models', 'General;Appearance;Project 4K;Notifications;Models;Customizations;Developer']) audit.record(text, 'text');
     assert.equal(audit.dump().items.length, 1);
     assert.deepEqual(audit.dump().items[0].sources, ['text', 'title']);
     audit.setEnabled(true, { includeBlocked: true });

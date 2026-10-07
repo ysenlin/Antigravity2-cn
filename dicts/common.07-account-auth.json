@@ -1,5 +1,7 @@
 {
     "Message from": "来自 ",
+    "Visit": "访问",
+    "to ask for content changes for legal reasons.": "以法律理由申请更改内容。",
     "Timed": "耗时",
     "Error Details": "错误详情",
     "See our": "查看我们的",
@@ -108,5 +110,16 @@
     "No License Found": "未找到许可证",
     "Verify that these licenses were provided by your administrator and that you trust the project ID before proceeding. Account activity and data may be logged by your organization.": "在继续之前，请确认这些许可证是由您的管理员提供的，并且您信任该项目 ID。您的组织可能会记录账户活动和数据。",
     "No Gemini Enterprise license was found for this project and location.": "在此项目和位置下未找到 Gemini Enterprise 许可证。",
-    "Location:": "位置："
+    "Location:": "位置：",
+    "License Required": "需要许可证",
+    "Project Required": "需要项目",
+    "Manage License": "管理许可证",
+    "Legal Help": "法律帮助",
+    "A Google Cloud project is required to use Antigravity.": "使用 Antigravity 需要 Google Cloud 项目。",
+    "A license or project selection is required to use Antigravity.": "使用 Antigravity 需要选择许可证或项目。",
+    "Project ID:": "项目 ID：",
+    "Enterprise Gateway": "企业网关",
+    "Authenticated via Enterprise Gateway": "已通过企业网关认证",
+    "Managed by Enterprise Gateway": "由企业网关管理",
+    "Receive product updates, tips, and promotions from Google": "接收 Google 的产品更新、使用提示和推广信息"
 }

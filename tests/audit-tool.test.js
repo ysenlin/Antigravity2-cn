@@ -18,6 +18,7 @@ test('identifies high-risk pseudo positives to protect search indexes and intern
     // 1. 设置面板搜索倒排索引分词序列（严禁汉化）
     assert.equal(isBlockedPseudoPositive('Permissions;Appearance;Notifications;Models'), true);
     assert.equal(isBlockedPseudoPositive('General;Appearance;Developer;Shortcuts'), true);
+    assert.equal(isBlockedPseudoPositive('General;Appearance;Project 4K;Notifications;Models;Customizations;Developer'), true);
     assert.equal(isBlockedPseudoPositive('permissions appearance notifications models'), true);
 
     // 2. 内核与控制台调试日志
@@ -47,6 +48,8 @@ test('identifies high-risk pseudo positives to protect search indexes and intern
     assert.equal(isBlockedPseudoPositive('Running tests'), false);
     assert.equal(isBlockedPseudoPositive('Sonnet 5.5 is now available on paid Pro and Ultra plans.'), false);
     assert.equal(isBlockedPseudoPositive('Failed to load MCP servers'), false);
+    assert.equal(isBlockedPseudoPositive("Prototype, build & run modern apps that users love with Firebase's backend, AI, and operational infrastructure."), false);
+    assert.equal(isBlockedPseudoPositive('Object.prototype.toString.call(value)'), true);
 });
 
 test('extracts long UI messages and classifies untranslated English tails for review', () => {
@@ -58,6 +61,20 @@ test('extracts long UI messages and classifies untranslated English tails for re
     assert.equal(result.stats.partial, 2);
     assert.equal(result.stats.covered, 1);
     assert.ok(result.details.partial.some(item => item.text === 'Updated completely unlocalized English sentence'));
+});
+
+test('binary cache extraction keeps printable records separate from bytecode noise', () => {
+    const buffer = Buffer.concat([
+        Buffer.from([0xff, 0x00]),
+        Buffer.from('"Only Unread\0Archived"\0'),
+        Buffer.from([0xc9, 0x90, 0x00]),
+        Buffer.from("Don't retry this request\0"),
+    ]);
+    const candidates = extractCandidatesFromBuffer(buffer);
+    assert.ok(candidates.includes('Only Unread'));
+    assert.ok(candidates.includes('Archived'));
+    assert.ok(candidates.includes("Don't retry this request"));
+    assert.ok(candidates.every(text => !/[\x00-\x1f\x7f-\xff]/.test(text)));
 });
 
 test('recurses through bundle directories and reads packed ASAR entries with baseline changes', t => {
