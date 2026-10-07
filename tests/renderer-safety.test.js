@@ -459,6 +459,8 @@ test('translates Antigravity 2.8.1 main process dialogs, updater, and service er
     assert.match(injectionsSource, /patchDialogOptions\('showMessageBoxSync'/);
     assert.match(injectionsSource, /patchDialogOptions\('showOpenDialog'/);
     assert.match(injectionsSource, /patchDialogOptions\('showOpenDialogSync'/);
+    assert.match(injectionsSource, /patchDialogOptions\('showSaveDialog'/);
+    assert.match(injectionsSource, /patchDialogOptions\('showSaveDialogSync'/);
 });
 
 test('translates Antigravity 2.10 embedded terminal and Git review surfaces', () => {
@@ -681,4 +683,124 @@ test('isolates physical directory and file names in breadcrumbs-picker and explo
         }),
         { text: 'skills', title: 'skills' },
     );
+});
+
+test('covers extended HTML attributes (alt, aria-description, data-tooltip*, button value) and protects text inputs', () => {
+    class FakeElement {
+        constructor(tagName, attributes = {}) {
+            this.nodeType = 1;
+            this.tagName = tagName;
+            this.className = '';
+            this.childNodes = [];
+            this.parentElement = null;
+            this.parentNode = null;
+            this.shadowRoot = null;
+            this.attributes = new Map(Object.entries(attributes));
+        }
+        getAttribute(name) { return this.attributes.get(name) || null; }
+        setAttribute(name, value) { this.attributes.set(name, value); }
+        getAttributeNames() { return Array.from(this.attributes.keys()); }
+    }
+
+    const body = new FakeElement('BODY');
+    const img = new FakeElement('IMG', { alt: 'Open Antigravity IDE' });
+    const ariaDesc = new FakeElement('DIV', { 'aria-description': 'Stop Execution' });
+    const tooltipElem = new FakeElement('BUTTON', { 'data-tooltip': 'Add Terminal', 'data-tooltip-content': 'Split Terminal' });
+    const btnInput = new FakeElement('INPUT', { type: 'submit', value: 'Send message' });
+    const textInput = new FakeElement('INPUT', { type: 'text', value: 'Send message', placeholder: 'Search extensions...' });
+
+    body.childNodes.push(img, ariaDesc, tooltipElem, btnInput, textInput);
+    for (const el of [img, ariaDesc, tooltipElem, btnInput, textInput]) {
+        el.parentElement = body;
+        el.parentNode = body;
+    }
+
+    vm.runInNewContext(generateLocalizationScript(), {
+        Node: { ELEMENT_NODE: 1, TEXT_NODE: 3 },
+        Element: FakeElement,
+        MutationObserver: class { observe() {} },
+        document: { body, documentElement: body, readyState: 'complete', addEventListener() {} },
+        window: { addEventListener() {} },
+        console,
+        setTimeout: () => 0,
+        require,
+    });
+
+    assert.equal(img.getAttribute('alt'), '打开 Antigravity IDE');
+    assert.equal(ariaDesc.getAttribute('aria-description'), '停止执行');
+    assert.equal(tooltipElem.getAttribute('data-tooltip'), '添加终端');
+    assert.equal(tooltipElem.getAttribute('data-tooltip-content'), '拆分终端');
+    assert.equal(btnInput.getAttribute('value'), '发送消息');
+    // text input 的 value 严禁被篡改
+    assert.equal(textInput.getAttribute('value'), 'Send message');
+    assert.equal(textInput.getAttribute('placeholder'), '搜索扩展...');
+});
+
+test('covers notifications with dynamic counts, time, activity status and composite errors', () => {
+    // 动态数量与状态通知
+    const notif1 = translateNotification('Task status', 'Wait for subagent');
+    assert.equal(notif1.body, '等待子智能体');
+
+    const notif2 = translateNotification('Running tests', '1 file changed');
+    assert.equal(notif2.title, '正在运行测试');
+    assert.equal(notif2.body, '1 个文件已更改');
+
+    // 复合错误通知
+    const notif3 = translateNotification('Failed to read file: /tmp/test.txt', 'Permission denied');
+    assert.equal(notif3.title, '读取文件失败: /tmp/test.txt');
+    assert.equal(notif3.body, '权限不足');
+});
+
+test('collects missing translations across text nodes and attributes and supports export helpers', () => {
+    class FakeElement {
+        constructor(tagName, attributes = {}) {
+            this.nodeType = 1;
+            this.tagName = tagName;
+            this.className = '';
+            this.childNodes = [];
+            this.parentElement = null;
+            this.parentNode = null;
+            this.shadowRoot = null;
+            this.attributes = new Map(Object.entries(attributes));
+        }
+        getAttribute(name) { return this.attributes.get(name) || null; }
+        setAttribute(name, value) { this.attributes.set(name, value); }
+        getAttributeNames() { return Array.from(this.attributes.keys()); }
+    }
+
+    const body = new FakeElement('BODY');
+    const textNode = {
+        nodeType: 3,
+        nodeValue: 'Completely unhandled English statement for testing',
+        parentElement: body,
+        parentNode: body,
+    };
+    const attrNode = new FakeElement('DIV', { title: 'Unhandled English Tooltip' });
+    attrNode.parentElement = body;
+    attrNode.parentNode = body;
+
+    body.childNodes.push(textNode, attrNode);
+
+    const events = {};
+    const window = { addEventListener(name, callback) { events[name] = callback; } };
+    vm.runInNewContext(generateLocalizationScript(), {
+        Node: { ELEMENT_NODE: 1, TEXT_NODE: 3 },
+        Element: FakeElement,
+        MutationObserver: class { observe() {} },
+        document: { body, documentElement: body, readyState: 'complete', addEventListener() {} },
+        window,
+        console,
+        setTimeout: () => 0,
+        require,
+    });
+
+    assert.equal(window.__dumpMissingTranslations(false).items.length, 0);
+    window.__setLocalizationAuditEnabled(true);
+    events.load();
+
+    assert.equal(typeof window.__dumpMissingTranslations, 'function');
+    const dumpedJson = window.__dumpMissingTranslations(true);
+    const parsed = JSON.parse(dumpedJson);
+    assert.ok(parsed.items.some(item => item.text === 'Completely unhandled English statement for testing'));
+    assert.ok(parsed.items.some(item => item.text === 'Unhandled English Tooltip'));
 });

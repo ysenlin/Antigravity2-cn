@@ -8,6 +8,7 @@
 |---|---|---|
 | `localization_engine.js` | 2.x CLI、隔离模式检查、安装/还原/回滚事务；被 require 时不执行 CLI，帮助和未知参数在安装目录探测前结束；1.x 目录明确拒绝 | 语法、全量测试、JSON 解析；生命周期改动再做目标平台 Candidate/真实验收 |
 | `lib/dictionary.js` / `lib/composite-errors.js` | 词典加载与主进程/渲染层共用错误翻译 | 有序有效词典、技术标识与未知回退 |
+| `lib/runtime-audit.js` / `lib/audit.js` | 默认关闭的本地漏译收集；官方 ASAR、递归 bundle/缓存目录和运行时 JSON 的候选审计、基线对比 | 开关、禁区/敏感标识、上限、真实生成脚本、混排复核、ASAR sidecar 完整性 |
 | `lib/renderer.js` / `lib/renderer/*.js` | `renderer.js` 按显式清单组装浏览器源码并生成一个自包含 IIFE；动态规则实现位于分片文件 | 生成产物语法、DOM 行为、优先级与单一监听器 |
 | `lib/injections.js` / `lib/constants.js` / `lib/wsl-splash.js` | 八个常驻 ASAR 注入面、条件面 `dist/provisionSplash.js`、清理函数、标记与必需目标 | 插入点、幂等与 ASAR 产物 |
 | `lib/io.js` / `lib/processes.js` | 命令参数、文件重试、进程识别与安装目录探测 | 失败路径、隔离副本不终止进程 |
@@ -35,7 +36,7 @@
 
 | 浏览器源文件 | 职责 |
 |---|---|
-| `bootstrap.js` | 词典映射、已翻译节点记录、浏览器通知、基础规范化 |
+| `bootstrap.js` | 词典映射、已翻译节点记录、浏览器通知动态管道、基础规范化与漏译调试入口 |
 | `time.js` / `task-status.js` | 时长与定时器、任务/子智能体状态、键值状态和进度比例 |
 | `text-context.js` / `settings.js` | 拆分文本与选择器上下文、设置覆盖说明、删除项目确认 |
 | `task-activity.js` / `labels.js` | 相邻节点判断、任务活动与思考时长、数量/动作/快捷键标签 |
@@ -44,9 +45,9 @@
 | `dynamic-activity-errors.js` | 活动动词、操作详情和错误动态句式。活动动词规则只覆盖短活动行；详情未命中词典的长英文句必须原样回退，避免中英混排。错误前缀同族（`Failed to …` / `Attachment error:` / `MCP error:`）应成组维护 |
 | `dynamic-announcements.js` | 服务端动态下发通知、模型弃用/下线公告、新特性与订阅计划开放等动态句式 |
 | `guards.js` | 用户内容、代码、路径、资源名和 Shadow DOM 禁区 |
-| `attributes.js` | 属性文案、快捷选择器元素与白名单 |
+| `attributes.js` | 属性文案、快捷选择器元素与白名单；tooltip 文本和按钮 input 标签，保留 tooltip ID/定位/事件数据及普通 input value |
 | `translate-node.js` | DOM 遍历与有序文本匹配链，避免分组时重排规则 |
-| `observer.js` | 统一 MutationObserver、Shadow DOM 接入和启动时机 |
+| `observer.js` | 统一 MutationObserver、Shadow DOM 接入和启动时机；回调内过滤属性名，覆盖自定义 tooltip 文本后缀 |
 
 `lib/renderer/translate-node.js` 的 `translateDynamicText()` 按 `announcement → quota → count → activity-error` 顺序调用 4 个动态规则组；`lib/renderer.js` 的清单只负责这些源码文件的拼接顺序。规则组返回 `null` 表示未命中；非 `null` 即表示已命中，即使结果与原文相同。调用方必须按 `!== null` 判断匹配，不能用 `!== originalVal` 把“原文也算命中”的结果误判为未命中。新增动态规则应归入对应职责，不重复实现整套规则清单。
 
@@ -65,6 +66,8 @@
 | `tests/renderer-safety.test.js` | 用户内容、代码、路径、Shadow DOM 和属性翻译的安全边界 |
 | `tests/installer-governance.test.js` | 词典完整性、注入面、隔离副本、平台完整性和备份约束 |
 | `tests/native-context-menu.test.js` | 原生右键菜单复用词典、递归标签、动作保持、未知回退与幂等/插入点拒绝 |
+| `tests/native-dialogs-216.test.js` | 官方严格模式下通知继承、异步/同步对话框及 BrowserWindow 重载、未知文本原样回退与主进程收集 |
+| `tests/runtime-audit.test.js` / `tests/audit-tool.test.js` | 默认关闭、来源/禁区分类、敏感标识和容量；动态 tooltip 更新、运行时 JSON 闭环、长句/混排、递归/ASAR 和基线 CLI |
 | `tests/module-boundaries.test.js` | 模块导入/CWD、CLI 前置拒绝、源码缺失和事务失败边界 |
 | `tests/helpers/localization-fixtures.js` | 共享生成脚本、DOM、通知和安装器夹具 |
 

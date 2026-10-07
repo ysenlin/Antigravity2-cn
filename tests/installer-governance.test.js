@@ -41,7 +41,7 @@ test('fails closed on macOS signing errors and verifies Windows ASAR integrity r
     assert.ok(integritySource.includes("['--verify', '--deep', '--strict', '--verbose=2', targetApp]"));
     assert.ok(integritySource.includes('Windows ELECTRONASAR resource verification failed'));
     assert.ok(integritySource.includes('Get-AuthenticodeSignature'));
-    assert.match(injectionsSource, /options\.body = translateValue\(options\.body\)/);
+    assert.match(injectionsSource, /options\.body = translateValue\(options\.body, 'notification\.body'\)/);
 });
 
 test('fails closed when a dictionary directory is missing, empty, or malformed', () => {

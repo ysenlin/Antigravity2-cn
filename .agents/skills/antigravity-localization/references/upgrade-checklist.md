@@ -43,13 +43,27 @@
 
 当进行大版本更新或全面排查 UI 漏译时，优先使用此方法定位所有可能遗漏的可见字符串：
 1. 定位 `Code Cache/js/` 中体积最大的前端主 bundle 缓存文件（通常 > 7MB），并同步扫描体积 > 1MB 的扩展 chunk 分卷缓存；
-2. 提取长度 3-80 的可打印文本，过滤掉纯代码标识符（camelCase、CSS 类名、内部常量）；
-3. 将提取结果与当前 23 份词典做集合差集对比时，**必须同时使用 exact 键与 `lowerMap`（键长>3 的小写表）**。只做 exact 会把 `Pin conversation` / `Pin Conversation` 这类已覆盖文案误报为缺口；差集完成后按业务关键词（瞬间状态、菜单动作、用户错误、设置说明）打分排序，再滤掉主题色描述、CSS 类名、框架内部错误、许可证与二进制截断尾；
+2. 使用 `node lib/audit.js <缓存或解包 bundle 目录> --json --output <报告.json>` 提取可打印候选；目录递归扫描，不跟随内部符号链接。工具保留最长 4096 字符的候选，不能再用 80/120 字符截断完整错误或公告。它是启发式提取器，不能替代 AST 或实际 UI；
+3. 工具在单个离线 VM 中运行 `generateJs()` 的真实文本和属性管道，覆盖 exact、`lowerMap` 和动态规则，不依赖测试目录。`covered` 仅表示至少一个通道命中且未发现普通英文残余；`partial`（含英文残余）、`missing` 和运行时 `blocked` 都需人工复核。技术标识排除也只是辅助判断，统计不等于 UI 覆盖率。随后按业务关键词（瞬间状态、菜单动作、用户错误、设置说明）排序并滤掉主题色、CSS、框架错误、许可证与二进制截断尾；
 4. 聚焦关键交互锚点上下文：
    - 上下文操作菜单（`onClick`、`handle*`、`splitscreen`、`bug_report`、`proceedPlanArtifact`）；
    - 悬浮提示与无障碍属性（`title`、`placeholder`、`aria-label`、`tooltip`）；
    - 切换状态反义词（如 `Pin` 对偶的 `Unpin`、`Archive` 对偶的 `Unarchive`、`Split` 对偶的 `Remove From Split`）；
    - 附件类型标签、表单占位符与反馈弹窗多选标签。
+
+### 自动化审计与基线
+
+审计可直接输入 `app.asar`，逐条读取源码并检查条目范围；有 unpacked 源码时必须提供完整 sidecar。备份使用 `--unpacked <官方 app.asar.unpacked 目录>` 显式指定，工具按 header 的大小及可用 SHA-256 校验，不自动混用备份与当前 sidecar。文件缺失或校验失败必须报错。缓存/源码候选仍需核实可见上下文；二进制资源与动态语言服务 UI 不属于 ASAR 源码审计的完整覆盖范围。
+
+每版基线保存在本地忽略目录 `scratch/audit-baselines/`，记录版本、来源范围和原包哈希；下一轮用 `--baseline <上一报告.json> --output <新报告.json>` 输出 `added`、`removed`、`uncovered`。消失项仅表示本次输入不含该候选，不能据此删除词条。`--missing-only` 输出未覆盖、混排和禁区候选，不打印覆盖率估算。报告中不得混入凭据或用户数据。
+
+### 运行时漏译收集
+
+- 默认关闭，仅内存保留，最多 1000 条；没有自动写文件或发送数据。用户消息、显式禁译区和资源名仍直接跳过；URL、路径、邮箱及搜索分词不会记录。过滤不是敏感数据检测器，导出前仍须核对内容。
+- 在目标渲染上下文的开发者工具执行 `window.__setLocalizationAuditEnabled(true)`，重现界面，再执行 `copy(window.__dumpMissingTranslations())`。结果包含文本、来源、类别及次数；关闭 `window.__setLocalizationAuditEnabled(false)` 会清空记录。
+- 如需调查禁区误伤，用 `window.__setLocalizationAuditEnabled(true, { includeBlocked: true })`；只记录原有遍历到的禁区文字/属性，不扫描代码标签正文，不放宽翻译边界。
+- 主进程仅在启动时显式设置 `ANTIGRAVITY_LOCALIZATION_DEBUG=1` 后收集，通过该进程调试上下文的 `globalThis.__agLocalizationAudit.dump()` 导出；文本、属性和浏览器通知的渲染记录与主进程通知/对话框记录分别采集。
+- 将渲染导出 JSON 或主进程 dump 的 JSON 保存到本地后，直接传给 `lib/audit.js`。工具识别结构化项目，不把来源等元数据当候选；禁区项目保持 `blocked`，不能因为脱离上下文后可翻译就算已覆盖。`runtime.truncated=true` 表示清单不完整。
 
 ### 伪阳性与永久排除清单（高危过滤器，严禁汉化）
 
@@ -74,7 +88,8 @@
 ### 渲染层
 
 - 文本节点和后续异步插入的节点。
-- `title`、`placeholder`、`aria-label`、`data-tooltip*` 等可见属性。
+- `title`、`placeholder`、`aria-label`、`aria-description`、`aria-placeholder`、`aria-roledescription`、`alt`，以及 `data-tooltip` 与 content/text/title/caption/message/自定义 label 后缀等文本属性。tooltip 的 ID、定位、事件与其他机器数据不翻译。
+- button/submit/reset input 的 value；普通文本输入 value 保留。
 - React portal、弹窗、下拉菜单、右键菜单、悬浮提示、Shadow DOM。
 - 空状态、加载状态、禁用状态、截断提示、配额、归档、工作树和插件页面。
 - 数量、时间、文件大小、快捷键以及单复数变体。
