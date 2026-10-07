@@ -1640,9 +1640,45 @@ test('covers model selector notice badge and cloud deprecation notices', () => {
         'Claude 3.0 Opus 将于 January 1, 2027 停止服务。',
     );
 
+    // 新模型上线横幅及复合模型访问变更通知
+    assert.equal(translateTextNode('New Models Available'), '新模型现已可用');
+    assert.equal(translateAttribute('New Models Available'), '新模型现已可用');
+    assert.equal(
+        translateTextNode('Claude Opus 5.5 and Claude Sonnet 5.5 now available in your plan!'),
+        'Claude Opus 5.5 and Claude Sonnet 5.5 现已加入您的订阅计划！',
+    );
+    assert.equal(
+        translateAttribute('Claude Opus 5.5 and Claude Sonnet 5.5 now available in your plan!'),
+        'Claude Opus 5.5 and Claude Sonnet 5.5 现已加入您的订阅计划！',
+    );
+    assert.equal(
+        translateTextNode('Opus 5.5 is now available on paid Pro and Ultra plans. Third-party model access will no longer be available on your current plan starting on November 2, 2026.'),
+        'Opus 5.5 现已向付费 Pro 和 Ultra 计划开放。自 2026 年 11 月 2 日起，您当前的计划将不再支持访问第三方模型。',
+    );
+    assert.equal(
+        translateAttribute('Opus 5.5 is now available on paid Pro and Ultra plans. Third-party model access will no longer be available on your current plan starting on November 2, 2026.'),
+        'Opus 5.5 现已向付费 Pro 和 Ultra 计划开放。自 2026 年 11 月 2 日起，您当前的计划将不再支持访问第三方模型。',
+    );
+
     // 未知输入回退
     assert.equal(
         translateTextNode('Random text that does not look like an announcement'),
         'Random text that does not look like an announcement',
     );
+});
+
+test('covers model recommendation tooltip and retry status screenshots without changing model identifiers', () => {
+    const cases = [
+        ['Start using Gemini 3.8 Flash, our best Flash model.', '开始使用 Gemini 3.8 Flash，我们最出色的 Flash 模型。'],
+        ['Start using Gemini 4.0 Flash, our best Flash model.', '开始使用 Gemini 4.0 Flash，我们最出色的 Flash 模型。'],
+        ['Leaving Soon', '即将下线'],
+        ['Model unavailable, retrying in 1s (attempt 2/9)..', '模型暂不可用，1 秒后重试（第 2/9 次）..'],
+        ['Model unavailable, retrying in 2.5s (attempt 3/10)...', '模型暂不可用，2.5 秒后重试（第 3/10 次）...'],
+        ['Start using another workflow today.', 'Start using another workflow today.'],
+        ['Model unavailable, retrying eventually', 'Model unavailable, retrying eventually'],
+    ];
+    for (const [input, expected] of cases) {
+        assert.equal(translateTextNode(input), expected);
+        assert.equal(translateAttribute(input), expected);
+    }
 });

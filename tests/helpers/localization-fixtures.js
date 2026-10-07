@@ -305,7 +305,7 @@ function translateDomFixture({
 
     for (let pass = 0; pass < 2; pass++) {
         notifyMutations([
-            ...(directShadowText ? [] : [{ type: 'attributes', target }]),
+            ...(directShadowText ? [] : [{ type: 'attributes', target, attributeName: 'title' }]),
             { type: 'characterData', target: textNode },
             ...(fastpick ? [{ type: 'childList', addedNodes: [target] }] : []),
         ]);

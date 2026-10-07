@@ -123,5 +123,11 @@
     "Localization Completion": "汉化完成",
     "Task execution completed": "任务执行完成",
     "Task execution failed": "任务执行失败",
-    "Background process finished": "后台进程已结束"
+    "Background process finished": "后台进程已结束",
+    "Do not ask again": "不再询问",
+    "Don't ask again": "不再询问",
+    "Save File": "保存文件",
+    "File name:": "文件名：",
+    "All Files": "所有文件",
+    "JSON Files": "JSON 文件"
 }

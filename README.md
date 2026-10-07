@@ -272,6 +272,8 @@ tests/helpers/                         共享 DOM 与翻译测试夹具
 
 稳定完整文案应放入最合适的词典；带数量、时间、路径、大小或错误码的文案通常需要窄范围动态规则。修改后应运行自动测试并在真实界面复核，不能仅凭词典中存在某个英文键就判定已经覆盖。
 
+开发者可按[升级清单中的运行时收集步骤](.agents/skills/antigravity-localization/references/upgrade-checklist.md#运行时漏译收集)临时启用本地漏译记录，默认关闭，导出带文本来源的 JSON。`node lib/audit.js <导出.json、官方 ASAR 或 bundle/缓存目录> --json --output <报告.json>` 可检查真实生成脚本的匹配结果；加 `--baseline <旧报告.json>` 对比新增、消失及待复核候选。工具统计不是全产品 UI 覆盖率，具体参数见 `node lib/audit.js --help`。
+
 ## 常见问题
 
 ### 提示缺少 Node.js、npm 或 ASAR 工具
