@@ -177,5 +177,9 @@
     "Verification required": "需要身份验证",
     "Complete verification": "完成验证",
     "Please verify your account to continue using": "请验证您的账号以继续使用",
-    "troubleshooting guide": "排错指南"
+    "troubleshooting guide": "排错指南",
+    "Couldn't load harnesses.": "无法加载智能体运行框架。",
+    "Harnesses are unavailable from this language server.": "此语言服务不提供智能体运行框架。",
+    "Failed to parse settings. Fix and restart.": "设置解析失败。请修复后重新启动。",
+    "No environments found": "未找到环境"
 }

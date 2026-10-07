@@ -1,4 +1,4 @@
-// Antigravity 2.x (2.18.1) Simplified Chinese Localization Engine
+// Antigravity 2.x Simplified Chinese Localization Engine
 const fs = require('fs');
 const path = require('path');
 const os = require('os');

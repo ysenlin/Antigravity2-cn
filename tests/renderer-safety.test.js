@@ -13,6 +13,25 @@ const {
     translateSplitThinkingFixture,
     translateSplitDeleteProjectFixture,
 } = require('./helpers/localization-fixtures');
+test('translates project selector attributes while preserving project identifiers', () => {
+    assert.equal(translateAttribute('Select project, current: clash-route'), '选择项目，当前: clash-route');
+    assert.equal(translateAttribute('Select project, current: My Project 4K'), '选择项目，当前: My Project 4K');
+    assert.equal(translateAttribute('Select project, current:'), 'Select project, current:');
+    assert.equal(translateAttribute('Select project settings for current: sample'), 'Select project settings for current: sample');
+    assert.equal(translateAttribute('More actions for antigravity-session'), 'antigravity-session 的更多操作');
+    assert.equal(translateAttribute('More actions for My Plugin'), 'My Plugin 的更多操作');
+    assert.equal(translateAttribute('More actions for'), 'More actions for');
+    assert.equal(translateAttribute('See 14 more plugins'), '再显示 14 个插件');
+});
+test('translates See N more in complete and split labels without changing prose', () => {
+    for (const n of [4, 6, 12]) {
+        assert.equal(translateTextNode('See ' + n + ' more'), '再显示 ' + n + ' 项');
+        assert.equal(translateAttribute('See ' + n + ' more'), '再显示 ' + n + ' 项');
+        assert.deepEqual(translateSplitTextNodes(['See ', String(n), ' more']), ['再显示 ', String(n), ' 项']);
+    }
+    assert.equal(translateTextNode('See 4 more examples in the documentation.'), 'See 4 more examples in the documentation.');
+    assert.deepEqual(translateSplitTextNodes(['See ', '4', ' more examples.']), ['See ', '4', ' more examples.']);
+});
 test('isolates user messages and explicit localization skip zones across shadow roots', () => {
     assert.deepEqual(
         translateDomFixture({ boundaryAttributes: { 'data-testid': 'user-input-step' } }),

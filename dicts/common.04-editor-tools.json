@@ -211,5 +211,12 @@
     "Directory Viewer": "目录查看器",
     "File Viewer": "文件查看器",
     "Virtual File Viewer": "虚拟文件查看器",
-    "Screen Recording": "屏幕录制"
+    "Screen Recording": "屏幕录制",
+    "Explain and Fix": "解释并修复",
+    "Open in Built-in Browser": "在内置浏览器中打开",
+    "Open in Preview Tab": "在预览标签页中打开",
+    "New Browser": "新建浏览器",
+    "Copy error messages": "复制错误消息",
+    "Modified Files": "已修改的文件",
+    "Toggle Overview Panel": "切换概览面板"
 }

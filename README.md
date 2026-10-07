@@ -9,19 +9,27 @@
 
 | 项目 | 状态 |
 |---|---|
-| 当前标签 | `v2.19.1` |
-| 目标版本 | Antigravity 2.19.1 |
+| 当前标签 | `v2.21.0` |
+| 目标版本 | Antigravity 2.21.0 |
+| 版本验收 | macOS 已安装验收；Windows 2.21.0 未实机验收 |
 | 发布语言 | 简体中文 |
 | 支持平台 | Windows、macOS |
 | 运行要求 | Node.js；解包/打包 ASAR 为内置纯 Node 实现，无需联网。Windows 完整性写入优先使用仓库内 `vendor/resedit`，缺失时才回退 npm 安装 |
 | 静态词典（当前源码） | 23 个有序 JSON 文件 |
-| 自动回归（当前源码） | 120 项全部通过 |
+| 自动回归（当前源码） | 143 项全部通过 |
 
 本项目以当前官方版本、真实安装包和实际界面为准，不用词典总数代替真实覆盖率，也不承诺每个实验功能、低频错误或延迟加载界面绝对没有英文残留。
 
-## v2.19.1 对齐状态
+## v2.21.0 适配状态
 
-- **官方包证据**：Windows 官方安装包 `Antigravity-x64(2.19.1).exe`；未汉化 `app.asar` 与官方 `language_server.exe`。`package.json` version `2.19.1`。
+- 补齐设置、个性化市场、内置技能说明、自动化弹窗和反馈页等 113 条固定文案；数量按钮及项目、插件操作属性采用窄范围规则，保留名称与标识。
+- 使用新版本实际 V8 缓存验证离线审计，修复二进制噪声拼接、设置索引误收集与 `Prototype` 自然语言误排除。实际生成脚本逐条验证文本、属性和禁译输入；候选统计不代表界面覆盖率。
+- macOS 完成隔离安装、真实安装、官方还原、重装和界面抽检。官方版本隐藏开发者工具入口，真实控制台导出未操作成功；导出接口与报告输入路径通过生成脚本回归。
+- 本轮证据与未测试项见 [升级验收记录](docs/work/upgrade-2.21.0-2026-10-07.md)。开发提交保留在 `dev`，`v2.21.0` 注释标签指向 `main` 的发布合并提交。
+
+## v2.19.1 历史对齐状态
+
+- **官方包证据**：Windows 官方安装包 `Antigravity-x64(2.19.1).exe`；未汉化 `app.asar` 与官方 `language_server.exe`。当时官方 `package.json` version 为 `2.19.1`。
 - **注入面契约**：`dist/main.js`、`preload.js`、`menu.js`、`tray.js`（兼容 2.19 的 `createTray(actions, onClick)` 托盘单击重新激活）、`updater.js`、`loadingOverlay.js`、`ideInstall/wizardHtml.js` 与条件面 `provisionSplash.js` 均完整适配。
 - **PDF 与 Mermaid 视图补译**：
   - PDF 评论、导航与工具栏：`Write a comment...`、`Previous Page`、`Next Page`、`Open Search`、`Fit to Width` / `Fit to Page`、`Toggle Thumbnails`、`Enable Text Selection` 等；
