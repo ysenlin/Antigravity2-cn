@@ -3,6 +3,7 @@
     "Interview me to align on a plan": "通过访谈与我对齐方案",
     "Invoke a team of agents to autonomously tackle large projects": "调用智能体团队自主应对大型项目",
     "Type to search for code across your workspace.": "输入以在您的工作区中搜索代码。",
+    "Search Across Conversations": "跨会话搜索",
     "Install Antigravity IDE to run and edit your workspace scripts.": "安装 Antigravity IDE 以运行和编辑您的工作区脚本。",
     "Cancel the current battle mode session and return to the main conversation without applying any changes.": "取消当前对战模式会话，返回主会话且不应用任何更改。",
     "Reject all generated responses and revert to the state before triggering battle mode.": "拒绝所有生成的响应，并恢复到触发对战模式之前的状态。",
