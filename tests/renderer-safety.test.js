@@ -13,6 +13,25 @@ const {
     translateSplitThinkingFixture,
     translateSplitDeleteProjectFixture,
 } = require('./helpers/localization-fixtures');
+test('translates the 2.21.1 conversation-search notice without translating unrelated fragments', () => {
+    assert.equal(translateTextNode('Search Across Conversations'), '跨会话搜索');
+    for (const [sourceText, expected] of [
+        ['Search conversations with ', '点击左上角的'],
+        [' in the top left.', '搜索会话。'],
+        ['View archived in the sidebar (', '在侧边栏（'],
+        [' menu).', '菜单）中查看归档会话。'],
+    ]) {
+        assert.equal(translateDomFixture({
+            boundaryAttributes: { role: 'status' }, siblingText: 'Search Across Conversations', sourceText,
+        }).text, expected);
+    }
+    assert.equal(translateDomFixture({ boundaryAttributes: { role: 'status' }, siblingText: 'Another notice', sourceText: ' menu).' }).text, ' menu).');
+    assert.equal(translateDomFixture({ siblingText: 'Search Across Conversations', sourceText: ' in the top left.' }).text, ' in the top left.');
+    assert.equal(translateDomFixture({ boundaryAttributes: { role: 'status' }, siblingText: 'Search Across Conversations', sourceText: 'Unknown menu).' }).text, 'Unknown menu).');
+    assert.equal(translateDomFixture({ boundaryAttributes: { role: 'status', 'data-ag-localization-skip': '' }, siblingText: 'Search Across Conversations', sourceText: ' menu).' }).text, ' menu).');
+    assert.equal(translateDomFixture({ boundaryAttributes: { role: 'status', 'data-testid': 'user-input-step' }, siblingText: 'Search Across Conversations', sourceText: ' menu).' }).text, ' menu).');
+});
+
 test('translates project selector attributes while preserving project identifiers', () => {
     assert.equal(translateAttribute('Select project, current: clash-route'), '选择项目，当前: clash-route');
     assert.equal(translateAttribute('Select project, current: My Project 4K'), '选择项目，当前: My Project 4K');

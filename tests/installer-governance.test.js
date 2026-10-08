@@ -577,7 +577,7 @@ test('ties the conversation-title language patch to install rollback and officia
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_217 = "a2d7b87f7740aa0b2cfd8412a47feb017961f1ed9a74cc8d5b38df1b939d0b79";/);
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_2181 = "1ed84e6a1d1e51064d80c9f382ab3a519eb2775cb91d552c63064a18cfdf3cf2";/);
     assert.match(titlePromptSource, /SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256/);
-    assert.match(titlePromptSource, /OFFICIAL_LANGUAGE_SERVER_SHA256_2181,\r?\n\]\);/);
+    assert.match(titlePromptSource, /OFFICIAL_LANGUAGE_SERVER_SHA256_2181,\r?\n\s*OFFICIAL_LANGUAGE_SERVER_SHA256_2211,\r?\n\]\);/);
     assert.match(
         titlePromptSource,
         /module\.exports = \{[\s\S]*OFFICIAL_LANGUAGE_SERVER_SHA256_2181,/,
@@ -588,6 +588,7 @@ test('ties the conversation-title language patch to install rollback and officia
         OFFICIAL_LANGUAGE_SERVER_SHA256_2151,
         OFFICIAL_LANGUAGE_SERVER_SHA256_217,
         OFFICIAL_LANGUAGE_SERVER_SHA256_2181,
+        OFFICIAL_LANGUAGE_SERVER_SHA256_2211,
         SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256,
         patchConversationTitlePromptBuffer,
         CONVERSATION_TITLE_PROMPT_210,
@@ -613,6 +614,8 @@ test('ties the conversation-title language patch to install rollback and officia
     assert.equal(SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256.has(OFFICIAL_LANGUAGE_SERVER_SHA256_2151), true);
     assert.equal(SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256.has(OFFICIAL_LANGUAGE_SERVER_SHA256_217), true);
     assert.equal(SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256.has(OFFICIAL_LANGUAGE_SERVER_SHA256_2181), true);
+    assert.equal(OFFICIAL_LANGUAGE_SERVER_SHA256_2211, '8e791c3a4f7357605609ba9e60b0b9656f6cb436718e29ebcc0dd4f57eb663c7');
+    assert.equal(SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256.has(OFFICIAL_LANGUAGE_SERVER_SHA256_2211), true);
 
     const officialPrompt = Buffer.from(CONVERSATION_TITLE_PROMPT_210, 'utf8');
     const localizedPrompt = Buffer.from(LOCALIZED_CONVERSATION_TITLE_PROMPT_210, 'utf8');
