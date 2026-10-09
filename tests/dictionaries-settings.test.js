@@ -1668,7 +1668,9 @@ test('covers model selector notice badge and cloud deprecation notices', () => {
 });
 
 test('covers model recommendation tooltip and retry status screenshots without changing model identifiers', () => {
+    const comparisonTooltip = 'Use Gemini 3.8 Flash! As a newer model, it delivers more intelligence at 2x the speed for 70% less cost than Gemini 3.1 Pro.';
     const cases = [
+        [comparisonTooltip, '试试 Gemini 3.8 Flash！作为更新的模型，它比 Gemini 3.1 Pro 更智能，速度达到 2 倍，成本降低 70%。'],
         ['Start using Gemini 3.8 Flash, our best Flash model.', '开始使用 Gemini 3.8 Flash，我们最出色的 Flash 模型。'],
         ['Start using Gemini 4.0 Flash, our best Flash model.', '开始使用 Gemini 4.0 Flash，我们最出色的 Flash 模型。'],
         ['Leaving Soon', '即将下线'],
@@ -1681,4 +1683,7 @@ test('covers model recommendation tooltip and retry status screenshots without c
         assert.equal(translateTextNode(input), expected);
         assert.equal(translateAttribute(input), expected);
     }
+    assert.equal(translateDomFixture({
+        boundaryAttributes: { 'data-testid': 'user-input-step' }, sourceText: comparisonTooltip,
+    }).text, comparisonTooltip);
 });
