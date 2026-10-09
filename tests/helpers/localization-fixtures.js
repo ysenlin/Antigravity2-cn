@@ -78,7 +78,7 @@ function translateTextNode(sourceText) {
     return textNode.nodeValue;
 }
 
-function translateSplitTextNodes(sourceTexts) {
+function translateSplitTextNodes(sourceTexts, emphasizedIndex = -1) {
     class FakeElement {
         constructor() {
             this.nodeType = 1;
@@ -93,7 +93,7 @@ function translateSplitTextNodes(sourceTexts) {
         getAttribute() { return null; }
         setAttribute() {}
         attachShadow() { return this.shadowRoot; }
-        get textContent() { return this.childNodes.map(node => node.nodeValue || '').join(''); }
+        get textContent() { return this.childNodes.map(node => node.nodeType === 3 ? node.nodeValue : node.textContent).join(''); }
     }
 
     const body = new FakeElement();
@@ -104,7 +104,17 @@ function translateSplitTextNodes(sourceTexts) {
         parentElement: body,
         parentNode: body,
     }));
-    body.childNodes.push(...textNodes);
+    body.childNodes.push(...textNodes.map((node, index) => {
+        if (index !== emphasizedIndex) return node;
+        const strong = new FakeElement();
+        strong.tagName = 'STRONG';
+        strong.parentElement = body;
+        strong.parentNode = body;
+        strong.childNodes.push(node);
+        node.parentElement = strong;
+        node.parentNode = strong;
+        return strong;
+    }));
 
     vm.runInNewContext(generateLocalizationScript(), {
         Node: { ELEMENT_NODE: 1, TEXT_NODE: 3 },

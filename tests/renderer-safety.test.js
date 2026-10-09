@@ -13,6 +13,60 @@ const {
     translateSplitThinkingFixture,
     translateSplitDeleteProjectFixture,
 } = require('./helpers/localization-fixtures');
+test('localizes MCP deletion confirmations while preserving emphasized server names', () => {
+    const prefix = 'Are you sure you want to delete ';
+    const suffix = '? This will remove it from your MCP configuration.';
+    for (const serverName of ['MCP_Sql-v2', 'Plan', '数据源', 'MCP  SQL']) {
+        const translated = ['确定要删除 MCP 服务器“', serverName, '”吗？这会将其从 MCP 配置中移除。'];
+        assert.equal(translateTextNode(prefix + serverName + suffix), translated.join(''));
+        assert.deepEqual(translateSplitTextNodes([prefix, serverName, suffix], 1), translated);
+        assert.deepEqual(translateSplitTextNodes([prefix, serverName, translated[2]], 1), translated);
+        assert.deepEqual(translateSplitTextNodes(translated, 1), translated);
+    }
+    for (const source of [prefix, suffix, 'Are you sure you want to delete demo? This cannot be undone.']) {
+        assert.equal(translateTextNode(source), source);
+    }
+    const source = prefix + 'MCP_Sql-v2' + suffix;
+    for (const boundaryAttributes of [
+        { 'data-ag-localization-skip': '' }, { 'data-testid': 'user-input-step' },
+    ]) {
+        assert.equal(translateDomFixture({ boundaryAttributes, sourceText: source }).text, source);
+    }
+    assert.equal(translateDomFixture({ targetTag: 'CODE', sourceText: source }).text, source);
+});
+
+test('localizes the compact relative timestamp family with the ago suffix', () => {
+    for (const [source, expected] of [
+        ['1s', '1秒前'], ['5m', '5分钟前'], ['2h', '2小时前'],
+        ['3d', '3天前'], ['4w', '4周前'], ['6mo', '6个月前'], ['2yr', '2年前'],
+    ]) {
+        assert.equal(translateTextNode(source), expected, source);
+        assert.equal(translateTextNode(source + ' ago'), expected, source + ' ago');
+        assert.equal(translateTextNode(expected), expected);
+    }
+    assert.equal(translateTextNode('Just now'), '刚刚');
+    assert.equal(translateTextNode(' 5m AGO '), '5分钟前');
+    assert.equal(translateNotification('Info', '5m ago').body, '5分钟前');
+    for (const source of ['5ms ago', '5m later', '5m ago extra', 'timestamp: 5m ago']) {
+        assert.equal(translateTextNode(source), source);
+    }
+    for (const boundaryAttributes of [
+        { 'data-ag-localization-skip': '' }, { 'data-testid': 'user-input-step' },
+    ]) {
+        assert.equal(translateDomFixture({ boundaryAttributes, sourceText: '5m ago' }).text, '5m ago');
+    }
+    assert.equal(translateDomFixture({ targetTag: 'CODE', sourceText: '5m ago' }).text, '5m ago');
+});
+
+test('localizes the plugin creation action without changing user content', () => {
+    const source = 'Create a Plugin with the Agent';
+    assert.equal(translateTextNode(source), '让智能体创建插件');
+    assert.equal(translateAttribute(source), '让智能体创建插件');
+    assert.equal(translateDomFixture({
+        boundaryAttributes: { 'data-testid': 'user-input-step' }, sourceText: source,
+    }).text, source);
+});
+
 test('translates the 2.21.1 conversation-search notice without translating unrelated fragments', () => {
     assert.equal(translateTextNode('Search Across Conversations'), '跨会话搜索');
     for (const [sourceText, expected] of [
