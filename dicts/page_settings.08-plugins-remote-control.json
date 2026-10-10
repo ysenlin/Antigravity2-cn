@@ -137,5 +137,9 @@
     "You cannot sign out from Remote Control. Please sign out on your local application.": "无法通过远程控制退出登录。请在本机应用中退出登录。",
     "A label for this computer when you connect from another device. Changing it reconnects.": "从其他设备连接时用于标识此电脑的名称。更改后会重新连接。",
     "A nickname for identifying this application in the companion website. Changing this will restart the connection.": "在配套网站中标识此应用的昵称。更改后会重新建立连接。",
-    "Manage your conversations from the companion website.": "从配套网站管理您的会话。"
+    "Manage your conversations from the companion website.": "从配套网站管理您的会话。",
+    "Included by": "包含来源",
+    "Installed in": "安装位置",
+    "No description available.": "暂无描述。",
+    "Unnamed skill": "未命名技能"
 }
