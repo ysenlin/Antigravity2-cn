@@ -182,8 +182,10 @@ function translateDomFixture({
     targetTag = 'DIV',
     sourceText = 'Open Antigravity IDE',
     sourceTitle = 'Open Antigravity IDE',
+    inspectObservation = false,
 } = {}) {
     let notifyMutations;
+    const observed = new Set();
 
     class FakeElement {
         constructor(tagName, attributes = {}) {
@@ -307,12 +309,14 @@ function translateDomFixture({
         Element: FakeElement,
         MutationObserver: class {
             constructor(callback) { notifyMutations = callback; }
-            observe() {}
+            observe(target) { observed.add(target); }
         },
         document: { body, documentElement: body, readyState: 'complete', addEventListener() {} },
         window: { addEventListener() {} }, console, setTimeout: () => 0, require,
     });
 
+    const initialText = textNode.nodeValue;
+    const initialTitle = target.getAttribute('title');
     for (let pass = 0; pass < 2; pass++) {
         notifyMutations([
             ...(directShadowText ? [] : [{ type: 'attributes', target, attributeName: 'title' }]),
@@ -322,6 +326,7 @@ function translateDomFixture({
     }
 
     const result = { text: textNode.nodeValue, title: target.getAttribute('title') };
+    if (inspectObservation) Object.assign(result, { initialText, initialTitle, shadowObserved: observed.has(boundary.shadowRoot) });
     if (pickerInput) {
         result.placeholder = pickerInput.getAttribute('placeholder');
         result.whiteSpace = target.style.whiteSpace;

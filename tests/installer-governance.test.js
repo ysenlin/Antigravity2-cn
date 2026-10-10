@@ -563,6 +563,171 @@ test('patches the shared 2.10/2.11/2.12/2.13 conversation-title prompt in place 
     );
 });
 
+test('patches both title templates and upgrades a legacy-only patch without changing other bytes', () => {
+    const {
+        CONVERSATION_TITLE_PROMPT_210, LOCALIZED_CONVERSATION_TITLE_PROMPT_210,
+        patchConversationTitlePromptBuffer, evaluateLanguageServerOfficiality,
+    } = loadConversationTitlePatch();
+    const attachmentPrompt = CONVERSATION_TITLE_PROMPT_210.replace('Respond with ONLY',
+        'The USER may attach images and other files or media; use them to make the title specific to what the USER is asking about. Respond with ONLY');
+    const legacy = Buffer.from(CONVERSATION_TITLE_PROMPT_210);
+    const attachment = Buffer.from(attachmentPrompt);
+    const prefix = Buffer.from('prefix:');
+    const middle = Buffer.from(':between:');
+    const suffix = Buffer.from(':suffix');
+    const official = Buffer.concat([prefix, legacy, middle, attachment, suffix]);
+    const first = patchConversationTitlePromptBuffer(official);
+    assert.equal(first.changed, true);
+    assert.equal(first.buffer.length, official.length);
+    assert.equal(first.buffer.includes(legacy), false);
+    assert.equal(first.buffer.includes(attachment), false);
+    assert.ok(first.buffer.includes(Buffer.from(LOCALIZED_CONVERSATION_TITLE_PROMPT_210)));
+    assert.ok(first.buffer.includes(Buffer.from('Use images and other attached files or media to make the title specific.')));
+    assert.deepEqual(first.buffer.subarray(0, prefix.length), prefix);
+    assert.deepEqual(first.buffer.subarray(prefix.length + legacy.length, prefix.length + legacy.length + middle.length), middle);
+    assert.deepEqual(first.buffer.subarray(-suffix.length), suffix);
+    assert.equal(patchConversationTitlePromptBuffer(first.buffer).changed, false);
+
+    const partial = Buffer.from(official);
+    patchConversationTitlePromptBuffer(legacy).buffer.copy(partial, prefix.length);
+    const upgraded = patchConversationTitlePromptBuffer(partial);
+    assert.equal(upgraded.changed, true);
+    assert.deepEqual(upgraded.buffer, first.buffer);
+    for (const bad of [
+        Buffer.concat([official, attachment]),
+        Buffer.concat([legacy, Buffer.from('You are a conversation title generator. Unknown template.')]),
+    ]) {
+        assert.throws(() => patchConversationTitlePromptBuffer(bad), /conversation title prompt/);
+        assert.equal(evaluateLanguageServerOfficiality(Buffer.concat([bad, Buffer.alloc(1024 * 1024)]), new Set()).ok, false);
+    }
+});
+
+test('patches the subagent display Role description without changing invocation identifiers', () => {
+    const { CONVERSATION_TITLE_PROMPT_210, SUBAGENT_ROLE_DESCRIPTION, LOCALIZED_SUBAGENT_ROLE_DESCRIPTION, patchConversationTitlePromptBuffer, evaluateLanguageServerOfficiality } = loadConversationTitlePatch();
+    assert.equal(typeof SUBAGENT_ROLE_DESCRIPTION, 'string');
+    const prefix = Buffer.from(CONVERSATION_TITLE_PROMPT_210 + '\0TypeName:DeepCoder\0Role=jsonschema_description:"');
+    const suffix = Buffer.from('"\0Name:worker_name\0');
+    const official = Buffer.concat([prefix, Buffer.from(SUBAGENT_ROLE_DESCRIPTION), suffix]);
+    const patched = patchConversationTitlePromptBuffer(official);
+    assert.equal(patched.buffer.length, official.length);
+    assert.ok(patched.buffer.includes(Buffer.from(LOCALIZED_SUBAGENT_ROLE_DESCRIPTION)));
+    assert.match(LOCALIZED_SUBAGENT_ROLE_DESCRIPTION, /Simplified Chinese/);
+    assert.ok(!patched.buffer.includes(Buffer.from(SUBAGENT_ROLE_DESCRIPTION)));
+    assert.deepEqual(patched.buffer.subarray(-suffix.length), suffix);
+    assert.equal(patchConversationTitlePromptBuffer(patched.buffer).changed, false);
+    const titleOnly = patchConversationTitlePromptBuffer(Buffer.from(CONVERSATION_TITLE_PROMPT_210)).buffer;
+    const partial = Buffer.concat([titleOnly, prefix.subarray(Buffer.byteLength(CONVERSATION_TITLE_PROMPT_210)), Buffer.from(SUBAGENT_ROLE_DESCRIPTION), suffix]);
+    assert.deepEqual(patchConversationTitlePromptBuffer(partial).buffer, patched.buffer);
+    for (const bad of [Buffer.concat([official, Buffer.from(SUBAGENT_ROLE_DESCRIPTION)]), Buffer.concat([Buffer.from(CONVERSATION_TITLE_PROMPT_210), Buffer.from("A 2-5 word description of the subagent's role. Unknown variant.")]), Buffer.from(CONVERSATION_TITLE_PROMPT_210 + '\0json:"Role" jsonschema:"required" jsonschema_description:"Unknown updated Role description."')]) {
+        assert.throws(() => patchConversationTitlePromptBuffer(bad), /conversation title prompt/);
+        assert.equal(evaluateLanguageServerOfficiality(Buffer.concat([bad, Buffer.alloc(1024 * 1024)]), new Set()).ok, false);
+    }
+});
+
+test('upgrades a backed-up partial title patch, rejects unrelated changes, and restores the official bytes', () => {
+    const {
+        CONVERSATION_TITLE_PROMPT_210, patchConversationTitlePromptBuffer,
+        patchLanguageServerInPlace, restoreLanguageServerFromBackup, getLanguageServerMetaPath,
+    } = loadConversationTitlePatch();
+    const legacy = Buffer.from(CONVERSATION_TITLE_PROMPT_210);
+    const attachment = Buffer.from(CONVERSATION_TITLE_PROMPT_210.replace('Respond with ONLY',
+        'The USER may attach images and other files or media; use them to make the title specific to what the USER is asking about. Respond with ONLY'));
+    const official = Buffer.concat([legacy, Buffer.from(':between:'), attachment, Buffer.alloc(1024 * 1024, 0x42)]);
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-title-dual-'));
+    const target = path.join(tmpRoot, 'language_server');
+    try {
+        const partial = Buffer.from(official);
+        patchConversationTitlePromptBuffer(legacy).buffer.copy(partial);
+        fs.writeFileSync(target, partial);
+        fs.writeFileSync(target + '.bak', official);
+        const tampered = Buffer.from(partial);
+        tampered[tampered.length - 1] ^= 1;
+        fs.writeFileSync(target, tampered);
+        assert.equal(patchLanguageServerInPlace(target, new Set(), { resign: false }), false);
+        assert.deepEqual(fs.readFileSync(target), tampered);
+        fs.writeFileSync(target, partial);
+        assert.equal(patchLanguageServerInPlace(target, new Set(), { resign: false }), true);
+        const patched = fs.readFileSync(target);
+        assert.equal(patched.includes(attachment), false);
+        assert.equal(patchLanguageServerInPlace(target, new Set(), { resign: false }), true);
+        assert.deepEqual(fs.readFileSync(target), patched);
+        assert.deepEqual(fs.readFileSync(target + '.bak'), official);
+        assert.deepEqual(restoreLanguageServerFromBackup(target, new Set()), { required: true, restored: true });
+        assert.deepEqual(fs.readFileSync(target), official);
+        assert.equal(fs.existsSync(target + '.bak'), false);
+        assert.equal(fs.existsSync(getLanguageServerMetaPath(target)), false);
+        const { LOCALIZED_CONVERSATION_TITLE_PROMPT_WITH_ATTACHMENTS } = loadConversationTitlePatch();
+        fs.writeFileSync(target, Buffer.from(LOCALIZED_CONVERSATION_TITLE_PROMPT_WITH_ATTACHMENTS));
+        assert.deepEqual(restoreLanguageServerFromBackup(target, new Set()), { required: true, restored: false });
+    } finally {
+        fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+});
+
+test('localizes generic and command tool summaries without touching Go type symbols or command fields', () => {
+    const {
+        CONVERSATION_TITLE_PROMPT_210, TOOL_SUMMARY_DESCRIPTION, LOCALIZED_TOOL_SUMMARY_DESCRIPTION,
+        COMMAND_TOOL_SUMMARY_DESCRIPTION, LOCALIZED_COMMAND_TOOL_SUMMARY_DESCRIPTION,
+        patchConversationTitlePromptBuffer, evaluateLanguageServerOfficiality, restoreLanguageServerFromBackup,
+    } = loadConversationTitlePatch();
+    assert.equal(typeof TOOL_SUMMARY_DESCRIPTION, 'string');
+    assert.equal(typeof COMMAND_TOOL_SUMMARY_DESCRIPTION, 'string');
+    const field = 'json:"toolSummary" jsonschema:"required" jsonschema_description:"';
+    // Go also stores this description in escaped type names; those are not runtime schema tags.
+    const symbols = Buffer.from(JSON.stringify(field + COMMAND_TOOL_SUMMARY_DESCRIPTION + '"').repeat(4));
+    const prefix = Buffer.from(CONVERSATION_TITLE_PROMPT_210 + '\0CommandLine:git status --short\0');
+    const official = Buffer.concat([prefix, Buffer.from(TOOL_SUMMARY_DESCRIPTION + '\0' + field + COMMAND_TOOL_SUMMARY_DESCRIPTION + '"\0'), symbols]);
+    const patched = patchConversationTitlePromptBuffer(official);
+    assert.equal(patched.buffer.length, official.length);
+    assert.ok(patched.buffer.includes(Buffer.from(LOCALIZED_TOOL_SUMMARY_DESCRIPTION)));
+    assert.ok(patched.buffer.includes(Buffer.from(field + LOCALIZED_COMMAND_TOOL_SUMMARY_DESCRIPTION)));
+    assert.ok(patched.buffer.includes(Buffer.from('CommandLine:git status --short')));
+    assert.deepEqual(patched.buffer.subarray(-symbols.length), symbols);
+    assert.equal(patched.buffer.includes(Buffer.from(TOOL_SUMMARY_DESCRIPTION)), false);
+    assert.equal(patched.buffer.includes(Buffer.from(field + COMMAND_TOOL_SUMMARY_DESCRIPTION)), false);
+    assert.equal(patchConversationTitlePromptBuffer(patched.buffer).changed, false);
+    for (const text of [LOCALIZED_TOOL_SUMMARY_DESCRIPTION, LOCALIZED_COMMAND_TOOL_SUMMARY_DESCRIPTION]) {
+        assert.match(text, /Simplified Chinese/);
+        assert.match(text, /Do not use English prose/);
+        assert.match(text, /technical identifiers/);
+    }
+    const partial = Buffer.from(official);
+    patchConversationTitlePromptBuffer(Buffer.from(CONVERSATION_TITLE_PROMPT_210)).buffer.copy(partial);
+    assert.deepEqual(patchConversationTitlePromptBuffer(partial).buffer, patched.buffer);
+    const initialSummary = "Brief task label in the USER's language; Simplified Chinese for Chinese requests. Use a noun phrase, 2-5 words for alphabetic languages, sentence case. Preserve technical identifiers.";
+    const initialCommandSummary = "Brief command task noun phrase in USER's language; Simplified Chinese for Chinese requests. Use 2-5 words in alphabetic languages, sentence case. Preserve technical identifiers.";
+    const initial = Buffer.from(patched.buffer);
+    for (const [currentText, previousText, size] of [
+        [LOCALIZED_TOOL_SUMMARY_DESCRIPTION, initialSummary, Buffer.byteLength(TOOL_SUMMARY_DESCRIPTION)],
+        [field + LOCALIZED_COMMAND_TOOL_SUMMARY_DESCRIPTION, field + initialCommandSummary, Buffer.byteLength(field + COMMAND_TOOL_SUMMARY_DESCRIPTION)],
+    ]) {
+        Buffer.from(previousText.padEnd(size, ' ')).copy(initial, initial.indexOf(currentText));
+    }
+    assert.deepEqual(patchConversationTitlePromptBuffer(initial).buffer, patched.buffer);
+    assert.equal(evaluateLanguageServerOfficiality(Buffer.concat([initial, Buffer.alloc(1024 * 1024)]), new Set()).ok, false);
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-summary-no-backup-'));
+    try {
+        const target = path.join(tmpRoot, 'language_server');
+        const previousOnly = Buffer.from(initialSummary + '\0' + field + initialCommandSummary);
+        fs.writeFileSync(target, previousOnly);
+        const restore = restoreLanguageServerFromBackup(target, new Set());
+        assert.equal(restore.required, true);
+        assert.equal(restore.restored, false);
+        assert.deepEqual(fs.readFileSync(target), previousOnly);
+    } finally {
+        fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+    for (const bad of [
+        Buffer.concat([official, Buffer.from(TOOL_SUMMARY_DESCRIPTION)]),
+        Buffer.concat([official, Buffer.from(field + COMMAND_TOOL_SUMMARY_DESCRIPTION)]),
+        Buffer.from(CONVERSATION_TITLE_PROMPT_210 + '\0' + field + 'Unknown command summary description.'),
+        Buffer.from(CONVERSATION_TITLE_PROMPT_210 + '\0Brief 2-5 word noun phrase describing the specific task. Unknown variant.'),
+    ]) {
+        assert.throws(() => patchConversationTitlePromptBuffer(bad), /conversation title prompt/);
+        assert.equal(evaluateLanguageServerOfficiality(Buffer.concat([bad, Buffer.alloc(1024 * 1024)]), new Set()).ok, false);
+    }
+});
+
 test('ties the conversation-title language patch to install rollback and official restore', () => {
     const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
     const titlePromptSource = fs.readFileSync(require.resolve('../lib/title-prompt.js'), 'utf8');

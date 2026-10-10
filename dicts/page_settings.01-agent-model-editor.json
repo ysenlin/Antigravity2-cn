@@ -115,5 +115,7 @@
     "Use full VCS clones for Best of N": "为 Best of N 使用完整的 VCS 克隆",
     "Give each Best of N fork a full clone of your workspace, including its local commit history (Fig and Piper only; JJ temporarily falls back to standard CitC clones). Choose this if you run into problems with sparse or overlaid checkouts.": "为每个 Best of N 分叉提供工作区的完整克隆，包括其本地提交历史（仅限 Fig 与 Piper；JJ 暂时回退到标准 CitC 克隆）。如果您遇到稀疏或覆盖检出的问题，请选择此选项。",
     "Configure editor-specific behaviors and shortcuts.": "配置特定于编辑器的行为和快捷键。",
-    "Configure tab completion, suggestions, and navigation behavior.": "配置 Tab 补全、建议和导航行为。"
+    "Configure tab completion, suggestions, and navigation behavior.": "配置 Tab 补全、建议和导航行为。",
+    "A permanent Chief of Staff conversation in the sidebar that manages your other conversations: delegate tasks, check status, and read results from one place.": "在侧边栏保留一个参谋长会话，统一管理其他会话：委派任务、查看状态和读取结果。",
+    "Adds an Autonomous Mode switch to the modes dropdown below the input box. Turns sent with it on run non-interactively: the agent does not ask questions or request new permissions.": "在输入框下方的模式下拉菜单中添加自主模式开关。开启后发送的轮次将以非交互方式运行：智能体不会提问或请求新权限。"
 }

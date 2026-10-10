@@ -41,7 +41,7 @@ description: Use when maintaining this repository's Antigravity 2.x Simplified C
 | 错误链、MCP 方法和错误码 | 组合翻译，仅翻译自然语言和已知代码说明 |
 | `title`、`placeholder`、`aria-label` 等 | 属性翻译路径并做实际生成脚本测试 |
 | 原生菜单、托盘、更新菜单、系统通知、独立向导 | 对对应 bundle 做幂等定向注入 |
-| 编译进语言服务的会话标题提示词 | 版本与哈希锁定的等长二进制替换，保留官方备份；macOS 补丁后重签 `language_server` |
+| 编译进语言服务的会话标题提示词、子智能体 `Role` 显示名说明 | 版本与哈希锁定的等长二进制替换，保留官方备份和 `TypeName`/内部名称；macOS 补丁后重签 `language_server` |
 | 内部枚举、协议值、路径、URL、模型名、代码、控制台日志 | 默认不翻译 |
 
 ## 完成标准
@@ -54,7 +54,7 @@ node --test
 git diff --check
 ```
 
-再按任务风险验证 JSON 可解析、注入标记仅一份、ASAR 可读、Windows 三类官方备份与 `ElectronAsar` 回读一致、标题提示词唯一命中、失败可回滚、还原后官方哈希恢复、应用冷启动稳定。发布前必须重新获取远端，并独立核对 `HEAD`、`origin/dev`、`origin/main` 和注释标签的 peeled commit。发布时在 `dev` 保留开发提交，用 `--no-ff` 合并到 `main` 生成发布提交，标签只指向该 `main` 提交；迁移已有标签时必须以远端旧标签对象作为 lease。
+再按任务风险验证 JSON 可解析、注入标记仅一份、ASAR 可读、Windows 三类官方备份与 `ElectronAsar` 回读一致、所有已知标题模板逐一命中、失败可回滚、还原后官方哈希恢复、应用冷启动稳定。发布前必须重新获取远端，并独立核对 `HEAD`、`origin/dev`、`origin/main` 和注释标签的 peeled commit。发布时在 `dev` 保留开发提交，用 `--no-ff` 合并到 `main` 生成发布提交，标签只指向该 `main` 提交；迁移已有标签时必须以远端旧标签对象作为 lease。
 
 结束任务前，按根 `AGENTS.md` 的更新机制检查本轮是否暴露了重复纠错、结构变化或新的安全不变量：实现分布更新仓库地图，版本/平台流程更新升级清单，可执行约束写测试；只有用户明确要求沉淀时才修改 Skill 本身。
 
