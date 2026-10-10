@@ -1678,6 +1678,7 @@ test('covers model recommendation tooltip and retry status screenshots without c
         ['Model unavailable, retrying in 2.5s (attempt 3/10)...', '模型暂不可用，2.5 秒后重试（第 3/10 次）...'],
         ['Start using another workflow today.', 'Start using another workflow today.'],
         ['Model unavailable, retrying eventually', 'Model unavailable, retrying eventually'],
+        ['Model unavailable, retrying in several seconds', 'Model unavailable, retrying in several seconds'],
     ];
     for (const [input, expected] of cases) {
         assert.equal(translateTextNode(input), expected);
@@ -1686,4 +1687,85 @@ test('covers model recommendation tooltip and retry status screenshots without c
     assert.equal(translateDomFixture({
         boundaryAttributes: { 'data-testid': 'user-input-step' }, sourceText: comparisonTooltip,
     }).text, comparisonTooltip);
+});
+
+test('covers fixed UI labels from the fresh Antigravity 2.22.0 frontend cache', () => {
+    const cases = {
+        'Collapse queued messages': '收起排队消息',
+        'Expand queued messages': '展开排队消息',
+        'No more older messages': '没有更早的消息',
+        'Done': '已完成',
+        'Untitled': '未命名',
+        'Select an option': '请选择一个选项',
+        'Goal Verification': '目标验证',
+        'Idle Guard Warning': '空闲保护警告',
+        'Fork Environment Notice': '分支副本环境提示',
+        'System Message': '系统消息',
+        'Model unavailable, retrying': '模型暂不可用，正在重试',
+        'This subagent was killed and can no longer be messaged.': '此子智能体已终止，无法再向其发送消息。',
+        "You've reached the maximum number of turns for this battle. End battle mode to continue.": '此对战已达到最大轮次。请结束对战模式以继续。',
+        'Thanks for helping make Gemini better! This is a critical part of evaluating and improving our models.': '感谢您帮助改进 Gemini！您的反馈对评估和改进我们的模型至关重要。',
+        'The agent made no code changes, but other files may still be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.': '智能体未修改代码，但如果您的工作区在此期间因其他原因（例如同步）发生变化，其他文件仍可能受到影响。',
+        'The files below were changed by the agent and will be reverted, but other files may also be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.': '以下文件已被智能体修改，将被还原；但如果您的工作区在此期间因其他原因（例如同步）发生变化，其他文件也可能受到影响。',
+        'Artifact Comments': '交付件评论',
+        'File Comments': '文件评论',
+        'File Diff Comments': '文件差异评论',
+        'Commented on:': '评论对象：',
+        'Clear filter': '清除筛选',
+        'Directory not shown': '目录未显示',
+        'Open in Browser': '在浏览器中打开',
+        'Scroll to Bottom': '滚动到底部',
+        'Toggle file diff': '切换文件差异',
+        'Merge Conflict': '合并冲突',
+        'Discard': '放弃更改',
+        'Renamed': '已重命名',
+        'Staged': '已暂存',
+        'Conflict': '冲突',
+        'Sections': '章节',
+        'Aux pane': '辅助面板',
+        'Diff contents are no longer available.': '差异内容已不可用。',
+        'Failed to load diff contents.': '加载差异内容失败。',
+        'Failed to load some diffs': '部分差异加载失败',
+        'Failed to fetch diffs': '获取差异失败',
+        'Failed to render math': '数学公式渲染失败',
+        'Included by': '包含来源',
+        'Installed in': '安装位置',
+        'No description available.': '暂无描述。',
+        'Unnamed skill': '未命名技能',
+        'image attachments': '图片附件',
+        'video attachments': '视频附件',
+        'audio attachments': '音频附件',
+    };
+    for (const [input, expected] of Object.entries(cases)) {
+        assert.equal(translateTextNode(input), expected, input);
+        assert.equal(translateAttribute(input), expected, input);
+    }
+    assert.equal(translateDomFixture({
+        boundaryAttributes: { 'data-testid': 'user-input-step' }, sourceText: 'System Message',
+    }).text, 'System Message');
+});
+
+test('translates media attachment counts and complete or split send-all labels narrowly', () => {
+    const cases = [
+        ['1 image attachment', '1 个图片附件'],
+        ['2 video attachments', '2 个视频附件'],
+        ['12 audio attachments', '12 个音频附件'],
+        ['1 image attachment, 2 video attachments, and 3 audio attachments', '1 个图片附件、2 个视频附件和3 个音频附件'],
+        ['2 image attachments and 1 audio attachment', '2 个图片附件和1 个音频附件'],
+        ['Send all (4)', '全部发送 (4)'],
+        ['Send all (0)', '全部发送 (0)'],
+        ['Send all files to the server', 'Send all files to the server'],
+        ['Send all (many)', 'Send all (many)'],
+        ['2 document attachments', '2 document attachments'],
+        ['2 image attachments from the user', '2 image attachments from the user'],
+    ];
+    for (const [input, expected] of cases) {
+        assert.equal(translateTextNode(input), expected, input);
+        assert.equal(translateAttribute(input), expected, input);
+    }
+    assert.deepEqual(translateSplitTextNodes(['Send all (', '4', ')']), ['全部发送 (', '4', ')']);
+    assert.deepEqual(translateSplitTextNodes(['Send all (', 'many', ')']), ['Send all (', 'many', ')']);
+    assert.equal(translateDomFixture({
+        boundaryAttributes: { 'data-testid': 'user-input-step' }, sourceText: '2 image attachments',
+    }).text, '2 image attachments');
 });

@@ -181,5 +181,10 @@
     "Couldn't load harnesses.": "无法加载智能体运行框架。",
     "Harnesses are unavailable from this language server.": "此语言服务不提供智能体运行框架。",
     "Failed to parse settings. Fix and restart.": "设置解析失败。请修复后重新启动。",
-    "No environments found": "未找到环境"
+    "No environments found": "未找到环境",
+    "Diff contents are no longer available.": "差异内容已不可用。",
+    "Failed to load diff contents.": "加载差异内容失败。",
+    "Failed to load some diffs": "部分差异加载失败",
+    "Failed to fetch diffs": "获取差异失败",
+    "Failed to render math": "数学公式渲染失败"
 }

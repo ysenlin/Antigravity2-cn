@@ -236,5 +236,21 @@
     "Next question": "下一个问题",
     "Delete side question": "删除附加提问",
     "Minimize side question": "最小化附加提问",
-    "Side question answered.": "附加提问已回答。"
+    "Side question answered.": "附加提问已回答。",
+    "Collapse queued messages": "收起排队消息",
+    "Expand queued messages": "展开排队消息",
+    "No more older messages": "没有更早的消息",
+    "Done": "已完成",
+    "Untitled": "未命名",
+    "Select an option": "请选择一个选项",
+    "Goal Verification": "目标验证",
+    "Idle Guard Warning": "空闲保护警告",
+    "Fork Environment Notice": "分支副本环境提示",
+    "System Message": "系统消息",
+    "Model unavailable, retrying": "模型暂不可用，正在重试",
+    "This subagent was killed and can no longer be messaged.": "此子智能体已终止，无法再向其发送消息。",
+    "You've reached the maximum number of turns for this battle. End battle mode to continue.": "此对战已达到最大轮次。请结束对战模式以继续。",
+    "Thanks for helping make Gemini better! This is a critical part of evaluating and improving our models.": "感谢您帮助改进 Gemini！您的反馈对评估和改进我们的模型至关重要。",
+    "The agent made no code changes, but other files may still be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.": "智能体未修改代码，但如果您的工作区在此期间因其他原因（例如同步）发生变化，其他文件仍可能受到影响。",
+    "The files below were changed by the agent and will be reverted, but other files may also be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.": "以下文件已被智能体修改，将被还原；但如果您的工作区在此期间因其他原因（例如同步）发生变化，其他文件也可能受到影响。"
 }
