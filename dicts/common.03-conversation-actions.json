@@ -252,5 +252,8 @@
     "You've reached the maximum number of turns for this battle. End battle mode to continue.": "此对战已达到最大轮次。请结束对战模式以继续。",
     "Thanks for helping make Gemini better! This is a critical part of evaluating and improving our models.": "感谢您帮助改进 Gemini！您的反馈对评估和改进我们的模型至关重要。",
     "The agent made no code changes, but other files may still be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.": "智能体未修改代码，但如果您的工作区在此期间因其他原因（例如同步）发生变化，其他文件仍可能受到影响。",
-    "The files below were changed by the agent and will be reverted, but other files may also be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.": "以下文件已被智能体修改，将被还原；但如果您的工作区在此期间因其他原因（例如同步）发生变化，其他文件也可能受到影响。"
+    "The files below were changed by the agent and will be reverted, but other files may also be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.": "以下文件已被智能体修改，将被还原；但如果您的工作区在此期间因其他原因（例如同步）发生变化，其他文件也可能受到影响。",
+    "Proceed Anyway": "仍然继续",
+    "Not now": "暂不",
+    "Got it": "知道了"
 }

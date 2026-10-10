@@ -128,7 +128,7 @@ test('translates conversation progress step fold headers, plural nouns, compound
     assert.equal(translateTextNode('Exploring 4 files, running 11 commands >'), '正在探索 4 个文件, 正在运行 11 个命令 >');
     assert.equal(translateTextNode('Explored 4 files, running 11 commands >'), '已探索 4 个文件, 正在运行 11 个命令 >');
     assert.equal(translateTextNode('Explored 3 files, ran 16 commands >'), '已探索 3 个文件, 已运行 16 个命令 >');
-    assert.equal(translateTextNode('Explored 3 files and ran 16 commands'), '已探索 3 个文件 and 已运行 16 个命令');
+    assert.equal(translateTextNode('Explored 3 files and ran 16 commands'), '已探索 3 个文件 并 已运行 16 个命令');
     assert.equal(translateTextNode('Ran 14 commands >'), '已运行 14 个命令 >');
     assert.equal(translateTextNode('Ran 14 commands'), '已运行 14 个命令');
     assert.equal(translateTextNode('Canceled 14 commands >'), '已取消 14 个命令 >');
@@ -192,6 +192,63 @@ test('translates conversation progress step fold headers, plural nouns, compound
     // 7. 安全回退（代码标识不误伤）
     assert.equal(translateTextNode('commands.execute()'), 'commands.execute()');
     assert.equal(translateTextNode('file_search_v2'), 'file_search_v2');
+});
+
+test('covers screenshot activity summaries, questions, and narrow tool description templates', () => {
+    const cases = [
+        ['Explored files, ran commands', '已探索 文件, 已运行 命令'],
+        ['Exploring files, running commands', '正在探索 文件, 正在运行 命令'],
+        ['Explored files and ran 2 commands', '已探索 文件 并 已运行 2 个命令'],
+        ['Asked 1 question', '已询问 1 个问题'],
+        ['Asked 3 questions', '已询问 3 个问题'],
+        ['Command may require input', '命令可能需要输入'],
+        ['Find skills, agents, and more in the Marketplace.', '在市场中查找技能、智能体及更多扩展。'],
+        ['Browse the Marketplace', '浏览市场'],
+        ['List workspace skills', '列出工作区技能'],
+        ['Find skill directories', '查找技能目录'],
+        ['Inspect skill directory contents', '检查技能目录内容'],
+        ['Check git status for missing or modified files', '检查 Git 状态中的缺失或修改文件'],
+        ['List builtin skills', '列出内置技能'],
+        ['List scripts in tan-executive-cockpit', '列出 tan-executive-cockpit 中的脚本'],
+        ['List scripts in dws', '列出 dws 中的脚本'],
+        ['Check dws CLI', '检查 dws 命令行工具'],
+        ['Listed plugin accounts', '已列出插件账户'],
+        ['Locate dws executable', '定位 dws 可执行文件'],
+        ['Print PATH', '输出 PATH'],
+        ['Checked task Locate dws executable', '已检查任务 定位 dws 可执行文件'],
+        ['Locate dws executable finished', '定位 dws 可执行文件 已完成'],
+        ['Start dws device login: Command may require input', '启动 dws 设备登录：命令可能需要输入'],
+        ['Checkout main branch', '切换到 main 分支'],
+        ['Checkout dev branch', '切换到 dev 分支'],
+        ['Merge dev to main with no-ff', '使用 no-ff 将 dev 合并到 main'],
+        ['Force-create tag v2.19.1 on new main commit', '在新的 main 提交上强制创建标签 v2.19.1'],
+        ['Check git graph on main', '检查 main 分支的 Git 提交图'],
+        ['Atomic push with lease dev main v2.19.1', '使用租约保护原子推送 dev main v2.19.1'],
+        ['Check remote tag hash via ls-remote', '通过 ls-remote 检查远端标签哈希'],
+        ['Atomic push with exact tag lease', '使用精确标签租约原子推送'],
+        ['Atomic push with exact tag lease finished', '使用精确标签租约原子推送 已完成'],
+        ['Verify commit hashes after tag migration', '核验标签迁移后的提交哈希'],
+        ['Check dev does not contain main release commit', '检查 dev 未包含 main 的发布提交'],
+        ['Check git status on dev', '检查 dev 分支的 Git 状态'],
+    ];
+    for (const [source, expected] of cases) assert.equal(translateTextNode(source), expected, source);
+    for (const [source, expected] of cases.filter(([source]) => !/^Explor/.test(source))) {
+        assert.equal(translateAttribute(source), expected, source);
+    }
+    assert.deepEqual(translateSplitTextNodes(['Asked ', '1', ' question']), ['已询问 ', '1', ' 个问题']);
+    assert.deepEqual(translateSplitTextNodes(['Asked ', '3', ' questions']), ['已询问 ', '3', ' 个问题']);
+    assert.deepEqual(translateSplitTextNodes(['Listed ', 'plugin accounts']), ['已列出', '插件账户']);
+    assert.equal(translateTextNode('Checkout feature/Case-Sensitive branch >'), '切换到 feature/Case-Sensitive 分支 >');
+    for (const source of [
+        'Asked several questions', 'Asked 1 question about code', 'question',
+        'Explored unfamiliar files during a long review', 'List arbitrary confidential content',
+        'Checkout main branch and delete files', 'Merge dev to main with squash',
+        'Check git status outside the sandbox is not allowed', 'files.execute()',
+    ]) assert.equal(translateTextNode(source), source, source);
+    assert.deepEqual(translateSplitTextNodes(['Asked ', 'a colleague', ' questions']), ['Asked ', 'a colleague', ' questions']);
+    assert.deepEqual(translateDomFixture({ boundaryAttributes: { 'data-ag-localization-skip': '' }, sourceText: 'Checkout main branch', sourceTitle: 'Checkout main branch' }), {
+        text: 'Checkout main branch', title: 'Checkout main branch',
+    });
 });
 
 test('translates comprehensive singular-plural nouns, fold headers, and process phrases', () => {
@@ -723,7 +780,7 @@ test('translates subagent lifecycle states, execution verbs, progress ratios, an
     assert.equal(translateAttribute('Status: Pending'), '状态: 等待中');
 
     // 4. 统计与完成折叠行
-    assert.equal(translateTextNode('Audit task completed >'), 'Audit 任务 已完成 >');
+    assert.equal(translateTextNode('Audit task completed >'), 'Audit task 已完成 >');
     assert.equal(translateTextNode('Found 3 background tasks'), '已找到 3 个后台任务');
     assert.equal(translateTextNode('Redo'), '重做');
     assert.equal(translateTextNode('Cut'), '剪切');

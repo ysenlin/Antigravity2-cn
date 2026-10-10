@@ -1,4 +1,5 @@
 {
+    "Agent never asks for review. This maximizes the autonomy of the Agent, but also has the highest risk of the Agent operating over unsafe or injected Artifact content.": "智能体从不请求审查。这能最大化智能体的自主性，但处理不安全或被注入内容的交付件时风险也最高。",
     "MODEL QUOTA": "模型配额",
     "Refreshes in": "刷新倒计时：",
     "hours": "小时",

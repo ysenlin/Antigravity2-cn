@@ -186,5 +186,10 @@
     "Failed to load diff contents.": "加载差异内容失败。",
     "Failed to load some diffs": "部分差异加载失败",
     "Failed to fetch diffs": "获取差异失败",
-    "Failed to render math": "数学公式渲染失败"
+    "Failed to render math": "数学公式渲染失败",
+    "Already exists": "已存在",
+    "Not found": "未找到",
+    "No models are available for your current project or account. Please check your project settings and IAM permissions.": "当前项目或账户没有可用模型。请检查项目设置和 IAM 权限。",
+    "Cannot start best-of-N mode: some subagents are still running.": "仍有部分子智能体在运行，无法启动 N 选优模式。",
+    "Cannot start best-of-N mode: some background tasks are still running.": "仍有部分后台任务在运行，无法启动 N 选优模式。"
 }

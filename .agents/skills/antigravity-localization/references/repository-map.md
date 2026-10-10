@@ -8,6 +8,7 @@
 |---|---|---|
 | `localization_engine.js` | 2.x CLI、隔离模式检查、安装/还原/回滚事务；被 require 时不执行 CLI，帮助和未知参数在安装目录探测前结束；1.x 目录明确拒绝 | 语法、全量测试、JSON 解析；生命周期改动再做目标平台 Candidate/真实验收 |
 | `lib/dictionary.js` / `lib/composite-errors.js` | 词典加载与主进程/渲染层共用错误翻译 | 有序有效词典、技术标识与未知回退 |
+| `lib/runtime-labels.js` | 主进程/渲染层共同序列化的数量、活动和已知工具模板；显式单复数与时态词形 | 数字、词边界、重复数量、变量原样保持和全部入口 |
 | `lib/runtime-audit.js` / `lib/audit.js` | 默认关闭的本地漏译收集；官方 ASAR、递归 bundle/缓存目录和运行时 JSON 的候选审计、基线对比 | 开关、禁区/敏感标识、上限、真实生成脚本、混排复核、ASAR sidecar 完整性 |
 | `lib/renderer.js` / `lib/renderer/*.js` | `renderer.js` 按显式清单组装浏览器源码并生成一个自包含 IIFE；动态规则实现位于分片文件 | 生成产物语法、DOM 行为、优先级与单一监听器 |
 | `lib/injections.js` / `lib/constants.js` / `lib/wsl-splash.js` | 八个常驻 ASAR 注入面、条件面 `dist/provisionSplash.js`、清理函数、标记与必需目标 | 插入点、幂等与 ASAR 产物 |
@@ -49,7 +50,7 @@
 | `translate-node.js` | DOM 遍历与有序文本匹配链，避免分组时重排规则 |
 | `observer.js` | 统一 MutationObserver、Shadow DOM 接入和启动时机；回调内过滤属性名，覆盖自定义 tooltip 文本后缀 |
 
-`lib/renderer/translate-node.js` 的 `translateDynamicText()` 按 `announcement → quota → count → activity-error` 顺序调用 4 个动态规则组；`lib/renderer.js` 的清单只负责这些源码文件的拼接顺序。规则组返回 `null` 表示未命中；非 `null` 即表示已命中，即使结果与原文相同。调用方必须按 `!== null` 判断匹配，不能用 `!== originalVal` 把“原文也算命中”的结果误判为未命中。新增动态规则应归入对应职责，不重复实现整套规则清单。
+`lib/renderer/translate-node.js` 的 `translateDynamicText()` 按 `announcement → quota → count → runtime-labels → activity-error` 顺序调用动态规则；`runtime-labels` 同时序列化到原生通知与对话框，属性未命中时也复用动态管道。`lib/renderer.js` 的清单只负责源码拼接顺序。规则返回 `null` 表示未命中；非 `null` 即表示已命中，即使结果与原文相同。调用方必须按 `!== null` 判断匹配，不能用 `!== originalVal` 把“原文也算命中”的结果误判为未命中。新增动态规则应归入对应职责，不重复实现整套规则清单。
 
 本轮将原 `common.json` 和 `page_settings.json` 保留为有效词典顺序的 11+8 个连续语义分片，连同其他 4 个词典文件共 23 个 JSON。它们是连续语义块，不是纯页面隔离；文件改名、词条归类和废弃清理需要单独核对有效键值与顺序，不能因同名或未搜索到原文直接删除，跨领域残余应保留，不得为分类重排词条。
 
@@ -60,6 +61,7 @@
 | 文件 | 关注点 |
 |---|---|
 | `tests/conversation-status.test.js` | 会话状态、进度、时长和数量等动态文案 |
+| `tests/runtime-counterexamples.test.js` | 运行时反例：数量/词形、拆分后缀、已有 ShadowRoot 遍历与观察、文本/属性/浏览器及原生通知、当前前端工具模板 |
 | `tests/dictionaries-settings.test.js` | 设置、配额、插件、登录和版本新增词条 |
 | `tests/dictionary-order.test.js` | 词典分片顺序、规范化覆盖和 canonical 缺片/旧容器拒绝 |
 | `tests/renderer-rule-order.test.js` | 生成浏览器脚本的规则优先级、动态分组顺序和原文命中语义 |
@@ -92,7 +94,7 @@
 | `dist/ideInstall/wizardHtml.js` | 不加载主 preload 的独立向导 | 必需；关键语言和标题必须验证 |
 | `dist/provisionSplash.js` | Windows WSL 首次配置独立 splash | 条件面：检测到 WSL 结构时必需；标题与 `setStatus` 状态经 `lib/wsl-splash.js` 幂等注入，发行版名保留 |
 
-会话标题补丁属于平台条件面：Windows 修改 `language_server.exe`，macOS 修改 `language_server` 后必须 ad-hoc 重签该二进制（保留 `allow-jit`），再重签外层 `.app`。默认哈希策略为**安装时自举**：体积与英文标题提示词结构门禁通过后写入 `.bak` + `.meta.json` 锁定本机官方哈希；内置 SHA-256 白名单保留作审计与 `--strict-language-server-hash` 强制模式。未知结构、已本地化无备份、提示词非唯一或备份/meta 不一致时 fail closed。安装顺序为「标题补丁 → 外层重签」。
+会话标题、子智能体角色名与工具摘要补丁属于平台条件面：Windows 修改 `language_server.exe`，macOS 修改 `language_server` 后必须 ad-hoc 重签该二进制（保留 `allow-jit`），再重签外层 `.app`。`lib/title-prompt.js` 逐一匹配旧文本模板、可选附件/图片模板、`Role` 参数说明、通用工具摘要说明及命令专用 `toolSummary` 参数说明；当前 2.22.0 五处运行时目标均独立唯一。命令摘要说明还出现在转义的 Go 类型符号中，因此以完整未转义字段标签定位实际参数说明，保留类型符号。`Role` 是可见角色名称，`TypeName` 和内部 `Name` 仍是调用标识，不修改。每份模板独立等长替换，重复或未知同族模板拒绝修改。Windows 重装可升级部分模板补丁，但补全后必须与官方备份生成的完整补丁逐字节一致。默认哈希策略为**安装时自举**：体积与全部已知英文模板结构门禁通过后写入 `.bak` + `.meta.json` 锁定本机官方哈希；内置 SHA-256 白名单保留作审计与 `--strict-language-server-hash` 强制模式。已本地化无备份或备份/meta 不一致时 fail closed。安装顺序为「显示文案提示词补丁 → 外层重签」。
 
 ## 运行态与隔离副本
 

@@ -77,6 +77,17 @@ test('binary cache extraction keeps printable records separate from bytecode noi
     assert.ok(candidates.every(text => !/[\x00-\x1f\x7f-\xff]/.test(text)));
 });
 
+test('audit coverage requires both text and attributes', () => {
+    const auditRequire = require('node:module').createRequire(path.resolve(__dirname, '../lib/audit.js'));
+    const sandbox = { module: { exports: {} }, __dirname: path.resolve(__dirname, '../lib'), require: name => name === './renderer' ? { generateJs: () => '(() => { function translateNode(node) { node.nodeValue = "已翻译"; } function translateAttributeValue(value) { return value; } })();' } : auditRequire(name) };
+    require('node:vm').runInNewContext(fs.readFileSync(path.resolve(__dirname, '../lib/audit.js'), 'utf8'), sandbox);
+    const result = sandbox.module.exports.auditStringList(['Only text translated']);
+    assert.equal(result.stats.covered, 0);
+    assert.equal(result.stats.partial, 1);
+    assert.equal(result.details.partial[0].surfaces.text, 'covered');
+    assert.equal(result.details.partial[0].surfaces.attribute, 'missing');
+});
+
 test('recurses through bundle directories and reads packed ASAR entries with baseline changes', t => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'antigravity-audit-regression-'));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));

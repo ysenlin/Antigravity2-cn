@@ -1,0 +1,166 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const vm = require('node:vm');
+const { translateTextNode, translateAttribute, translateNotification, translateSplitTextNodes, translateDomFixture } = require('./helpers/localization-fixtures');
+
+test('counted activities preserve quantities and support complete noun forms across surfaces', () => {
+    const cases = [
+        ['Edited 2 files', '已编辑 2 个文件'],
+        ['Explored 2 files, read 3 files', '已探索 2 个文件, 已读取 3 个文件'],
+        ['Read 1 directory', '已读取 1 个目录'], ['Read 2 directories', '已读取 2 个目录'],
+        ['Read 1 search', '已读取 1 次搜索'], ['Read 2 searches', '已读取 2 次搜索'],
+        ['Checked 2 commands', '已检查 2 个命令'], ['Installed 2 packages', '已安装 2 个软件包'],
+        ['Ran tests', '已运行 测试'], ['Ran 2 tests', '已运行 2 次测试'],
+        ['Cancelled 2 commands', '已取消 2 个命令'], ['2 tools enabled', '2 个工具已启用'],
+        ['1 file changed', '1 个文件已更改'], ['Worked for 2 seconds', '已工作 2 秒'],
+        ['Asked 1 question ▼', '已询问 1 个问题 ▼'],
+    ];
+    for (const [input, expected] of cases) {
+        assert.equal(translateTextNode(input), expected, 'text: ' + input);
+        assert.equal(translateAttribute(input), expected, 'attribute: ' + input);
+        assert.deepEqual(translateNotification(input, input), { title: expected, body: expected }, 'browser: ' + input);
+    }
+    assert.equal(translateTextNode('Edited feature branch'), '已编辑 feature branch');
+    for (const input of ['Explored 2 filesystems', 'Found 2 file_search_v2', 'Read 1 directory_service', 'Checked status', 'Checked something unknown here >']) {
+        assert.equal(translateTextNode(input), input, input);
+        assert.equal(translateAttribute(input), input, input);
+    }
+});
+
+test('known tool descriptions cover past and present forms without changing technical targets', () => {
+    for (const [input, expected] of [['List scripts in dws', '列出 dws 中的脚本'], ['Listed scripts in dws', '已列出 dws 中的脚本'], ['Listing scripts in dws', '正在列出 dws 中的脚本']]) {
+        assert.equal(translateTextNode(input), expected);
+        assert.equal(translateAttribute(input), expected);
+    }
+    assert.equal(translateAttribute('List scripts in C:\\My  Projects'), '列出 C:\\My  Projects 中的脚本');
+    const input = 'Message queued. 1 message in queue. Sends after agent finishes working. Actions available: Send Now, Edit, Delete.';
+    const expected = '消息已排队。队列中有 1 条消息。将在智能体完成工作后发送。可用操作：立即发送、编辑、删除。';
+    assert.equal(translateTextNode(input), expected);
+    assert.equal(translateAttribute(input), expected);
+});
+
+test('split labels translate connectors and history counts with scoped plural suffixes', () => {
+    assert.deepEqual(translateSplitTextNodes(['Explored ', 'files', ', ran ', 'commands']), ['已探索', '文件', ', 已运行 ', '命令']);
+    assert.deepEqual(translateSplitTextNodes(['Load older messages, showing ', '10', ' of ', '20']), ['加载更早的消息，当前显示 ', '10', ' / ', '20']);
+    assert.deepEqual(translateSplitTextNodes(['No more older messages, showing ', '10', ' of ', '20']), ['没有更早的消息，当前显示 ', '10', ' / ', '20']);
+    assert.deepEqual(translateSplitTextNodes(['1 ', 'file', 's']), ['1 ', '个文件', '']);
+    assert.deepEqual(translateSplitTextNodes(['some ', 'file', 's']), ['some ', '文件', 's']);
+    assert.deepEqual(translateSplitTextNodes(['Load older messages, showing ', 'many', ' of ', 'all']), ['Load older messages, showing ', 'many', ' of ', 'all']);
+});
+
+test('preexisting open ShadowRoots are traversed and observed while user content stays untouched', () => {
+    const result = translateDomFixture({ shadow: true, inspectObservation: true, sourceText: 'Browse the Marketplace', sourceTitle: 'Browse the Marketplace' });
+    assert.deepEqual(result, { text: '浏览市场', title: '浏览市场', initialText: '浏览市场', initialTitle: '浏览市场', shadowObserved: true });
+    const direct = translateDomFixture({ shadow: true, directShadowText: true, inspectObservation: true });
+    assert.equal(direct.initialText, '打开 Antigravity IDE');
+    assert.equal(direct.shadowObserved, true);
+    const blocked = translateDomFixture({ shadow: true, directShadowText: true, boundaryAttributes: { 'data-testid': 'user-input-step' }, inspectObservation: true });
+    assert.equal(blocked.initialText, 'Open Antigravity IDE');
+    assert.equal(blocked.text, 'Open Antigravity IDE');
+});
+
+test('native Notification and dialogs use the injected shared counted-label translator', t => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'antigravity-native-labels-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    fs.mkdirSync(path.join(root, 'dist'));
+    fs.writeFileSync(path.join(root, 'dist/main.js'), 'const gotTheLock = electron_1.app.requestSingleInstanceLock();');
+    fs.writeFileSync(path.join(root, 'dist/preload.js'), '');
+    assert.equal(require('../lib/injections').inject2xBundles(root), true);
+    const main = fs.readFileSync(path.join(root, 'dist/main.js'), 'utf8');
+    const start = main.indexOf('/* --- MAIN TRANSLATION START --- */');
+    const end = main.indexOf('/* --- MAIN TRANSLATION END --- */') + '/* --- MAIN TRANSLATION END --- */'.length;
+    class Notification { constructor(options) { this.options = options; } }
+    const electron = { Notification, dialog: { showMessageBox: options => options } };
+    vm.runInNewContext(main.slice(start, end), { require: () => electron });
+    for (const [input, expected] of [['Read 2 files', '已读取 2 个文件'], ['1 file changed', '1 个文件已更改'], ['Asked 2 questions', '已询问 2 个问题'], ['Worked for 2 seconds', '已工作 2 秒'], ['Invoked subagent: DeepCoder', '已调用子智能体：DeepCoder'], ['Searched web: "a  b"', '已搜索网页："a  b"']]) {
+        const notice = new electron.Notification({ title: input, body: input, silent: true });
+        assert.equal(notice.options.title, expected);
+        assert.equal(notice.options.body, expected);
+        assert.equal(notice.options.silent, true);
+        const dialog = electron.dialog.showMessageBox({ message: input, detail: input, buttons: ['Cancel'] });
+        assert.equal(dialog.message, expected);
+        assert.equal(dialog.detail, expected);
+    }
+    assert.equal(new electron.Notification({ body: 'Found 2 file_search_v2' }).options.body, 'Found 2 file_search_v2');
+});
+
+test('confirmed current-cache labels and full messages translate in text and attributes', () => {
+    const cases = [
+        ['Bundled With the App', '随应用附带'], ['Listed in Your Config', '来自您的配置'],
+        ['Found in This Workspace', '在此工作区中找到'], ['By phase', '按阶段'], ['By step type', '按步骤类型'],
+        ['Search in document...', '在文档中搜索...'], ['Search Recent Workspaces', '搜索最近的工作区'],
+        ['All changes since the branch point', '自分支创建点以来的全部更改'],
+        ['Cannot start best-of-N mode: some subagents are still running.', '仍有部分子智能体在运行，无法启动 N 选优模式。'],
+        ['Cannot start best-of-N mode: some background tasks are still running.', '仍有部分后台任务在运行，无法启动 N 选优模式。'],
+        ['Sending transcribed message...', '正在发送转录消息...'],
+        ['Describe your Remote Control issue...', '请描述您的远程控制问题...'],
+        ['A permanent Chief of Staff conversation in the sidebar that manages your other conversations: delegate tasks, check status, and read results from one place.', '在侧边栏保留一个参谋长会话，统一管理其他会话：委派任务、查看状态和读取结果。'],
+        ['Adds an Autonomous Mode switch to the modes dropdown below the input box. Turns sent with it on run non-interactively: the agent does not ask questions or request new permissions.', '在输入框下方的模式下拉菜单中添加自主模式开关。开启后发送的轮次将以非交互方式运行：智能体不会提问或请求新权限。'],
+        ['Agent never asks for review. This maximizes the autonomy of the Agent, but also has the highest risk of the Agent operating over unsafe or injected Artifact content.', '智能体从不请求审查。这能最大化智能体的自主性，但处理不安全或被注入内容的交付件时风险也最高。'],
+        ['No models are available for your current project or account. Please check your project settings and IAM permissions.', '当前项目或账户没有可用模型。请检查项目设置和 IAM 权限。'],
+        ['Proceed Anyway', '仍然继续'], ['Not now', '暂不'], ['Got it', '知道了'],
+        ['Tool Calls', '工具调用'], ['Terminal input', '终端输入'], ['Subagent Conversation', '子智能体会话'],
+        ['Manifest Changes', '清单更改'], ['Context Menus', '右键菜单'], ['In review', '审查中'],
+        ['Already exists', '已存在'], ['Not found', '未找到'],
+    ];
+    for (const [source, expected] of cases) {
+        assert.equal(translateTextNode(source), expected, 'text: ' + source);
+        assert.equal(translateAttribute(source), expected, 'attribute: ' + source);
+    }
+    for (const source of ['in_review', 'battle_manifest', 'file_search_v2', 'Codebase_Researcher']) {
+        assert.equal(translateTextNode(source), source);
+        assert.equal(translateAttribute(source), source);
+    }
+});
+
+test('current frontend activity templates preserve subagent identifiers, paths, URLs and queries', () => {
+    const cases = [
+        ['Invoked subagent: DeepCoder', '已调用子智能体：DeepCoder'],
+        ['Read URL: https://Example.test/A?s=1', '已读取 URL：https://Example.test/A?s=1'],
+        ['Opened browser: https://Example.test', '已打开浏览器：https://Example.test'],
+        ['Searched web: "2 filesystems"', '已搜索网页："2 filesystems"'],
+        ['Searched for files: src/Items*.ts', '已搜索文件：src/Items*.ts'],
+        ['Code search: "DirectoryService"', '代码搜索："DirectoryService"'],
+        ['Internal search: "FooBar"', '内部搜索："FooBar"'],
+        ['Browser task: "Check Example.test"', '浏览器任务："Check Example.test"'],
+        ['Listed directory C:\\Repo\\Modules', '已列出目录 C:\\Repo\\Modules'],
+        ['Listed directory C:\\My  Projects\\Modules', '已列出目录 C:\\My  Projects\\Modules'],
+        ['Searched web: "a  b"', '已搜索网页："a  b"'],
+    ];
+    for (const [input, expected] of cases) {
+        assert.equal(translateTextNode(input), expected, 'text: ' + input);
+        assert.equal(translateAttribute(input), expected, 'attribute: ' + input);
+        assert.deepEqual(translateNotification(input, input), { title: expected, body: expected });
+    }
+    for (const input of ['Invoked subagent-like service', 'Read URLConnection', 'Browser tasks are unavailable here', 'Unknown message\nwith more context']) {
+        assert.equal(translateTextNode(input), input);
+        assert.equal(translateAttribute(input), input);
+        assert.deepEqual(translateNotification(input, input), { title: input, body: input });
+    }
+});
+
+test('known tool summaries translate exactly and unknown completed titles retain their full task name', () => {
+    const cases = [
+        ['Git status check', 'Git 状态检查'],
+        ['Web search query', '网页搜索查询'],
+        ['Localization engine check', '本地化引擎检查'],
+        ['Conversation status tests', '会话状态测试'],
+        ['Renderer rule order and counterexample tests', '渲染器规则顺序与反例测试'],
+        ['Audit and installer governance tests', '审计与安装器治理测试'],
+        ['Git diff check', 'Git diff 检查'],
+        ['Terminal command check', '终端命令检查'],
+        ['Clean verification file', '清理验证文件'],
+    ];
+    for (const [input, expected] of cases) {
+        assert.equal(translateTextNode(input), expected, 'text: ' + input);
+        assert.equal(translateAttribute(input), expected, 'attribute: ' + input);
+    }
+    assert.equal(translateTextNode('Conversation status tests completed'), '会话状态测试 已完成');
+    assert.equal(translateAttribute('Conversation status tests completed'), '会话状态测试 已完成');
+    assert.equal(translateTextNode('Conversation status tests finished >'), '会话状态测试 已完成 >');
+    assert.equal(translateTextNode('Inspect proprietary ReportsAPI tests'), 'Inspect proprietary ReportsAPI tests');
+    assert.equal(translateTextNode('Conversation status proprietary ReportsAPI tests completed'), 'Conversation status proprietary ReportsAPI tests 已完成');
+});

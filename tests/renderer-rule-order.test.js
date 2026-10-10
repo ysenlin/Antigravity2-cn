@@ -139,7 +139,8 @@ test('treats matching unchanged values as terminal and keeps unknown input intac
     assert.equal(translateTextNode('Antigravity'), 'Antigravity');
     assert.equal(translateTextNode('Google Chrome'), 'Google Chrome');
     assert.equal(translateTextNode('Status: unknown thing'), 'Status: unknown thing');
-    assert.equal(translateTextNode('Status: Undo changes up to this point extra'), 'Status: 撤销到此处之前的更改 extra');
+    assert.equal(translateTextNode('Status: Undo changes up to this point extra'), 'Status: Undo changes up to this point extra');
+    assert.equal(translateTextNode('Unknown notice: some subagents are still running.'), 'Unknown notice: some subagents are still running.');
 });
 
 test('keeps grouped renderer rules behind localization safety guards', () => {

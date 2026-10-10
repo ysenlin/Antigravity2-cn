@@ -115,5 +115,20 @@
     "Creating a Project": "正在创建项目",
     "Installing Chat Bot": "正在安装聊天机器人",
     "Agent finished": "智能体已完成",
-    "Setting up new context...": "正在建立新上下文..."
+    "Setting up new context...": "正在建立新上下文...",
+    "Command may require input": "命令可能需要输入",
+    "By phase": "按阶段",
+    "By step type": "按步骤类型",
+    "Subagent Conversation": "子智能体会话",
+    "In review": "审查中",
+    "Sending transcribed message...": "正在发送转录消息...",
+    "Git status check": "Git 状态检查",
+    "Web search query": "网页搜索查询",
+    "Localization engine check": "本地化引擎检查",
+    "Conversation status tests": "会话状态测试",
+    "Renderer rule order and counterexample tests": "渲染器规则顺序与反例测试",
+    "Audit and installer governance tests": "审计与安装器治理测试",
+    "Git diff check": "Git diff 检查",
+    "Terminal command check": "终端命令检查",
+    "Clean verification file": "清理验证文件"
 }
