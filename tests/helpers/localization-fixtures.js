@@ -183,9 +183,11 @@ function translateDomFixture({
     sourceText = 'Open Antigravity IDE',
     sourceTitle = 'Open Antigravity IDE',
     inspectObservation = false,
+    Notification,
+    exercise,
 } = {}) {
     let notifyMutations;
-    const observed = new Set();
+    const observed = new Map();
 
     class FakeElement {
         constructor(tagName, attributes = {}) {
@@ -208,6 +210,10 @@ function translateDomFixture({
             this.attributes.set(name, value);
         }
 
+        getAttributeNames() {
+            return [...this.attributes.keys()];
+        }
+
         querySelector(selector) {
             const placeholderMatch = selector.match(/^\[placeholder="(.+)"\]$/);
             if (selector === '[aria-label="File path breadcrumbs"]'
@@ -224,6 +230,7 @@ function translateDomFixture({
         }
 
         attachShadow() {
+            this.shadowRoot = { nodeType: 11, host: this, childNodes: [], parentNode: null };
             return this.shadowRoot;
         }
 
@@ -304,16 +311,34 @@ function translateDomFixture({
         boundary.childNodes.unshift(sibling);
     }
 
+    const window = { Notification, addEventListener() {} };
     vm.runInNewContext(generateLocalizationScript(), {
         Node: { ELEMENT_NODE: 1, TEXT_NODE: 3 },
         Element: FakeElement,
         MutationObserver: class {
             constructor(callback) { notifyMutations = callback; }
-            observe(target) { observed.add(target); }
+            observe(target, options) { observed.set(target, options); }
         },
         document: { body, documentElement: body, readyState: 'complete', addEventListener() {} },
-        window: { addEventListener() {} }, console, setTimeout: () => 0, require,
+        window, console, setTimeout: () => 0, require,
     });
+
+    // Only deliver mutations that the generated observer actually subscribed to.
+    // This prevents lifecycle tests from passing with a broken observation setup.
+    const dispatch = records => {
+        const delivered = records.filter(record => [...observed].some(([root, options]) => {
+            if (!options[record.type]) return false;
+            if (record.type === 'attributes' && options.attributeFilter
+                && !options.attributeFilter.includes(record.attributeName)) return false;
+            for (let node = record.target; node; node = options.subtree ? node.parentNode : null) {
+                if (node === root) return true;
+            }
+            return false;
+        }));
+        if (delivered.length) notifyMutations(delivered);
+    };
+
+    if (exercise) exercise({ body, boundary, target, textNode, window, FakeElement, dispatch, observed });
 
     const initialText = textNode.nodeValue;
     const initialTitle = target.getAttribute('title');

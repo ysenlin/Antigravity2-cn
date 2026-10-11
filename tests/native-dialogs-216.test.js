@@ -109,7 +109,7 @@ test('translates 2.16.0 native workspace and WSL dialog titles through the main-
     });
 });
 
-test('main-process strict mode preserves Notification inheritance and all dialog overloads with opt-in auditing', t => {
+test('main-process strict mode supports readonly Electron exports and all dialog overloads with opt-in auditing', t => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'antigravity-strict-notification-'));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     fs.mkdirSync(path.join(root, 'dist'));
@@ -121,7 +121,8 @@ test('main-process strict mode preserves Notification inheritance and all dialog
     const end = source.indexOf('/* --- MAIN TRANSLATION END --- */', start) + '/* --- MAIN TRANSLATION END --- */'.length;
     class Notification {
         static isSupported() { return true; }
-        constructor(options) { this.options = options; }
+        constructor(options) { this.options = options; Object.assign(this, options); }
+        show() { return { title: this.title, body: this.body }; }
     }
     const originalNotification = Notification;
     const calls = [];
@@ -130,9 +131,15 @@ test('main-process strict mode preserves Notification inheritance and all dialog
     for (const method of ['showMessageBox', 'showMessageBoxSync', 'showOpenDialog', 'showOpenDialogSync', 'showSaveDialog', 'showSaveDialogSync']) {
         dialog[method] = function(...args) { assert.equal(this, dialog); calls.push({ method, args }); return result; };
     }
-    const electron = { Notification, dialog };
+    // Electron 44's defineProperties exposes lazy, non-configurable getters.
+    // A mutable plain object hides an exception that aborts dialog setup.
+    const electron = Object.defineProperties({}, {
+        Notification: { enumerable: true, get: () => Notification },
+        dialog: { enumerable: true, get: () => dialog },
+    });
     const sandbox = { require: () => electron, process: { env: { ANTIGRAVITY_LOCALIZATION_DEBUG: '1' } } };
     vm.runInNewContext('"use strict";\n' + source.slice(start, end), sandbox);
+    assert.equal(electron.Notification, originalNotification);
     const parentWindow = { id: 123 };
     for (const method of Object.keys(dialog)) {
         const options = Object.freeze({ title: 'save file', message: 'Unknown dialog message', checkboxLabel: 'Do not ask again', defaultPath: '/tmp/my  folder/report.json', filters: [{ name: 'JSON Files', extensions: ['json'] }] });
@@ -143,8 +150,22 @@ test('main-process strict mode preserves Notification inheritance and all dialog
         assert.equal(calls.at(-1).args[1].filters[0].name, 'JSON 文件');
         assert.equal(options.title, 'save file');
     }
+    const quitOptions = Object.freeze({
+        type: 'question', buttons: ['Cancel', 'Quit'], defaultId: 1, cancelId: 0,
+        title: 'Confirm Quit', message: 'Are you sure you want to quit?',
+        detail: 'There may be agents or background tasks running.',
+    });
+    assert.equal(dialog.showMessageBox(parentWindow, quitOptions), result);
+    assert.equal(calls.at(-1).args[0], parentWindow);
+    assert.deepEqual(JSON.parse(JSON.stringify(calls.at(-1).args[1])), {
+        type: 'question', buttons: ['取消', '退出'], defaultId: 1, cancelId: 0,
+        title: '确认退出', message: '您确定要退出吗？',
+        detail: '可能有正在运行的智能体或后台任务。',
+    });
+    assert.equal(quitOptions.buttons[0], 'Cancel');
     const options = Object.freeze({ title: 'Unknown notification title', body: 'Unknown notification body', tag: 'keep' });
     const notification = new electron.Notification(options);
+    notification.show();
     assert.ok(notification instanceof originalNotification);
     assert.equal(electron.Notification.isSupported(), true);
     assert.equal(notification.options.tag, 'keep');
@@ -152,6 +173,20 @@ test('main-process strict mode preserves Notification inheritance and all dialog
     const items = sandbox.__agLocalizationAudit.dump().items;
     assert.ok(items.some(item => item.sources.includes('showSaveDialogSync.message')));
     assert.ok(items.some(item => item.sources.includes('notification.body')));
+    notification.title = 'Task completed';
+    notification.body = 'Read 2 files';
+    assert.deepEqual(notification.show(), { title: '任务已完成', body: '已读取 2 个文件' });
+    notification.body = 'Unknown notification\n  payload';
+    assert.equal(notification.show().body, 'Unknown notification\n  payload');
+    const errors = [];
+    const failure = new Error('native initialization failed');
+    vm.runInNewContext(source.slice(start, end), {
+        require() { throw failure; },
+        console: { error(...args) { errors.push(args); } },
+    });
+    assert.equal(errors.length, 1, 'native initialization must not fail silently');
+    assert.match(errors[0][0], /主进程汉化初始化失败/);
+    assert.equal(errors[0][1], failure);
 });
 
 test('waits for local language-server HTTPS readiness before loading the home URL', t => {

@@ -104,7 +104,7 @@ test('keeps ordered renderer rules and dynamic fallbacks behaviorally stable', (
     const generated = generateLocalizationScript();
     assert.match(generated, /function translateNode\(node\)/);
     assert.match(generated, /function translateAnnouncementRules\(valNorm\)/);
-    assert.match(generated, /function translateQuotaSettingsRules\(valNorm\)/);
+    assert.match(generated, /function translateQuotaSettingsRules\(valNorm, originalVal = valNorm\)/);
     assert.match(generated, /function translateCountTimeRules\(valNorm\)/);
     assert.match(generated, /function translateActivityErrorRules\(valNorm, originalVal\)/);
     const mapBranch = generated.indexOf('} else if (map.has(valNorm))');
