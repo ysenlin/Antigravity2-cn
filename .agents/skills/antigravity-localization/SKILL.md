@@ -13,6 +13,7 @@ description: Use when maintaining this repository's Antigravity 2.x Simplified C
 
 - 截图或单条漏译：只定位真实英文、补最小词条或规则、增加定向回归测试，不启动全版本审计。
 - 版本升级或“检查遗漏”：完整执行下方流程，并读取 [references/upgrade-checklist.md](references/upgrade-checklist.md)。
+- 版本升级、会话过程或通知的动态验收：同时执行 [references/dynamic-acceptance.md](references/dynamic-acceptance.md)，分别记录旧场景回归、新模板适配和目标平台 UI 结果。
 - 仓库结构、注入面或治理调整：读取 [references/repository-map.md](references/repository-map.md)，先判断现有根规则、Skill 和测试是否已足够，不默认增加下层 `AGENTS.md`。
 - 安装/还原：先检查官方备份与目标路径；修改已安装程序和结束进程都属于运行态操作。临时副本只用带标记的 `--isolated-copy` 模式，且不能作为真实安装证据。
 - 发布：只有用户明确授权后才提交、同步 `main`、打标签或推送。

@@ -65,6 +65,8 @@ git diff --check
 
 清楚区分：静态测试、打包成功、启动冒烟和实际 UI 验收。没有操作到的悬浮提示、低频错误或另一平台必须列为未测试，不能宣称“全部汉化完成”。
 
+每次版本适配都执行项目 Skill 的 [会话过程与通知动态验收清单](.agents/skills/antigravity-localization/references/dynamic-acceptance.md)，分别保留旧场景回归、新模板差异和目标平台 UI 证据；自动回归通过不替代实际交互验收。
+
 ## Git 与发布
 
 - 默认在 `dev` 开发并完成验证；不要提前更新 `main`。

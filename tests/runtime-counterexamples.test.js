@@ -6,6 +6,69 @@ const os = require('node:os');
 const vm = require('node:vm');
 const { translateTextNode, translateAttribute, translateNotification, translateSplitTextNodes, translateDomFixture } = require('./helpers/localization-fixtures');
 
+test('live questionnaire labels translate whole and split asking and asked states', () => {
+    for (const [source, expected] of [
+        ['Asking 1 question', '正在询问 1 个问题'],
+        ['Asking 3 questions', '正在询问 3 个问题'],
+        ['Asked 1 question', '已询问 1 个问题'],
+        ['Asked 3 questions', '已询问 3 个问题'],
+        ['Other (write your answer)', '其他（请填写答案）'],
+        ['Cancel questionnaire', '取消问卷'],
+        ['Continue', '继续'],
+        ['Continue ↵', '继续 ↵'],
+        ['User cancelled agent execution', '用户已取消智能体执行'],
+    ]) {
+        assert.equal(translateTextNode(source), expected);
+        assert.equal(translateAttribute(source), expected);
+        assert.deepEqual(translateNotification(source, source), { title: expected, body: expected });
+        assert.equal(translateDomFixture({ boundaryAttributes: { 'data-testid': 'user-input-step' }, sourceText: source }).text, source);
+    }
+    assert.deepEqual(translateSplitTextNodes(['Continue', ' ↵']), ['继续', ' ↵']);
+    for (const [prefix, translated] of [['Asking', '正在询问'], ['Asked', '已询问']]) {
+        assert.deepEqual(translateSplitTextNodes([prefix, '1 question']), [translated, '1 个问题']);
+        assert.deepEqual(translateSplitTextNodes([prefix, '3 questions'], 1), [translated, '3 个问题']);
+        assert.deepEqual(translateSplitTextNodes([prefix + ' ', '3', ' questions']), [translated + ' ', '3', ' 个问题']);
+        assert.deepEqual(translateSplitTextNodes([prefix, '1 question about code']), [prefix, '1 question about code']);
+    }
+    for (const source of ['Asking', 'Asked', '1 question', 'Asking several questions', 'Asking 1 question about code']) {
+        assert.equal(translateTextNode(source), source);
+    }
+    translateDomFixture({ targetTag: 'TEXTAREA', sourceText: 'Other (write your answer)', exercise({ target, dispatch, textNode }) {
+        target.setAttribute('placeholder', 'Other (write your answer)');
+        dispatch([{ type: 'attributes', target, attributeName: 'placeholder' }]);
+        assert.equal(target.getAttribute('placeholder'), '其他（请填写答案）');
+        assert.equal(textNode.nodeValue, 'Other (write your answer)', 'do not translate the answer itself');
+    } });
+});
+
+test('questionnaire progress translates only a complete split numeric counter', () => {
+    assert.deepEqual(translateSplitTextNodes(['1', ' of ', '2']), ['1', ' / ', '2']);
+    assert.deepEqual(translateSplitTextNodes(['2', ' of ', '12'], 2), ['2', ' / ', '12']);
+    assert.deepEqual(translateSplitTextNodes(['part', ' of ', 'a question']), ['part', ' of ', 'a question']);
+    assert.deepEqual(translateSplitTextNodes(['1', ' of ', '2.md']), ['1', ' of ', '2.md']);
+});
+
+test('split questionnaire labels survive count updates and transitions on reused nodes', () => {
+    translateDomFixture({ exercise({ target, textNode, dispatch }) {
+        const count = { nodeType: 3, nodeValue: '1 question', parentNode: target, parentElement: target };
+        textNode.nodeValue = 'Asking';
+        target.childNodes.push(count);
+        dispatch([{ type: 'childList', target, addedNodes: [textNode, count] }]);
+        assert.equal(target.textContent, '正在询问1 个问题');
+        for (const [prefix, amount, expected] of [
+            ['Asked', '1 question', '已询问1 个问题'],
+            ['Asking', '2 questions', '正在询问2 个问题'],
+            ['Asked', '2 questions', '已询问2 个问题'],
+        ]) {
+            textNode.nodeValue = prefix;
+            dispatch([{ type: 'characterData', target: textNode }]);
+            count.nodeValue = amount;
+            dispatch([{ type: 'characterData', target: count }]);
+            assert.equal(target.textContent, expected);
+        }
+    } });
+});
+
 test('counted activities preserve quantities and support complete noun forms across surfaces', () => {
     const cases = [
         ['Edited 2 files', '已编辑 2 个文件'],
@@ -72,19 +135,30 @@ test('native Notification and dialogs use the injected shared counted-label tran
     const main = fs.readFileSync(path.join(root, 'dist/main.js'), 'utf8');
     const start = main.indexOf('/* --- MAIN TRANSLATION START --- */');
     const end = main.indexOf('/* --- MAIN TRANSLATION END --- */') + '/* --- MAIN TRANSLATION END --- */'.length;
-    class Notification { constructor(options) { this.options = options; } }
+    class Notification {
+        constructor(options) { this.options = options; Object.assign(this, options); }
+        show() { return this; }
+    }
     const electron = { Notification, dialog: { showMessageBox: options => options } };
     vm.runInNewContext(main.slice(start, end), { require: () => electron });
     for (const [input, expected] of [['Read 2 files', '已读取 2 个文件'], ['1 file changed', '1 个文件已更改'], ['Asked 2 questions', '已询问 2 个问题'], ['Worked for 2 seconds', '已工作 2 秒'], ['Invoked subagent: DeepCoder', '已调用子智能体：DeepCoder'], ['Searched web: "a  b"', '已搜索网页："a  b"']]) {
-        const notice = new electron.Notification({ title: input, body: input, silent: true });
-        assert.equal(notice.options.title, expected);
-        assert.equal(notice.options.body, expected);
+        const notice = new electron.Notification({ title: input, body: input, silent: true }).show();
+        assert.equal(notice.title, expected);
+        assert.equal(notice.body, expected);
         assert.equal(notice.options.silent, true);
         const dialog = electron.dialog.showMessageBox({ message: input, detail: input, buttons: ['Cancel'] });
         assert.equal(dialog.message, expected);
         assert.equal(dialog.detail, expected);
     }
-    assert.equal(new electron.Notification({ body: 'Found 2 file_search_v2' }).options.body, 'Found 2 file_search_v2');
+    assert.equal(new electron.Notification({ body: 'Found 2 file_search_v2' }).show().body, 'Found 2 file_search_v2');
+    for (const [input, expected] of [
+        ['Unable to load PDF: /tmp/My  “Project”/report.pdf', '无法加载 PDF: /tmp/My  “Project”/report.pdf'],
+        ['This location cannot be opened in WSL: C:\\My  Project\\src', '无法在 WSL 中打开此位置：C:\\My  Project\\src'],
+        ['svc: failed to get tools: calling "tools/list": INTERNAL_ERROR: unexpected  “payload”', 'svc: 获取工具失败：调用 "tools/list" 时发生 INTERNAL_ERROR（内部错误）：unexpected  “payload”'],
+    ]) {
+        assert.equal(new electron.Notification({ body: input }).show().body, expected);
+        assert.equal(electron.dialog.showMessageBox({ detail: input }).detail, expected);
+    }
 });
 
 test('confirmed current-cache labels and full messages translate in text and attributes', () => {

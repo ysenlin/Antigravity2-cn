@@ -14,7 +14,7 @@
 | `lib/injections.js` / `lib/constants.js` / `lib/wsl-splash.js` | 八个常驻 ASAR 注入面、条件面 `dist/provisionSplash.js`、清理函数、标记与必需目标 | 插入点、幂等与 ASAR 产物 |
 | `lib/io.js` / `lib/processes.js` | 命令参数、文件重试、进程识别与安装目录探测 | 失败路径、隔离副本不终止进程 |
 | `lib/integrity.js` / `lib/title-prompt.js` | ASAR/EXE 完整性与签名、平台会话标题补丁（Windows EXE / macOS 重签）及官方备份 | 平台生命周期与恢复哈希 |
-| `dicts/*.json` | 23 个按文件名顺序加载的静态词典文件；`common.01-*` 至 `common.11-*` 和 `page_settings.01-*` 至 `page_settings.08-*` 为连续语义分片 | JSON 解析、分片完整性、对应词条回归、全量测试 |
+| `dicts/*.json` | 24 个按文件名顺序加载的静态词典文件；原有 `common.01-*` 至 `common.11-*` 和 `page_settings.01-*` 至 `page_settings.08-*` 为连续语义分片，`common.12-transitional-notices.json` 集中产品公告固定文案 | JSON 解析、分片完整性、对应词条回归、全量测试 |
 | `tests/*.test.js` / `tests/helpers/` | 按领域分组的回归与共享 DOM 夹具，直接调用模块 API | `node --test` |
 | `双击安装中文汉化.*` / `双击卸载还原官方英文.*` | 用户可见入口与参数转发 | 对应平台脚本解析、编码和真实入口验证 |
 | `README*.md` | 用户安装、还原和版本说明 | 与当前受支持版本和脚本行为核对 |
@@ -24,9 +24,10 @@
 
 ## 核心引擎职责
 
-- `lib/dictionary.js` 的 `loadDictionaryFromDir()` / `loadDictionary()`：按文件名排序加载 JSON，按原有规范化规则合并，后加载的同键译文覆盖前者。canonical `loadDictionary()` 要求 23 个清单文件全部存在；缺片或旧 `common.json`、`page_settings.json` 与新分片共存时失败闭锁。通用 `loadDictionaryFromDir()` 仍可用于任意测试目录。目录缺失、空目录、文件不可读或 JSON 非对象时也失败闭锁。词典路径相对模块定位，不依赖当前工作目录。
+- `lib/dictionary.js` 的 `loadDictionaryFromDir()` / `loadDictionary()`：按文件名排序加载 JSON，按原有规范化规则合并，后加载的同键译文覆盖前者。canonical `loadDictionary()` 要求 24 个清单文件全部存在；缺片或旧 `common.json`、`page_settings.json` 与新分片共存时失败闭锁。通用 `loadDictionaryFromDir()` 仍可用于任意测试目录。目录缺失、空目录、文件不可读或 JSON 非对象时也失败闭锁。词典路径相对模块定位，不依赖当前工作目录。
 - `lib/renderer.js` 的 `generateJs()`：按显式清单读取 `lib/renderer/*.js`，统一换行并注入词典和共享错误函数，生成一个共同作用域的浏览器 IIFE。清单只负责源码拼接顺序；源码文件不单独 require，也不分别注册监听器，交付时必须保留完整 `lib/` 目录。
 - `lib/injections.js` 的 `clean*()` / `inject2xBundles()`：移除旧标记并幂等重建；只处理解包目录，返回结果由安装事务入口决定是否继续打包。目标文件或稳定插入点改变时停止 Candidate，不降级成“成功但少一块”。
+- Electron 主进程的 `Notification` 是不可配置的只读导出，不能通过 `Object.defineProperty(electron, 'Notification', ...)` 替换。原生通知在 `Notification.prototype.show()` 调用原生方法前翻译可写的 `title/body`，保留构造器、静态 API、实例、事件及其他属性；退出确认等对话框继续复用 `dialog` 方法包装器。初始化失败输出明确错误，不能用空 `catch` 隐藏并跳过后续包装。回归必须模拟真实只读导出，并验证退出弹窗的父窗口、按钮顺序与 `defaultId/cancelId` 保持。
 - `lib/processes.js` 的 `closeAntigravityProcesses()`：仅用于真实安装/还原，按参数数组查询和终止目标进程，并在写文件前复核退出结果。macOS 必须排除 `Antigravity IDE` 和 `Antigravity Tools`。
 - `install20()` / `restore20()` / `rollbackFailed20()`：统一维护备份、ASAR、Windows `ElectronAsar`、macOS 重签名和平台会话标题补丁的事务边界。
 - 不再提供 1.x 安装／还原入口。安装要求存在 `app.asar`；使用 `--huifu` 时，主 ASAR 缺失但有有效官方 `app.asar.bak` 仍可进入 2.x 还原事务，否则在结束进程或写文件前拒绝。
@@ -52,23 +53,68 @@
 
 `lib/renderer/translate-node.js` 的 `translateDynamicText()` 按 `announcement → quota → count → runtime-labels → activity-error` 顺序调用动态规则；`runtime-labels` 同时序列化到原生通知与对话框，属性未命中时也复用动态管道。`lib/renderer.js` 的清单只负责源码拼接顺序。规则返回 `null` 表示未命中；非 `null` 即表示已命中，即使结果与原文相同。调用方必须按 `!== null` 判断匹配，不能用 `!== originalVal` 把“原文也算命中”的结果误判为未命中。新增动态规则应归入对应职责，不重复实现整套规则清单。
 
-本轮将原 `common.json` 和 `page_settings.json` 保留为有效词典顺序的 11+8 个连续语义分片，连同其他 4 个词典文件共 23 个 JSON。它们是连续语义块，不是纯页面隔离；文件改名、词条归类和废弃清理需要单独核对有效键值与顺序，不能因同名或未搜索到原文直接删除，跨领域残余应保留，不得为分类重排词条。
+动态边界回归由 `tests/dynamic-boundaries.test.js` 维护：
+
+- 规范化文本用于识别和词典查找；命令、路径、名称和错误详情从原文提取，保留连续空格、引号及大小写。未识别输入返回未经规范化的原文；共享错误函数的原生通知路径也须验证。
+- `time.js` 的 `translateTimeSpan()` 仅在整个时长可解析时返回译文，否则返回 `null`。调用方必须保留整句，不能拼接 `null` 或残余英文；配额复合提示须逐句全部识别后才输出，句号匹配不得切断小数。
+- 项目删除与已存在提示的分段规则返回 `null` 表示不属于该上下文；名称节点返回原文表示终止匹配。测试包含命中词典的项目名、完整句、逐节点中间状态及重复观察。
+- 任务完成目标解析统一位于 `task-status.js` 的 `translateTaskCompletion()`，供正文与属性调用；浏览器通知复用动态管道。计划任务模型、按钮数量和快捷键仅接受已知结构，未知追加说明保留原文。
+- 插件市场完整描述与已知截断描述分别使用精确词条；禁止只匹配前缀便输出固定旧能力列表。
+
+原 `common.json` 和 `page_settings.json` 拆为 11+8 个连续语义分片，连同其他 4 个词典和新增公告分片，共 24 个 JSON。它们不是纯页面隔离；本次仅将 10 条明确公告集中归类，未整体搬迁会话过程文案。文件改名、词条归类和废弃清理需要单独核对有效键值与顺序，不能因同名或未搜索到原文直接删除，其他跨领域残余应保留，不得顺手重排。
 
 发布或复制源码时必须保留完整 `lib/`、`lib/renderer/` 和 `dicts/` 目录，不能只带 `localization_engine.js` 或漏掉动态分组/词典分片；canonical 加载器会对缺片和旧整文件共存 fail closed。
+
+## 产品公告维护
+
+公告是独立维护类别，但继续复用同一词典和翻译管道，不增加监听器、云端抓取、远程执行或按日期自动删除机制。
+
+| 内容 | 唯一维护位置 |
+|---|---|
+| 已观察到的完整固定标题、正文及需要精确译文的公告实例 | `dicts/common.12-transitional-notices.json` |
+| 含模型、日期、计划等变量的已知句式 | `lib/renderer/dynamic-announcements.js`；保留变量和未知输入回退，静态精确匹配优先 |
+| 会话搜索/历史过渡提示的图标拆分文本 | `lib/renderer/text-context.js` 的 `translateConversationSearchNoticeFragment()`；旧结构限定 `role=status` 和已知标题，新组合结构要求完整已知公告上下文，覆盖图标两侧合并句段及独立句点，不把碎片放入全局词典 |
+| 公告回归与分片冲突门禁 | `tests/announcements.test.js`；旧版搜索公告的安全边界仍由 `tests/renderer-safety.test.js` 覆盖 |
+
+维护记录（2026-10-11）：
+
+| 公告族 | 来源与当前处理 |
+|---|---|
+| Gemini 3.6 Flash 上线/体验说明、3.6 与 3.7 Flash 弃用 | 从 `common.10-access-notifications.json` 迁入 4 条，保留原译文；已有动态规则继续服务后续同句式公告 |
+| 新模型上线标题、GPT-OSS 移除、Sonnet 5.5 与第三方模型套餐变更 | 从 `page_settings.07-shortcuts-models.json` 迁入 6 条，保留原译文；公告样例和变量回归集中到 `tests/announcements.test.js` |
+| `This page is going away soon` | 用户提供的会话历史页面截图；新增标题并兼容原搜索公告碎片。是否由云端下发未独立确认，按界面过渡公告归类 |
+| Google3 项目弃用与 CitC 工作区引导 | 既有 `page_workspaces.json` 公告及回归用例；原位纠正 `being deprecated` 的进行时译文，避免静态词条覆盖动态修复 |
+
+迁入条目的依据是既有词典与公告回归样例，归类不表示这些公告当前仍在线。本次没有重新抓取云端公告。`Notice`、`Leaving Soon`、`Dismiss announcement`、`Limited time` 等通用标签、模型选择器提示及会话运行状态保留原位。
+
+新增公告先记录真实原文、来源/观察版本和关联测试，再判断固定文案或变量模板；不要按未来日期或猜测的模型名批量制造词条。新分片禁止与其他词典发生规范化或大小写冲突，迁移还须对照原有效词典确认未改变译文。公告名称中的“临时”不是删除许可：只有官方包与运行路径均证实废弃，且仍支持的版本没有引用时，才清理专属条目及规则；可复用句式和共用标签继续保留。不要整文件删除，必需分片缺失会阻止安装。
+
+动态规则的变量边界：
+
+- 日期只解析已知的英文完整月份 `Month D, YYYY`，覆盖十二个月并校验日数和闰年；不使用宽松 `Date.parse`，不猜测相对日期、时区或其他日期格式。不支持或无效的日期使整句原样保留。
+- 模型按已知名称结构识别（Gemini、Claude/Opus/Sonnet/Haiku、GPT-OSS 及 `Model <标识>` 形式）；付费套餐目前识别 Pro、Ultra、Enterprise。只有列表中每项均通过识别，才翻译 `and`、`&` 和逗号分隔，保留名称大小写及标识字符；未知名称保留整句，不按英文词串随意拆分。
+- `being deprecated` 译为“正在弃用”，`has/have been deprecated` 译为“已被弃用”。替代引导仅接受已知模型或 CitC 工作区目标，不再只翻译 `Select`/`Use` 而留下英文后半句。
+- 上线与下线组合公告必须两句都可完整翻译；任一句的主体、日期或说明未知，整个组合公告原样回退。命中已知公告家族但变量不支持时，返回原文作为终止匹配；正文和属性入口保留输入空白，禁止继续进入其他部分匹配规则。
+- 新模型命名或套餐出现时，先取得原文和上下文，再补识别范围及完整生成脚本回归；测试中的未来版本/日期只是变量反例，不是产品可用性声明。
+
+定向验证：`node --test tests/announcements.test.js tests/dictionary-order.test.js tests/renderer-safety.test.js tests/renderer-rule-order.test.js`。生成脚本测试覆盖新旧标题、正文/属性/浏览器通知、日期与标识边界、整句回退、图标节点保留、异步插入、重复处理和用户内容禁区；它不替代安装后的实际 UI 验收。
 
 ## 回归测试导航
 
 | 文件 | 关注点 |
 |---|---|
 | `tests/conversation-status.test.js` | 会话状态、进度、时长和数量等动态文案 |
+| `tests/dynamic-acceptance.test.js` | 固定过程场景：节点复用、异步/portal/新 ShadowRoot、拆分计时、未知恢复、禁区及连续浏览器/原生通知；升级执行与证据见 [动态验收清单](dynamic-acceptance.md) |
 | `tests/runtime-counterexamples.test.js` | 运行时反例：数量/词形、拆分后缀、已有 ShadowRoot 遍历与观察、文本/属性/浏览器及原生通知、当前前端工具模板 |
+| `tests/dynamic-boundaries.test.js` | 动态参数和名称保护、完整时长/配额解析、未知整句回退、插件描述及多入口一致性 |
 | `tests/dictionaries-settings.test.js` | 设置、配额、插件、登录和版本新增词条 |
+| `tests/announcements.test.js` | 云端/过渡公告、变量句式、分片冲突、图标拆分和异步/重复处理 |
 | `tests/dictionary-order.test.js` | 词典分片顺序、规范化覆盖和 canonical 缺片/旧容器拒绝 |
 | `tests/renderer-rule-order.test.js` | 生成浏览器脚本的规则优先级、动态分组顺序和原文命中语义 |
 | `tests/renderer-safety.test.js` | 用户内容、代码、路径、Shadow DOM 和属性翻译的安全边界 |
 | `tests/installer-governance.test.js` | 词典完整性、注入面、隔离副本、平台完整性和备份约束 |
 | `tests/native-context-menu.test.js` | 原生右键菜单复用词典、递归标签、动作保持、未知回退与幂等/插入点拒绝 |
-| `tests/native-dialogs-216.test.js` | 官方严格模式下通知继承、异步/同步对话框及 BrowserWindow 重载、未知文本原样回退与主进程收集 |
+| `tests/native-dialogs-216.test.js` | 官方只读导出与严格模式下的通知显示钩子、退出确认及异步/同步对话框、BrowserWindow 重载、未知文本原样回退与初始化错误日志 |
 | `tests/runtime-audit.test.js` / `tests/audit-tool.test.js` | 默认关闭、来源/禁区分类、敏感标识和容量；动态 tooltip 更新、运行时 JSON 闭环、长句/混排、递归/ASAR 和基线 CLI |
 | `tests/module-boundaries.test.js` | 模块导入/CWD、CLI 前置拒绝、源码缺失和事务失败边界 |
 | `tests/helpers/localization-fixtures.js` | 共享生成脚本、DOM、通知和安装器夹具 |

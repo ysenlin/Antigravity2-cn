@@ -35,13 +35,11 @@ test('ships Simplified Chinese localization only', () => {
 
 test('fails closed on macOS signing errors and verifies Windows ASAR integrity resources', () => {
     const integritySource = fs.readFileSync(require.resolve('../lib/integrity.js'), 'utf8');
-    const injectionsSource = fs.readFileSync(require.resolve('../lib/injections.js'), 'utf8');
 
     assert.ok(integritySource.includes("['-dr', 'com.apple.quarantine', targetApp]"));
     assert.ok(integritySource.includes("['--verify', '--deep', '--strict', '--verbose=2', targetApp]"));
     assert.ok(integritySource.includes('Windows ELECTRONASAR resource verification failed'));
     assert.ok(integritySource.includes('Get-AuthenticodeSignature'));
-    assert.match(injectionsSource, /options\.body = translateValue\(options\.body, 'notification\.body'\)/);
 });
 
 test('fails closed when a dictionary directory is missing, empty, or malformed', () => {
