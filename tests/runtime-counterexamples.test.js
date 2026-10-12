@@ -181,7 +181,7 @@ test('native Notification and dialogs use the injected shared counted-label tran
     }
     const electron = { Notification, dialog: { showMessageBox: options => options } };
     vm.runInNewContext(main.slice(start, end), { require: () => electron });
-    for (const [input, expected] of [['Read 2 files', '已读取 2 个文件'], ['1 file changed', '1 个文件已更改'], ['Asked 2 questions', '已询问 2 个问题'], ['Worked for 2 seconds', '已工作 2 秒'], ['Invoked subagent: DeepCoder', '已调用子智能体：DeepCoder'], ['Searched web: "a  b"', '已搜索网页："a  b"']]) {
+    for (const [input, expected] of [['Read 2 files', '已读取 2 个文件'], ['1 file changed', '1 个文件已更改'], ['Asked 2 questions', '已询问 2 个问题'], ['Worked for 2 seconds', '已工作 2 秒'], ['Invoked subagent: DeepCoder', '已调用子智能体：DeepCoder'], ['Defining WorkSpace_Inspector.v2 subagent ∨', '正在定义子智能体 WorkSpace_Inspector.v2 ∨'], ['Defined workspace-inspector subagent', '已定义子智能体 workspace-inspector'], ['Searched web: "a  b"', '已搜索网页："a  b"']]) {
         const notice = new electron.Notification({ title: input, body: input, silent: true }).show();
         assert.equal(notice.title, expected);
         assert.equal(notice.body, expected);
@@ -254,6 +254,33 @@ test('current frontend activity templates preserve subagent identifiers, paths, 
         assert.equal(translateAttribute(input), input);
         assert.deepEqual(translateNotification(input, input), { title: input, body: input });
     }
+});
+
+test('subagent definition states preserve internal identifiers and collapse suffixes', () => {
+    const cases = [
+        ['Defined workspace-inspector subagent', '已定义子智能体 workspace-inspector'],
+        ['Defining workspace-inspector subagent', '正在定义子智能体 workspace-inspector'],
+        ['Defining WorkSpace_Inspector.v2 subagent ∨', '正在定义子智能体 WorkSpace_Inspector.v2 ∨'],
+        ['Defined WorkSpace_Inspector.v2 subagent >', '已定义子智能体 WorkSpace_Inspector.v2 >'],
+    ];
+    for (const [input, expected] of cases) {
+        assert.equal(translateTextNode(input), expected, 'text: ' + input);
+        assert.equal(translateAttribute(input), expected, 'attribute: ' + input);
+        assert.deepEqual(translateNotification(input, input), { title: expected, body: expected });
+    }
+    for (const input of ['workspace-inspector', 'Defined workspace-inspector subagent successfully', 'Defining a new subagent in this workspace', 'Defined workspace-inspector subagent-like service']) {
+        assert.equal(translateTextNode(input), input);
+        assert.equal(translateAttribute(input), input);
+        assert.deepEqual(translateNotification(input, input), { title: input, body: input });
+    }
+    for (const options of [{ targetTag: 'CODE' }, { boundaryAttributes: { 'data-testid': 'user-input-step' } }]) {
+        assert.equal(translateDomFixture({ ...options, sourceText: cases[0][0] }).text, cases[0][0]);
+    }
+    assert.deepEqual(translateSplitTextNodes(['Defined', 'workspace-inspector subagent']), ['已定义子智能体 ', 'workspace-inspector']);
+    assert.deepEqual(translateSplitTextNodes(['Defining ', 'WorkSpace_Inspector.v2 subagent', ' ∨']), ['正在定义子智能体 ', 'WorkSpace_Inspector.v2', ' ∨']);
+    assert.deepEqual(translateSplitTextNodes(['已定义子智能体 ', 'workspace-inspector subagent'], 1), ['已定义子智能体 ', 'workspace-inspector']);
+    assert.deepEqual(translateSplitTextNodes(['Defined', 'workspace-inspector']), ['Defined', 'workspace-inspector']);
+    assert.deepEqual(translateSplitTextNodes(['Defined', 'workspace-inspector subagent successfully']), ['Defined', 'workspace-inspector subagent successfully']);
 });
 
 test('known tool summaries translate exactly and unknown completed titles retain their full task name', () => {
