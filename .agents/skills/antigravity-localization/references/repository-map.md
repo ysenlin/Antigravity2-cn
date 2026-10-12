@@ -41,7 +41,7 @@
 | `bootstrap.js` | 词典映射、已翻译节点记录、浏览器通知动态管道、基础规范化与漏译调试入口 |
 | `time.js` / `task-status.js` | 时长与定时器、任务/子智能体状态、键值状态和进度比例 |
 | `text-context.js` / `settings.js` | 拆分文本与选择器上下文、设置覆盖说明、删除项目确认 |
-| `task-activity.js` / `labels.js` | 相邻节点判断、任务活动与思考时长、数量/动作/快捷键标签 |
+| `task-activity.js` / `labels.js` | 工具摘要完整/拆分标签、节点复用与未知恢复、相邻节点判断、任务活动与思考时长、数量/动作/快捷键标签 |
 | `dynamic-quota-settings.js` | 配额刷新、会话更新和权限设置等动态句式 |
 | `dynamic-counts-time.js` | 数量、时长、进度和状态键值等动态句式 |
 | `dynamic-activity-errors.js` | 活动动词、操作详情和错误动态句式。活动动词规则只覆盖短活动行；详情未命中词典的长英文句必须原样回退，避免中英混排。错误前缀同族（`Failed to …` / `Attachment error:` / `MCP error:`）应成组维护 |
@@ -59,6 +59,8 @@
 - `time.js` 的 `translateTimeSpan()` 仅在整个时长可解析时返回译文，否则返回 `null`。调用方必须保留整句，不能拼接 `null` 或残余英文；配额复合提示须逐句全部识别后才输出，句号匹配不得切断小数。
 - 项目删除与已存在提示的分段规则返回 `null` 表示不属于该上下文；名称节点返回原文表示终止匹配。测试包含命中词典的项目名、完整句、逐节点中间状态及重复观察。
 - 任务完成目标解析统一位于 `task-status.js` 的 `translateTaskCompletion()`，供正文与属性调用；浏览器通知复用动态管道。计划任务模型、按钮数量和快捷键仅接受已知结构，未知追加说明保留原文。
+- 工具摘要由 `labels.js` 的 `translateToolActivityDescription()` 共用于正文、属性和浏览器通知；完整固定文案归入 `common.04-editor-tools.json`。`Run/Search` 等活动及完成态不能因短句、箭头或句末状态就只替换动词；只有已知完整摘要、已知名词或明确命令/查询标识可译，其余整句回退。`task-activity.js` 保留拆分节点的原文与显示值，描述单独更新为未知值时恢复原前缀；不改图标，不跨越相邻按钮或内容禁区，不重复写入相同值。匹配时可规范化，命令/查询的实际参数必须从原文提取，回归见 `runtime-counterexamples`。
+- 带快捷键的发送、继续、取消、评论、添加终端与排队标签，以及键位在前的三类队列提示，统一复用 `labels.js` 的 `isKeyboardShortcut()`。只识别完整按键组合（回车符号、命名键、修饰键及成对括号），保留原始符号、大小写和空白；数量后缀仅用于 `Skills Used`，不能把普通说明当作快捷键。`KBD` 键帽属于保护区，防止 `Tab` 被设置词条替换。`tests/shortcut-labels.test.js` 验证实际生成脚本的正文/属性、portal/Shadow DOM、拆分键帽、节点复用及反例；截图像素不作为 Unicode 码点的证据。
 - 插件市场完整描述与已知截断描述分别使用精确词条；禁止只匹配前缀便输出固定旧能力列表。
 
 原 `common.json` 和 `page_settings.json` 拆为 11+8 个连续语义分片，连同其他 4 个词典和新增公告分片，共 24 个 JSON。它们不是纯页面隔离；本次仅将 10 条明确公告集中归类，未整体搬迁会话过程文案。文件改名、词条归类和废弃清理需要单独核对有效键值与顺序，不能因同名或未搜索到原文直接删除，其他跨领域残余应保留，不得顺手重排。
@@ -112,6 +114,7 @@
 | `tests/dictionary-order.test.js` | 词典分片顺序、规范化覆盖和 canonical 缺片/旧容器拒绝 |
 | `tests/renderer-rule-order.test.js` | 生成浏览器脚本的规则优先级、动态分组顺序和原文命中语义 |
 | `tests/renderer-safety.test.js` | 用户内容、代码、路径、Shadow DOM 和属性翻译的安全边界 |
+| `tests/shortcut-labels.test.js` | 快捷键符号/文字/修饰键矩阵、队列提示完整边界、键帽保护、异步/拆分/属性与未知回退 |
 | `tests/installer-governance.test.js` | 词典完整性、注入面、隔离副本、平台完整性和备份约束 |
 | `tests/native-context-menu.test.js` | 原生右键菜单复用词典、递归标签、动作保持、未知回退与幂等/插入点拒绝 |
 | `tests/native-dialogs-216.test.js` | 官方只读导出与严格模式下的通知显示钩子、退出确认及异步/同步对话框、BrowserWindow 重载、未知文本原样回退与初始化错误日志 |

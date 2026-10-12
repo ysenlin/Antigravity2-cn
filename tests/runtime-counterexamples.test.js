@@ -6,6 +6,113 @@ const os = require('node:os');
 const vm = require('node:vm');
 const { translateTextNode, translateAttribute, translateNotification, translateSplitTextNodes, translateDomFixture } = require('./helpers/localization-fixtures');
 
+test('repository sync screenshot summaries translate completely across text, attributes and browser notifications', () => {
+    const cases = [
+        ['Check git status', '检查 Git 状态'],
+        ['Check Gitea commit SHAs', '检查 Gitea 提交 SHA'],
+        ['Get latest commit details', '获取最新提交详情'],
+        ['Shallow fetch and reset', '浅层拉取并重置'],
+        ['Check git log and status', '检查 Git 日志和状态'],
+        ['Run tests on updated code', '运行更新后代码的测试'],
+    ];
+    for (const [source, expected] of cases) {
+        for (const [input, output] of [[source, expected], [source + ' >', expected + ' >'],
+            [source + ' finished', expected + ' 已完成'], [source + ' completed ›', expected + ' 已完成 ›']]) {
+            assert.equal(translateTextNode(input), output, 'text: ' + input);
+            assert.equal(translateAttribute(input), output, 'attribute: ' + input);
+            assert.deepEqual(translateNotification(input, input), { title: output, body: output });
+        }
+        assert.equal(translateDomFixture({ boundaryAttributes: { 'data-testid': 'user-input-step' }, sourceText: source }).text, source);
+        assert.equal(translateDomFixture({ targetTag: 'CODE', sourceText: source }).text, source);
+    }
+});
+
+test('split repository summaries translate their description and survive reused-node updates without changing icons', () => {
+    assert.deepEqual(translateSplitTextNodes(['Check ', 'Gitea commit SHAs', ' finished'], 1), ['检查 ', 'Gitea 提交 SHA', ' 已完成']);
+    assert.deepEqual(translateSplitTextNodes(['Run ', 'tests on updated code']), ['运行 ', '更新后代码的测试']);
+    assert.deepEqual(translateSplitTextNodes(['Get ', 'latest commit details']), ['获取 ', '最新提交详情']);
+    assert.deepEqual(translateSplitTextNodes(['Check', 'git status']), ['检查 ', 'Git 状态']);
+    assert.equal(translateDomFixture({ targetTag: 'BUTTON', siblingText: 'Check', sourceText: 'Run tests on updated code' }).text,
+        '运行更新后代码的测试', 'a neighboring button must not become a split prefix');
+    translateDomFixture({ exercise({ target, textNode, FakeElement, dispatch }) {
+        const details = { nodeType: 3, nodeValue: 'tests on updated code', parentElement: target, parentNode: target };
+        const icon = new FakeElement('SVG');
+        icon.parentElement = icon.parentNode = target;
+        textNode.nodeValue = 'Run ';
+        target.childNodes.push(details, icon);
+        dispatch([{ type: 'childList', target, addedNodes: [textNode, details, icon] }]);
+        assert.equal(target.textContent, '运行 更新后代码的测试');
+        details.nodeValue = 'proprietary ReportsAPI checks';
+        dispatch([{ type: 'characterData', target: details }]);
+        assert.equal(target.textContent, 'Run proprietary ReportsAPI checks');
+        let repeatWrites = 0;
+        for (const fragment of [textNode, details]) {
+            let stored = fragment.nodeValue;
+            Object.defineProperty(fragment, 'nodeValue', {
+                get() { return stored; },
+                set(value) { repeatWrites++; stored = value; },
+            });
+        }
+        for (let replay = 0; replay < 2; replay++) dispatch([{ type: 'characterData', target: details }]);
+        assert.equal(repeatWrites, 0, 'replaying an unknown label must not create a MutationObserver write loop');
+        textNode.nodeValue = 'Check ';
+        details.nodeValue = 'Gitea commit SHAs';
+        dispatch([{ type: 'characterData', target: textNode }, { type: 'characterData', target: details }]);
+        assert.equal(target.textContent, '检查 Gitea 提交 SHA');
+        details.nodeValue = 'git log and status';
+        dispatch([{ type: 'characterData', target: details }]);
+        assert.equal(target.textContent, '检查 Git 日志和状态');
+        textNode.nodeValue = 'Check ';
+        dispatch([{ type: 'characterData', target: textNode }]);
+        assert.equal(target.textContent, '检查 Git 日志和状态');
+        assert.equal(target.childNodes.at(-1), icon);
+    } });
+    translateDomFixture({ exercise({ target, textNode, FakeElement, dispatch }) {
+        const code = new FakeElement('CODE');
+        const content = { nodeType: 3, nodeValue: 'tests on updated code', parentElement: code, parentNode: code };
+        code.parentElement = code.parentNode = target;
+        code.childNodes.push(content);
+        textNode.nodeValue = 'Run ';
+        target.childNodes.push(code);
+        dispatch([{ type: 'childList', target, addedNodes: [textNode, code] }]);
+        assert.equal(content.nodeValue, 'tests on updated code', 'a neighboring code block is not a UI summary');
+        assert.equal(textNode.nodeValue, 'Run ');
+    } });
+});
+
+test('unrecognized prose stays whole while explicit commands and queries retain their original spelling and spacing', () => {
+    assert.equal(translateTextNode('Running commands'), '正在运行 命令');
+    assert.equal(translateAttribute('Running commands'), '正在运行 命令');
+    assert.equal(translateTextNode('Running node --test'), '正在运行 node --test');
+    assert.equal(translateAttribute('Running node --test'), '正在运行 node --test');
+    assert.equal(translateTextNode('Running node --test completed'), '运行 node --test 已完成');
+    assert.equal(translateTextNode('Running files completed'), '运行 文件 已完成');
+    for (const source of ['Run proprietary ReportsAPI checks', 'Search confidential catalog entries',
+        'Check Gitea commit SHAs outside the sandbox is not allowed', 'Run unfamiliar tests on updated code']) {
+        for (const input of [source, source + ' >', source + ' finished', source + ' completed ›']) {
+            assert.equal(translateTextNode(input), input);
+            assert.equal(translateAttribute(input), input);
+        }
+        const parts = source.split(/ (.*)/s).filter(Boolean);
+        parts[0] += ' ';
+        assert.deepEqual(translateSplitTextNodes(parts), parts);
+    }
+    for (const [source, expected] of [
+        ['Run node -e "console.log(\'a  b\')"', '运行 node -e "console.log(\'a  b\')"'],
+        ['Run npm  test -- --grep "CaseSensitive"', '运行 npm  test -- --grep "CaseSensitive"'],
+        ['Search GB/T 14885 asset classification', '搜索 GB/T 14885 asset classification'],
+        ['Run native:overlay:check', '运行 native:overlay:check'],
+    ]) {
+        assert.equal(translateTextNode(source), expected);
+        assert.equal(translateAttribute(source), expected);
+        assert.equal(translateTextNode(source + ' finished'), expected + ' 已完成');
+        assert.equal(translateAttribute(source + ' finished'), expected + ' 已完成');
+        const inputParts = source.match(/^(\S+\s+)(.+)$/s);
+        const outputParts = expected.match(/^(\S+\s+)(.+)$/s);
+        assert.deepEqual(translateSplitTextNodes([inputParts[1], inputParts[2]], 1), [outputParts[1], outputParts[2]]);
+    }
+});
+
 test('completed questionnaire counts translate only inside the actual result header', () => {
     const header = { class: 'flex items-center gap-1.5 border-b border-border px-2 py-1.5 text-xs text-secondary-foreground' };
     for (const [source, expected] of [['1 question', '1 个问题'], ['2 questions', '2 个问题'], ['12 questions', '12 个问题']]) {
