@@ -216,12 +216,10 @@ test('keeps picker labels on one line and translates picker search placeholders'
 });
 
 test('translates only the macOS send-message text and preserves platform key symbols', () => {
-    const rendererSource = generateLocalizationScript();
-
-    assert.equal(dictionary['Send message'], '发送消息');
-    assert.equal(dictionary['Send message ↵'], '发送消息 ↵');
-    assert.equal(dictionary['Send message ↩'], '发送消息 ↩');
-    assert.ok(rendererSource.includes('/^(Send message|Skills Used|Cancel|Comment|Add Terminal)\\b/i'));
+    for (const suffix of ['', ' ↵', ' ↩']) {
+        assert.equal(translateTextNode('Send message' + suffix), '发送消息' + suffix);
+        assert.equal(translateAttribute('Send message' + suffix), '发送消息' + suffix);
+    }
 });
 
 test('translates the skills-used section heading without changing skill names', () => {
@@ -230,7 +228,6 @@ test('translates the skills-used section heading without changing skill names', 
 });
 
 test('translates Antigravity 2.5.0 queued-message controls and tooltips', () => {
-    const rendererSource = generateLocalizationScript();
     const cases = [
         ['Queue', '排队发送'],
         ['Queue message', '排队发送消息'],
@@ -248,8 +245,10 @@ test('translates Antigravity 2.5.0 queued-message controls and tooltips', () => 
         assert.equal(dictionary[source], expected, source);
     }
 
-    assert.ok(rendererSource.includes("[/Sends immediately$/i, 'Sends immediately']"));
-    assert.ok(rendererSource.includes("return str.replace(pattern, translated)"));
+    for (const [source, expected] of cases) {
+        assert.equal(translateTextNode(source), expected, source);
+        assert.equal(translateAttribute(source), expected, source);
+    }
     assert.equal(translateTextNode('Queue message (Alt+Enter)'), '排队发送消息 (Alt+Enter)');
     assert.equal(translateAttribute('Queue message (⌥+Enter)'), '排队发送消息 (⌥+Enter)');
     assert.equal(translateTextNode('Queue message later'), 'Queue message later');
