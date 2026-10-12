@@ -6,6 +6,46 @@ const os = require('node:os');
 const vm = require('node:vm');
 const { translateTextNode, translateAttribute, translateNotification, translateSplitTextNodes, translateDomFixture } = require('./helpers/localization-fixtures');
 
+test('completed questionnaire counts translate only inside the actual result header', () => {
+    const header = { class: 'flex items-center gap-1.5 border-b border-border px-2 py-1.5 text-xs text-secondary-foreground' };
+    for (const [source, expected] of [['1 question', '1 个问题'], ['2 questions', '2 个问题'], ['12 questions', '12 个问题']]) {
+        assert.equal(translateDomFixture({ boundaryAttributes: header, targetTag: 'SPAN', sourceText: source }).text, expected);
+        assert.equal(translateTextNode(source), source);
+        for (const boundary of [{ 'data-testid': 'user-input-step' }, { 'data-ag-localization-skip': '' }, { class: 'code-view' }]) {
+            assert.equal(translateDomFixture({ boundaryAttributes: { ...header, ...boundary }, targetTag: 'SPAN', sourceText: source }).text, source);
+        }
+    }
+    assert.equal(translateDomFixture({ boundaryAttributes: header, targetTag: 'SPAN', sourceText: '2 questions about code' }).text, '2 questions about code');
+    translateDomFixture({ boundaryAttributes: header, targetTag: 'SPAN', sourceText: '2', exercise({ target, textNode, dispatch }) {
+        const word = { nodeType: 3, nodeValue: ' question', parentNode: target, parentElement: target };
+        const suffix = { nodeType: 3, nodeValue: 's', parentNode: target, parentElement: target };
+        target.childNodes.push(word, suffix);
+        dispatch([{ type: 'childList', target, addedNodes: [word, suffix] }]);
+        assert.equal(target.textContent, '2 个问题');
+        assert.equal(textNode.nodeValue, '2');
+        textNode.nodeValue = '1';
+        dispatch([{ type: 'characterData', target: textNode }]);
+        assert.equal(target.textContent, '1 个问题');
+        word.nodeValue = ' question';
+        suffix.nodeValue = 's';
+        dispatch([{ type: 'characterData', target: word }, { type: 'characterData', target: suffix }]);
+        assert.equal(target.textContent, '1 个问题');
+    } });
+});
+
+test('application version labels preserve numeric versions and unknown descriptions', () => {
+    for (const version of ['2.22.0', '2.23.1', '2.22.0.0', '2.23.0-beta.1+BuildABC']) {
+        const source = 'Version ' + version;
+        assert.equal(translateTextNode(source), '版本 ' + version);
+        assert.equal(translateAttribute(source), '版本 ' + version);
+        assert.equal(translateDomFixture({ boundaryAttributes: { 'data-testid': 'user-input-step' }, sourceText: source }).text, source);
+        assert.equal(translateDomFixture({ targetTag: 'CODE', sourceText: source }).text, source);
+    }
+    for (const source of ['Version GPT-OSS', 'Version 2.22.0 is installed', 'Version /tmp/2.22.0', 'Version 2.22']) {
+        assert.equal(translateTextNode(source), source);
+    }
+});
+
 test('live questionnaire labels translate whole and split asking and asked states', () => {
     for (const [source, expected] of [
         ['Asking 1 question', '正在询问 1 个问题'],
