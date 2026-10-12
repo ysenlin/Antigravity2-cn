@@ -26,7 +26,7 @@ node --test tests/dynamic-acceptance.test.js
 
 | ID | 固定场景 | 自动断言与已有补充回归 |
 |---|---|---|
-| D01 | 思考 → 工具执行 → 文件数量 → 子智能体运行 → 等待完成 → 耗时 | 同一节点与 title/aria-label/tooltip 连续变化，重复处理、回到旧值；`dynamic-acceptance`、`conversation-status` |
+| D01 | 思考 → 工具执行 → 文件数量 → 子智能体运行 → 等待完成 → 耗时 | 同一节点与 title/aria-label/tooltip 连续变化，重复处理、回到旧值；工具摘要完整/拆分/完成态、仅描述节点更新后恢复未知原文、相邻按钮与代码保护、命令参数空格不变；`dynamic-acceptance`、`conversation-status`、`runtime-counterexamples` |
 | D02 | 权限 → 错误/超时 → 重试计数 → 取消 → 恢复 | 命令、连续空格、引号和路径不变；未知重试整句回退；问卷 Asking/Asked 的前缀与“数量+名词”分节点、节点复用、分页计数、文字与回车符号分节点的继续按钮、placeholder 和取消短通知；`dynamic-acceptance`、`dynamic-boundaries`、`runtime-counterexamples` |
 | D03 | 延迟插入、portal、Shadow DOM、子树替换 | 启动后仍翻译，新旧 ShadowRoot 可观察，重新打开/重建控件可恢复；`dynamic-acceptance`、`runtime-counterexamples` |
 | D04 | 新长句、未知状态、技术标识 | 原文完整保留、不被旧短规则局部吞掉，下一条已知状态仍正常；`dynamic-acceptance`、`renderer-rule-order` |

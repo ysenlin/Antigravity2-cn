@@ -27,7 +27,7 @@ test('covers 2.14 audit gaps for plural titles, activity fallback, and error pre
     assert.equal(translateTextNode('Fetching data'), 'Fetching data');
     assert.equal(translateTextNode('Running tests'), '正在运行测试');
     assert.equal(translateTextNode('Checking tools'), '正在检查 工具');
-    assert.equal(translateTextNode('Checking git status >'), '正在检查 git status >');
+    assert.equal(translateTextNode('Checking git status >'), '正在检查 Git 状态 >');
 
     // Side Questions 标题与括号计数
     assert.equal(translateTextNode('Side Questions'), '附加提问');
@@ -616,9 +616,9 @@ test('translates status displays, task activity completion, and screenshot state
     assert.equal(translateTextNode('Run shadow-compare finished >'), '运行 shadow-compare 已完成 >');
     assert.equal(translateTextNode('Test go get wails in composed finished ∨'), '测试 go get wails in composed 已完成 ∨');
     assert.equal(translateTextNode('Testing go get wails in composed finished ∨'), '测试 go get wails in composed 已完成 ∨');
-    assert.equal(translateTextNode('Building frontend finished'), '构建 frontend 已完成');
-    assert.equal(translateTextNode('Testing frontend finished'), '测试 frontend 已完成');
-    assert.equal(translateTextNode('Test frontend build finished'), '测试 frontend build 已完成');
+    assert.equal(translateTextNode('Building frontend finished'), '构建前端 已完成');
+    assert.equal(translateTextNode('Testing frontend finished'), '测试前端 已完成');
+    assert.equal(translateTextNode('Test frontend build finished'), '测试前端构建 已完成');
     assert.equal(translateTextNode('Run npm test finished'), '运行 npm test 已完成');
     assert.equal(translateTextNode('Wait for TestBidDesktop'), '等待 TestBidDesktop');
     assert.equal(translateTextNode('Pending'), '等待中');
@@ -684,11 +684,11 @@ test('translates status displays, task activity completion, and screenshot state
     assert.equal(translateTextNode('Check failed'), '检查失败');
 
     // 5. 时间线折叠栏动态动作（扩展进行时与过去时）
-    assert.equal(translateTextNode('Checking git status >'), '正在检查 git status >');
+    assert.equal(translateTextNode('Checking git status >'), '正在检查 Git 状态 >');
     assert.equal(translateTextNode('Testing changes >'), '正在测试 更改 >');
     assert.equal(translateTextNode('Building workspace >'), '正在构建 工作区 >');
     assert.equal(translateTextNode('Fetching URL >'), '正在获取 URL >');
-    assert.equal(translateTextNode('Checked git status >'), '已检查 git status >');
+    assert.equal(translateTextNode('Checked git status >'), '已检查 Git 状态 >');
     assert.equal(translateTextNode('Tested changes >'), '已测试 更改 >');
     assert.equal(translateTextNode('Built workspace >'), '已构建 工作区 >');
     assert.equal(translateTextNode('Timer set for subagents: Timer expired >'), '为子智能体设置的定时器：定时器已到期 >');
