@@ -67,7 +67,7 @@ P3 为 `Open Subagent` 规则从规范化文本提取变量，压缩 `API  Revie
 | 真实启动与 UI | 第一轮返修补侧栏二级菜单、完整评论链、真实生成中文标题、原生角色/回传及同轮计时28→35秒，绑定当时 ASAR 33ced12…；第二轮收尾只刷新产物并冷启动冒烟，不冒称重跑全部交互。未把局部子路径算作全部动态 UI 通过 |
 | Windows 2.23.0 | 核验本机官方未汉化 2.23.0（`app.asar` SHA-256 `4e99093662d797ecba823e92823d352413e3bf2ca721257df4a255c045df1598`、`Antigravity.exe` SHA-256 `2c5cfdc60f4bda2d233263c337f14bec638e60329b6105669db7ea4a808e571a`、`language_server.exe` SHA-256 `ecc463b48ba0a6902fe0975d6ef357d504038a1b818387f0868348d92fcccfbe`），将 Windows `language_server.exe` 哈希纳入严格白名单 `OFFICIAL_LANGUAGE_SERVER_SHA256_2230`；严格哈希隔离副本完成首次安装、二次幂等重装（三类文件逐字节一致）与官方还原（三类文件 SHA-256 精确恢复官方值并清理备份/meta）；本机完成真实安装、拉取 `63557b4` 后二次重装（最终 `app.asar` `4fc87b70f02a762848e8d1ef02deb035bc336ad69d23dcbbe09509992276c917`、`Antigravity.exe` `ce672e6edf9675a4ca6dfab7b4b6628f54a9039e92421bf2dfbcefa462c859cf`、`language_server.exe` `4a0b5ce2198d3d00e90fb5dc389dad87879c93d2161f97f951585f5540efa37e`），用户实机确认 `Sort By`（排序方式）与 `Mark All as Read`（全部标记为已读）等界面正常 |
 
-最终隔离副本与真实安装产物一致，ASAR SHA-256 为 `777f7d55eb96127abf89bf461c76560509536f99b19f6e056bfb79802e236726`，语言服务为 `0fa8cb755a7df0e63042d36ee2e87bb3baaf1f88206aa322eae47ad8061a558b`。当前完整渲染脚本 SHA-256 为 `135cb25bb32f70b5535b9576be35331373e5db9761d2df14211d36c0ec1279a9`，已通过 preload 全字节包含检查。最终 ASAR 写入为 `2026-10-13T00:57:37.150Z`，随后冷启动，进程时间单独记录在第二轮冻结清单。汉化器保留的是新版本官方 ASAR 与语言服务备份，用于还原；没有额外复制旧版程序。
+macOS 的最终隔离副本与真实安装产物一致，ASAR SHA-256 为 `777f7d55eb96127abf89bf461c76560509536f99b19f6e056bfb79802e236726`，语言服务为 `0fa8cb755a7df0e63042d36ee2e87bb3baaf1f88206aa322eae47ad8061a558b`。当前完整渲染脚本 SHA-256 为 `135cb25bb32f70b5535b9576be35331373e5db9761d2df14211d36c0ec1279a9`，已通过 preload 全字节包含检查。最终 ASAR 写入为 `2026-10-13T00:57:37.150Z`，随后冷启动，进程时间单独记录在第二轮冻结清单。汉化器保留的是新版本官方 ASAR 与语言服务备份，用于还原；没有额外复制旧版程序。
 
 首次安全告示中的互动数据收集复选框观察为未勾选。用户另行同意保持未勾选并继续；重启后该页面已不再显示，本会话没有点击接受按钮或切换数据收集选项，因此没有将页面消失当作接受操作或数据设置回读的证据。
 
@@ -85,8 +85,14 @@ P3 为 `Open Subagent` 规则从规范化文本提取变量，压缩 `API  Revie
 
 人工复核候选处置见 `revision/candidate-dispositions.tsv`：59 项中已处理 47、排除 9、待确认 3，理由逐项保留。待确认项为 `Failed to load plugins` 的可见上下文及既有用户消息强禁区内的 `Copy`/`Undo to this point` 按钮，不扩展本次修复边界，也不以普通生成入口已译掩盖其 UI 尚未命中。启发式大清单仍不等同于全量人工审计。
 
-初轮源码和证据经用户指定的“总架构师”独立审查，确认 P1 和两项 P2，用户要求返修后再次汇报。返修证据与冻结差异存放于 `scratch/upgrade-2.23.0/revision/`，供继续独立复审。未发布，当前发布信息仍以既有 `v2.22.0` 为准。
+初轮源码和证据经用户指定的“总架构师”独立审查，确认 P1 和两项 P2，返修后的原问题及后续 P2/P3 均已复审关闭。返修证据与冻结差异存放于 `scratch/upgrade-2.23.0/revision/`。随后 Windows 验收提交同步至 `dev`，用户授权完成 `v2.23.0` 的 Git 合并、注释标签和推送；发行页由用户另行发布。
 
 第二轮以 `revision/manifest-round2.json`、`worktree-round2.diff`、`tests-round2-full.txt`（217/217）和 `round2-cleanup-retry.log/report.json` 为当前冻结证据；`manifest.json`、`worktree.diff` 与 `tests-full.txt`（213/213）保留第一轮审查基线，不混用。
 
 本轮注入面/预检实现事实更新在仓库地图，安全不变量写现有回归，事故阻断和候选处置更新在升级清单；未新增治理入口或修改个人 Skill。
+
+## Git 发布范围与默认安装契约
+
+Windows 增补仅加入已核验哈希用于可选严格模式，不改变默认自举安装。普通 Windows/macOS 双击入口均不附加 `--strict-language-server-hash`；结构门禁通过且未知哈希时仍可自举，备份与 `.meta.json` 的本机哈希锁仍须一致。补内置哈希不是常规升级的必做项，不能把严格模式验收误写为普通安装要求。
+
+发布前同步 Windows 提交，检查新增哈希、测试和平台记录的一致性，并修正 README 的旧发布版本、旧测试数量及过时文件查看器说明。在 `dev` 提交发布元数据，以 `--no-ff` 合并到 `main`；注释标签 `v2.23.0` 仅指向该发布合并提交，`dev` 不包含标签提交。发行页与附件不由本轮 Git 操作创建。浏览器/原生通知、实际权限请求/取消、低频错误和候选待确认项仍保留原有边界。
