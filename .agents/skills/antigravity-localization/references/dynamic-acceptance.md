@@ -30,7 +30,7 @@ node --test tests/dynamic-acceptance.test.js
 | D02 | 权限 → 错误/超时 → 重试计数 → 取消 → 恢复 | 命令、连续空格、引号和路径不变；未知重试整句回退；问卷 Asking/Asked 的前缀与“数量+名词”分节点、节点复用、分页计数、文字与回车符号分节点的继续按钮、placeholder 和取消短通知；`dynamic-acceptance`、`dynamic-boundaries`、`runtime-counterexamples` |
 | D03 | 延迟插入、portal、Shadow DOM、子树替换 | 启动后仍翻译，新旧 ShadowRoot 可观察，重新打开/重建控件可恢复；`dynamic-acceptance`、`runtime-counterexamples` |
 | D04 | 新长句、未知状态、技术标识 | 原文完整保留、不被旧短规则局部吞掉，下一条已知状态仍正常；`dynamic-acceptance`、`renderer-rule-order` |
-| D05 | 用户消息、代码、资源名与显式禁译区 | 动态更新和属性不越界，穿过 Shadow DOM 仍保护；`dynamic-acceptance`、`renderer-safety` |
+| D05 | 用户消息、代码、资源名与显式禁译区 | 动态更新和属性不越界，穿过 Shadow DOM 仍保护；纯文本文件查看器正文保留，已知行内评论按钮与外部工具栏仍可翻译；`dynamic-acceptance`、`renderer-safety` |
 | D06 | 浏览器 Notification 连续发送 | 标题/正文一致，包含状态、错误及公告；未知回退，保留 options、权限 API、实例和回调；`dynamic-acceptance` |
 | D07 | Electron 主进程 Notification 连续发送 | 真实只读导出下，调用 `show()` 前翻译标题/正文；共享活动模板、MCP 错误、参数保持、原生构造器与事件不变；退出弹窗包装不能被通知初始化中断；`dynamic-acceptance`、`native-dialogs-216` |
 | D08 | 拆分的思考前缀与计时节点 | 前缀译后只更新时长，再切换完成态；保留节点结构；`dynamic-acceptance`、`conversation-status` |

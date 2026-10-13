@@ -6,8 +6,8 @@ const { ISOLATED_COPY_MARKER, SIGNATURE_START } = require('./lib/constants');
 const { loadDictionary } = require('./lib/dictionary');
 const { closeAntigravityProcesses, detectInstallationDir } = require('./lib/processes');
 const { copyFileWithRetry, retryFileOperation } = require('./lib/io');
-const { ensureWindowsWriteAccess, ensureWindowsExecutableBackup, isValidOfficialAsarBackup, restoreWindowsExecutable, updateElectronAsarIntegrity, resignAppOnMac } = require('./lib/integrity');
-const { patchConversationTitlePrompt, restoreConversationTitlePrompt } = require('./lib/title-prompt');
+const { ensureWindowsWriteAccess, ensureWindowsExecutableBackup, isValidOfficialAsarBackup, preflightAsarBackup, preflightWindowsExecutable, restoreWindowsExecutable, updateElectronAsarIntegrity, resignAppOnMac } = require('./lib/integrity');
+const { patchConversationTitlePrompt, preflightConversationTitlePrompt, restoreConversationTitlePrompt } = require('./lib/title-prompt');
 const { findMissingRequiredInjectionSurfaces, abortInjectionBeforePack, inject2xBundles } = require('./lib/injections');
 
 function validateIsolatedCopyMode(resourcesDir, manualDir, isolatedCopy, logger = console) {
@@ -52,6 +52,10 @@ function install20(resourcesDir, options = {}) {
         console.error(`[错误] 词典预检失败，拒绝继续安装: ${error.message}`);
         return false;
     }
+
+    const preflightOptions = { strictHash: options.strictLanguageServerHash === true };
+    if (!preflightAsarBackup(resourcesDir) || !preflightWindowsExecutable(resourcesDir)
+        || !preflightConversationTitlePrompt(resourcesDir, preflightOptions)) return false;
 
     if (!closeAntigravityProcesses({ skipProcessStop: options.isolatedCopy })) {
         return false;
@@ -127,6 +131,13 @@ function install20(resourcesDir, options = {}) {
         const result = abortInjectionBeforePack(tempDir, `ASAR 注入异常: ${error.message}`);
         discardNewBackupBeforePack();
         return result;
+    }
+
+    // Lock the official language-server backup before the first target write.
+    if (!patchConversationTitlePrompt(resourcesDir, { ...preflightOptions, backupOnly: true })) {
+        abortInjectionBeforePack(tempDir, '无法锁定 language_server 官方备份');
+        discardNewBackupBeforePack();
+        return false;
     }
 
     // 4. 重新打包
@@ -250,6 +261,10 @@ function restore20(resourcesDir, options = {}) {
         return false;
     }
 
+    const preflightOptions = { restore: true, strictHash: options.strictLanguageServerHash === true };
+    if (!preflightAsarBackup(resourcesDir, preflightOptions) || !preflightWindowsExecutable(resourcesDir, preflightOptions)
+        || !preflightConversationTitlePrompt(resourcesDir, preflightOptions)) return false;
+
     if (!closeAntigravityProcesses({ skipProcessStop: options.isolatedCopy })) {
         return false;
     }
@@ -266,18 +281,25 @@ function restore20(resourcesDir, options = {}) {
         return false;
     }
 
-    const titlePromptRestore = restoreConversationTitlePrompt(resourcesDir, {
-        strictHash: options.strictLanguageServerHash === true,
-    });
-    if (titlePromptRestore.required && !titlePromptRestore.restored) {
-        return false;
-    }
-
-    const executableRestore = restoreWindowsExecutable(resourcesDir);
-    if (executableRestore.required && !executableRestore.restored) {
-        return false;
-    }
-    if (!executableRestore.restored && !updateElectronAsarIntegrity(resourcesDir)) {
+    // A runtime failure must not strand a restored ASAR with stale integrity.
+    // Keep ASAR backup on incomplete restore; repair integrity/signature as far
+    // as possible and report failure, never success.
+    let complete = true;
+    try {
+        const result = restoreConversationTitlePrompt(resourcesDir, preflightOptions);
+        if (result.required && !result.restored) complete = false;
+    } catch (error) { complete = false; console.error(`[错误] language_server 还原异常: ${error.message}`); }
+    let executableRestored = false;
+    try {
+        const result = restoreWindowsExecutable(resourcesDir);
+        executableRestored = result.restored;
+        if (result.required && !result.restored) complete = false;
+    } catch (error) { complete = false; console.error(`[错误] EXE 还原异常: ${error.message}`); }
+    try {
+        if (!executableRestored && !updateElectronAsarIntegrity(resourcesDir)) complete = false;
+    } catch (error) { complete = false; console.error(`[错误] 还原完整性同步异常: ${error.message}`); }
+    if (!complete) {
+        try { resignAppOnMac(resourcesDir); } catch (error) { console.error(`[错误] 还原重签异常: ${error.message}`); }
         return false;
     }
     if (process.platform === 'darwin') {

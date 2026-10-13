@@ -162,5 +162,9 @@
     "Free Tier": "免费层级",
     "Free Plan": "免费计划",
     "free plan": "免费计划",
-    "btw": "随口问"
+    "btw": "随口问",
+    "Mark This Conversation as Read": "将此会话标记为已读",
+    "Mark This Conversation as Unread": "将此会话标记为未读",
+    "No pinned conversations": "暂无置顶会话",
+    "Zip attachment": "ZIP 附件"
 }

@@ -131,6 +131,8 @@ test('keeps the 2.x restore path when app.asar is missing but its official backu
             ensureWindowsWriteAccess: () => true,
             ensureWindowsExecutableBackup: () => true,
             isValidOfficialAsarBackup: () => true,
+            preflightAsarBackup: () => true,
+            preflightWindowsExecutable: () => true,
             restoreWindowsExecutable: () => {
                 restoreCalls.push('restore-exe');
                 return { required: true, restored: true };
@@ -140,6 +142,7 @@ test('keeps the 2.x restore path when app.asar is missing but its official backu
         },
         './lib/title-prompt': {
             patchConversationTitlePrompt: () => true,
+            preflightConversationTitlePrompt: () => true,
             restoreConversationTitlePrompt: () => {
                 restoreCalls.push('restore-title');
                 return { required: true, restored: true };
@@ -253,7 +256,67 @@ test('refuses to generate a partial renderer when a browser source is missing', 
 
 // Exercise the real transaction coordinator across module boundaries. All OS,
 // ASAR and file operations are replaced locally; no installed application is used.
-function transaction({ failStage, throws = false, existingBackup = true, backupCleanupThrows = false } = {}) {
+test('rejects invalid language-server inputs before changing ASAR, integrity or backups', t => {
+    const asar = require('../lib/asar');
+    const integrity = require('../lib/integrity');
+    const title = require('../lib/title-prompt');
+    const { ISOLATED_COPY_MARKER, REQUIRED_2X_INJECTION_SURFACES } = require('../lib/constants');
+    for (const scenario of ['invalid-backup', 'strict-hash-miss', 'incompatible-current', 'invalid-meta', 'malformed-meta', 'version-mismatch', 'restore-version-mismatch', 'restore-invalid-backup']) {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-preflight-'));
+        t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+        const resources = path.join(root, 'resources'), source = path.join(root, 'source');
+        fs.mkdirSync(resources); fs.mkdirSync(source);
+        fs.writeFileSync(path.join(resources, ISOLATED_COPY_MARKER), '');
+        for (const file of REQUIRED_2X_INJECTION_SURFACES) {
+            fs.mkdirSync(path.dirname(path.join(source, file)), { recursive: true });
+            fs.writeFileSync(path.join(source, file), 'official fixture');
+        }
+        fs.writeFileSync(path.join(source, 'package.json'), JSON.stringify({ version: '2.23.0' }));
+        const target = path.join(resources, 'app.asar'); asar.pack(source, target);
+        fs.copyFileSync(target, target + '.bak');
+        if (scenario.endsWith('version-mismatch')) {
+            fs.writeFileSync(path.join(source, 'package.json'), JSON.stringify({ version: '2.22.0' }));
+            asar.pack(source, target + '.bak');
+        }
+        const server = path.join(resources, 'bin', 'language_server'); fs.mkdirSync(path.dirname(server));
+        const official = Buffer.concat([Buffer.from(title.CONVERSATION_TITLE_PROMPT_WITH_ATTACHMENTS), Buffer.alloc(1024 * 1024)]);
+        fs.writeFileSync(server, official);
+        if (scenario !== 'strict-hash-miss') fs.writeFileSync(server + '.bak',
+            scenario.includes('invalid-backup') ? Buffer.from('invalid backup') : official);
+        if (scenario === 'incompatible-current') {
+            const current = title.patchConversationTitlePromptBuffer(official).buffer;
+            current[current.length - 1] = 1; fs.writeFileSync(server, current);
+        }
+        if (scenario === 'invalid-meta') fs.writeFileSync(server + '.meta.json', JSON.stringify({ sha256: 'wrong' }));
+        if (scenario === 'malformed-meta') fs.writeFileSync(server + '.meta.json', '{');
+        const plist = path.join(root, 'Info.plist'); fs.writeFileSync(plist, 'official integrity');
+        const files = [target, target + '.bak', server, server + '.bak', server + '.meta.json', plist];
+        const before = files.map(file => fs.existsSync(file) ? fs.readFileSync(file) : null), calls = [];
+        const localRequire = createRequire(enginePath), module = { exports: {} };
+        const mocks = {
+            './lib/processes': { closeAntigravityProcesses: () => { calls.push('processes'); return true; } },
+            './lib/integrity': { ...integrity, ensureWindowsWriteAccess: () => true, ensureWindowsExecutableBackup: () => true,
+                updateElectronAsarIntegrity: () => { calls.push('integrity'); fs.writeFileSync(plist, 'changed'); return true; },
+                resignAppOnMac: () => { calls.push('sign'); return true; } },
+            './lib/injections': { ...require('../lib/injections'), inject2xBundles: dir => {
+                calls.push('inject'); fs.appendFileSync(path.join(dir, 'dist/preload.js'), ' localized'); return true;
+            } },
+        };
+        vm.runInNewContext(fs.readFileSync(enginePath, 'utf8'), { module, __dirname: root, Buffer, process: { platform: 'darwin' },
+            require: id => Object.hasOwn(mocks, id) ? mocks[id] : localRequire(id),
+            console: { log() {}, warn() {}, error() {} } });
+        const options = { isolatedCopy: true, manualDir: root, strictLanguageServerHash: scenario === 'strict-hash-miss' };
+        const result = scenario.startsWith('restore-')
+            ? module.exports.restore20(resources, options) : module.exports.install20(resources, options);
+        assert.equal(result, false, scenario);
+        for (let i = 0; i < files.length; i++) assert.deepEqual(fs.existsSync(files[i]) ? fs.readFileSync(files[i]) : null,
+            before[i], scenario + ': ' + path.basename(files[i]));
+        assert.deepEqual(calls, [], scenario + ': rejected before process stop or target mutation');
+    }
+});
+
+function transaction({ failStage, throws = false, existingBackup = true, backupCleanupThrows = false,
+    restoreOnly = false, restoreTitleFailure = false, platform = 'win32' } = {}) {
     const calls = [];
     let backupExists = existingBackup;
     const attempts = new Map();
@@ -316,17 +379,22 @@ function transaction({ failStage, throws = false, existingBackup = true, backupC
             ensureWindowsWriteAccess: () => true,
             ensureWindowsExecutableBackup: () => true,
             isValidOfficialAsarBackup: () => true,
+            preflightAsarBackup: () => true,
+            preflightWindowsExecutable: () => true,
             restoreWindowsExecutable: () => {
                 calls.push('restore-exe');
-                return { required: true, restored: true };
+                return { required: platform === 'win32', restored: platform === 'win32' };
             },
             updateElectronAsarIntegrity: () => stage('integrity'),
             resignAppOnMac: () => stage('sign'),
         },
         './lib/title-prompt': {
-            patchConversationTitlePrompt: () => stage('title'),
+            preflightConversationTitlePrompt: () => true,
+            patchConversationTitlePrompt: (resources, options) => options.backupOnly ? stage('prepare-title-backup') : stage('title'),
             restoreConversationTitlePrompt: () => {
                 calls.push('restore-title');
+                if (restoreTitleFailure && throws) throw new Error('simulated language-server restore failure');
+                if (restoreTitleFailure) return { required: true, restored: false };
                 return { required: true, restored: true };
             },
         },
@@ -346,19 +414,28 @@ function transaction({ failStage, throws = false, existingBackup = true, backupC
         require: id => Object.hasOwn(mocks, id) ? mocks[id] : localRequire(id),
         module,
         __dirname: path.dirname(enginePath),
-        process: { platform: 'win32' },
+        process: { platform },
         Buffer,
         console: Object.fromEntries(['log', 'warn', 'error'].map(name => [name, message => logs.push(message)])),
     }, { filename: enginePath });
     const resources = path.join(os.tmpdir(), 'simulated-antigravity', 'resources');
-    const result = module.exports.install20(resources, { isolatedCopy: true, manualDir: resources });
+    const result = module.exports[restoreOnly ? 'restore20' : 'install20'](resources, { isolatedCopy: true, manualDir: resources });
     return { calls, result, logs };
 }
 
 test('keeps injection, pack, integrity, title patch and signing in transaction order', () => {
     const { calls, result } = transaction();
     assert.equal(result, true);
-    assert.deepEqual(calls, ['skip-processes', 'cleanup', 'extract', 'inject', 'pack', 'cleanup', 'integrity', 'title', 'sign']);
+    assert.deepEqual(calls, ['skip-processes', 'cleanup', 'extract', 'inject', 'prepare-title-backup', 'pack', 'cleanup', 'integrity', 'title', 'sign']);
+});
+
+test('repairs integrity and attempts signing after a runtime language-server restore failure, keeping ASAR backup', () => {
+    for (const throws of [false, true]) {
+        const { calls, result, logs } = transaction({ restoreOnly: true, restoreTitleFailure: true, throws, platform: 'darwin' });
+        assert.equal(result, false);
+        assert.deepEqual(calls, ['skip-processes', 'restore-asar', 'restore-title', 'restore-exe', 'integrity', 'sign']);
+        assert(!logs.some(line => line.includes('已成功恢复')));
+    }
 });
 
 test('stops before packing when an extracted bundle rejects injection', () => {

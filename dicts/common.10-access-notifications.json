@@ -125,5 +125,7 @@
     "Save File": "保存文件",
     "File name:": "文件名：",
     "All Files": "所有文件",
-    "JSON Files": "JSON 文件"
+    "JSON Files": "JSON 文件",
+    "Automation credentials expired": "自动化凭据已过期",
+    "Automation credentials expiring soon": "自动化凭据即将过期"
 }
