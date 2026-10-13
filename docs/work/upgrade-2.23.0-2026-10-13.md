@@ -1,12 +1,12 @@
-# Antigravity 2.23.0 macOS 本地适配
+# Antigravity 2.23.0 本地适配记录
 
-2026-10-13，在干净的 `dev` 工作区、源码基线 `a3c306e` 上完成 macOS arm64 适配。先完成离线 Candidate；随后用户授权直接覆盖旧程序、不复制旧版备份，已升级本机、完成真实还原及最终重装，并做部分 UI 验收。未提交、推送、移动分支或创建标签。
+2026-10-13，在干净的 `dev` 工作区、源码基线 `a3c306e` 上先后完成 macOS arm64 与 Windows x64 适配。先完成离线 Candidate；随后按用户授权升级本机、完成还原与重装验证，并做部分 UI 验收。
 
 ## 官方输入与差异
 
 - 用户下载的 `Antigravity.dmg`：206712606 字节，SHA-256 `7354be322dce8fa9a8191a78449551a623b524e0b711b49f1209b30ca94a2ea0`。只读挂载，Info.plist 与 ASAR package.json 均为 `2.23.0`；Google LLC 开发者签名存在，官方 `.app` 的 deep/strict 签名校验通过。
-- 官方 ASAR SHA-256：`4e99093662d797ecba823e92823d352413e3bf2ca721257df4a255c045df1598`。
-- 官方 `language_server`：155290912 字节，SHA-256 `c1dd0c9940f712adf2185e756470752d5f5afee15441e32879e4a0f127e18273`。
+- 官方 ASAR SHA-256：`4e99093662d797ecba823e92823d352413e3bf2ca721257df4a255c045df1598`（macOS 与 Windows 一致）。
+- 官方 macOS `language_server`：155290912 字节，SHA-256 `c1dd0c9940f712adf2185e756470752d5f5afee15441e32879e4a0f127e18273`；官方 Windows `Antigravity.exe` SHA-256 `2c5cfdc60f4bda2d233263c337f14bec638e60329b6105669db7ea4a808e571a`，官方 Windows `language_server.exe` SHA-256 `ecc463b48ba0a6902fe0975d6ef357d504038a1b818387f0868348d92fcccfbe`。
 - 与本地 `Antigravity-2.dmg` 的官方 macOS 2.22.0 ASAR 比较：新增/删除文件均为 0，仅 `package.json` 的版本变化；八个必需注入面的 SHA-256 完全一致，`getPathForFile` 接口保留，依赖声明未变化。
 - 新包的语言服务不再包含旧纯文本标题模板，只包含附件/图片版标题模板。附件版标题、子智能体角色、通用摘要及命令专用运行时摘要四处均独立唯一；命令摘要的转义 Go 类型符号保留。
 
@@ -14,7 +14,7 @@
 
 旧门禁要求纯文本标题模板必须存在，导致官方 2.23.0 结构预检失败（四处已知原文、零处本地化）。先新增 `patches the 2.23 attachment-only title template and restores its locked official bytes` 回归，确认修复前失败，再调整为：至少存在一种已知标题模板、每种最多一份，标题生成器前缀总数必须与已知模板数一致。未知模板、重复模板、完全没有标题模板及已本地化文件的官方性判断继续拒绝。
 
-保留旧模板和旧版回归，同步 package.json 到 2.23.0，并将本次核验的 macOS 官方语言服务 SHA-256 纳入既有严格哈希白名单。未增加依赖或安装入口；Windows 白名单未变化。后续运行态补译与内容保护修改见下节。
+保留旧模板和旧版回归，同步 package.json 到 2.23.0，并将本次核验的 macOS 与 Windows 官方语言服务 SHA-256 分别纳入既有严格哈希白名单。未增加依赖或安装入口。后续运行态补译与内容保护修改见下节。
 
 新增回归核对替换等长、幂等、调用标识和转义类型符号保持、官方备份/meta 哈希锁定以及恢复原始字节。与旧版单模板、双模板及部分补丁升级回归同时通过。
 
@@ -65,7 +65,7 @@ P3 为 `Open Subagent` 规则从规范化文本提取变量，压缩 `API  Revie
 | 失败回滚 | 返修后的真实签名隔离副本在外层签名阶段注入单次失败；安装返回失败，回滚后两份官方文件完整哈希、签名和完整性通过，随后重装与最终本机产物一致 |
 | 真实安装与还原 | `/Applications/Antigravity.app` 已升级到 2.23.0；官方替换写入前后两份目标文件完整哈希一致，严格哈希汉化成功；真实还原后两份官方哈希精确一致，最终重装通过 |
 | 真实启动与 UI | 第一轮返修补侧栏二级菜单、完整评论链、真实生成中文标题、原生角色/回传及同轮计时28→35秒，绑定当时 ASAR 33ced12…；第二轮收尾只刷新产物并冷启动冒烟，不冒称重跑全部交互。未把局部子路径算作全部动态 UI 通过 |
-| Windows 2.23.0 | 未测；macOS 结果不能替代 Windows 验收 |
+| Windows 2.23.0 | 核验本机官方未汉化 2.23.0（`app.asar` SHA-256 `4e99093662d797ecba823e92823d352413e3bf2ca721257df4a255c045df1598`、`Antigravity.exe` SHA-256 `2c5cfdc60f4bda2d233263c337f14bec638e60329b6105669db7ea4a808e571a`、`language_server.exe` SHA-256 `ecc463b48ba0a6902fe0975d6ef357d504038a1b818387f0868348d92fcccfbe`），将 Windows `language_server.exe` 哈希纳入严格白名单 `OFFICIAL_LANGUAGE_SERVER_SHA256_2230`；严格哈希隔离副本完成首次安装、二次幂等重装（三类文件逐字节一致）与官方还原（三类文件 SHA-256 精确恢复官方值并清理备份/meta）；本机完成真实安装、拉取 `63557b4` 后二次重装（最终 `app.asar` `4fc87b70f02a762848e8d1ef02deb035bc336ad69d23dcbbe09509992276c917`、`Antigravity.exe` `ce672e6edf9675a4ca6dfab7b4b6628f54a9039e92421bf2dfbcefa462c859cf`、`language_server.exe` `4a0b5ce2198d3d00e90fb5dc389dad87879c93d2161f97f951585f5540efa37e`），用户实机确认 `Sort By`（排序方式）与 `Mark All as Read`（全部标记为已读）等界面正常 |
 
 最终隔离副本与真实安装产物一致，ASAR SHA-256 为 `777f7d55eb96127abf89bf461c76560509536f99b19f6e056bfb79802e236726`，语言服务为 `0fa8cb755a7df0e63042d36ee2e87bb3baaf1f88206aa322eae47ad8061a558b`。当前完整渲染脚本 SHA-256 为 `135cb25bb32f70b5535b9576be35331373e5db9761d2df14211d36c0ec1279a9`，已通过 preload 全字节包含检查。最终 ASAR 写入为 `2026-10-13T00:57:37.150Z`，随后冷启动，进程时间单独记录在第二轮冻结清单。汉化器保留的是新版本官方 ASAR 与语言服务备份，用于还原；没有额外复制旧版程序。
 

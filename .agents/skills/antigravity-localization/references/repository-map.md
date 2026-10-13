@@ -146,7 +146,7 @@
 | `dist/ideInstall/wizardHtml.js` | 不加载主 preload 的独立向导 | 必需；关键语言和标题必须验证 |
 | `dist/provisionSplash.js` | Windows WSL 首次配置独立 splash | 条件面：检测到 WSL 结构时必需；标题与 `setStatus` 状态经 `lib/wsl-splash.js` 幂等注入，发行版名保留 |
 
-会话标题、子智能体角色名与工具摘要补丁属于平台条件面：Windows 修改 `language_server.exe`，macOS 修改 `language_server` 后必须 ad-hoc 重签该二进制（保留 `allow-jit`），再重签外层 `.app`。`lib/title-prompt.js` 逐一匹配旧文本模板、附件/图片模板、`Role` 参数说明、通用工具摘要说明及命令专用 `toolSummary` 参数说明。标题必须至少存在一种已知模板，每种最多一份，所有标题生成器前缀必须对应已知模板；macOS 2.22.0 五处运行时目标均独立唯一，macOS 2.23.0 移除旧文本标题模板，余下四处独立唯一。旧模板继续保留用于此前版本兼容；Windows 2.23.0 未核验。命令摘要说明还出现在转义的 Go 类型符号中，因此以完整未转义字段标签定位实际参数说明，保留类型符号。`Role` 是可见角色名称，`TypeName` 和内部 `Name` 仍是调用标识，不修改。每份模板独立等长替换，重复或未知同族模板拒绝修改。Windows 重装可升级部分模板补丁，但补全后必须与官方备份生成的完整补丁逐字节一致。默认哈希策略为**安装时自举**：体积与全部已知英文模板结构门禁通过后写入 `.bak` + `.meta.json` 锁定本机官方哈希；内置 SHA-256 白名单保留作审计与 `--strict-language-server-hash` 强制模式。已本地化无备份或备份/meta 不一致时 fail closed。安装顺序为「显示文案提示词补丁 → 外层重签」。
+会话标题、子智能体角色名与工具摘要补丁属于平台条件面：Windows 修改 `language_server.exe`，macOS 修改 `language_server` 后必须 ad-hoc 重签该二进制（保留 `allow-jit`），再重签外层 `.app`。`lib/title-prompt.js` 逐一匹配旧文本模板、附件/图片模板、`Role` 参数说明、通用工具摘要说明及命令专用 `toolSummary` 参数说明。标题必须至少存在一种已知模板，每种最多一份，所有标题生成器前缀必须对应已知模板；2.22.0 五处运行时目标均独立唯一，macOS/Windows 2.23.0 移除旧文本标题模板，余下四处独立唯一。旧模板继续保留用于此前版本兼容。命令摘要说明还出现在转义的 Go 类型符号中，因此以完整未转义字段标签定位实际参数说明，保留类型符号。`Role` 是可见角色名称，`TypeName` 和内部 `Name` 仍是调用标识，不修改。每份模板独立等长替换，重复或未知同族模板拒绝修改。Windows 重装可升级部分模板补丁，但补全后必须与官方备份生成的完整补丁逐字节一致。默认哈希策略为**安装时自举**：体积与全部已知英文模板结构门禁通过后写入 `.bak` + `.meta.json` 锁定本机官方哈希；内置 SHA-256 白名单保留作审计与 `--strict-language-server-hash` 强制模式。已本地化无备份或备份/meta 不一致时 fail closed。安装顺序为「显示文案提示词补丁 → 外层重签」。
 
 ## 运行态与隔离副本
 
