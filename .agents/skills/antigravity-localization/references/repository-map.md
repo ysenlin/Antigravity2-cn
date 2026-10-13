@@ -30,6 +30,8 @@
 - Electron 主进程的 `Notification` 是不可配置的只读导出，不能通过 `Object.defineProperty(electron, 'Notification', ...)` 替换。原生通知在 `Notification.prototype.show()` 调用原生方法前翻译可写的 `title/body`，保留构造器、静态 API、实例、事件及其他属性；退出确认等对话框继续复用 `dialog` 方法包装器。初始化失败输出明确错误，不能用空 `catch` 隐藏并跳过后续包装。回归必须模拟真实只读导出，并验证退出弹窗的父窗口、按钮顺序与 `defaultId/cancelId` 保持。
 - `lib/processes.js` 的 `closeAntigravityProcesses()`：仅用于真实安装/还原，按参数数组查询和终止目标进程，并在写文件前复核退出结果。macOS 必须排除 `Antigravity IDE` 和 `Antigravity Tools`。
 - `install20()` / `restore20()` / `rollbackFailed20()`：统一维护备份、ASAR、Windows `ElectronAsar`、macOS 重签名和平台会话标题补丁的事务边界。
+- 首次目标写入及进程停止前调用只读 `preflightAsarBackup()`、`preflightWindowsExecutable()` 和 `preflightConversationTitlePrompt()`。安装检查 ASAR 版本配对、语言服务官方结构/哈希、备份/meta 及当前文件补全兼容性；macOS 用临时副本重签后逐字节比对，不能仅凭提示词已汉化判断整个二进制兼容。注入成功后先锁定官方语言服务备份，再打包 ASAR。还原也先检查全部恢复输入；运行时部分还原失败仍尝试同步完整性和签名、保留 ASAR 备份并返回失败。回归见 `module-boundaries` 的不变快照与部分还原失败场景。
+- 语言服务还原清理失败须保持可重试：元数据删除失败而备份已删除时，重新保留已验证的官方备份并回读；旧版本遗留的单独 meta 仅在当前完整官方字节、结构/严格哈希与 meta 锁一致时允许还原收尾，安装仍拒绝未配对的 meta。损坏/不匹配元数据不得忽略或直接清理。回归见 `installer-governance` 的清理失败→完整还原→重新安装及孤立 meta 反证。
 - 不再提供 1.x 安装／还原入口。安装要求存在 `app.asar`；使用 `--huifu` 时，主 ASAR 缺失但有有效官方 `app.asar.bak` 仍可进入 2.x 还原事务，否则在结束进程或写文件前拒绝。
 
 ## 渲染规则导航
@@ -46,7 +48,7 @@
 | `dynamic-counts-time.js` | 数量、时长、进度和状态键值等动态句式 |
 | `dynamic-activity-errors.js` | 活动动词、操作详情和错误动态句式。活动动词规则只覆盖短活动行；详情未命中词典的长英文句必须原样回退，避免中英混排。错误前缀同族（`Failed to …` / `Attachment error:` / `MCP error:`）应成组维护 |
 | `dynamic-announcements.js` | 服务端动态下发通知、模型弃用/下线公告、新特性与订阅计划开放等动态句式 |
-| `guards.js` | 用户内容、代码、路径、资源名和 Shadow DOM 禁区 |
+| `guards.js` | 用户内容、代码、路径、资源名、纯文本文件查看器和 Shadow DOM 禁区 |
 | `attributes.js` | 属性文案、快捷选择器元素与白名单；tooltip 文本和按钮 input 标签，保留 tooltip ID/定位/事件数据及普通 input value |
 | `translate-node.js` | DOM 遍历与有序文本匹配链，避免分组时重排规则 |
 | `observer.js` | 统一 MutationObserver、Shadow DOM 接入和启动时机；回调内过滤属性名，覆盖自定义 tooltip 文本后缀 |
@@ -61,6 +63,7 @@
 - 任务完成目标解析统一位于 `task-status.js` 的 `translateTaskCompletion()`，供正文与属性调用；浏览器通知复用动态管道。计划任务模型、按钮数量和快捷键仅接受已知结构，未知追加说明保留原文。
 - 工具摘要由 `labels.js` 的 `translateToolActivityDescription()` 共用于正文、属性和浏览器通知；完整固定文案归入 `common.04-editor-tools.json`。`Run/Search` 等活动及完成态不能因短句、箭头或句末状态就只替换动词；只有已知完整摘要、已知名词或明确命令/查询标识可译，其余整句回退。`task-activity.js` 保留拆分节点的原文与显示值，描述单独更新为未知值时恢复原前缀；不改图标，不跨越相邻按钮或内容禁区，不重复写入相同值。匹配时可规范化，命令/查询的实际参数必须从原文提取，回归见 `runtime-counterexamples`。
 - 带快捷键的发送、继续、取消、评论、添加终端与排队标签，以及键位在前的三类队列提示，统一复用 `labels.js` 的 `isKeyboardShortcut()`。只识别完整按键组合（回车符号、命名键、修饰键及成对括号），保留原始符号、大小写和空白；数量后缀仅用于 `Skills Used`，不能把普通说明当作快捷键。`KBD` 键帽属于保护区，防止 `Tab` 被设置词条替换。`tests/shortcut-labels.test.js` 验证实际生成脚本的正文/属性、portal/Shadow DOM、拆分键帽、节点复用及反例；截图像素不作为 Unicode 码点的证据。
+- 纯文本文件查看器以普通 DIV 展示文件内容，不能只依赖 PRE/CODE 或编辑器类名。`guards.js` 的 `isFileViewerPayload()` 识别英文及已翻译的 File Viewer/Virtual File Viewer 标签，并穿过 Shadow DOM；默认保护查看器正文和属性，以官方 `comment-box`、`comment-card`、行内评论、选择浮层和折叠按钮的结构标识区分 UI 控件。控件复用正常正文/属性翻译管道；`comment-card-text` 和 contenteditable 后代始终保护用户内容，编辑器自身的 placeholder/aria-label 仍可翻译。显式禁译、资源名和用户消息边界优先，不用按钮文字白名单识别控件。回归见 `renderer-safety`，实机证据见 2.23.0 验收记录。
 - 插件市场完整描述与已知截断描述分别使用精确词条；禁止只匹配前缀便输出固定旧能力列表。
 
 原 `common.json` 和 `page_settings.json` 拆为 11+8 个连续语义分片，连同其他 4 个词典和新增公告分片，共 24 个 JSON。它们不是纯页面隔离；本次仅将 10 条明确公告集中归类，未整体搬迁会话过程文案。文件改名、词条归类和废弃清理需要单独核对有效键值与顺序，不能因同名或未搜索到原文直接删除，其他跨领域残余应保留，不得顺手重排。
@@ -143,7 +146,7 @@
 | `dist/ideInstall/wizardHtml.js` | 不加载主 preload 的独立向导 | 必需；关键语言和标题必须验证 |
 | `dist/provisionSplash.js` | Windows WSL 首次配置独立 splash | 条件面：检测到 WSL 结构时必需；标题与 `setStatus` 状态经 `lib/wsl-splash.js` 幂等注入，发行版名保留 |
 
-会话标题、子智能体角色名与工具摘要补丁属于平台条件面：Windows 修改 `language_server.exe`，macOS 修改 `language_server` 后必须 ad-hoc 重签该二进制（保留 `allow-jit`），再重签外层 `.app`。`lib/title-prompt.js` 逐一匹配旧文本模板、可选附件/图片模板、`Role` 参数说明、通用工具摘要说明及命令专用 `toolSummary` 参数说明；当前 2.22.0 五处运行时目标均独立唯一。命令摘要说明还出现在转义的 Go 类型符号中，因此以完整未转义字段标签定位实际参数说明，保留类型符号。`Role` 是可见角色名称，`TypeName` 和内部 `Name` 仍是调用标识，不修改。每份模板独立等长替换，重复或未知同族模板拒绝修改。Windows 重装可升级部分模板补丁，但补全后必须与官方备份生成的完整补丁逐字节一致。默认哈希策略为**安装时自举**：体积与全部已知英文模板结构门禁通过后写入 `.bak` + `.meta.json` 锁定本机官方哈希；内置 SHA-256 白名单保留作审计与 `--strict-language-server-hash` 强制模式。已本地化无备份或备份/meta 不一致时 fail closed。安装顺序为「显示文案提示词补丁 → 外层重签」。
+会话标题、子智能体角色名与工具摘要补丁属于平台条件面：Windows 修改 `language_server.exe`，macOS 修改 `language_server` 后必须 ad-hoc 重签该二进制（保留 `allow-jit`），再重签外层 `.app`。`lib/title-prompt.js` 逐一匹配旧文本模板、附件/图片模板、`Role` 参数说明、通用工具摘要说明及命令专用 `toolSummary` 参数说明。标题必须至少存在一种已知模板，每种最多一份，所有标题生成器前缀必须对应已知模板；2.22.0 五处运行时目标均独立唯一，macOS/Windows 2.23.0 移除旧文本标题模板，余下四处独立唯一。旧模板继续保留用于此前版本兼容。命令摘要说明还出现在转义的 Go 类型符号中，因此以完整未转义字段标签定位实际参数说明，保留类型符号。`Role` 是可见角色名称，`TypeName` 和内部 `Name` 仍是调用标识，不修改。每份模板独立等长替换，重复或未知同族模板拒绝修改。Windows 重装可升级部分模板补丁，但补全后必须与官方备份生成的完整补丁逐字节一致。默认哈希策略为**安装时自举**：体积与全部已知英文模板结构门禁通过后写入 `.bak` + `.meta.json` 锁定本机官方哈希；内置 SHA-256 白名单保留作审计与 `--strict-language-server-hash` 强制模式。已本地化无备份或备份/meta 不一致时 fail closed。安装顺序为「显示文案提示词补丁 → 外层重签」。
 
 ## 运行态与隔离副本
 

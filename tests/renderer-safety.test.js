@@ -58,6 +58,123 @@ test('localizes the compact relative timestamp family with the ago suffix', () =
     assert.equal(translateDomFixture({ targetTag: 'CODE', sourceText: '5m ago' }).text, '5m ago');
 });
 
+test('preserves 2.23 file viewer content across English and translated container labels', () => {
+    for (const label of ['File Viewer', '文件查看器', 'Virtual File Viewer', '虚拟文件查看器']) {
+        for (const shadow of [false, true]) {
+            const result = translateDomFixture({ boundaryAttributes: { 'aria-label': label }, shadow,
+                sourceText: 'Running tests', sourceTitle: 'Allow rerunning tests?' });
+            assert.equal(result.text, 'Running tests');
+            assert.equal(result.title, 'Allow rerunning tests?');
+        }
+    }
+    const toolbar = translateDomFixture({ boundaryAttributes: { 'aria-label': 'File Viewer header' },
+        sourceText: 'Add comment', sourceTitle: 'Add comment' });
+    assert.equal(toolbar.text, '添加评论');
+    assert.equal(toolbar.title, '添加评论');
+    const commentButton = translateDomFixture({ boundaryAttributes: { 'aria-label': 'File Viewer' },
+        targetTag: 'BUTTON', targetAttributes: { 'data-testid': 'gutter-comment-button' }, sourceText: '', sourceTitle: 'Add inline comment' });
+    assert.equal(commentButton.title, '添加行内评论');
+    for (const [text, title, expected, expectedTitle] of [
+        ['Comment', 'Comment ⌥⌘M', '添加评论', '添加评论 ⌥⌘M'],
+        ['Quote', 'Quote ⌘L', '引用', '引用 ⌘L'],
+        ['Comment on this code', 'Quote unsupported explanation', 'Comment on this code', 'Quote unsupported explanation'],
+    ]) {
+        const control = translateDomFixture({ boundaryAttributes: { 'aria-label': 'File Viewer' },
+            targetTag: 'BUTTON', targetAttributes: { 'data-testid': 'selection-comment-button' }, sourceText: text, sourceTitle: title });
+        assert.equal(control.text, expected);
+        assert.equal(control.title, expectedTitle);
+        assert.equal(translateDomFixture({ boundaryAttributes: { 'aria-label': 'File Viewer' }, sourceText: text }).text, text);
+    }
+    const userButton = translateDomFixture({ boundaryAttributes: { 'aria-label': 'File Viewer', 'data-testid': 'user-input-step' },
+        targetTag: 'BUTTON', sourceText: 'Running tests', sourceTitle: 'Add inline comment' });
+    assert.equal(userButton.title, 'Add inline comment');
+});
+
+test('translates official 2.23 comment UI while protecting file payload and comment drafts', () => {
+    for (const shadow of [false, true]) translateDomFixture({ boundaryAttributes: { 'aria-label': 'File Viewer' }, shadow,
+        exercise({ target, FakeElement, dispatch }) {
+            const add = (parent, tag, attrs, text) => {
+                const element = new FakeElement(tag, attrs);
+                element.parentElement = parent; element.parentNode = parent; parent.childNodes.push(element);
+                if (text !== undefined) element.childNodes.push({ nodeType: 3, nodeValue: text, parentElement: element, parentNode: element });
+                return element;
+            };
+            const content = add(target, 'DIV', { 'data-testid': 'commentable-content' });
+            const line = add(content, 'DIV', { class: 'code-line' });
+            const payload = add(line, 'DIV', { class: 'line-content', title: 'Add Comment' }, 'git  status --short');
+            const codeButton = add(payload, 'BUTTON', { title: 'Cancel' }, 'Main Agent');
+            const box = add(content, 'DIV', { 'data-testid': 'comment-box', 'data-find-ignore': 'true' });
+            const placeholder = add(box, 'SPAN', {}, 'Leave a comment');
+            const editor = add(box, 'DIV', { contenteditable: 'true', 'aria-label': 'Message input' }, 'Main Agent');
+            const cancel = add(box, 'BUTTON', { 'data-testid': 'comment-box-cancel' }, 'Cancel');
+            const submit = add(box, 'BUTTON', { 'data-testid': 'comment-box-submit' }, 'Add Comment');
+            const mic = add(box, 'BUTTON', { 'aria-label': 'Record voice memo' });
+            const card = add(content, 'DIV', { 'data-testid': 'comment-card' });
+            const body = add(card, 'DIV', { 'data-testid': 'comment-card-text', title: 'Cancel' }, 'Running tests');
+            const edit = add(card, 'BUTTON', { 'data-testid': 'comment-card-edit' }, 'Edit Comment');
+            dispatch([{ type: 'childList', target, addedNodes: [content] }]);
+            assert.equal(placeholder.textContent, '添加评论');
+            assert.equal(cancel.textContent, '取消'); assert.equal(submit.textContent, '添加评论');
+            assert.equal(mic.getAttribute('aria-label'), '录制语音备忘');
+            assert.equal(editor.getAttribute('aria-label'), '消息输入框'); assert.equal(editor.textContent, 'Main Agent');
+            assert.equal(edit.textContent, '编辑评论');
+            assert.equal(body.textContent, 'Running tests'); assert.equal(body.getAttribute('title'), 'Cancel');
+            assert.equal(payload.childNodes[0].nodeValue, 'git  status --short');
+            assert.equal(payload.getAttribute('title'), 'Add Comment'); assert.equal(codeButton.textContent, 'Main Agent');
+            editor.childNodes[0].nodeValue = 'Show 3 more...';
+            dispatch([{ type: 'characterData', target: editor.childNodes[0] }]);
+            assert.equal(editor.textContent, 'Show 3 more...');
+            placeholder.childNodes[0].nodeValue = 'Leave a comment';
+            dispatch([{ type: 'characterData', target: placeholder.childNodes[0] }]);
+            assert.equal(placeholder.textContent, '添加评论');
+        } });
+});
+
+test('localizes sidebar sorting and read-state actions in text and attributes', () => {
+    for (const [source, expected] of [['Sort By', '排序方式'], ['Mark All as Read', '全部标记为已读']]) {
+        assert.equal(translateTextNode(source), expected);
+        assert.equal(translateAttribute(source), expected);
+        assert.equal(translateDomFixture({ boundaryAttributes: { 'data-testid': 'user-input-step' }, sourceText: source }).text, source);
+    }
+});
+
+test('localizes the completed inline-comment count without translating commentary', () => {
+    for (const count of ['1', '2', '12']) {
+        const source = count + (count === '1' ? ' Comment' : ' Comments');
+        assert.equal(translateTextNode(source), count + ' 条评论');
+        assert.equal(translateAttribute(source), count + ' 条评论');
+        assert.equal(translateDomFixture({ boundaryAttributes: { 'data-testid': 'comment-card-text' }, sourceText: source }).text, source);
+    }
+    for (const source of ['Comment on this code', '1 Comment extra', 'Comments on 2 files']) assert.equal(translateTextNode(source), source);
+});
+
+test('localizes observed subagent controls without changing roles or internal type names', () => {
+    for (const [source, expected] of [
+        ['Message subagent, @ to mention, / for actions', '向子智能体发送消息，使用 @ 提及，/ 执行操作'],
+        ['Open Subagent: 数学核验员 (task-worker)', '打开子智能体：数学核验员 (task-worker)'],
+        ['Message from Parent Agent', '来自主智能体的消息'],
+        ['Messaged Parent Agent', '已向主智能体发送消息'],
+    ]) {
+        assert.equal(translateTextNode(source), expected); assert.equal(translateAttribute(source), expected);
+    }
+    for (const source of ['task-worker', 'Open Subagent unknown', 'From Parent Agent extra']) assert.equal(translateTextNode(source), source);
+    assert.deepEqual(translateSplitTextNodes(['Messaged', 'Parent Agent']), ['已发送消息给', '主智能体']);
+});
+
+test('preserves raw subagent role whitespace, casing and identifiers in text and attributes', () => {
+    for (const [source, expected] of [
+        ['Open Subagent: API  Reviewer (task-worker)', '打开子智能体：API  Reviewer (task-worker)'],
+        ['  Open Subagent: API  Reviewer   (Task_WORKER.v2)  ', '  打开子智能体：API  Reviewer   (Task_WORKER.v2)  '],
+        ['Open Subagent: 数学  核验员 (task-worker)', '打开子智能体：数学  核验员 (task-worker)'],
+    ]) {
+        assert.equal(translateTextNode(source), expected); assert.equal(translateAttribute(source), expected);
+        assert.equal(translateDomFixture({ boundaryAttributes: { 'data-testid': 'user-input-step' }, sourceText: source }).text, source);
+    }
+    for (const source of ['Open Subagent: API  Reviewer (task worker)', 'Open Subagent: API  Reviewer (task-worker) extra']) {
+        assert.equal(translateTextNode(source), source); assert.equal(translateAttribute(source), source);
+    }
+});
+
 test('localizes the plugin creation action without changing user content', () => {
     const source = 'Create a Plugin with the Agent';
     assert.equal(translateTextNode(source), '让智能体创建插件');

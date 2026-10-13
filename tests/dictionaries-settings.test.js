@@ -96,6 +96,63 @@ test('translates Antigravity 2.9.1 Customizations, Plugins, Project Switcher, an
     }
 });
 
+test('translates the 2.23 security notice acceptance button in text and attributes', () => {
+    assert.equal(translateTextNode('Accept and continue'), '接受并继续');
+    assert.equal(translateAttribute('Accept and continue'), '接受并继续');
+});
+
+test('translates complete 2.23 cache UI labels and narrowly handles the permission preset selector', () => {
+    const expected = {
+        'Use Global Settings': '使用全局设置',
+        'This project overrides your global permission settings.': '此项目覆盖了您的全局权限设置。',
+        'Permission Details': '权限详情',
+        'Modify permissions for file and terminal tools.': '修改文件和终端工具的权限。',
+        'A shell setup script run before every command the agent executes in this project. Overrides the global script.': '智能体在此项目中执行每个命令前运行的 Shell 初始化脚本。覆盖全局脚本。',
+        'Automation credentials expired': '自动化凭据已过期',
+        'Automation credentials expiring soon': '自动化凭据即将过期',
+        'Add Resource': '添加资源',
+        'All Workspaces': '所有工作区',
+        'Ask about your code or any topic, get clear answers.': '询问代码或任何主题，获得清晰的解答。',
+        'Automatically reproduce bugs, trace causes, test fixes.': '自动复现问题、追查原因并测试修复。',
+        'Build new features': '开发新功能',
+        'Create Cloud Project': '创建云端项目',
+        'Create a project whose conversations run in the cloud.': '创建会话在云端运行的项目。',
+        'Custom Order': '自定义顺序',
+        'Debug and fix': '调试与修复',
+        'Draft documents, emails, and notes that sound like you.': '按您的表达风格起草文档、邮件和笔记。',
+        'Drop to add to group': '拖放以添加到分组',
+        'Fork conversation in this folder': '在此文件夹中分叉会话',
+        'General work': '通用工作',
+        'Google3 Configuration': 'Google3 配置',
+        'Hand off a feature and come back to working code.': '交付功能需求，稍后获取可运行的代码。',
+        'Keeps working in this folder. Nothing is copied.': '继续在此文件夹中工作，不复制任何内容。',
+        'Mark This Conversation as Read': '将此会话标记为已读',
+        'Mark This Conversation as Unread': '将此会话标记为未读',
+        'No pinned conversations': '暂无置顶会话',
+        'No resources added yet.': '尚未添加资源。',
+        'Research anything': '研究任何主题',
+        'Research, writing, and everyday tasks, without code.': '研究、写作和日常任务，无需编写代码。',
+        'Rewinds the conversation only. Files in this folder stay as they are now.': '仅回退会话，此文件夹中的文件保持当前状态。',
+        'The full developer experience with code and tooling.': '提供完整的代码开发与工具体验。',
+        'Write and edit docs': '编写和编辑文档',
+        'Zip attachment': 'ZIP 附件',
+        'Agent permissions preset selector, current: Turbo': '智能体权限预设选择器，当前：极速',
+        'Agent permissions preset selector, current: Default': '智能体权限预设选择器，当前：默认',
+        'Agent permissions preset selector, current: Request Review': '智能体权限预设选择器，当前：请求审查',
+    };
+    for (const [source, target] of Object.entries(expected)) {
+        assert.equal(translateTextNode(source), target, source);
+        assert.equal(translateAttribute(source), target, source);
+    }
+    for (const source of ['Agent permissions preset selector, current: Experimental',
+        'Agent permissions preset selector, current: Turbo extra explanation',
+        'Agent permissions preset selector, current:',
+        'Agent permissions preset selector, current:  Unknown  Name']) {
+        assert.equal(translateTextNode(source), source);
+        assert.equal(translateAttribute(source), source);
+    }
+});
+
 test('translates baseline quota reached notification and dynamic refresh timestamp', () => {
     assert.equal(dictionary['Baseline model quota reached'], '基准模型配额已用完');
     assert.equal(dictionary['See plans'], '查看计划');

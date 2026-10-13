@@ -600,6 +600,59 @@ test('patches both title templates and upgrades a legacy-only patch without chan
     }
 });
 
+test('patches the 2.23 attachment-only title template and restores its locked official bytes', () => {
+    const {
+        CONVERSATION_TITLE_PROMPT_WITH_ATTACHMENTS, LOCALIZED_CONVERSATION_TITLE_PROMPT_WITH_ATTACHMENTS,
+        SUBAGENT_ROLE_DESCRIPTION, TOOL_SUMMARY_DESCRIPTION, COMMAND_TOOL_SUMMARY_DESCRIPTION,
+        patchConversationTitlePromptBuffer, evaluateLanguageServerOfficiality,
+        patchLanguageServerInPlace, restoreLanguageServerFromBackup, getLanguageServerMetaPath,
+    } = loadConversationTitlePatch();
+    const title = Buffer.from(CONVERSATION_TITLE_PROMPT_WITH_ATTACHMENTS);
+    const field = 'json:"toolSummary" jsonschema:"required" jsonschema_description:"';
+    const prefix = Buffer.from('TypeName:DeepCoder\0CommandLine:git status --short\0');
+    const suffix = Buffer.from(JSON.stringify(field + COMMAND_TOOL_SUMMARY_DESCRIPTION + '"').repeat(4));
+    const official = Buffer.concat([prefix, title, Buffer.from('\0' + SUBAGENT_ROLE_DESCRIPTION + '\0'
+        + TOOL_SUMMARY_DESCRIPTION + '\0' + field + COMMAND_TOOL_SUMMARY_DESCRIPTION + '"\0'), suffix,
+        Buffer.alloc(1024 * 1024)]);
+    const first = patchConversationTitlePromptBuffer(official);
+    assert.equal(first.changed, true);
+    assert.equal(first.buffer.length, official.length);
+    assert.ok(!first.buffer.includes(title));
+    assert.ok(first.buffer.includes(Buffer.from(LOCALIZED_CONVERSATION_TITLE_PROMPT_WITH_ATTACHMENTS)));
+    assert.deepEqual(first.buffer.subarray(0, prefix.length), prefix);
+    assert.deepEqual(first.buffer.subarray(official.length - suffix.length - 1024 * 1024),
+        official.subarray(official.length - suffix.length - 1024 * 1024));
+    assert.equal(patchConversationTitlePromptBuffer(first.buffer).changed, false);
+    assert.equal(evaluateLanguageServerOfficiality(official, new Set()).ok, true);
+    assert.equal(evaluateLanguageServerOfficiality(first.buffer, new Set()).ok, false);
+    assert.equal(evaluateLanguageServerOfficiality(official, new Set(), { strictHash: true }).ok, false);
+    for (const bad of [
+        Buffer.concat([official, title]),
+        Buffer.concat([official, Buffer.from('You are a conversation title generator. Unknown template.')]),
+        Buffer.from(TOOL_SUMMARY_DESCRIPTION),
+    ]) {
+        assert.throws(() => patchConversationTitlePromptBuffer(bad), /conversation title prompt/);
+        assert.equal(evaluateLanguageServerOfficiality(bad, new Set()).ok, false);
+    }
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-title-223-'));
+    const target = path.join(tmpRoot, 'language_server');
+    try {
+        fs.writeFileSync(target, official);
+        assert.equal(patchLanguageServerInPlace(target, new Set(), { resign: false }), true);
+        assert.deepEqual(fs.readFileSync(target + '.bak'), official);
+        assert.equal(JSON.parse(fs.readFileSync(getLanguageServerMetaPath(target))).sha256,
+            evaluateLanguageServerOfficiality(official, new Set()).hash);
+        assert.equal(patchLanguageServerInPlace(target, new Set(), { resign: false }), true);
+        assert.deepEqual(fs.readFileSync(target), first.buffer);
+        assert.deepEqual(restoreLanguageServerFromBackup(target, new Set()), { required: true, restored: true });
+        assert.deepEqual(fs.readFileSync(target), official);
+        assert.equal(fs.existsSync(target + '.bak'), false);
+        assert.equal(fs.existsSync(getLanguageServerMetaPath(target)), false);
+    } finally {
+        fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+});
+
 test('patches the subagent display Role description without changing invocation identifiers', () => {
     const { CONVERSATION_TITLE_PROMPT_210, SUBAGENT_ROLE_DESCRIPTION, LOCALIZED_SUBAGENT_ROLE_DESCRIPTION, patchConversationTitlePromptBuffer, evaluateLanguageServerOfficiality } = loadConversationTitlePatch();
     assert.equal(typeof SUBAGENT_ROLE_DESCRIPTION, 'string');
@@ -740,7 +793,7 @@ test('ties the conversation-title language patch to install rollback and officia
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_217 = "a2d7b87f7740aa0b2cfd8412a47feb017961f1ed9a74cc8d5b38df1b939d0b79";/);
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_2181 = "1ed84e6a1d1e51064d80c9f382ab3a519eb2775cb91d552c63064a18cfdf3cf2";/);
     assert.match(titlePromptSource, /SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256/);
-    assert.match(titlePromptSource, /OFFICIAL_LANGUAGE_SERVER_SHA256_2181,\r?\n\s*OFFICIAL_LANGUAGE_SERVER_SHA256_2211,\r?\n\s*OFFICIAL_LANGUAGE_SERVER_SHA256_2220,\r?\n\]\);/);
+    assert.match(titlePromptSource, /OFFICIAL_LANGUAGE_SERVER_SHA256_2181,\r?\n\s*OFFICIAL_LANGUAGE_SERVER_SHA256_2211,\r?\n\s*OFFICIAL_LANGUAGE_SERVER_SHA256_2220,\r?\n\s*OFFICIAL_LANGUAGE_SERVER_SHA256_2230,\r?\n\]\);/);
     assert.match(
         titlePromptSource,
         /module\.exports = \{[\s\S]*OFFICIAL_LANGUAGE_SERVER_SHA256_2181,/,
@@ -753,6 +806,7 @@ test('ties the conversation-title language patch to install rollback and officia
         OFFICIAL_LANGUAGE_SERVER_SHA256_2181,
         OFFICIAL_LANGUAGE_SERVER_SHA256_2211,
         OFFICIAL_LANGUAGE_SERVER_SHA256_2220,
+        OFFICIAL_LANGUAGE_SERVER_SHA256_2230,
         SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256,
         patchConversationTitlePromptBuffer,
         CONVERSATION_TITLE_PROMPT_210,
@@ -782,6 +836,8 @@ test('ties the conversation-title language patch to install rollback and officia
     assert.equal(SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256.has(OFFICIAL_LANGUAGE_SERVER_SHA256_2211), true);
     assert.equal(OFFICIAL_LANGUAGE_SERVER_SHA256_2220, '11ae03b090e9fb548f99d8547aeab030d2a8dba9cc03aff897e23f6a1977956b');
     assert.equal(SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256.has(OFFICIAL_LANGUAGE_SERVER_SHA256_2220), true);
+    assert.equal(OFFICIAL_LANGUAGE_SERVER_SHA256_2230, 'ecc463b48ba0a6902fe0975d6ef357d504038a1b818387f0868348d92fcccfbe');
+    assert.equal(SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256.has(OFFICIAL_LANGUAGE_SERVER_SHA256_2230), true);
 
     const officialPrompt = Buffer.from(CONVERSATION_TITLE_PROMPT_210, 'utf8');
     const localizedPrompt = Buffer.from(LOCALIZED_CONVERSATION_TITLE_PROMPT_210, 'utf8');
@@ -801,7 +857,7 @@ test('ties the conversation-title language patch to install rollback and officia
     assert.match(titlePromptSource, /function patchConversationTitlePrompt\(resourcesDir(?:, options = \{\})?\)/);
     assert.match(engineSource, /return rollbackFailed20\(resourcesDir, '会话标题语言补丁失败', options\)/);
     assert.match(titlePromptSource, /function restoreConversationTitlePrompt\(resourcesDir(?:, options = \{\})?\)/);
-    assert.match(engineSource, /const titlePromptRestore = restoreConversationTitlePrompt\(resourcesDir/);
+    assert.match(engineSource, /const result = restoreConversationTitlePrompt\(resourcesDir/);
     assert.match(titlePromptSource, /language_server\.exe/);
     assert.match(titlePromptSource, /\$\{languageServerPath\}\.bak/);
     assert.match(engineSource, /patchConversationTitlePrompt\(resourcesDir/);
@@ -820,7 +876,7 @@ test('locks a verified macOS language_server hash and re-signs the binary after 
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_215 = "bc21e4e26f86e8de001a9257750fbc59dcf912fbf2707f73bd050e86eff6502f";/);
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_2151 = "46a296d040163fd311948fbcb3ff0c9fb4ebf153083b4c17a89039e64fe85354";/);
     assert.match(titlePromptSource, /SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256/);
-    assert.match(titlePromptSource, /OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_2151,\r?\n\]\);/);
+    assert.match(titlePromptSource, /OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_2151,\r?\n\s*OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_2230,\r?\n\]\);/);
     const {
         OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_215,
         OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_2151,
@@ -941,6 +997,72 @@ test('bootstraps language_server official hash without allowlist and locks sidec
     assert.equal(fs.existsSync(metaPath), false);
     assert.equal(crypto.createHash('sha256').update(fs.readFileSync(languageServerPath)).digest('hex'), officialHash);
     fs.rmSync(tmpRoot, { recursive: true, force: true });
+});
+
+test('retries language-server restore after backup or metadata cleanup fails and permits a new install', t => {
+    const title = loadConversationTitlePatch();
+    for (const suffix of ['.bak', '.meta.json']) {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-title-cleanup-'));
+        t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+        const bin = path.join(root, 'bin'); fs.mkdirSync(bin);
+        const target = path.join(bin, process.platform === 'win32' ? 'language_server.exe' : 'language_server');
+        const official = writeLanguageServerFixture(target);
+        const supported = new Set([require('node:crypto').createHash('sha256').update(official).digest('hex')]);
+        assert.equal(title.patchLanguageServerInPlace(target, supported, { resign: false }), true);
+        const meta = fs.readFileSync(target + '.meta.json');
+        const unlink = fs.unlinkSync; let blocked = true;
+        const mock = t.mock.method(fs, 'unlinkSync', file => {
+            if (blocked && file === target + suffix) throw new Error('simulated cleanup failure');
+            return unlink(file);
+        });
+        assert.deepEqual(title.restoreLanguageServerFromBackup(target, supported), { required: true, restored: false });
+        assert.ok(fs.readFileSync(target).equals(official));
+        assert.ok(fs.readFileSync(target + '.bak').equals(official), 'recoverable official backup retained');
+        assert.ok(fs.readFileSync(target + '.meta.json').equals(meta), 'hash lock retained');
+        blocked = false;
+        assert.equal(title.preflightConversationTitlePrompt(root, { restore: true }), true);
+        assert.deepEqual(title.restoreLanguageServerFromBackup(target, supported), { required: true, restored: true });
+        assert.equal(fs.existsSync(target + '.bak'), false); assert.equal(fs.existsSync(target + '.meta.json'), false);
+        assert.equal(title.patchLanguageServerInPlace(target, supported, { resign: false }), true);
+        assert.equal(title.restoreLanguageServerFromBackup(target, supported).restored, true);
+        mock.mock.restore();
+    }
+});
+
+test('finishes a previously restored official server with a matching orphan metadata lock', t => {
+    const title = loadConversationTitlePatch();
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-title-orphan-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const bin = path.join(root, 'bin'); fs.mkdirSync(bin);
+    const target = path.join(bin, process.platform === 'win32' ? 'language_server.exe' : 'language_server');
+    const official = writeLanguageServerFixture(target);
+    const hash = require('node:crypto').createHash('sha256').update(official).digest('hex');
+    const supported = new Set([hash]);
+    fs.writeFileSync(target + '.meta.json', JSON.stringify({ sha256: hash }));
+    assert.equal(title.preflightConversationTitlePrompt(root, { restore: true }), true);
+    assert.deepEqual(title.restoreLanguageServerFromBackup(target, supported, { strictHash: true }), { required: true, restored: true });
+    assert.ok(fs.readFileSync(target).equals(official)); assert.equal(fs.existsSync(target + '.meta.json'), false);
+    assert.equal(title.patchLanguageServerInPlace(target, supported, { resign: false, strictHash: true }), true);
+});
+
+test('rejects damaged or mismatching orphan metadata without cleaning or modifying any files', t => {
+    const title = loadConversationTitlePatch();
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-title-orphan-guard-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const bin = path.join(root, 'bin'); fs.mkdirSync(bin);
+    const target = path.join(bin, process.platform === 'win32' ? 'language_server.exe' : 'language_server');
+    const official = writeLanguageServerFixture(target);
+    const hash = require('node:crypto').createHash('sha256').update(official).digest('hex');
+    const supported = new Set([hash]);
+    for (const meta of ['{', '{}', JSON.stringify({ sha256: 'wrong' }), JSON.stringify({ sha256: hash })]) {
+        const content = meta.includes(hash) ? title.patchConversationTitlePromptBuffer(official).buffer : official;
+        fs.writeFileSync(target, content); fs.writeFileSync(target + '.meta.json', meta);
+        if (process.platform === 'win32' || process.platform === 'darwin') assert.equal(title.preflightConversationTitlePrompt(root, { restore: true }), false);
+        assert.deepEqual(title.restoreLanguageServerFromBackup(target, supported), { required: true, restored: false });
+        assert.equal(title.patchLanguageServerInPlace(target, supported, { resign: false }), false);
+        assert.ok(fs.readFileSync(target).equals(content)); assert.equal(fs.readFileSync(target + '.meta.json', 'utf8'), meta);
+        assert.equal(fs.existsSync(target + '.bak'), false);
+    }
 });
 
 test('fails closed on non-official language_server shapes and honors strict hash mode', () => {

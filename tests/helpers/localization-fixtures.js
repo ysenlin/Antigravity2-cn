@@ -180,6 +180,7 @@ function translateDomFixture({
     pickerPlaceholder = null,
     siblingText = null,
     targetTag = 'DIV',
+    targetAttributes = {},
     sourceText = 'Open Antigravity IDE',
     sourceTitle = 'Open Antigravity IDE',
     inspectObservation = false,
@@ -249,6 +250,7 @@ function translateDomFixture({
     const boundary = new FakeElement(fastpick ? 'CODE' : 'DIV', boundaryAttributes);
     const target = new FakeElement(targetTag, {
         title: sourceTitle,
+        ...targetAttributes,
         ...(fastpick ? { id: 'fastpick-show-more-test' } : {}),
     });
     const textNode = {
