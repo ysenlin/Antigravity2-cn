@@ -44,6 +44,7 @@
     "Binary file not shown": "未显示二进制文件",
     "Preview unavailable": "预览不可用",
     "Not available": "不可用",
+    "Unavailable": "不可用",
     "Some non-image binary content was truncated.": "部分非图片二进制内容已被截断。",
     "Text file size exceeds 1MB limit": "文本文件大小超过 1 MB 上限",
     "PDF file size exceeds 10MB limit": "PDF 文件大小超过 10 MB 上限",
