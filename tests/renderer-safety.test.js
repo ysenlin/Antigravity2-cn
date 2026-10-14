@@ -395,11 +395,45 @@ test('translates Antigravity 2.5.0 model, feedback, error, and archive text', ()
         ['does not exist.', '不存在。'],
         ['View archived conversations in', '前往'],
         ['Updated', '更新于'],
+        ['Unavailable', '不可用'],
     ];
 
     for (const [source, expected] of cases) {
         assert.equal(dictionary[source], expected, source);
     }
+
+    assert.equal(
+        translateTextNode('Models within this group: Gemini Flash, Gemini Pro'),
+        '此组包含的模型：Gemini Flash, Gemini Pro',
+    );
+    assert.equal(
+        translateAttribute('Models within this group: Claude Opus, Claude Sonnet, GPT-OSS'),
+        '此组包含的模型：Claude Opus, Claude Sonnet, GPT-OSS',
+    );
+    assert.equal(
+        translateTextNode('Unavailable'),
+        '不可用',
+    );
+    assert.equal(
+        translateAttribute('Unavailable'),
+        '不可用',
+    );
+    assert.equal(
+        translateTextNode('Gemini 4 Argon is currently available to Ultra plan subscribers.'),
+        'Gemini 4 Argon 目前仅向 Ultra 计划订阅者开放。',
+    );
+    assert.equal(
+        translateAttribute('Gemini 4 Argon is currently available to Ultra plan subscribers.'),
+        'Gemini 4 Argon 目前仅向 Ultra 计划订阅者开放。',
+    );
+    assert.equal(
+        translateTextNode('Claude 3.7 Sonnet is currently available to Pro plan subscribers'),
+        'Claude 3.7 Sonnet 目前仅向 Pro 计划订阅者开放。',
+    );
+    assert.equal(
+        translateTextNode('This tool is currently available to everyone.'),
+        'This tool is currently available to everyone.',
+    );
 });
 
 test('translates Antigravity 2.12.2 ADC errors and preserves model names', () => {
