@@ -3,7 +3,8 @@ const { assert, translateTextNode, translateAttribute, translateDomFixture } = r
 
 const actions = [
     ['Send message', '发送消息'], ['Continue', '继续'], ['Cancel', '取消'],
-    ['Comment', '添加评论'], ['Add Terminal', '添加终端'], ['Queue message', '排队发送消息'],
+    ['Comment', '添加评论'], ['Quote', '引用'], ['Add Terminal', '添加终端'],
+    ['Queue message', '排队发送消息'], ['New Tab', '新建标签页'],
 ];
 
 test('shortcut labels share return-key, modifier and parenthesis handling on text and attributes', () => {
