@@ -85,6 +85,10 @@ test('preserves 2.23 file viewer content across English and translated container
         assert.equal(control.title, expectedTitle);
         assert.equal(translateDomFixture({ boundaryAttributes: { 'aria-label': 'File Viewer' }, sourceText: text }).text, text);
     }
+    const openFileBtn = translateDomFixture({ boundaryAttributes: { 'aria-label': 'File Viewer' },
+        targetTag: 'BUTTON', sourceText: 'Open File', sourceTitle: 'Open File' });
+    assert.equal(openFileBtn.text, '打开文件');
+    assert.equal(openFileBtn.title, '打开文件');
     const userButton = translateDomFixture({ boundaryAttributes: { 'aria-label': 'File Viewer', 'data-testid': 'user-input-step' },
         targetTag: 'BUTTON', sourceText: 'Running tests', sourceTitle: 'Add inline comment' });
     assert.equal(userButton.title, 'Add inline comment');
@@ -1045,4 +1049,18 @@ test('collects missing translations across text nodes and attributes and support
     const parsed = JSON.parse(dumpedJson);
     assert.ok(parsed.items.some(item => item.text === 'Completely unhandled English statement for testing'));
     assert.ok(parsed.items.some(item => item.text === 'Unhandled English Tooltip'));
+});
+
+test('translates 2.23.1 discovered UI leakage across buttons, search and tooltips', () => {
+    assert.equal(translateTextNode('No plugins available'), '暂无可用插件');
+    assert.equal(translateAttribute('No plugins available'), '暂无可用插件');
+    assert.equal(
+        translateAttribute('Search tabs, files, plugins, subagents, artifacts, tasks...'),
+        '搜索标签页、文件、插件、子智能体、工件、任务...',
+    );
+    assert.equal(translateTextNode('Customize Sections'), '自定义分栏');
+    assert.equal(translateAttribute('Customize Sections'), '自定义分栏');
+    assert.equal(translateTextNode('New Tab ⌘T'), '新建标签页 ⌘T');
+    assert.equal(translateAttribute('New Tab ⌘T'), '新建标签页 ⌘T');
+    assert.equal(translateTextNode('New Tab (Ctrl+T)'), '新建标签页 (Ctrl+T)');
 });
