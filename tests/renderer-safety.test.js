@@ -135,7 +135,10 @@ test('translates official 2.23 comment UI while protecting file payload and comm
 });
 
 test('localizes sidebar sorting and read-state actions in text and attributes', () => {
-    for (const [source, expected] of [['Sort By', '排序方式'], ['Mark All as Read', '全部标记为已读']]) {
+    for (const [source, expected] of [
+        ['Sort By', '排序方式'], ['Mark All as Read', '全部标记为已读'],
+        ['Sort Projects', '排序项目'], ['Sort Workspaces', '排序工作区'], ['Auto Pin', '自动置顶'],
+    ]) {
         assert.equal(translateTextNode(source), expected);
         assert.equal(translateAttribute(source), expected);
         assert.equal(translateDomFixture({ boundaryAttributes: { 'data-testid': 'user-input-step' }, sourceText: source }).text, source);
