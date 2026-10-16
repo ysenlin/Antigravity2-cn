@@ -166,5 +166,9 @@
     "Mark This Conversation as Read": "将此会话标记为已读",
     "Mark This Conversation as Unread": "将此会话标记为未读",
     "No pinned conversations": "暂无置顶会话",
-    "Zip attachment": "ZIP 附件"
+    "Zip attachment": "ZIP 附件",
+    "Capture Console Logs": "采集控制台日志",
+    "Capture Screenshot": "截取屏幕截图",
+    "Open the page in system browser": "在系统浏览器中打开此页面",
+    "This page is blocked in the built-in browser by your organization's Context-Aware Access policy.": "您的组织的 Context-Aware Access 策略阻止在内置浏览器中打开此页面。"
 }

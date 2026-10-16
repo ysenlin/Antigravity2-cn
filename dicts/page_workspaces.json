@@ -55,6 +55,9 @@
     "Create a project whose conversations run in the cloud.": "创建会话在云端运行的项目。",
     "Custom Order": "自定义顺序",
     "Sort By": "排序方式",
+    "Sort Projects": "排序项目",
+    "Sort Workspaces": "排序工作区",
+    "Auto Pin": "自动置顶",
     "Mark All as Read": "全部标记为已读",
     "Debug and fix": "调试与修复",
     "Draft documents, emails, and notes that sound like you.": "按您的表达风格起草文档、邮件和笔记。",
@@ -69,5 +72,8 @@
     "Research, writing, and everyday tasks, without code.": "研究、写作和日常任务，无需编写代码。",
     "Rewinds the conversation only. Files in this folder stay as they are now.": "仅回退会话，此文件夹中的文件保持当前状态。",
     "The full developer experience with code and tooling.": "提供完整的代码开发与工具体验。",
-    "Write and edit docs": "编写和编辑文档"
+    "Write and edit docs": "编写和编辑文档",
+    "Loading resources...": "正在加载资源...",
+    "Select Resource(s)": "选择资源",
+    "Unknown Worktree": "未知工作树"
 }

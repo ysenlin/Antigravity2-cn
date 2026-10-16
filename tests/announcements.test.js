@@ -120,6 +120,42 @@ function assertAnnouncement(source, expected) {
     assert.deepEqual(translateNotification(source, source), { title: expected, body: expected }, 'notification: ' + source);
 }
 
+test('translates the 2.24 Argon subscriber notice and keeps its model name and content boundaries', () => {
+    const source = 'Gemini 4 Argon is now available to paid Pro plan subscribers.';
+    const expected = 'Gemini 4 Argon 现已向付费 Pro 计划订阅者开放。';
+    assert.equal(translateTextNode(source), expected);
+    assert.equal(translateAttribute(source), expected);
+    assert.equal(translateTextNode('Gemini 4 Argon'), 'Gemini 4 Argon');
+    assert.equal(translateAttribute('Gemini 4 Argon'), 'Gemini 4 Argon');
+    for (const unknown of [source + ' More details soon.', source.replace('paid Pro', 'paid Research')]) {
+        assert.equal(translateTextNode(unknown), unknown);
+        assert.equal(translateAttribute(unknown), unknown);
+    }
+    for (const boundaryAttributes of [{ 'data-testid': 'user-input-step' }, { 'data-ag-localization-skip': '' }]) {
+        assert.equal(translateDomFixture({ boundaryAttributes, sourceText: source, sourceTitle: source }).text, source);
+    }
+    assert.equal(translateDomFixture({ targetTag: 'CODE', sourceText: source }).text, source);
+    translateDomFixture({ exercise({ target, FakeElement, dispatch }) {
+        const card = new FakeElement('DIV', { 'data-testid': 'nux-card', class: 'relative w-full' });
+        const body = new FakeElement('DIV', { class: 'text-sm text-secondary-foreground' });
+        const dismiss = new FakeElement('BUTTON', { 'aria-label': 'Dismiss' });
+        for (const [element, nodeValue] of [[body, source], [dismiss, 'Dismiss']]) {
+            element.childNodes.push({ nodeType: 3, nodeValue, parentElement: element, parentNode: element });
+            element.parentElement = element.parentNode = card;
+            card.childNodes.push(element);
+        }
+        card.parentElement = card.parentNode = target;
+        target.childNodes.push(card);
+        dispatch([{ type: 'childList', target, addedNodes: [card] }]);
+        for (let pass = 0; pass < 2; pass++) {
+            assert.equal(body.textContent, expected);
+            assert.equal(dismiss.textContent, '忽略');
+            assert.equal(dismiss.getAttribute('aria-label'), '忽略');
+            dispatch([{ type: 'childList', target, addedNodes: [card] }]);
+        }
+    } });
+});
+
 test('announcement dates use all English months and validate leap years without timezone parsing', () => {
     const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     for (const [index, month] of months.entries()) {

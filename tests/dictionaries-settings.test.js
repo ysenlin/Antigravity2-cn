@@ -1520,12 +1520,36 @@ test('covers Antigravity 2.16.0 screenshot gaps (feedback category, permission p
         '下方细目展示规则、技能、MCP 等自定义项的 Token 用量。若超出预算，过大的规则会降级为路径指针，过大的自定义项会被自动排除。',
     );
     assert.equal(
+        translateTextNode('Build applications with the Gemini Interaction...'),
+        '使用 Gemini Interactions API 和 Live API 构建应用，包括文本生成、多轮对话、流式传输、函数调用、托管智能体等……',
+    );
+    assert.equal(
         translateTextNode('Build applications with the Gemini Interactions API and Live API, including text generation, multi-turn chat, streaming, function calling, managed agents, and real-...'),
         '使用 Gemini Interactions API 和 Live API 构建应用，包括文本生成、多轮对话、流式传输、函数调用、托管智能体等……',
     );
     assert.equal(
         translateTextNode('Build applications with the Gemini Interactions API and Live API, including text generation, multi-turn chat, streaming, function calling, managed agents, and real-time audio and video.'),
         '使用 Gemini Interactions API 和 Live API 构建应用，包括文本生成、多轮对话、流式传输、函数调用、托管智能体及实时音视频。',
+    );
+    assert.equal(translateTextNode('Google Developer Knowledge'), 'Google 开发者知识库');
+    assert.equal(translateAttribute('Install Google Developer Knowledge'), '安装 Google Developer Knowledge');
+    assert.equal(
+        translateTextNode('Search and retrieve official documentation across Google developer products.'),
+        '检索覆盖 Google 开发者产品的官方权威文档与代码参考。',
+    );
+    assert.equal(
+        translateTextNode('Search and retrieve official documentation acr...'),
+        '检索覆盖 Google 开发者产品的官方权威文档与代码参考……',
+    );
+    assert.equal(translateTextNode('Google Cloud Developer'), 'Google Cloud 开发者');
+    assert.equal(translateAttribute('Install Google Cloud Developer'), '安装 Google Cloud Developer');
+    assert.equal(
+        translateTextNode('Google Cloud guidance for coding agents: first-project onboarding, authentication and credential selection, and safety-critical validation for gcloud CLI commands.'),
+        '面向编码智能体的 Google Cloud 开发指南：首个项目入门、身份认证与凭据选择，以及 gcloud CLI 关键命令安全校验。',
+    );
+    assert.equal(
+        translateTextNode('Google Cloud guidance for coding agents: firs...'),
+        '面向编码智能体的 Google Cloud 开发指南：首个项目入门、身份认证与凭据选择……',
     );
     assert.equal(translateTextNode('Try Planning with /plan'), '尝试使用 /plan 进行规划');
     assert.equal(
