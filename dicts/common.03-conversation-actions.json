@@ -262,5 +262,14 @@
     "The files below were changed by the agent and will be reverted, but other files may also be affected if your workspace changed for other reasons (e.g. a sync) in the meantime.": "以下文件已被智能体修改，将被还原；但如果您的工作区在此期间因其他原因（例如同步）发生变化，其他文件也可能受到影响。",
     "Proceed Anyway": "仍然继续",
     "Not now": "暂不",
-    "Got it": "知道了"
+    "Got it": "知道了",
+    "Close Other Tabs": "关闭其他标签页",
+    "Close Tabs to the Right": "关闭右侧标签页",
+    "Pin Tab": "置顶标签页",
+    "Unpin Tab": "取消置顶标签页",
+    "Context window": "上下文窗口",
+    "Conversation turns": "会话轮次",
+    "Harness per Response": "每次响应使用的智能体运行框架",
+    "No message text": "无消息正文",
+    "Snooze for 24 Hours": "暂停提醒 24 小时"
 }

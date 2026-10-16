@@ -42,12 +42,27 @@
 
 缓存哈希与时间见 `screenshot-cache-source.json`，原文分类及生成脚本结果见 `screenshot-dispositions.json`。这次只核对截图及其菜单同族分支，没有把约 10 MB 源码扩展为全量漏译人工审计。
 
+## 后续静态清单补齐（`dev` 本地）
+
+首批适配与截图补译已在用户授权下以 `e1637e2` 提交并推送到 `dev`，未移动 `main` 或创建标签。随后用户明确要求补齐检查清单，将本机汉化安装与界面测试保留为自行操作；补译验证完成后，用户另行授权仅将本批改动提交并推送到 `dev`，不打标签。
+
+- 对照 `scratch/upgrade-2.24.0/static-review-report.json`，补齐全部 69 条完整文案，按原语义分片归入标签页菜单、插件、自动化、认证、权限、浏览器、遥测、项目资源、欢迎页和反馈错误；未加入内部错误或 MCP 协议说明。
+- 5 个模板样例采用最小实现：两种云端运行说明各保存完整固定句，数量添加按钮、凭据剩余时长和含查询词的云端插件空状态复用既有动态管道。没有加入 `Add All`、`Schedules and events.`、`Schedules only.` 这三个独立碎片词条。
+- 搜索词从 `originalVal` 提取，保留连续空格、引号与大小写；凭据时长只在现有完整时长解析器接受时翻译，未知时长或追加说明整句原样回退。保留 Google Antigravity、DevTools、Drive、Context-Aware Access 及界面内部标识。
+- 先新增四条失败回归，再修改词典和规则。完整标签与属性通过后，拆分按钮仍复现失败：只有数量节点延迟插入时，观察器不会重新处理原有前缀。最终在已识别的完整数量按钮上下文中复用 `translateNode()` 处理前缀，保持单一观察器、数字节点、控件属性和标识不变。
+- `tests/ui-2240.test.js` 覆盖 69 条文案、两条云端完整句、3 类动态规则的变体/未知回退、搜索词空白、用户内容/代码保护、异步插入和 Shadow DOM；没有放宽原断言。全仓 `node --test` 223/223，零失败、零跳过；24 份词典、CLI 与生成脚本语法、`git diff --check` 通过。
+- 74 个清单输入（69 条原文 + 5 个模板样例）的生成脚本审计没有未命中项；5 项仍被保守扫描器标成 `partial`，逐项回读仅保留上述技术名称或查询词，并非普通英文尾巴。没有改动全局审计过滤器以隐藏这些结果。
+
+本地证据为 `batch2-red.log`、`batch2-split-green.log`、`batch2-tests-full.log`、`batch2-coverage.json` 与本批 Candidate 核验。此前 `candidate-verification-first-four.json`、`manifest-before-batch2.json` 保留首批产物绑定；本批当前源码和产物以 `batch2-manifest.json` 为准。后续本机安装、菜单展开、通知和动态 UI 仍由用户复验。
+
+本批隔离副本再次通过默认安装、严格模式幂等重装、九面语法、七组单一标记、当前完整生成脚本入包、三类官方备份/meta、EXE 完整性回读、官方哈希还原和模拟完整性失败回滚；原始程序保持不变。所有 69 条完整词条均有唯一词典归属且已入包。具体见 `batch2-candidate-verification.json` 和 `batch2-candidate-verification.log`。
+
 ## 当前验证
 
 | 证据层 | 结果 |
 |---|---|
 | 静态 | CLI 与生成渲染脚本语法、24 份词典 JSON 解析、`git diff --check` 通过 |
-| 旧场景回归 | 改动前动态验收 10/10；初轮全仓 218/218；截图补译后全仓 `node --test` 219/219，零失败、零跳过 |
+| 旧场景回归 | 改动前动态验收 10/10；初轮全仓 218/218；首批截图补译 219/219；后续清单补齐后 `node --test` 223/223，零失败、零跳过 |
 | Candidate 安装 | 默认模式首次安装、严格哈希模式重复安装成功；九个注入面 JS 语法通过、七组 START/END 标记各一份，preload 包含当前完整生成脚本 |
 | 提示词及备份 | 四处运行时模板独立唯一、旧原文消失；语言服务等长、完整补丁字节一致；三类 `.bak` 均匹配官方输入，meta 哈希锁一致 |
 | 完整性与幂等 | EXE `ElectronAsar` 独立回读与 ASAR header 哈希一致；两次安装的 ASAR、EXE、语言服务完整哈希逐一相同 |
@@ -55,12 +70,12 @@
 | 失败回滚 | 仓库外 runner 在实际官方隔离副本的完整性阶段注入失败；安装返回失败并自动恢复三类官方文件哈希 |
 | 本机保护 | 两轮均未启动/停止本机应用，各轮隔离生命周期中的本机三类文件哈希均与该轮操作前相同；两轮之间的真实升级由用户操作 |
 
-截图补译后的 Candidate ASAR SHA-256 为 `3723f7a0986863153815f471a063fa1fc3461ea77374db533fa1008b219364d8`，EXE 为 `591a0c635069de468a9d5a03a11b727ac447f69444df9ec8dc506e22a2d6c010`，语言服务为 `736e80304e63f2744f0aa6878ad855f3e34dd4e234a613fb7fc5c19f4fdc4393`。副本最终已还原为官方字节，汉化产物及核验数据保存在仓库外解包目录和本地报告中；初轮产物绑定保留于 `candidate-verification-initial.json` 与 `manifest-initial.json`。
+首批四条截图补译的 Candidate ASAR SHA-256 为 `3723f7a0986863153815f471a063fa1fc3461ea77374db533fa1008b219364d8`，EXE 为 `591a0c635069de468a9d5a03a11b727ac447f69444df9ec8dc506e22a2d6c010`，绑定保留于 `candidate-verification-first-four.json`。后续清单补齐后的当前 Candidate ASAR 为 `6dca9b51e2ebfc2c406b2b073c6976ac94d53f2b4b15ed15e4185fc238f0e8ff`，EXE 为 `f44f1a4516e9e542df5b4bf47a824273cee0c5a7e9ddcc69840adc694f5b832f`；语言服务仍为 `736e80304e63f2744f0aa6878ad855f3e34dd4e234a613fb7fc5c19f4fdc4393`。副本最终已还原为官方字节，汉化产物及核验数据保存在仓库外解包目录和本地报告中；最初离线适配产物绑定保留于 `candidate-verification-initial.json` 与 `manifest-initial.json`。
 
 ## 证据与未测边界
 
-本地忽略目录 `scratch/upgrade-2.24.0/` 保存 `workspace.txt`、官方预检/签名、同范围审计、哈希和截图红绿回归、全量测试和 Candidate 安装/重装/还原/失败回滚日志与 `candidate-verification.json`。当前全量结果见 `tests-screenshot-full.log`（219/219），Candidate 最终核验见 `candidate-screenshot-verification.log`。`manifest.json` 绑定当前源码文件哈希；动态矩阵见 `scratch/dynamic-acceptance/2.24.0-windows-2026-10-16.md`。
+本地忽略目录 `scratch/upgrade-2.24.0/` 保存 `workspace.txt`、官方预检/签名、同范围审计、哈希和截图红绿回归、全量测试和 Candidate 安装/重装/还原/失败回滚日志与 `candidate-verification.json`。首批截图结果见 `tests-screenshot-full.log`（219/219）和 `candidate-screenshot-verification.log`；后续清单的当前结果见 `batch2-tests-full.log`（223/223）、`batch2-candidate-verification.log` 和 `batch2-manifest.json`。`manifest.json` 保留历史首批源码绑定；动态矩阵见 `scratch/dynamic-acceptance/2.24.0-windows-2026-10-16.md`。
 
 用户已完成真实升级和初轮汉化，本轮只读核对其版本/备份及启动时间，截图提供局部 UI 证据。新增正文和菜单词条尚待用户重新汉化后复验；真实官方还原循环、稳定冷启动、完整旧/新会话过程、设置与二级菜单、全量新缓存漏译、实际权限/错误/重试、浏览器和系统原生通知、macOS 均未验收。不能据此宣称 2.24.0 UI 或发布验收全部通过。
 
-本轮没有注入面、平台流程或治理契约变化，无需修改根规则或项目 Skill；没有修改个人 Skill。用户随后授权将本轮已验证改动提交并推送到 `dev`，本次 Git 操作仅限该开发分支，不移动 `main`、打标签或创建发行页。后续其他位置的检查另保留本地报告，不混入本次适配提交。
+本轮没有注入面、平台流程或治理契约变化，无需修改根规则或项目 Skill；没有修改个人 Skill。首批适配和后续清单补译分别获得用户提交、推送授权，Git 操作均仅限 `dev`，不移动 `main`、打标签或创建发行页。独立网络诊断的脱敏报告和脚本保留在本地忽略目录，不混入补译提交。

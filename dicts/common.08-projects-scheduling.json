@@ -147,5 +147,22 @@
     "Enter nickname...": "输入昵称…",
     "No project selected": "未选择项目",
     "No project selected or project management not available.": "未选择项目或项目管理不可用。",
-    "No projects found": "未找到项目"
+    "No projects found": "未找到项目",
+    "Credentials expired. This automation will not run until credentials are refreshed": "凭据已过期。刷新凭据前，此自动化不会运行",
+    "Credentials expiring soon. Refresh credentials to keep this automation running": "凭据即将过期。请刷新凭据以保持此自动化运行",
+    "Credentials for one or more automations expire in less than a week.": "一个或多个自动化的凭据将在一周内过期。",
+    "Credentials for one or more automations have expired.": "一个或多个自动化的凭据已过期。",
+    "Event triggers need Cloud": "事件触发器需要在云端运行",
+    "Failed to refresh credentials": "刷新凭据失败",
+    "Refresh all credentials": "刷新所有凭据",
+    "Refreshed credentials for all automations.": "已刷新所有自动化的凭据。",
+    "Refreshing credentials...": "正在刷新凭据...",
+    "Runs in the cloud": "在云端运行",
+    "Runs on": "运行位置",
+    "Runs on this computer": "在此计算机上运行",
+    "This computer": "此计算机",
+    "Time Zone": "时区",
+    "Uses your local files and tools. Schedules only.": "使用本地文件和工具。仅支持定时计划。",
+    "Runs even when your computer is off. Schedules and events.": "即使计算机关机也能运行。支持定时计划和事件。",
+    "Runs even when your computer is off. Schedules only.": "即使计算机关机也能运行。仅支持定时计划。"
 }

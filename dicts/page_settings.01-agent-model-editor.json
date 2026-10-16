@@ -117,5 +117,10 @@
     "Configure editor-specific behaviors and shortcuts.": "配置特定于编辑器的行为和快捷键。",
     "Configure tab completion, suggestions, and navigation behavior.": "配置 Tab 补全、建议和导航行为。",
     "A permanent Chief of Staff conversation in the sidebar that manages your other conversations: delegate tasks, check status, and read results from one place.": "在侧边栏保留一个参谋长会话，统一管理其他会话：委派任务、查看状态和读取结果。",
-    "Adds an Autonomous Mode switch to the modes dropdown below the input box. Turns sent with it on run non-interactively: the agent does not ask questions or request new permissions.": "在输入框下方的模式下拉菜单中添加自主模式开关。开启后发送的轮次将以非交互方式运行：智能体不会提问或请求新权限。"
+    "Adds an Autonomous Mode switch to the modes dropdown below the input box. Turns sent with it on run non-interactively: the agent does not ask questions or request new permissions.": "在输入框下方的模式下拉菜单中添加自主模式开关。开启后发送的轮次将以非交互方式运行：智能体不会提问或请求新权限。",
+    "Console Telemetry": "控制台遥测",
+    "Logs each telemetry event to the browser's DevTools console as it fires, with the click or key that caused it. Stays on across reloads until you turn it off.": "每个遥测事件触发时都会记录到浏览器的 DevTools 控制台，并显示触发它的点击或按键。重新加载后仍会保持启用，直到您将其关闭。",
+    "New: Per-Conversation Telemetry": "新增：按会话控制遥测",
+    "Print telemetry to the console": "将遥测数据输出到控制台",
+    "Working with sensitive data? You can now disable telemetry on a per-conversation basis.": "正在处理敏感数据？现在可以为单个会话关闭遥测。"
 }

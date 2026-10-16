@@ -152,5 +152,8 @@
     "Agent Security Settings": "智能体安全设置",
     "Agent Host Address": "智能体主机地址",
     "Allows the agent to access files outside of your current workspace.": "允许智能体访问当前工作区外部的文件。",
-    "A Gemini-powered security agent decides if commands should be auto-approved.": "由 Gemini 驱动的安全智能体决定命令是否应自动批准。"
+    "A Gemini-powered security agent decides if commands should be auto-approved.": "由 Gemini 驱动的安全智能体决定命令是否应自动批准。",
+    "Admin escalation": "管理员提权",
+    "Browser actions": "浏览器操作",
+    "Unsandboxed commands": "沙箱外命令"
 }

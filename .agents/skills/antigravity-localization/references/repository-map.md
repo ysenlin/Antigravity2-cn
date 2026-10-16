@@ -44,8 +44,8 @@
 | `time.js` / `task-status.js` | 时长与定时器、任务/子智能体状态、键值状态和进度比例 |
 | `text-context.js` / `settings.js` | 拆分文本与选择器上下文、设置覆盖说明、删除项目确认 |
 | `task-activity.js` / `labels.js` | 工具摘要完整/拆分标签、节点复用与未知恢复、相邻节点判断、任务活动与思考时长、数量/动作/快捷键标签 |
-| `dynamic-quota-settings.js` | 配额刷新、会话更新和权限设置等动态句式 |
-| `dynamic-counts-time.js` | 数量、时长、进度和状态键值等动态句式 |
+| `dynamic-quota-settings.js` | 配额刷新、会话更新、权限设置、自动化凭据时长与云端插件搜索空状态；搜索词从原文提取并保留空白与大小写 |
+| `dynamic-counts-time.js` | 数量、时长、进度和状态键值等动态句式；插件批量添加按钮同时处理完整标签和拆分数量的延迟插入 |
 | `dynamic-activity-errors.js` | 活动动词、操作详情和错误动态句式。活动动词规则只覆盖短活动行；详情未命中词典的长英文句必须原样回退，避免中英混排。错误前缀同族（`Failed to …` / `Attachment error:` / `MCP error:`）应成组维护 |
 | `dynamic-announcements.js` | 服务端动态下发通知、模型弃用/下线公告、新特性与订阅计划开放等动态句式 |
 | `guards.js` | 用户内容、代码、路径、资源名、纯文本文件查看器和 Shadow DOM 禁区 |

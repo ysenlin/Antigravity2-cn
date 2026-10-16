@@ -191,5 +191,7 @@
     "Not found": "未找到",
     "No models are available for your current project or account. Please check your project settings and IAM permissions.": "当前项目或账户没有可用模型。请检查项目设置和 IAM 权限。",
     "Cannot start best-of-N mode: some subagents are still running.": "仍有部分子智能体在运行，无法启动 N 选优模式。",
-    "Cannot start best-of-N mode: some background tasks are still running.": "仍有部分后台任务在运行，无法启动 N 选优模式。"
+    "Cannot start best-of-N mode: some background tasks are still running.": "仍有部分后台任务在运行，无法启动 N 选优模式。",
+    "Please provide a more detailed description (at least 10 characters).": "请提供更详细的描述（至少 10 个字符）。",
+    "Please provide more detailed steps to reproduce (at least 5 characters).": "请提供更详细的复现步骤（至少 5 个字符）。"
 }

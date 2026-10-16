@@ -122,5 +122,8 @@
     "Enterprise Gateway": "企业网关",
     "Authenticated via Enterprise Gateway": "已通过企业网关认证",
     "Managed by Enterprise Gateway": "由企业网关管理",
-    "Receive product updates, tips, and promotions from Google": "接收 Google 的产品更新、使用提示和推广信息"
+    "Receive product updates, tips, and promotions from Google": "接收 Google 的产品更新、使用提示和推广信息",
+    "Authentication expired": "身份验证已过期",
+    "Log back in": "重新登录",
+    "Your session has expired. Please log back in to continue.": "您的会话已过期。请重新登录以继续。"
 }

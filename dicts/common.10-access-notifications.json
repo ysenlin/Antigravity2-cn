@@ -128,5 +128,12 @@
     "All Files": "所有文件",
     "JSON Files": "JSON 文件",
     "Automation credentials expired": "自动化凭据已过期",
-    "Automation credentials expiring soon": "自动化凭据即将过期"
+    "Automation credentials expiring soon": "自动化凭据即将过期",
+    "Build with one agent or a team": "使用单个智能体或团队构建",
+    "By default, agents work in folders you choose and ask before sensitive changes. Adjust this anytime in Settings.": "默认情况下，智能体在您选择的文件夹中工作，并在执行敏感更改前征求许可。您随时可以在设置中调整。",
+    "Comment on the plan before your agent starts, and get a walkthrough when it finishes.": "在智能体开始前评论计划，完成后查看执行说明。",
+    "Describe what you want. Your agent plans and builds it, and brings in other agents when needed.": "描述您的需求。智能体会制定计划并实施，必要时让其他智能体参与。",
+    "Getting started with Google Antigravity": "Google Antigravity 入门",
+    "Review plans and walkthroughs": "审阅计划与执行说明",
+    "Set the rules, define the boundaries.": "设置规则，明确边界。"
 }
