@@ -117,3 +117,57 @@ test('plugin bundle add/remove success and failure messages retain counts and bu
     for (const source of ['Added several plugins from Workspace Tools.', 'Removed 3 skills from Workspace Tools.',
         "Couldn't upgrade 2 plugins from API Tools.", 'Added 1 plugin from Workspace Tools. Retry later.']) checkSurfaces(source);
 });
+
+test('activity anti-mixing gate translates safe patterns and preserves unknown prose', () => {
+    // 1. Safe patterns with full Chinese translations
+    checkSurfaces('Fast-forwarding dev ˅', '正在快进 dev 分支 ˅');
+    checkSurfaces('Fast-forwarding feature-branch >', '正在快进 feature-branch 分支 >');
+    checkSurfaces('Updating main and switching back ˅', '正在更新 main 并切回 ˅');
+    checkSurfaces('Checking syntax diff and dicts ˅', '正在检查语法、差异与词典 ˅');
+    checkSurfaces('Testing translation of the 3 phrases >', '正在测试这 3 条短语的翻译 >');
+    checkSurfaces('Testing translation of the 12 phrases', '正在测试这 12 条短语的翻译');
+    checkSurfaces('Viewing tool activity rules ˅', '正在查看工具活动规则 ˅');
+    checkSurfaces('Viewing translateToolActivityDescription details ˅', '正在查看 translateToolActivityDescription 详情 ˅');
+    checkSurfaces('Searching select a in dicts >', '正在词典中搜索 select a >');
+    checkSurfaces('Searching attachment dicts >', '正在搜索附件词典 >');
+    checkSurfaces('Locating Drag file in dict 11 >', '正在词典 11 中定位 Drag file >');
+    checkSurfaces('Viewing dict 11 context >', '正在查看词典 11 上下文 >');
+    checkSurfaces('Testing Viewing text node >', '正在测试 Viewing 文本节点 >');
+    checkSurfaces('Debugging shouldKeepOriginal >', '正在调试 shouldKeepOriginal >');
+    checkSurfaces('Testing fixtures on 4 cases >', '正在针对 4 个用例测试夹具 >');
+    checkSurfaces('Viewing dynamic errors rules >', '正在查看动态错误规则 >');
+    checkSurfaces('Securing Searched against mixed prose >', '正在针对混排文本加固 Searched >');
+
+    // 2. Anti-mixing gate: completely unknown prose must fallback to original
+    for (const raw of [
+        'Searching completely unknown query >',
+        'Viewing arbitrary unknown payload description ˅',
+        'Testing unknown framework behavior >',
+        'Checking unknown prose without pattern ˅',
+        'Searched completely unknown query >',
+    ]) {
+        checkSurfaces(raw, raw);
+    }
+
+    // 3. Static translations from user screenshots
+    checkSurfaces('Drag to select a region to comment', '拖拽以选择要评论的区域');
+    checkSurfaces('Full View', '完整视图');
+    checkSurfaces('Sending report ˅', '正在发送报告 ˅');
+});
+
+test('subagent card running status and timestamp translate without split activity lock', () => {
+    translateDomFixture({ exercise({ target, textNode, dispatch }) {
+        const runningNode = textNode;
+        runningNode.nodeValue = 'Running';
+        const updatedNode = {
+            nodeType: 3,
+            nodeValue: 'Updated 18:43',
+            parentElement: target,
+            parentNode: target,
+        };
+        target.childNodes.push(updatedNode);
+        dispatch([{ type: 'childList', target, addedNodes: [runningNode, updatedNode] }]);
+        assert.equal(runningNode.nodeValue, '运行中');
+        assert.equal(updatedNode.nodeValue, '更新于 18:43');
+    } });
+});
