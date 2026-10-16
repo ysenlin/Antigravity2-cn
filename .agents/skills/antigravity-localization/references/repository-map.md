@@ -44,9 +44,9 @@
 | `time.js` / `task-status.js` | 时长与定时器、任务/子智能体状态、键值状态和进度比例 |
 | `text-context.js` / `settings.js` | 拆分文本与选择器上下文、设置覆盖说明、删除项目确认 |
 | `task-activity.js` / `labels.js` | 工具摘要完整/拆分标签、节点复用与未知恢复、相邻节点判断、任务活动与思考时长、数量/动作/快捷键标签 |
-| `dynamic-quota-settings.js` | 配额刷新、会话更新、权限设置、自动化凭据时长与云端插件搜索空状态；搜索词从原文提取并保留空白与大小写 |
+| `dynamic-quota-settings.js` | 配额刷新、会话更新、权限设置、自动化凭据时长与云端插件搜索空状态；已知插件添加状态和插件包批量操作结果保留名称、数量及原始空白 |
 | `dynamic-counts-time.js` | 数量、时长、进度和状态键值等动态句式；插件批量添加按钮同时处理完整标签和拆分数量的延迟插入 |
-| `dynamic-activity-errors.js` | 活动动词、操作详情和错误动态句式。活动动词规则只覆盖短活动行；详情未命中词典的长英文句必须原样回退，避免中英混排。错误前缀同族（`Failed to …` / `Attachment error:` / `MCP error:`）应成组维护 |
+| `dynamic-activity-errors.js` | 活动动词、操作详情和错误动态句式。活动详情复用 `labels.js` 的明确命令/路径/标识边界；未知短句和长句均整句回退，不能按小写或词数放行。错误前缀同族（`Failed to …` / `Attachment error:` / `MCP error:`）应成组维护 |
 | `dynamic-announcements.js` | 服务端动态下发通知、模型弃用/下线公告、新特性与订阅计划开放等动态句式 |
 | `guards.js` | 用户内容、代码、路径、资源名、纯文本文件查看器和 Shadow DOM 禁区 |
 | `attributes.js` | 属性文案、快捷选择器元素与白名单；tooltip 文本和按钮 input 标签，保留 tooltip ID/定位/事件数据及普通 input value |
@@ -62,6 +62,7 @@
 - 项目删除与已存在提示的分段规则返回 `null` 表示不属于该上下文；名称节点返回原文表示终止匹配。测试包含命中词典的项目名、完整句、逐节点中间状态及重复观察。
 - 任务完成目标解析统一位于 `task-status.js` 的 `translateTaskCompletion()`，供正文与属性调用；浏览器通知复用动态管道。计划任务模型、按钮数量和快捷键仅接受已知结构，未知追加说明保留原文。
 - 工具摘要由 `labels.js` 的 `translateToolActivityDescription()` 共用于正文、属性和浏览器通知；完整固定文案归入 `common.04-editor-tools.json`。`Run/Search` 等活动及完成态不能因短句、箭头或句末状态就只替换动词；只有已知完整摘要、已知名词或明确命令/查询标识可译，其余整句回退。`task-activity.js` 保留拆分节点的原文与显示值，描述单独更新为未知值时恢复原前缀；不改图标，不跨越相邻按钮或内容禁区，不重复写入相同值。匹配时可规范化，命令/查询的实际参数必须从原文提取，回归见 `runtime-counterexamples`。
+- 插件 `Add/Adding.../Added + 名称` 仅在现有 `Install + 名称` 词条确认目标后翻译状态，原样保留名称。批量添加/移除成功与失败使用当前前端的完整数量模板；译后属性重复观察不得再替换名称。截图活动、未知短句、拆分节点恢复、插件状态及批量结果回归见 `tests/activity-plugin-2240.test.js`。
 - 带快捷键的发送、继续、取消、评论、添加终端与排队标签，以及键位在前的三类队列提示，统一复用 `labels.js` 的 `isKeyboardShortcut()`。只识别完整按键组合（回车符号、命名键、修饰键及成对括号），保留原始符号、大小写和空白；数量后缀仅用于 `Skills Used`，不能把普通说明当作快捷键。`KBD` 键帽属于保护区，防止 `Tab` 被设置词条替换。`tests/shortcut-labels.test.js` 验证实际生成脚本的正文/属性、portal/Shadow DOM、拆分键帽、节点复用及反例；截图像素不作为 Unicode 码点的证据。
 - 纯文本文件查看器以普通 DIV 展示文件内容，不能只依赖 PRE/CODE 或编辑器类名。`guards.js` 的 `isFileViewerPayload()` 识别英文及已翻译的 File Viewer/Virtual File Viewer 标签，并穿过 Shadow DOM；默认保护查看器正文和属性，以官方 `comment-box`、`comment-card`、行内评论、选择浮层和折叠按钮的结构标识区分 UI 控件。控件复用正常正文/属性翻译管道；`comment-card-text` 和 contenteditable 后代始终保护用户内容，编辑器自身的 placeholder/aria-label 仍可翻译。显式禁译、资源名和用户消息边界优先，不用按钮文字白名单识别控件。回归见 `renderer-safety`，实机证据见 2.23.0 验收记录。
 - 插件市场完整描述与已知截断描述分别使用精确词条；禁止只匹配前缀便输出固定旧能力列表。

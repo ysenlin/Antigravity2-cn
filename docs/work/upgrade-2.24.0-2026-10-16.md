@@ -57,12 +57,27 @@
 
 本批隔离副本再次通过默认安装、严格模式幂等重装、九面语法、七组单一标记、当前完整生成脚本入包、三类官方备份/meta、EXE 完整性回读、官方哈希还原和模拟完整性失败回滚；原始程序保持不变。所有 69 条完整词条均有唯一词典归属且已入包。具体见 `batch2-candidate-verification.json` 和 `batch2-candidate-verification.log`。
 
+## 活动截图与插件添加状态补译
+
+在 `2a4975c` 上保留 Gemini 已有的 9 条插件词条和对应测试，补齐用户提供的 7 条活动描述：查看已获取的技能内容、创建资源包定位脚本、解压并搜索缓存资源包、列出 Antigravity 目录、检查网络缓存、运行网络缓存检查及大文件查找。固定任务短语使用完整词条；`List <标识> dirs/directories` 使用窄模板，保留标识及大小写。进行态、过去态、完成后缀、折叠符号及拆分节点均有生成脚本回归。
+
+相邻同类检查基于此前已绑定的 2.24.0 HTTP 前端源码 `f_000171.js`，没有刷新缓存、结束进程或操作 UI：
+
+- 活动行由 `toolAction/toolSummary` 提供，运行中优先动作字段；未知模型生成说明不是固定 UI 文案。本批不修改语言服务提示词或权限规则。移除以小写和词数判定技术参数的旧启发式，复用明确命令、路径、标识和已知名词边界；未知短句、长句均原样回退，不记为已翻译。搜索工具的查询字符串继续保留。
+- 插件卡片使用 `Install <名称>`，文本按钮在 `Add/Adding.../Added <名称>` 之间切换。对现有 16 个插件目录名称统一翻译状态，保留原始插件名和空白；未知名称不放宽为全局替换。重复属性观察仍保留名称，不将 Gemini 的展示名词条再次套入技术参数。
+- 插件包批量操作还会显示 `Added/Removed N plugin(s) from <名称>.` 和 `Couldn't add/remove N plugin(s) from <名称>.`；四个完整模板一起补齐，数量和集合名称保持不变。附加未知句子、不支持的操作或非插件单位原样回退。
+- 前端自动生成的 `Searching <查询>`、文件编辑/资源路径、工具与 MCP 调用名称属于参数或标识，保留原文；未通过逐词翻译模型输出扩大覆盖面。
+
+新增 `tests/activity-plugin-2240.test.js` 先复现四组失败，再验证正文、属性、浏览器通知、完整/拆分活动行、仅描述节点更新、图标不变、用户内容/代码保护、16 个插件的三种状态、异步 Shadow DOM、重复观察及批量结果。旧断言未删除或放宽，全仓回归 **227/227**，零失败、零跳过。红绿回归和全量日志分别为本地 `batch3-red.log`、`batch3-focused.log`、`batch3-tests-full.log`。实际安装和界面复验仍由用户执行。
+
+本批隔离副本通过默认安装、严格模式字节相同的重复安装、九个注入面语法与七组单一标记、当前完整生成脚本入包、官方备份/meta、EXE 完整性回读、三类官方哈希还原及模拟完整性失败回滚；本机三类文件哈希前后不变。证据见 `batch3-candidate-verification.json/log`，当前源码绑定见 `batch3-manifest.json`。本批 Candidate ASAR SHA-256 为 `0978a8468d6a3cf063bc4333de8af1b08c36cbb997a5f1a058a5414166ad05f4`，EXE 为 `47675d859cf2114b66690646f1f7304b7bd1e62c28559517fab1d03fe14c8bd9`；语言服务补丁未变，副本已还原为官方文件。
+
 ## 当前验证
 
 | 证据层 | 结果 |
 |---|---|
 | 静态 | CLI 与生成渲染脚本语法、24 份词典 JSON 解析、`git diff --check` 通过 |
-| 旧场景回归 | 改动前动态验收 10/10；初轮全仓 218/218；首批截图补译 219/219；后续清单补齐后 `node --test` 223/223，零失败、零跳过 |
+| 旧场景回归 | 改动前动态验收 10/10；初轮全仓 218/218；首批截图补译 219/219；后续清单 223/223；活动/插件状态补译后 `node --test` 227/227，零失败、零跳过 |
 | Candidate 安装 | 默认模式首次安装、严格哈希模式重复安装成功；九个注入面 JS 语法通过、七组 START/END 标记各一份，preload 包含当前完整生成脚本 |
 | 提示词及备份 | 四处运行时模板独立唯一、旧原文消失；语言服务等长、完整补丁字节一致；三类 `.bak` 均匹配官方输入，meta 哈希锁一致 |
 | 完整性与幂等 | EXE `ElectronAsar` 独立回读与 ASAR header 哈希一致；两次安装的 ASAR、EXE、语言服务完整哈希逐一相同 |
@@ -70,7 +85,7 @@
 | 失败回滚 | 仓库外 runner 在实际官方隔离副本的完整性阶段注入失败；安装返回失败并自动恢复三类官方文件哈希 |
 | 本机保护 | 两轮均未启动/停止本机应用，各轮隔离生命周期中的本机三类文件哈希均与该轮操作前相同；两轮之间的真实升级由用户操作 |
 
-首批四条截图补译的 Candidate ASAR SHA-256 为 `3723f7a0986863153815f471a063fa1fc3461ea77374db533fa1008b219364d8`，EXE 为 `591a0c635069de468a9d5a03a11b727ac447f69444df9ec8dc506e22a2d6c010`，绑定保留于 `candidate-verification-first-four.json`。后续清单补齐后的当前 Candidate ASAR 为 `6dca9b51e2ebfc2c406b2b073c6976ac94d53f2b4b15ed15e4185fc238f0e8ff`，EXE 为 `f44f1a4516e9e542df5b4bf47a824273cee0c5a7e9ddcc69840adc694f5b832f`；语言服务仍为 `736e80304e63f2744f0aa6878ad855f3e34dd4e234a613fb7fc5c19f4fdc4393`。副本最终已还原为官方字节，汉化产物及核验数据保存在仓库外解包目录和本地报告中；最初离线适配产物绑定保留于 `candidate-verification-initial.json` 与 `manifest-initial.json`。
+首批四条截图补译的 Candidate ASAR SHA-256 为 `3723f7a0986863153815f471a063fa1fc3461ea77374db533fa1008b219364d8`，EXE 为 `591a0c635069de468a9d5a03a11b727ac447f69444df9ec8dc506e22a2d6c010`，绑定保留于 `candidate-verification-first-four.json`。后续清单补齐后的 Candidate ASAR 为 `6dca9b51e2ebfc2c406b2b073c6976ac94d53f2b4b15ed15e4185fc238f0e8ff`，EXE 为 `f44f1a4516e9e542df5b4bf47a824273cee0c5a7e9ddcc69840adc694f5b832f`；语言服务仍为 `736e80304e63f2744f0aa6878ad855f3e34dd4e234a613fb7fc5c19f4fdc4393`。活动/插件状态补译后的最新产物绑定见上节 `batch3-manifest.json`。副本最终已还原为官方字节，汉化产物及核验数据保存在仓库外解包目录和本地报告中；最初离线适配产物绑定保留于 `candidate-verification-initial.json` 与 `manifest-initial.json`。
 
 ## 证据与未测边界
 

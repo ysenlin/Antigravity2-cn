@@ -107,6 +107,8 @@
     "Install Google Maps Platform": "安装 Google Maps Platform",
     "Install Dart and Flutter": "安装 Dart 和 Flutter",
     "Install Data Agent Kit": "安装 Data Agent Kit",
+    "Install Google Developer Knowledge": "安装 Google Developer Knowledge",
+    "Install Google Cloud Developer": "安装 Google Cloud Developer",
     "Integration skill and tools for Google Maps Platform APIs": "用于集成 Google Maps Platform API 的技能与工具",
     "Official plugin for Dart and Flutter that installs Flutter/Dart Skills, Rules, Custom Agents, and Dart MCP server for building natively compiled, visually stunning applications for mobile, web, desktop, and embedded devices from a single codebase": "Dart 和 Flutter 官方插件，提供 Flutter/Dart 技能、规则、自定义智能体及 Dart MCP 服务器，支持使用同一套代码构建原生编译、界面精美的移动端、Web、桌面及嵌入式应用。",
     "This plugin provides a specialized suite of skills for data engineers and database practitioners working on Google Cloud. It acts as an expert assistant, allowing you to use natural language prompts in your preferred coding agent to architect complex data pipelines, transform data with dbt, write Spark and BigQuery SQL notebooks, and orchestrate end-to-end workflows across GCP's data ecosystem.": "此插件为使用 Google Cloud 的数据工程师和数据库从业者提供专业技能集。作为专家助手，它让您通过常用编码智能体中的自然语言提示，设计复杂的数据流水线、使用 dbt 转换数据、编写 Spark 和 BigQuery SQL 笔记本，并编排覆盖 GCP 数据生态的端到端工作流。",
