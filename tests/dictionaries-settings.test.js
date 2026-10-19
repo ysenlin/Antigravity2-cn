@@ -571,6 +571,8 @@ test('covers confirmed Antigravity 2.13 UI additions and browser task activity',
         'Select Worktree': '选择工作树',
         'Toggle Environment Selector': '切换环境选择器',
         'Toggle Auxiliary Pane': '切换辅助面板',
+        'Toggle Maximize Auxiliary Pane': '切换最大化辅助面板',
+        'Maximize Auxiliary Pane': '最大化辅助面板',
         'Equalize Split Panes': '均分分屏窗格',
         'Restore Pane': '还原窗格',
         'View Stacked Diff': '查看堆叠对比',
@@ -1739,4 +1741,46 @@ test('translates media attachment counts and complete or split send-all labels n
     assert.equal(translateDomFixture({
         boundaryAttributes: { 'data-testid': 'user-input-step' }, sourceText: '2 image attachments',
     }).text, '2 image attachments');
+});
+
+test('translates local permissions split fragments, delete project conversation counts, and auxiliary pane shortcuts', () => {
+    // 1. 本地权限拆分片段与句点
+    assert.equal(translateTextNode('when working in this project'), '中的权限');
+    assert.equal(translateTextNode('when working in this project.'), '中的权限。');
+    assert.equal(translateTextNode(' when working in this project. '), ' 中的权限。 ');
+    assert.equal(translateTextNode(' when working in this project '), ' 中的权限 ');
+
+    // 2. 删除项目对话计数片段
+    assert.equal(
+        translateTextNode('1 active conversation and 8 archived conversations.'),
+        '1 个活跃会话和 8 个归档会话。'
+    );
+    assert.equal(
+        translateTextNode('1 active conversation and 8 archived conversations'),
+        '1 个活跃会话和 8 个归档会话'
+    );
+    assert.equal(
+        translateTextNode('2 active conversations and 1 archived conversation.'),
+        '2 个活跃会话和 1 个归档会话。'
+    );
+    assert.equal(
+        translateTextNode(', including 1 active conversation and 8 archived conversations.'),
+        '，包括 1 个活跃会话和 8 个归档会话。'
+    );
+    assert.equal(
+        translateTextNode('including 1 active conversation and 8 archived conversations.'),
+        '包括 1 个活跃会话和 8 个归档会话。'
+    );
+    assert.equal(
+        translateTextNode('1 active conversation.'),
+        '1 个活跃会话。'
+    );
+    assert.equal(
+        translateTextNode('8 archived conversations.'),
+        '8 个归档会话。'
+    );
+
+    // 3. 快捷键
+    assert.equal(translateTextNode('Toggle Maximize Auxiliary Pane'), '切换最大化辅助面板');
+    assert.equal(translateAttribute('Toggle Maximize Auxiliary Pane'), '切换最大化辅助面板');
 });
