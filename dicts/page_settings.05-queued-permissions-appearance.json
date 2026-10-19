@@ -41,6 +41,7 @@
     "Local Permissions": "本地权限",
     "No folders added yet.": "尚未添加文件夹。",
     "Also includes": "此项目还会应用",
+    "when working in this project": "中的权限",
     "when working in this project.": "中的权限。",
     "Inherits from global settings. Local permissions have higher priority.": "继承自全局设置。本地权限具有更高的优先级。",
     "File Access Rules": "文件访问规则",
