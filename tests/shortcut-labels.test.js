@@ -5,6 +5,7 @@ const actions = [
     ['Send message', '发送消息'], ['Continue', '继续'], ['Cancel', '取消'],
     ['Comment', '添加评论'], ['Quote', '引用'], ['Add Terminal', '添加终端'],
     ['Queue message', '排队发送消息'], ['New Tab', '新建标签页'],
+    ['Delete', '删除'], ['Confirm', '确认'], ['Rename', '重命名'],
 ];
 
 test('shortcut labels share return-key, modifier and parenthesis handling on text and attributes', () => {

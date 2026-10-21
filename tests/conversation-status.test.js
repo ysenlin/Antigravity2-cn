@@ -53,9 +53,9 @@ test('covers 2.14 audit gaps for plural titles, activity fallback, and error pre
         translateSplitTextNodes(['See all ', '(26)']),
         ['显示全部 ', '(26)'],
     );
-    // 无计数上下文的孤立 See all 不误伤
-    assert.equal(translateTextNode('See all'), 'See all');
-    assert.deepEqual(translateSplitTextNodes(['See all']), ['See all']);
+    // 2.25.0 概览列表展开按钮与选择器中的独立 See all
+    assert.equal(translateTextNode('See all'), '显示全部');
+    assert.deepEqual(translateSplitTextNodes(['See all']), ['显示全部']);
 
     // Failed to 读写/导出
     assert.equal(translateTextNode('Failed to read file: /tmp/a'), '读取文件失败: /tmp/a');

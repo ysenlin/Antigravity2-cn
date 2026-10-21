@@ -1505,7 +1505,7 @@ test('covers Antigravity 2.16.0 screenshot gaps (feedback category, permission p
     // See all (N) 动态计数；未知输入原样回退
     assert.equal(translateTextNode('See all (244)'), '显示全部 (244)');
     assert.equal(translateTextNode('See all (1)'), '显示全部 (1)');
-    assert.equal(translateTextNode('See all'), 'See all');
+    assert.equal(translateTextNode('See all'), '显示全部');
     assert.equal(translateTextNode('See all (abc)'), 'See all (abc)');
     assert.equal(translateAttribute('See all (26)'), '显示全部 (26)');
     assert.deepEqual(

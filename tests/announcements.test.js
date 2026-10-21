@@ -401,3 +401,82 @@ test('live history notice combines sentences around icons without requiring a st
     }
     assert.equal(translateDomFixture({ boundaryAttributes: { role: 'status' }, siblingText: 'This page is going away soon', sourceText: '.' }).text, '.');
 });
+
+test('translates the archive toast notification around inline icons and covers fallback copy', () => {
+    // 词典与通知回退
+    assert.equal(
+        translateTextNode('View archived in the sidebar (Display options menu).'),
+        '在侧边栏（显示选项菜单）中查看归档会话。',
+    );
+    assert.equal(
+        translateTextNode('View archived in the sidebar (![filter](icon://filter_list) menu).'),
+        '在侧边栏（![filter](icon://filter_list) 菜单）中查看归档会话。',
+    );
+    assert.deepEqual(
+        translateNotification('Conversation Archived', 'View archived in the sidebar (Display options menu).'),
+        { title: '会话已归档', body: '在侧边栏（显示选项菜单）中查看归档会话。' },
+    );
+    assert.deepEqual(
+        translateNotification('Project archived', 'View archived in the sidebar (Display options menu).'),
+        { title: '项目已归档', body: '在侧边栏（显示选项菜单）中查看归档会话。' },
+    );
+
+    // 真实 toast DOM 结构：标题、带有过滤图标的消息段落与撤销操作
+    for (const [titleText, expectedTitle, tag] of [
+        ['Conversation Archived', '会话已归档', 'archive-conversation-test-123'],
+        ['会话已归档', '会话已归档', 'archive-conversation-test-456'],
+        ['Project archived', '项目已归档', 'archive-project-success'],
+    ]) {
+        for (const splitPeriod of [false, true, 'split-parenthesis']) {
+            translateDomFixture({ exercise({ boundary, FakeElement, dispatch }) {
+                const toast = new FakeElement('DIV', {
+                    'data-testid': 'toast-notification',
+                    'data-notification-tag': tag,
+                });
+                function append(parent, child) {
+                    child.parentElement = child.parentNode = parent;
+                    parent.childNodes.push(child);
+                    return child;
+                }
+                function text(parent, nodeValue) { return append(parent, { nodeType: 3, nodeValue }); }
+
+                const header = append(toast, new FakeElement('DIV'));
+                const titleNode = text(header, titleText);
+
+                const messageContainer = append(toast, new FakeElement('DIV'));
+                const paragraph = append(messageContainer, new FakeElement('P'));
+
+                const prefixSource = splitPeriod === 'split-parenthesis'
+                    ? 'View archived in the sidebar '
+                    : 'View archived in the sidebar (';
+                const prefix = text(paragraph, prefixSource);
+                if (splitPeriod === 'split-parenthesis') {
+                    text(paragraph, '(');
+                }
+                const filterIcon = append(paragraph, new FakeElement('SVG', { 'aria-hidden': 'true' }));
+                const suffix = text(paragraph, splitPeriod ? ' menu)' : ' menu).');
+                if (splitPeriod) text(paragraph, '.');
+
+                const actionContainer = append(toast, new FakeElement('DIV'));
+                const actionButton = append(actionContainer, new FakeElement('BUTTON', { 'data-testid': 'toast-notification-action' }));
+                text(actionButton, 'Undo');
+
+                append(boundary, toast);
+                dispatch([{ type: 'childList', target: boundary, addedNodes: [toast] }]);
+
+                assert.equal(header.textContent, expectedTitle);
+                assert.equal(paragraph.textContent, '在侧边栏（菜单）中查看归档会话。');
+                assert.equal(actionButton.textContent, '撤销');
+                assert.equal(paragraph.childNodes[splitPeriod === 'split-parenthesis' ? 2 : 1], filterIcon);
+
+                // 节点值重新触发时幂等且稳定
+                for (let pass = 0; pass < 2; pass++) {
+                    prefix.nodeValue = prefixSource;
+                    suffix.nodeValue = splitPeriod ? ' menu)' : ' menu).';
+                    dispatch([{ type: 'characterData', target: prefix }, { type: 'characterData', target: suffix }]);
+                    assert.equal(paragraph.textContent, '在侧边栏（菜单）中查看归档会话。');
+                }
+            } });
+        }
+    }
+});

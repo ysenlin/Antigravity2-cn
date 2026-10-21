@@ -170,5 +170,18 @@
     "Capture Console Logs": "采集控制台日志",
     "Capture Screenshot": "截取屏幕截图",
     "Open the page in system browser": "在系统浏览器中打开此页面",
-    "This page is blocked in the built-in browser by your organization's Context-Aware Access policy.": "您的组织的 Context-Aware Access 策略阻止在内置浏览器中打开此页面。"
+    "This page is blocked in the built-in browser by your organization's Context-Aware Access policy.": "您的组织的 Context-Aware Access 策略阻止在内置浏览器中打开此页面。",
+    "Couldn't start voice. Try again.": "无法启动语音。请重试。",
+    "Voice disconnected.": "语音已断开连接。",
+    "End voice": "结束语音",
+    "Audio file size exceeds 20MB limit": "音频文件大小超出 20MB 限制",
+    "Document file size exceeds 10MB limit": "文档文件大小超出 10MB 限制",
+    "Zip file size exceeds 20MB limit": "Zip 文件大小超出 20MB 限制",
+    "Media upload failed after 3 attempts.": "媒体上传失败，已尝试 3 次。",
+    "Generated media": "生成的媒体",
+    "Enlarged media": "放大的媒体",
+    "Download video": "下载视频",
+    "Download File": "下载文件",
+    "Agent can scroll on browser pages to access more content.": "智能体可以在浏览器页面上滚动以访问更多内容。",
+    "Agent can retrieve console logs from the browser and return it for further processing.": "智能体可以获取浏览器控制台日志并返回，以供进一步处理。"
 }

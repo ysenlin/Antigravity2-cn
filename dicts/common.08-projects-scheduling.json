@@ -96,8 +96,10 @@
     "Record voice memo": "录制语音备忘",
     "Stop Recording": "停止录音",
     "Download Diagnostics": "下载诊断包",
+    "See all": "显示全部",
     "See less": "收起",
     "See more": "查看更多",
+    "See more results": "查看更多结果",
     "Show Less": "收起",
     "Show less": "收起",
     "Show More": "显示更多",
@@ -164,5 +166,13 @@
     "Time Zone": "时区",
     "Uses your local files and tools. Schedules only.": "使用本地文件和工具。仅支持定时计划。",
     "Runs even when your computer is off. Schedules and events.": "即使计算机关机也能运行。支持定时计划和事件。",
-    "Runs even when your computer is off. Schedules only.": "即使计算机关机也能运行。仅支持定时计划。"
+    "Runs even when your computer is off. Schedules only.": "即使计算机关机也能运行。仅支持定时计划。",
+    "New chats will be grouped by workspace.": "新聊天将按工作区进行分组。",
+    "Workspace name cannot be empty": "工作区名称不能为空",
+    "A project with this name already exists.": "已存在同名项目。",
+    "Untitled project": "未命名项目",
+    "Available workspaces": "可用工作区",
+    "Enter project name...": "输入项目名称...",
+    "Enter workspace name (e.g., my-feature)": "输入工作区名称（例如 my-feature）",
+    "Configure workspace-specific permissions, resources, and customizations.": "配置工作区特定的权限、资源和自定义项。"
 }

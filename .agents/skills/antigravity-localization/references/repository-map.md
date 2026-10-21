@@ -65,6 +65,8 @@
 - 插件 `Add/Adding.../Added + 名称` 仅在现有 `Install + 名称` 词条确认目标后翻译状态，原样保留名称。批量添加/移除成功与失败使用当前前端的完整数量模板；译后属性重复观察不得再替换名称。截图活动、未知短句、拆分节点恢复、插件状态及批量结果回归见 `tests/activity-plugin-2240.test.js`。
 - 带快捷键的发送、继续、取消、评论、添加终端与排队标签，以及键位在前的三类队列提示，统一复用 `labels.js` 的 `isKeyboardShortcut()`。只识别完整按键组合（回车符号、命名键、修饰键及成对括号），保留原始符号、大小写和空白；数量后缀仅用于 `Skills Used`，不能把普通说明当作快捷键。`KBD` 键帽属于保护区，防止 `Tab` 被设置词条替换。`tests/shortcut-labels.test.js` 验证实际生成脚本的正文/属性、portal/Shadow DOM、拆分键帽、节点复用及反例；截图像素不作为 Unicode 码点的证据。
 - 纯文本文件查看器以普通 DIV 展示文件内容，不能只依赖 PRE/CODE 或编辑器类名。`guards.js` 的 `isFileViewerPayload()` 识别英文及已翻译的 File Viewer/Virtual File Viewer 标签，并穿过 Shadow DOM；默认保护查看器正文和属性，以官方 `comment-box`、`comment-card`、行内评论、选择浮层和折叠按钮的结构标识区分 UI 控件。控件复用正常正文/属性翻译管道；`comment-card-text` 和 contenteditable 后代始终保护用户内容，编辑器自身的 placeholder/aria-label 仍可翻译。显式禁译、资源名和用户消息边界优先，不用按钮文字白名单识别控件。回归见 `renderer-safety`，实机证据见 2.23.0 验收记录。
+- 同一按钮/链接内的拆分活动仍须合并判断，跨控件保持隔离；带键帽的删除/确认动作先由已有快捷键识别，不能通过跳过所有按钮来避免冲突。回归见 `tests/ui-2250.test.js`。
+- 用户消息保持默认禁译；仅在不存在其他禁译边界时遍历以发现官方操作按钮。`data-no-scroll-jump="true"` 加 `copy-user-message-*`，或 `revert-button` 加 `undo-tooltip-*`，共同识别控件；只翻译词典精确命中的 `aria-label`，不改正文、任意属性或 tooltip ID。Shadow DOM 后续属性更新也受同一边界约束，回归见 `tests/ui-2250.test.js`。
 - 插件市场完整描述与已知截断描述分别使用精确词条；禁止只匹配前缀便输出固定旧能力列表。
 
 原 `common.json` 和 `page_settings.json` 拆为 11+8 个连续语义分片，连同其他 4 个词典和新增公告分片，共 24 个 JSON。它们不是纯页面隔离；本次仅将 10 条明确公告集中归类，未整体搬迁会话过程文案。文件改名、词条归类和废弃清理需要单独核对有效键值与顺序，不能因同名或未搜索到原文直接删除，其他跨领域残余应保留，不得顺手重排。
