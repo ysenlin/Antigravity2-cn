@@ -294,5 +294,14 @@
     "This prompt is straightforward and does not need alternative comparisons.": "此提示词很明确，不需要其他候选对比。",
     "I prefer an immediate single response to prioritize productivity right now.": "我希望立即获得单个回答以提升当前的效率。",
     "Learn from my conversation history to write a personalized set of rules for future agentic interactions.": "根据我的历史会话记录学习，编写一组个性化规则以供后续智能体交互使用。",
-    "Check pending conversations in the last 3 days that require action from me.": "检查过去 3 天内需要我处理的待办会话。"
+    "Check pending conversations in the last 3 days that require action from me.": "检查过去 3 天内需要我处理的待办会话。",
+    "Check CLs that require my attention and fix them in their respective conversations.": "检查需要我处理的 CL 并在对应的会话中修复它们。",
+    "Message subagent, @ to mention": "向子智能体发送消息，使用 @ 提及",
+    "Discover helpful skills & plugins": "发现实用的技能与插件",
+    "Ask anything, @ to mention": "询问任何问题，输入 @ 提及",
+    "In a rush": "时间紧迫 / 急需产出",
+    "Side Question:": "侧边提问：",
+    "Side question failed:": "侧边提问失败：",
+    "This may take a few minutes": "这可能需要几分钟时间",
+    "We recommend attaching logs. Attaching logs will help the Antigravity team act on and prioritize your feedback.": "我们建议附加日志。附加日志有助于 Antigravity 团队处理并优先跟进您的反馈。"
 }

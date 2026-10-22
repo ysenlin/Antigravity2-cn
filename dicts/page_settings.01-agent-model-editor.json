@@ -130,5 +130,22 @@
     "Context usage": "上下文用量",
     "First Token": "首个 Token",
     "Active token streaming duration from the language model.": "来自语言模型的活跃 Token 流式传输时长。",
-    "Structured content for machine-readable context data.": "用于机器可读上下文数据的结构化内容。"
+    "Structured content for machine-readable context data.": "用于机器可读上下文数据的结构化内容。",
+    "Choose between the Default and Project 4K experience.": "在默认体验与 Project 4K 体验之间进行选择。",
+    "Choose the experience that fits how you work.": "选择适合您工作方式的体验。",
+    "Project 4K interface without developer tooling.": "不包含开发者工具的 Project 4K 界面。",
+    "Predict the location of your next edit and navigate you there with a tab keypress.": "预测您下一次编辑的位置，并按 Tab 键导航至该处。",
+    "Give each Best of N fork a full clone of your workspace, including its local commit history. Choosing a winner then gives your workspace that fork's state, so the commits it made are kept. Forks take longer to create than the default CitC clone. See go/jetski-best-of-n.": "为每个 Best of N 分叉提供工作区的完整克隆，包括其本地提交历史。选出胜出者后会将您工作区更新为该分叉的状态，从而保留其所做的提交。创建分叉所花费的时间要长于默认的 CitC 克隆。详情请参阅 go/jetski-best-of-n。",
+    "Default Workspace VCS": "默认工作区版本控制系统",
+    "VCS used when creating a new workspace, including workspaces generated based off your initial prompt.": "创建新工作区时使用的版本控制系统 (VCS)，包括根据您的初始提示词生成的工作区。",
+    "Change VCS in General settings, under Advanced": "在“通用设置”的“高级”部分更改版本控制系统",
+    "CitC Clone": "CitC 克隆",
+    "None (clear inherited style)": "无（清除继承的样式）",
+    "Note: please reload for these changes to take effect.": "注意：请重新加载以使这些更改生效。",
+    "The full developer experience.": "完整的开发者体验。",
+    "Specifies the agent's behavior when asking for review on artifacts, which are documents it creates to enable a richer conversation experience.": "指定智能体在请求审查制品（制品是智能体创建用于丰富会话体验的文档）时的行为。",
+    "Use the IDE's shell integration to detect and report terminal command execution. When disabled, the agent uses its own shell. Restart the application for this to take effect.": "使用 IDE 的 Shell 集成检测并报告终端命令执行情况。禁用后，智能体将使用自己的 Shell。重启应用程序以使此设置生效。",
+    "Toggle if a confirmation is shown when using the \"Reload Window\" button.": "切换使用“重新加载窗口”按钮时是否显示确认提示。",
+    "Sync JJ Worktrees to Head": "同步 JJ 工作树至最新提交 (HEAD)",
+    "Sync newly created JJ worktrees to head when starting a conversation.": "开启会话时，将新建的 JJ 工作树同步至最新提交 (HEAD)。"
 }

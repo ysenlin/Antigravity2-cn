@@ -54,5 +54,8 @@
     "Five Hour Limit": "5 小时限额",
     "Weekly Limit Remaining": "每周限额剩余",
     "Five Hour Limit Remaining": "5 小时限额剩余",
-    "Within each group, models share a weekly limit and a 5-hour limit. Quota is consumed proportionally to the cost of the tokens. Thus, limits will last longer with shorter tasks or using more cost-effective models. The 5-hour limit smooths out aggregate demand to fairly distribute global capacity across all users, while your weekly limit is tied directly to your individual tier.": "在每个分组中，模型共享周额度和 5 小时额度限制。配额的消耗与 Token 的成本成正比。因此，对于较短的任务或使用更具成本效益的模型，限制额度将能维持更长时间。5 小时额度限制能平滑总体需求，从而在所有用户之间公平分配全局容量，而您的周额度限制则直接与您的个人订阅层级挂钩。"
+    "Within each group, models share a weekly limit and a 5-hour limit. Quota is consumed proportionally to the cost of the tokens. Thus, limits will last longer with shorter tasks or using more cost-effective models. The 5-hour limit smooths out aggregate demand to fairly distribute global capacity across all users, while your weekly limit is tied directly to your individual tier.": "在每个分组中，模型共享周额度和 5 小时额度限制。配额的消耗与 Token 的成本成正比。因此，对于较短的任务或使用更具成本效益的模型，限制额度将能维持更长时间。5 小时额度限制能平滑总体需求，从而在所有用户之间公平分配全局容量，而您的周额度限制则直接与您的个人订阅层级挂钩。",
+    "Antigravity: Start Demo Mode": "Antigravity: 启动演示模式",
+    "Antigravity: Stop Demo Mode": "Antigravity: 停止演示模式",
+    "Inline Actions": "内联操作"
 }

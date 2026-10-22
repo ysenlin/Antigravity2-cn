@@ -193,5 +193,19 @@
     "Cannot start best-of-N mode: some subagents are still running.": "仍有部分子智能体在运行，无法启动 N 选优模式。",
     "Cannot start best-of-N mode: some background tasks are still running.": "仍有部分后台任务在运行，无法启动 N 选优模式。",
     "Please provide a more detailed description (at least 10 characters).": "请提供更详细的描述（至少 10 个字符）。",
-    "Please provide more detailed steps to reproduce (at least 5 characters).": "请提供更详细的复现步骤（至少 5 个字符）。"
+    "Please provide more detailed steps to reproduce (at least 5 characters).": "请提供更详细的复现步骤（至少 5 个字符）。",
+    "The app is currently connected to a WSL distro. Reopening locally relaunches it directly on Windows.": "应用当前已连接到 WSL 发行版。在本地重新打开将直接在 Windows 上重新启动它。",
+    "Run the app against a Linux environment. Connecting relaunches the app into the selected WSL distro.": "在 Linux 环境中运行应用。连接将把应用重新启动到选定的 WSL 发行版中。",
+    "This migration may mess up your settings, chats, and sidebar.": "此项迁移可能会打乱您的设置、会话与侧边栏。",
+    "Cannot start best-of-N mode: background tasks are still running.": "仍有后台任务在运行，无法启动 N 选优模式。",
+    "Failed to parse saved battle mode models:": "解析已保存的对战模式模型失败：",
+    "Failed to fetch available MCP servers:": "获取可用的 MCP 服务器失败：",
+    "Failed to fetch skills paths:": "获取技能路径失败：",
+    "Failed to load skills paths:": "加载技能路径失败：",
+    "Web (desktop, remote control, PWA)": "Web（桌面，远程控制，PWA）",
+    "Web (mobile, remote control, PWA)": "Web（移动，远程控制，PWA）",
+    "Local Windows environment": "本地 Windows 环境",
+    "Windows Subsystem for Linux": "适用于 Linux 的 Windows 子系统 (WSL)",
+    "Videos must be at least 1 second long": "视频时长必须至少为 1 秒",
+    "Auto (detected)": "自动（已检测到）"
 }

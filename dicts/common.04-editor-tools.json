@@ -307,5 +307,6 @@
     "Enter command...": "输入命令...",
     "File explorer": "文件资源管理器",
     "Error editing file": "编辑文件时出错",
-    "Error while searching filesystem": "搜索文件系统时出错"
+    "Error while searching filesystem": "搜索文件系统时出错",
+    "Drag to resize, double-click to reset": "拖动以调整大小，双击以重置"
 }
