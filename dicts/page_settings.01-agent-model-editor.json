@@ -31,6 +31,8 @@
     "Deny List Terminal Commands": "终端命令黑名单",
     "Browser URL Allowlist": "浏览器 URL 白名单",
     "Enable Browser Tools": "启用浏览器工具",
+    "Browser tools are not available in the Antigravity Android desktop app.": "Antigravity Android 桌面应用中暂不支持浏览器工具。",
+    "Browser tools are disabled in the Antigravity Android desktop app.": "Antigravity Android 桌面应用中已禁用浏览器工具。",
     "Enable Terminal Sandbox": "启用终端沙箱",
     "Review Policy": "审查策略",
     "Plan Review Policy": "计划审查策略",

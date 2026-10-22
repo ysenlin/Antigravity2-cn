@@ -143,6 +143,21 @@ const UI_2250_CASES = [
     ['Hide token', '隐藏令牌'],
     ['Search for content to open', '搜索要打开的内容'],
     ['Agent can retrieve console logs from the browser and return it for further processing.', '智能体可以获取浏览器控制台日志并返回，以供进一步处理。'],
+    // 13. 2.25.0 运行时缓存审计补充 (Runtime Cache Additions)
+    ['Stop Recording and Send', '停止录音并发送'],
+    ['Voice recording is unavailable while the Chief of Staff mic is on', '当幕僚长 (Chief of Staff) 麦克风开启时，语音录制不可用'],
+    ['Not suitable for Best-of-N', '不适合 Best-of-N 对比生成'],
+    ['This request is not well-suited for parallel Best-of-N generation.', '此请求不太适合进行并行的 Best-of-N 多路生成。'],
+    ['This prompt is straightforward and does not need alternative comparisons.', '此提示词很明确，不需要其他候选对比。'],
+    ['I prefer an immediate single response to prioritize productivity right now.', '我希望立即获得单个回答以提升当前的效率。'],
+    ['Learn from my conversation history to write a personalized set of rules for future agentic interactions.', '根据我的历史会话记录学习，编写一组个性化规则以供后续智能体交互使用。'],
+    ['Check pending conversations in the last 3 days that require action from me.', '检查过去 3 天内需要我处理的待办会话。'],
+    ['Complete Onboarding Step', '完成新手引导步骤'],
+    ['Dismiss service announcement', '关闭服务公告'],
+    ['Document attachment', '文档附件'],
+    ['document attachments', '文档附件'],
+    ['Browser tools are not available in the Antigravity Android desktop app.', 'Antigravity Android 桌面应用中暂不支持浏览器工具。'],
+    ['Browser tools are disabled in the Antigravity Android desktop app.', 'Antigravity Android 桌面应用中已禁用浏览器工具。'],
 ];
 
 test('covers 2.25.0 UI labels and marketplace plugin copy across text and attributes', () => {
