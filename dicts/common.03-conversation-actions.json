@@ -286,5 +286,13 @@
     "Agent Stopped": "智能体已停止",
     "Agent data is not available": "智能体数据不可用",
     "Artifact updated by agent": "智能体已更新制品",
-    "Dismiss artifact update notice": "关闭制品更新通知"
+    "Dismiss artifact update notice": "关闭制品更新通知",
+    "Dismiss service announcement": "关闭服务公告",
+    "Complete Onboarding Step": "完成新手引导步骤",
+    "Not suitable for Best-of-N": "不适合 Best-of-N 对比生成",
+    "This request is not well-suited for parallel Best-of-N generation.": "此请求不太适合进行并行的 Best-of-N 多路生成。",
+    "This prompt is straightforward and does not need alternative comparisons.": "此提示词很明确，不需要其他候选对比。",
+    "I prefer an immediate single response to prioritize productivity right now.": "我希望立即获得单个回答以提升当前的效率。",
+    "Learn from my conversation history to write a personalized set of rules for future agentic interactions.": "根据我的历史会话记录学习，编写一组个性化规则以供后续智能体交互使用。",
+    "Check pending conversations in the last 3 days that require action from me.": "检查过去 3 天内需要我处理的待办会话。"
 }
