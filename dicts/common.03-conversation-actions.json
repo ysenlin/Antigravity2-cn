@@ -46,6 +46,7 @@
     "Type to search...": "输入以搜索...",
     "Search for conversations...": "搜索会话...",
     "Search tabs, files, plugins, subagents, artifacts, tasks...": "搜索标签页、文件、插件、子智能体、工件、任务...",
+    "Search tabs, files, extensions, subagents, artifacts, tasks...": "搜索标签页、文件、扩展、子智能体、工件、任务...",
     "Search Conversations": "搜索会话",
     "Search Recents": "搜索最近项目",
     "Review pending conversations": "审查待处理会话",
@@ -303,5 +304,19 @@
     "Side Question:": "侧边提问：",
     "Side question failed:": "侧边提问失败：",
     "This may take a few minutes": "这可能需要几分钟时间",
-    "We recommend attaching logs. Attaching logs will help the Antigravity team act on and prioritize your feedback.": "我们建议附加日志。附加日志有助于 Antigravity 团队处理并优先跟进您的反馈。"
+    "We recommend attaching logs. Attaching logs will help the Antigravity team act on and prioritize your feedback.": "我们建议附加日志。附加日志有助于 Antigravity 团队处理并优先跟进您的反馈。",
+    "Copy thinking": "复制思考过程",
+    "Restart Main Language Server": "重启主语言服务",
+    "Click to view more": "点击查看更多",
+    "Click to view or edit comment": "点击查看或编辑评论",
+    "Close panel": "关闭面板",
+    "Conversation is not open in this Hub window": "会话未在此 Hub 窗口中打开",
+    "Dismiss conversation open elsewhere warning": "忽略会话已在别处打开的警告",
+    "Embedded web preview": "嵌入式 Web 预览",
+    "Generated image preview": "生成的图像预览",
+    "Light preview": "浅色预览",
+    "Agent Hooks Configuration": "智能体钩子 (Hooks) 配置",
+    "Autonomous mode active: the agent works independently and does not ask questions or request new permissions.": "自主模式已激活：智能体将独立工作，不会提问或请求新权限。",
+    "Chat anyways": "仍然继续聊天",
+    "Download this site as an app to get notified when the agent needs your attention or completes a task.": "将此站点下载为应用程序，以便在智能体需要您的关注或完成任务时收到通知。"
 }

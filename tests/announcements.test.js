@@ -120,40 +120,54 @@ function assertAnnouncement(source, expected) {
     assert.deepEqual(translateNotification(source, source), { title: expected, body: expected }, 'notification: ' + source);
 }
 
-test('translates the 2.24 Argon subscriber notice and keeps its model name and content boundaries', () => {
-    const source = 'Gemini 4 Argon is now available to paid Pro plan subscribers.';
-    const expected = 'Gemini 4 Argon 现已向付费 Pro 计划订阅者开放。';
-    assert.equal(translateTextNode(source), expected);
-    assert.equal(translateAttribute(source), expected);
+test('translates the 2.24 and 2.26 Argon subscriber notices and keeps model names and content boundaries', () => {
+    const notices = [
+        [
+            'Gemini 4 Argon is now available to paid Pro plan subscribers.',
+            'Gemini 4 Argon 现已向付费 Pro 计划订阅者开放。',
+        ],
+        [
+            "Gemini 4 Argon is now available to paid Pro plan subscribers. As part of Pro, we've rolled out a separate weekly-only Argon quota on top of your existing Gemini quota for 3.8 Flash.",
+            'Gemini 4 Argon 现已向付费 Pro 计划订阅者开放。作为 Pro 计划的一部分，我们在您现有的 Gemini 3.8 Flash 配额之上，推出了独立的每周专属 Argon 配额。',
+        ],
+        [
+            "As part of Pro, we've rolled out a separate weekly-only Argon quota on top of your existing Gemini quota for 3.8 Flash.",
+            '作为 Pro 计划的一部分，我们在您现有的 Gemini 3.8 Flash 配额之上，推出了独立的每周专属 Argon 配额。',
+        ],
+    ];
     assert.equal(translateTextNode('Gemini 4 Argon'), 'Gemini 4 Argon');
     assert.equal(translateAttribute('Gemini 4 Argon'), 'Gemini 4 Argon');
-    for (const unknown of [source + ' More details soon.', source.replace('paid Pro', 'paid Research')]) {
-        assert.equal(translateTextNode(unknown), unknown);
-        assert.equal(translateAttribute(unknown), unknown);
-    }
-    for (const boundaryAttributes of [{ 'data-testid': 'user-input-step' }, { 'data-ag-localization-skip': '' }]) {
-        assert.equal(translateDomFixture({ boundaryAttributes, sourceText: source, sourceTitle: source }).text, source);
-    }
-    assert.equal(translateDomFixture({ targetTag: 'CODE', sourceText: source }).text, source);
-    translateDomFixture({ exercise({ target, FakeElement, dispatch }) {
-        const card = new FakeElement('DIV', { 'data-testid': 'nux-card', class: 'relative w-full' });
-        const body = new FakeElement('DIV', { class: 'text-sm text-secondary-foreground' });
-        const dismiss = new FakeElement('BUTTON', { 'aria-label': 'Dismiss' });
-        for (const [element, nodeValue] of [[body, source], [dismiss, 'Dismiss']]) {
-            element.childNodes.push({ nodeType: 3, nodeValue, parentElement: element, parentNode: element });
-            element.parentElement = element.parentNode = card;
-            card.childNodes.push(element);
+    for (const [source, expected] of notices) {
+        assert.equal(translateTextNode(source), expected);
+        assert.equal(translateAttribute(source), expected);
+        for (const unknown of [source + ' More details soon.', source.replace('Pro', 'Research')]) {
+            assert.equal(translateTextNode(unknown), unknown);
+            assert.equal(translateAttribute(unknown), unknown);
         }
-        card.parentElement = card.parentNode = target;
-        target.childNodes.push(card);
-        dispatch([{ type: 'childList', target, addedNodes: [card] }]);
-        for (let pass = 0; pass < 2; pass++) {
-            assert.equal(body.textContent, expected);
-            assert.equal(dismiss.textContent, '忽略');
-            assert.equal(dismiss.getAttribute('aria-label'), '忽略');
+        for (const boundaryAttributes of [{ 'data-testid': 'user-input-step' }, { 'data-ag-localization-skip': '' }]) {
+            assert.equal(translateDomFixture({ boundaryAttributes, sourceText: source, sourceTitle: source }).text, source);
+        }
+        assert.equal(translateDomFixture({ targetTag: 'CODE', sourceText: source }).text, source);
+        translateDomFixture({ exercise({ target, FakeElement, dispatch }) {
+            const card = new FakeElement('DIV', { 'data-testid': 'nux-card', class: 'relative w-full' });
+            const body = new FakeElement('DIV', { class: 'text-sm text-secondary-foreground' });
+            const dismiss = new FakeElement('BUTTON', { 'aria-label': 'Dismiss' });
+            for (const [element, nodeValue] of [[body, source], [dismiss, 'Dismiss']]) {
+                element.childNodes.push({ nodeType: 3, nodeValue, parentElement: element, parentNode: element });
+                element.parentElement = element.parentNode = card;
+                card.childNodes.push(element);
+            }
+            card.parentElement = card.parentNode = target;
+            target.childNodes.push(card);
             dispatch([{ type: 'childList', target, addedNodes: [card] }]);
-        }
-    } });
+            for (let pass = 0; pass < 2; pass++) {
+                assert.equal(body.textContent, expected);
+                assert.equal(dismiss.textContent, '忽略');
+                assert.equal(dismiss.getAttribute('aria-label'), '忽略');
+                dispatch([{ type: 'childList', target, addedNodes: [card] }]);
+            }
+        } });
+    }
 });
 
 test('announcement dates use all English months and validate leap years without timezone parsing', () => {

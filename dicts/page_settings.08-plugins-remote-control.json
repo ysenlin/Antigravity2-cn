@@ -188,5 +188,17 @@
     "What's in this bundle": "此插件包包含的内容",
     "Loading available plugins...": "正在加载可用插件...",
     "This is a preview of the plugin's source. Nothing below is active until you install it.": "这是插件源内容的预览。安装插件前，下方内容均不会启用。",
-    "Plugin metadata": "插件元数据"
+    "Plugin metadata": "插件元数据",
+    "Extension Is Loading": "扩展正在加载中",
+    "No extensions available": "无可用扩展",
+    "Start Extension": "启动扩展",
+    "Loading installed plugins...": "正在加载已安装的插件...",
+    "No matching plugins found.": "未找到匹配的插件。",
+    "No plugins available in the marketplace.": "市场中无可用插件。",
+    "Plugins, skills and MCP servers installed here. They run locally.": "此处安装了插件、技能和 MCP 服务器。它们在本地运行。",
+    "Removing the bundle removes all of its plugins.": "移除该捆绑包将移除其包含的所有插件。",
+    "Replacing removes the currently installed plugin and installs the new one in its place.": "替换操作将移除当前已安装的插件，并在其位置安装新插件。",
+    "See less in Plugins": "在插件中收起",
+    "See more in Plugins": "在插件中查看更多",
+    "These MCP allowlist rules are enforced by your organization's administrator.": "这些 MCP 允许列表规则由您组织的管理员强制执行。"
 }

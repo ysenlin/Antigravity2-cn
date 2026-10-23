@@ -174,5 +174,10 @@
     "Available workspaces": "可用工作区",
     "Enter project name...": "输入项目名称...",
     "Enter workspace name (e.g., my-feature)": "输入工作区名称（例如 my-feature）",
-    "Configure workspace-specific permissions, resources, and customizations.": "配置工作区特定的权限、资源和自定义项。"
+    "Configure workspace-specific permissions, resources, and customizations.": "配置工作区特定的权限、资源和自定义项。",
+    "Configure Branches": "配置分支",
+    "Configure Worktree Branches": "配置工作树分支",
+    "Configured servers": "已配置的服务器",
+    "Create a project whose conversations run remotely.": "创建一个会话在远程运行的项目。",
+    "No workspaces open.": "未打开任何工作区。"
 }
