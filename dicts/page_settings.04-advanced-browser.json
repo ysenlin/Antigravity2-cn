@@ -95,5 +95,14 @@
     "EDITOR": "编辑器",
     "Agent Auto-Fix Lints": "智能体自动修复 Lint",
     "Auto Execution": "自动执行",
-    "To configure browser control, please open the machine to enable and configure browser.": "要配置浏览器控制，请打开目标机器以启用并配置浏览器。"
+    "To configure browser control, please open the machine to enable and configure browser.": "要配置浏览器控制，请打开目标机器以启用并配置浏览器。",
+    "Built-in Browser": "内置浏览器",
+    "Side Panel Preview": "侧边栏预览",
+    "Configure link opening and built-in browser preferences.": "配置链接打开方式与内置浏览器偏好设置。",
+    "Configure link opening and side panel preview preferences.": "配置链接打开方式与侧边栏预览偏好设置。",
+    "Open Links In": "链接打开位置",
+    "Choose where links open by default when clicked.": "选择点击链接时的默认打开位置。",
+    "External Browser": "外部浏览器",
+    "Open in Side Panel": "在侧边栏打开",
+    "Side Panel": "侧边栏"
 }

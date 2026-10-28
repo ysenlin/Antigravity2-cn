@@ -79,5 +79,15 @@
     "Model Summarization Failed": "模型总结失败",
     "Non-model response token counts are estimations. The model API does not return per-message token counts.": "非模型响应的 Token 计数均为估算值。模型 API 不会返回单条消息的 Token 计数。",
     "Time spent by the language model generating and streaming the tool call.": "语言模型生成并流式传输工具调用所花费的时间。",
-    "Custom agents are not available in Best of N mode.": "自定义智能体在 Best-of-N 模式下不可用。"
+    "Custom agents are not available in Best of N mode.": "自定义智能体在 Best-of-N 模式下不可用。",
+    "Search shortcuts...": "搜索快捷键...",
+    "Reopen Closed Tab": "重新打开关闭的标签页",
+    "Move Conversation Up": "将会话上移",
+    "Move Conversation Down": "将会话下移",
+    "Add Shortcut": "添加快捷键",
+    "Edit Shortcut": "编辑快捷键",
+    "Remove Shortcut": "移除快捷键",
+    "Reset all shortcuts to defaults": "重置所有快捷键为默认值",
+    "No keyboard shortcuts found matching your filter.": "没有找到匹配筛选条件的快捷键。",
+    "This shortcut is reserved by browser tabs and may not trigger in Web mode. It works in the Desktop Hub or installed PWA.": "此快捷键已被浏览器标签页保留，在网页模式下可能无法触发。在桌面客户端或已安装的 PWA 中可正常使用。"
 }

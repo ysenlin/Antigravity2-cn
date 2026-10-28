@@ -179,5 +179,8 @@
     "Configure Worktree Branches": "配置工作树分支",
     "Configured servers": "已配置的服务器",
     "Create a project whose conversations run remotely.": "创建一个会话在远程运行的项目。",
-    "No workspaces open.": "未打开任何工作区。"
+    "No workspaces open.": "未打开任何工作区。",
+    "Local Checkout": "本地工作区",
+    "Worktree Branch": "工作树分支",
+    "Worktree Branches": "工作树分支"
 }
