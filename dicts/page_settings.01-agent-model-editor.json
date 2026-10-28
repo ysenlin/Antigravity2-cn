@@ -147,5 +147,15 @@
     "Use the IDE's shell integration to detect and report terminal command execution. When disabled, the agent uses its own shell. Restart the application for this to take effect.": "使用 IDE 的 Shell 集成检测并报告终端命令执行情况。禁用后，智能体将使用自己的 Shell。重启应用程序以使此设置生效。",
     "Toggle if a confirmation is shown when using the \"Reload Window\" button.": "切换使用“重新加载窗口”按钮时是否显示确认提示。",
     "Sync JJ Worktrees to Head": "同步 JJ 工作树至最新提交 (HEAD)",
-    "Sync newly created JJ worktrees to head when starting a conversation.": "开启会话时，将新建的 JJ 工作树同步至最新提交 (HEAD)。"
+    "Sync newly created JJ worktrees to head when starting a conversation.": "开启会话时，将新建的 JJ 工作树同步至最新提交 (HEAD)。",
+    "Browser Subagent": "浏览器子智能体",
+    "Choose Jetski's Voice": "选择 Jetski 语音音色",
+    "How loud Jetski's voice is.": "Jetski 语音音量。",
+    "Remote Agents Data": "远程智能体数据",
+    "Delete All Remote Agents Data": "删除所有远程智能体数据",
+    "Permanently delete your remote conversations, projects, scheduled tasks, connected plugins and settings. Data in the desktop app and your Google account are not affected.": "永久删除您的远程会话、项目、计划任务、已连接的插件及设置。桌面客户端和您 Google 账号中的数据不受影响。",
+    "Delete All Data": "删除所有数据",
+    "Delete All Remote Agents Data?": "删除所有远程智能体数据？",
+    "This permanently deletes all of your Remote Agents conversations, projects, scheduled tasks, connected plugins and settings, and stops any running remote agents. It can't be undone. Data in the desktop app and your Google account are not affected, and you can keep using Remote Agents afterwards.": "这将永久删除您所有的远程智能体会话、项目、计划任务、已连接插件及设置，并停止所有正在运行的远程智能体。此操作无法撤销。桌面客户端和您的 Google 账号中的数据不受影响，操作完成后您仍可继续使用远程智能体。",
+    "Couldn't delete your data. Try again.": "无法删除您的数据。请重试。"
 }

@@ -200,5 +200,10 @@
     "Replacing removes the currently installed plugin and installs the new one in its place.": "替换操作将移除当前已安装的插件，并在其位置安装新插件。",
     "See less in Plugins": "在插件中收起",
     "See more in Plugins": "在插件中查看更多",
-    "These MCP allowlist rules are enforced by your organization's administrator.": "这些 MCP 允许列表规则由您组织的管理员强制执行。"
+    "These MCP allowlist rules are enforced by your organization's administrator.": "这些 MCP 允许列表规则由您组织的管理员强制执行。",
+    "Android Compose Preview": "Android Compose 预览",
+    "Android Device Hub": "Android 设备中心",
+    "Sign in to finish setting up this plugin.": "登录以完成此插件的配置。",
+    "Disabled. Open Details to finish setup or enable.": "已禁用。打开详情以完成配置或启用。",
+    "If you add multiple accounts, MCP servers use the one marked Default.": "如果添加了多个账号，MCP 服务将使用标记为默认的账号。"
 }

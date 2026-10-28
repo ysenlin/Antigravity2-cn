@@ -308,5 +308,14 @@
     "File explorer": "文件资源管理器",
     "Error editing file": "编辑文件时出错",
     "Error while searching filesystem": "搜索文件系统时出错",
-    "Drag to resize, double-click to reset": "拖动以调整大小，双击以重置"
+    "Drag to resize, double-click to reset": "拖动以调整大小，双击以重置",
+    "Background Commands": "后台命令",
+    "No background commands": "没有后台命令",
+    "Collapse command": "折叠命令",
+    "Show full command": "展开完整命令",
+    "View site information": "查看网站信息",
+    "Certificate details": "证书详情",
+    "Certificate is valid": "证书有效",
+    "Issued by": "颁发者",
+    "Issued to": "颁发给"
 }
