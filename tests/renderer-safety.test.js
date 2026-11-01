@@ -600,6 +600,7 @@ test('translates Antigravity 2.7 and 2.8 sidebar, preview, and visible error tex
         ['Request timed out', '请求超时'],
         ['Permission denied', '权限不足'],
         ['File not found', '未找到文件'],
+        ['Task not found', '未找到任务'],
         ['Failed to load MCP servers', '加载 MCP 服务器失败'],
         ['Could not determine MCP config file path. Please check your home directory settings.', '无法确定 MCP 配置文件路径。请检查主目录设置。'],
         ['Could not read MCP config file', '无法读取 MCP 配置文件'],
@@ -1066,4 +1067,14 @@ test('translates 2.23.1 discovered UI leakage across buttons, search and tooltip
     assert.equal(translateTextNode('New Tab ⌘T'), '新建标签页 ⌘T');
     assert.equal(translateAttribute('New Tab ⌘T'), '新建标签页 ⌘T');
     assert.equal(translateTextNode('New Tab (Ctrl+T)'), '新建标签页 (Ctrl+T)');
+});
+
+test('translates Task not found across text nodes, attributes, and notifications', () => {
+    assert.equal(translateTextNode('Task not found'), '未找到任务');
+    assert.equal(translateAttribute('Task not found'), '未找到任务');
+    assert.equal(translateNotification('Error', 'Task not found').body, '未找到任务');
+    assert.equal(
+        translateTextNode('failed to get tools: calling "chrome-devtools-mcp": INVALID_PARAMS: Task not found'),
+        '获取工具失败：调用 "chrome-devtools-mcp" 时发生 INVALID_PARAMS：未找到任务'
+    );
 });

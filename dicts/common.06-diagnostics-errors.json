@@ -113,6 +113,7 @@
     "Request timed out": "请求超时",
     "Permission denied": "权限不足",
     "File not found": "未找到文件",
+    "Task not found": "未找到任务",
     "Error ID:": "错误 ID：",
     "MCP Install Error:": "MCP 安装错误：",
     "Your administrator has disabled MCP servers for this workspace.": "你的管理员已为此工作区禁用了 MCP 服务器。",
