@@ -143,6 +143,8 @@
 
 ## 5. Windows 安装与还原
 
+工具卡片前端升级时，从同一份已验证签名的 Windows 安装包提取三件官方文件。核对语言服务与其内嵌 `main.js` 的完整哈希。核验变换前后脚本语法、已知锚点唯一、其他 ZIP 成员不变、压缩后仍能留在原空间。用完整隔离应用验证冷启动、刷新、新建窗口实际解析的脚本，再验证旧版仅提示词补丁升级、重复安装、失败回滚和原件还原。未绑定的新版本走 DOM 回退。Windows 卡片补丁只写入该平台已绑定的语言服务。
+
 先区分两类执行：
 
 - 隔离 Candidate：复制完整安装目录，在副本的 `resources` 中创建空文件 `.antigravity-localization-isolated-copy`，再运行 `node localization_engine.js --install-dir <副本目录> --isolated-copy`。该模式禁止自动探测真实安装目录，并在安装、回滚、还原全程跳过进程终止。
