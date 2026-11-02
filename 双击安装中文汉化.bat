@@ -6,12 +6,7 @@ chcp 65001 >nul
 title Antigravity HanHua Tool
 
 echo.
-echo [1/3] Detecting and closing Antigravity process...
-taskkill /f /im Antigravity.exe /t >nul 2>nul
-timeout /t 2 /nobreak >nul
-
-echo.
-echo [2/3] Injecting Localization Core...
+echo [1/2] Injecting Localization Core...
 cd /d "%~dp0"
 node localization_engine.js %*
 if %errorlevel% neq 0 (
@@ -21,7 +16,7 @@ if %errorlevel% neq 0 (
 )
 
 echo.
-echo [3/3] Injection Complete!
+echo [2/2] Injection Complete!
 echo.
 echo [Note] Please manually restart Antigravity.
 echo.

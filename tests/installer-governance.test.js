@@ -185,6 +185,7 @@ test('hardens the Windows installer lifecycle and command execution', () => {
     const processesSource = fs.readFileSync(require.resolve('../lib/processes.js'), 'utf8');
     const installBat = fs.readFileSync(require.resolve('../双击安装中文汉化.bat'), 'utf8');
     const restoreBat = fs.readFileSync(require.resolve('../双击卸载还原官方英文.bat'), 'utf8');
+    for (const entry of [installBat, restoreBat]) assert.doesNotMatch(entry, /\btaskkill\b/i, 'the CLI validates isolation and backups before stopping processes');
 
     assert.match(integritySource, /function ensureWindowsExecutableBackup\(resourcesDir\)/);
     assert.match(integritySource, /function restoreWindowsExecutable\(resourcesDir\)/);
