@@ -282,3 +282,29 @@ test('provided generic prefixes and fallback-looking names retain their source e
     assert.equal(translated(r.KNb({ title: 'Subagent' })).text, dictionary.Open + 'Subagent');
     assert.equal(translated(r.vNb({ name: 'enabled', schema: { title: 'Enabled' }, value: true })).text, 'Enabled');
 });
+
+test('completed built-in generic history translates only the observed tool/prefix pairs', () => {
+    const r = runtime();
+    const command = 'git  status -- "Read Me"';
+    const path = 'file:///D:/history/Read';
+    for (const [name, titlePrefix, expected] of [
+        ['run_command', 'Ran', '已运行'], ['read_file', 'Analyzed', '已分析'],
+        ['run_command', 'Analyzed', 'Analyzed'], ['read_file', 'Ran', 'Ran'],
+        ['mcp_tool', 'Ran', 'Ran'], ['my_read_file', 'Analyzed', 'Analyzed'],
+    ]) {
+        const part = name === 'read_file' ? {case:'file', value:{uri:path, startLine:1, endLine:55}} : {case:'text', value:command};
+        const input = { status:'DONE', step:{args:{}, result:{stepRenderInfo:{titlePrefix, titleParts:[{part}]}}},
+            metadata:{toolCall:{name, argumentsJson:JSON.stringify({command, path})}} };
+        const before = JSON.stringify(input);
+        const title = r.TNb(input).props.title.props.children;
+        assert.equal(title.props.prefix, expected);
+        const visible = translated(title).text;
+        assert.ok(visible.startsWith(expected));
+        assert.ok(visible.includes(part.case === 'file' ? 'Read' : command));
+        assert.equal(JSON.stringify(input), before);
+        for (const extra of [{status:'RUNNING'}, {status:'ERROR'}, {status:'CANCELED'}, {error:{shortError:'Ran'}},
+            {completedInteractions:[{rejected:true}]}, {toolNameOverride:'custom'}]) {
+            assert.equal(r.TNb({...input, ...extra}).props.title.props.children.props.prefix, titlePrefix);
+        }
+    }
+});

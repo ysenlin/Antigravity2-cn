@@ -195,6 +195,30 @@ test('a known Windows build with changed archive bytes never becomes an official
     }
 });
 
+test('only the approved previous frontend can upgrade over the same official backup', t => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'antigravity-history-upgrade-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const filename = path.join(root, 'language_server.exe');
+    const official = zipFixture(Buffer.concat([Buffer.from(title.CONVERSATION_TITLE_PROMPT_WITH_ATTACHMENTS), Buffer.alloc(1024 * 1024)]));
+    const allowed = new Set([sha256(official)]);
+    const installVersion = (suffix, adapters) => loadTitleWithArchive(bytes =>
+        replaceEmbeddedMainJs(bytes, sha256(Buffer.from(source)), value => transform(value) + suffix), 'win32', adapters);
+    fs.writeFileSync(filename, official);
+    assert(installVersion('').patchLanguageServerInPlace(filename, allowed));
+    const previous = fs.readFileSync(filename);
+    assert.equal(installVersion('// next').patchLanguageServerInPlace(filename, allowed), false);
+    const next = installVersion('// next', {PREVIOUS_TOOL_CARD_FRONTEND_SHA256:sha256(Buffer.from(transform(source)))});
+    const damaged = Buffer.from(previous);
+    damaged[damaged.length - 1] ^= 1;
+    fs.writeFileSync(filename, damaged);
+    assert.equal(next.patchLanguageServerInPlace(filename, allowed), false);
+    assert.deepEqual(fs.readFileSync(filename), damaged);
+    fs.writeFileSync(filename, previous);
+    assert(next.patchLanguageServerInPlace(filename, allowed));
+    assert.equal(readEmbeddedMainJs(fs.readFileSync(filename)).main.bytes.toString(), transform(source) + '// next');
+    assert.deepEqual(fs.readFileSync(filename + '.bak'), official);
+});
+
 test('equivalent deflate encodings repeat and upgrade prompts without accepting changed padding or other binary bytes', t => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'antigravity-tool-card-deflate-'));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
