@@ -164,7 +164,7 @@ test('archive failure occurs during read-only inspection before backups or targe
     assert.deepEqual(fs.readFileSync(filename), official);
     assert.deepEqual(fs.readdirSync(root), ['language_server.exe']);
     const mac = loadTitleWithArchive(() => { throw new Error('Windows archive hook must not run'); }, 'darwin', {
-        hasLocalizedToolCardArchive() { throw new Error('Windows archive detection must not run'); },
+        isModifiedToolCardBuild() { throw new Error('Windows archive detection must not run'); },
     });
     assert.equal(mac.inspectLanguageServerForInstall(filename, new Set([sha256(official)]), { resign: false }).alreadyPatched, false);
 });
@@ -176,6 +176,23 @@ test('an archive-only translation cannot bootstrap as an official backup with En
     ]);
     const modified = Buffer.concat([fixture, Buffer.alloc(182867968 - fixture.length)]);
     assert.equal(title.evaluateLanguageServerOfficiality(modified, new Set()).ok, false);
+});
+
+test('a known Windows build with changed archive bytes never becomes an official backup', t => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-known-build-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const filename = path.join(root, 'language_server.exe');
+    const identity = Buffer.from('52534453e37614f2e82e96cb4c4c44205044422e01000000', 'hex');
+    const base = zipFixture(Buffer.concat([identity, Buffer.from(title.CONVERSATION_TITLE_PROMPT_WITH_ATTACHMENTS), Buffer.alloc(1024 * 1024)]));
+    const changed = Buffer.from(base);
+    changed[readEmbeddedMainJs(base).main.central + 16] ^= 1;
+    const win = loadTitleWithArchive(patchWindowsToolCardArchiveBuffer);
+    for (const input of [Buffer.concat([base, Buffer.from([1])]), changed]) {
+        fs.writeFileSync(filename, input);
+        assert.equal(win.patchLanguageServerInPlace(filename, new Set()), false);
+        assert.deepEqual(fs.readFileSync(filename), input);
+        assert.deepEqual(fs.readdirSync(root), ['language_server.exe']);
+    }
 });
 
 test('equivalent deflate encodings repeat and upgrade prompts without accepting changed padding or other binary bytes', t => {
