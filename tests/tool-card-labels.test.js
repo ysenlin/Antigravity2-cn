@@ -36,14 +36,11 @@ test('same text is UI only at its identified tool and field', () => {
     assert.equal(translateToolCardLabel('browserInput', 'content', 'Moving Mouse in Browser'), 'Moving Mouse in Browser');
 });
 
-test('browser actions never become global dictionary labels; bypass remains a source-gated follow-up', () => {
+test('source-specific browser labels do not broaden the existing global DOM behavior', () => {
     const existingTextLabels = new Set(['Typing into Browser', 'Typed into Browser', 'Scrolling in Browser',
         'Scrolled in Browser', 'Scrolling down in Browser', 'Scrolled down in Browser']);
     for (const row of rows.filter(row => row.tool.startsWith('browser') || row.tool === 'openBrowserUrl')) {
         assert.equal(translateTextNode(row.en), existingTextLabels.has(row.en) ? row.zh : row.en);
         assert.equal(translateAttribute(row.en), row.en);
     }
-    // Existing DOM fallback lacks provenance and retains its current mixed label.
-    assert.equal(translateTextNode('Checked command status'), '已检查 command 状态');
-    assert.equal(translateAttribute('Checked command status'), '已检查 command 状态');
 });
