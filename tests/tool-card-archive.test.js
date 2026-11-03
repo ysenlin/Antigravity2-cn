@@ -207,7 +207,7 @@ test('only the approved previous frontend can upgrade over the same official bac
     assert(installVersion('').patchLanguageServerInPlace(filename, allowed));
     const previous = fs.readFileSync(filename);
     assert.equal(installVersion('// next').patchLanguageServerInPlace(filename, allowed), false);
-    const next = installVersion('// next', {PREVIOUS_TOOL_CARD_FRONTEND_SHA256:sha256(Buffer.from(transform(source)))});
+    const next = installVersion('// next', {PREVIOUS_TOOL_CARD_FRONTEND_HASHES:new Set([sha256(Buffer.from(transform(source)))])});
     const damaged = Buffer.from(previous);
     damaged[damaged.length - 1] ^= 1;
     fs.writeFileSync(filename, damaged);

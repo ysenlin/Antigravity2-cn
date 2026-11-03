@@ -308,3 +308,29 @@ test('completed built-in generic history translates only the observed tool/prefi
         }
     }
 });
+
+test('generic file cards translate observed prefixes only for their tool and lifecycle state', () => {
+    const r = runtime();
+    for (const [name, status, prefix, expected] of [
+        ['edit_file', 'RUNNING', 'Editing', '正在编辑'], ['edit_file', 'DONE', 'Edited', '已编辑'],
+        ['edit_file', 'ERROR', 'Editing', 'Editing'], ['write_file', 'RUNNING', 'Writing', '正在写入'],
+        ['write_file', 'ERROR', 'Writing', 'Writing'], ['write_file', 'DONE', 'Edited', '已编辑'],
+        ['write_file', 'DONE', 'Created', '已创建'],
+        ['edit_file', 'CANCELED', 'Editing', 'Editing'], ['write_file', 'RUNNING', 'Edited', 'Edited'],
+        ['custom_edit_file', 'DONE', 'Edited', 'Edited'], ['write_file', 'DONE', 'Custom title', 'Custom title'],
+        ['grep_search', 'DONE', 'Edited', 'Edited'], ['list_dir', 'DONE', 'Created', 'Created'],
+        ['search_web', 'DONE', 'Searched', 'Searched'], ['search_marketplace', 'DONE', 'Searched', 'Searched'],
+    ]) {
+        const content = 'Read  "D:/中文 路径/Edited"';
+        const input = { status, metadata: {toolCall:{name, argumentsJson:JSON.stringify({content})}},
+            step: {args:{}, result:{stepRenderInfo:{titlePrefix:prefix,titleParts:[{part:{case:'text',value:content}}]}}} };
+        if (status === 'ERROR') input.error = {shortError:'Writing: exact  tool error'};
+        const snapshot = JSON.stringify(input);
+        const getPrefix = props => r.TNb(props).props.title.props.children.props.prefix;
+        assert.equal(getPrefix(input), expected);
+        assert.equal(translated(r.TNb(input).props.title).text, expected + content);
+        assert.equal(getPrefix({...input, toolNameOverride:'other'}), prefix);
+        assert.equal(getPrefix({...input, completedInteractions:[{rejected:true}]}), prefix);
+        assert.equal(JSON.stringify(input), snapshot);
+    }
+});
