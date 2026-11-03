@@ -247,6 +247,24 @@ Windows 子进程调用使用参数数组，避免通过 `cmd.exe` 拼接带空�
 7. **双向真实安装验收**：
    - 在获得运行态授权后执行本地真实汉化安装与应用启动，对新增的上下文菜单、弹窗和错误提示进行实际 UI 冒烟抽检。
 
-## 10. 治理回注
+## 10. 跨项目（`antigravity2-cn` 与 `Antigravity-IDE-cn`）趋同观察与合并预案
+
+`Antigravity 2.x`（本仓）与 `Antigravity IDE 2.6+`（兄弟仓 `D:\project\Antigravity-IDE-cn`）在底层已共用 `~/.gemini/antigravity/conversations/*.db`、`brain/`、Go 语言服务二进制提示词模板（`language_server.exe` vs `~/.gemini/bin/agy.exe` 的 4 条等长提示词）以及回环 HTTP `/main.js` React 前端组件。每次版本升级时必须执行以下**趋同度观察**：
+
+1. **升级时必查的 4 项趋同指标**：
+   - **Go 二进制提示词同源性**：核对新版 `language_server` 与 `agy.exe` 的 4 条提示词（会话标题 ①、子智能体 `Role` ②、通用 `toolSummary` ③、`run_command` 摘要 ④）是否保持字节级一致；任一端新增/变更模板时须双向同步 `lib/title-prompt.js` 与 `title_prompt_patch.js`。
+   - **回环前端 `/main.js` 同构度**：对比 `language_server.exe` 内嵌 ZIP 中的 `main.js` 与 `agy.exe --hub` 提供的 `/main.js`（`agy_hub_web`）的组件结构与词条重合率。
+   - **工具卡片与状态词源共享率**：核对 `lib/tool-card-labels.js` 的通用工具前缀、系统通知、消息头与错误模板在两端 Webview 中的复用比例。
+   - **宿主专属边界占比**：评估纯 Electron 壳（`app.asar` + `ElectronAsar` PE 资源）与 VS Code 壳（`resources/app` NLS + `product.json` checksums + `hub_loader.js`）的差异是否进一步收敛为薄适配层。
+2. **启动合并的触发条件与 Git 双分支 / 双工作树（Dual-Branch & Dual-Worktree）演进方案**：
+   - **触发条件**：当两边在后续版本升级观察中确认 `/main.js` 前端规则、Agent 词典和 Go 二进制补丁重合度稳定超过 80%，且无需重复维护两套独立规则表时，即可启动合并。
+   - **第一步（Git 双分支 + `git worktree` 双工作树并行对齐）**：
+     - 建立双开发分支（如 `dev-desktop-2x` 与 `dev-ide-vscode` 或统一仓下的 `host/desktop` 与 `host/ide`），通过 `git worktree add` 挂载双工作树并行检出；
+     - 在不打断各自现有安装入口与回归门禁的前提下，先将共享层抽离为同构目录（`core/dicts`、`core/labels`、`core/go-binary-patcher`、`core/renderer`）。
+   - **第二步（趋同合流为 `core/ + hosts/` 架构）**：
+     - 将公共词源、AST/源码重写器与 Go 提示词补丁合流至主干 `core/` 单一真相源；
+     - 保留 `hosts/desktop-2x/`（负责 `app.asar`、`ElectronAsar`、内嵌 ZIP 预算重打包）与 `hosts/ide-vscode/`（负责 VS Code NLS、`product.json`、`hub_loader` 与外部 `agy.exe` 事务）两个薄宿主驱动层，实现“改一处词源、跑一次门禁、同时产出两端补丁”。
+
+## 11. 治理回注
 
 当版本升级或事故暴露新事实时，按根 `AGENTS.md` 的更新机制选择唯一落点：全仓授权边界写根规则，任务路由写 `SKILL.md`，代码位置与注入面写仓库地图，本版本流程写本清单，可执行不变量写测试。提交前检查这些层之间是否重复、冲突或存在失效链接；不要把一次性排障记录永久固化成多份规则。
