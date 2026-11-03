@@ -1,17 +1,18 @@
 ---
 name: antigravity-localization
-description: Use when maintaining this repository's Antigravity 2.x Simplified Chinese localization, including version upgrades, missing-English audits, screenshot fixes, dynamic or composite text injection, Electron ASAR installation and restore, Windows ElectronAsar integrity, UI acceptance, repository governance, or dev/main/tag release preparation.
+description: Use when maintaining this repository's Antigravity 2.x Simplified Chinese localization, including version upgrades, missing-English audits, screenshot fixes, Windows conversation tool cards, dynamic or composite text injection, Electron ASAR installation and restore, Windows ElectronAsar integrity, UI acceptance, repository governance, or dev/main/tag release preparation.
 ---
 
 # Antigravity 汉化维护
 
 ## 核心原则
 
-以当前官方版本 `app.asar` 中的真实代码和运行界面为依据。区分静态词条、动态组合文本和独立进程界面；任何一类的通过都不能代替另外两类。
+以当前官方包中实际提供界面的代码和运行窗口为依据。常规渲染注入位于 `app.asar`，已适配的 Windows 会话工具卡片使用语言服务提供的前端。静态词条、动态组合文案和独立进程界面分别验收。
 
 ## 先判断任务范围
 
 - 截图或单条漏译：只定位真实英文、补最小词条或规则、增加定向回归测试，不启动全版本审计。
+- Windows 工具卡片漏译或误改时，先用[仓库地图](references/repository-map.md)定位组件与 DOM 各自负责的字段，再按[工具卡片验收步骤](references/dynamic-acceptance.md#工具卡片的真实会话回归)核对实机会话和生成产物。
 - 版本升级或“检查遗漏”：完整执行下方流程，并读取 [references/upgrade-checklist.md](references/upgrade-checklist.md)。
 - 版本升级、会话过程或通知的动态验收：同时执行 [references/dynamic-acceptance.md](references/dynamic-acceptance.md)，分别记录旧场景回归、新模板适配和目标平台 UI 结果。
 - 仓库结构、注入面或治理调整：读取 [references/repository-map.md](references/repository-map.md)，先判断现有根规则、Skill 和测试是否已足够，不默认增加下层 `AGENTS.md`。
