@@ -157,5 +157,13 @@
     "Input required": "需要输入",
     "Waiting for your input": "等待你的输入",
     "Approval": "需要批准",
-    "Approve this action": "批准此操作"
+    "Approve this action": "批准此操作",
+    "Message from Parent Agent": "来自主智能体的消息",
+    "Message from Subagent": "来自子智能体的消息",
+    "Message to Parent Agent": "发送给主智能体的消息",
+    "Message to Subagent": "发送给子智能体的消息",
+    "Messaged Parent Agent": "已向主智能体发送消息",
+    "Messaged Subagent": "已向子智能体发送消息",
+    "sent a message": "发送了一条消息",
+    "was canceled": "已取消"
 }

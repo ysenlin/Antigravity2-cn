@@ -5,6 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { getToolCardPayloadReplacements } = require('../lib/tool-card-payloads');
 const { getToolCardSourceReplacements } = require('../lib/tool-card-source');
+const { genericToolLabels: GTL, systemNotificationLabels: SNL, messageHeaderLabels: MHL } = require('../lib/tool-card-labels');
 const { translateDomFixture, dictionary } = require('./helpers/localization-fixtures');
 const fixture = fs.readFileSync(path.join(__dirname, 'fixtures/tool-card-payloads.txt'), 'utf8').replace(/\r\n/g, '\n');
 const children = value => value === undefined ? [] : Array.isArray(value) ? value : [value];
@@ -332,5 +333,206 @@ test('generic file cards translate observed prefixes only for their tool and lif
         assert.equal(getPrefix({...input, toolNameOverride:'other'}), prefix);
         assert.equal(getPrefix({...input, completedInteractions:[{rejected:true}]}), prefix);
         assert.equal(JSON.stringify(input), snapshot);
+    }
+});
+
+test('generic command, task, schedule and notification cards translate observed runtime and completion states', () => {
+    const r = runtime();
+    const runRunning = r.TNb({
+        status: 'RUNNING',
+        metadata: { toolCall: { name: 'run_command' } },
+        step: { args: {}, result: { stepRenderInfo: { titlePrefix: 'Running', titleParts: [{ part: { case: 'text', value: '运行全盘大目录只读扫描脚本' } }] } } },
+    });
+    assert.equal(runRunning.props.title.props.children.props.prefix, '正在运行');
+    assert.equal(translated(runRunning.props.title).text, '正在运行运行全盘大目录只读扫描脚本');
+
+    const runExitCode = r.TNb({
+        status: 'DONE',
+        metadata: { toolCall: { name: 'run_command' } },
+        step: { args: {}, result: { stepRenderInfo: { titlePrefix: 'Ran', titleParts: [
+            { part: { case: 'text', value: '扫描 C 盘与 D 盘占用情况' } },
+            { part: { case: 'text', value: '· Exited with code 1' } },
+        ] } } },
+    });
+    assert.equal(runExitCode.props.title.props.children.props.prefix, '已运行');
+    assert.equal(runExitCode.props.title.props.children.props.content, '扫描 C 盘与 D 盘占用情况 · 退出代码 1');
+    assert.equal(translated(runExitCode.props.title).text, '已运行扫描 C 盘与 D 盘占用情况 · 退出代码 1');
+
+    const singlePartLiteral = r.TNb({
+        status: 'DONE',
+        metadata: { toolCall: { name: 'run_command' } },
+        step: { args: {}, result: { stepRenderInfo: { titlePrefix: 'Ran', titleParts: [
+            { part: { case: 'text', value: 'echo · Exited with code 1' } },
+        ] } } },
+    });
+    assert.equal(singlePartLiteral.props.title.props.children.props.content, 'echo · Exited with code 1');
+
+    for (const [status, prefix, expectedPrefix] of [
+        ['DONE', 'Checked task', '已检查任务'],
+        ['DONE', 'Killed task', '已终止任务'],
+        ['DONE', 'Sent input to task', '已向任务发送输入'],
+        ['DONE', 'Listed', '已列出'],
+        ['RUNNING', 'Checking task', '正在检查任务'],
+        ['RUNNING', 'Killing task', '正在终止任务'],
+    ]) {
+        const card = r.TNb({
+            status,
+            metadata: { toolCall: { name: 'manage_task' } },
+            step: { args: {}, result: { stepRenderInfo: { titlePrefix: prefix, titleParts: [{ part: { case: 'text', value: '执行 Get-Volume 获取卷信息' } }] } } },
+        });
+        assert.equal(card.props.title.props.children.props.prefix, expectedPrefix);
+        assert.equal(translated(card.props.title).text, expectedPrefix + '执行 Get-Volume 获取卷信息');
+    }
+
+    for (const [status, prefix, rawSpan, expectedPrefix, expectedSpan] of [
+        ['DONE', 'Timed', '5s', '耗时', '5 秒'],
+        ['DONE', 'Timed', '1m 20s', '耗时', '1 分钟 20 秒'],
+        ['CANCELED', 'Timed', '20 seconds', '耗时', '20 秒'],
+        ['WAITING', 'Waiting', '10 seconds', '正在等待', '10 秒'],
+    ]) {
+        const card = r.TNb({
+            status,
+            metadata: { toolCall: { name: 'schedule' } },
+            step: { args: {}, result: { stepRenderInfo: { titlePrefix: prefix, titleParts: [{ part: { case: 'text', value: rawSpan } }] } } },
+        });
+        assert.equal(card.props.title.props.children.props.prefix, expectedPrefix);
+        assert.equal(card.props.title.props.children.props.content, expectedSpan);
+        assert.equal(translated(card.props.title).text, expectedPrefix + expectedSpan);
+    }
+
+    assert.equal(r.oSb({ eventType: 'task_notification', renderInfo: { title: '5s timer: Timer has expired' } }), '5 秒定时器：定时器已到期');
+    assert.equal(r.oSb({ eventType: 'task_notification', renderInfo: { title: '1m 20s timer: Timer Cancelled' } }), '1 分钟 20 秒定时器：定时器已取消');
+    assert.equal(r.oSb({ eventType: 'task_notification', renderInfo: { title: '执行 Get-Volume 获取卷信息 finished' } }), '执行 Get-Volume 获取卷信息 已完成');
+    assert.equal(r.oSb({ eventType: 'task_notification', renderInfo: { title: 'Wait 20 seconds was canceled' } }), 'Wait 20 seconds 已取消');
+
+    for (const [rawStatus, expectedStatus] of [
+        ['finished', '已完成'],
+        ['sent a message', '发送了一条消息'],
+        ['was canceled', '已取消'],
+    ]) {
+        const subagentInput = {
+            eventType: 'subagent_notification',
+            renderInfo: {
+                titleParts: [
+                    { part: { case: 'agent', value: { conversationId: 'fixture', title: '审查员 A' } } },
+                    { part: { case: 'text', value: rawStatus } },
+                ],
+            },
+        };
+        const snapshot = JSON.stringify(subagentInput);
+        const rendered = translated(r.payloadRegistry.systemMessage.renderer({ step: subagentInput, debugMode: false }));
+        assert(rendered.text.includes('审查员 A'));
+        assert(rendered.text.includes(expectedStatus));
+        assert.equal(JSON.stringify(subagentInput), snapshot);
+    }
+});
+
+test('cross-layer parity: generic tool cards and notifications produce matching translations across React and pure DOM fallback', () => {
+    const r = runtime();
+
+    for (const [enHeader, zhHeader] of Object.entries(MHL)) {
+        const domResult = translateDomFixture({ sourceText: `${enHeader} >` }).text;
+        assert.equal(domResult, `${zhHeader} >`, `Message header with fold arrow mismatch for: ${enHeader}`);
+    }
+    assert.equal(r.oSb({ eventType: 'agent_message', renderInfo: { title: 'Message from Parent Agent' } }), MHL['Message from Parent Agent']);
+    assert.equal(r.oSb({ eventType: 'agent_message', renderInfo: { title: 'Message from 审查员 A' } }), '来自 审查员 A 的消息');
+    assert.equal(translateDomFixture({ sourceText: 'Message from 审查员 A >' }).text, '来自 审查员 A 的消息 >');
+
+    const canceledStep = r.TNb({
+        status: 'CANCELED',
+        metadata: { toolCall: { name: 'run_command' } },
+        step: { args: {}, result: { stepRenderInfo: { titlePrefix: 'Canceled', titleParts: [{ part: { case: 'text', value: '在工作区执行长任务' } }] } } },
+    });
+    assert.equal(canceledStep.props.title.props.children.props.prefix, GTL.common.Canceled);
+    assert.equal(translated(canceledStep.props.title).text, `${GTL.common.Canceled}在工作区执行长任务`);
+
+    const rejectedCanceledStep = r.TNb({
+        status: 'CANCELED',
+        metadata: { toolSummary: 'Read' },
+        completedInteractions: [{ rejected: true }],
+        step: { args: {}, result: { stepRenderInfo: { titlePrefix: 'Canceled' } } },
+    });
+    assert.equal(translated(rejectedCanceledStep.props.title).text, 'CanceledRead');
+
+    const genericCases = [
+        { tool: 'run_command', status: 'RUNNING', prefix: 'Running', content: '运行全盘大目录只读扫描脚本', expectedPrefixZh: GTL.run_command.RUNNING.Running, domSource: 'Running 运行全盘大目录只读扫描脚本 >' },
+        { tool: 'run_command', status: 'DONE', prefix: 'Ran', content: '扫描 C 盘与 D 盘占用情况 · Exited with code 1', exitPart: '· Exited with code 1', rawContent: '扫描 C 盘与 D 盘占用情况', expectedPrefixZh: GTL.run_command.DONE.Ran, expectedContentZh: `扫描 C 盘与 D 盘占用情况${GTL.common.exitCodeSuffix}1`, domSource: 'Ran 扫描 C 盘与 D 盘占用情况 · Exited with code 1 >' },
+        { tool: 'read_file', status: 'RUNNING', prefix: 'Analyzing', content: 'file:///D:/history/Read', expectedPrefixZh: GTL.read_file.RUNNING.Analyzing, domSource: 'Analyzing file:///D:/history/Read >' },
+        { tool: 'read_file', status: 'DONE', prefix: 'Analyzed', content: 'file:///D:/history/Read', expectedPrefixZh: GTL.read_file.DONE.Analyzed, domSource: 'Analyzed file:///D:/history/Read >' },
+        { tool: 'edit_file', status: 'RUNNING', prefix: 'Editing', content: 'file:///D:/history/Read', expectedPrefixZh: GTL.edit_file.RUNNING.Editing, domSource: 'Editing file:///D:/history/Read >' },
+        { tool: 'edit_file', status: 'DONE', prefix: 'Edited', content: 'file:///D:/history/Read', expectedPrefixZh: GTL.edit_file.DONE.Edited, domSource: 'Edited file:///D:/history/Read >' },
+        { tool: 'write_file', status: 'RUNNING', prefix: 'Writing', content: 'file:///D:/history/Read', expectedPrefixZh: GTL.write_file.RUNNING.Writing, domSource: 'Writing file:///D:/history/Read >' },
+        { tool: 'write_file', status: 'DONE', prefix: 'Created', content: 'file:///D:/history/Read', expectedPrefixZh: GTL.write_file.DONE.Created, domSource: 'Created file:///D:/history/Read >' },
+        { tool: 'write_file', status: 'DONE', prefix: 'Edited', content: 'file:///D:/history/Read', expectedPrefixZh: GTL.write_file.DONE.Edited, domSource: 'Edited file:///D:/history/Read >' },
+        { tool: 'manage_task', status: 'RUNNING', prefix: 'Checking task', content: '执行 Get-Volume 获取卷信息', expectedPrefixZh: GTL.manage_task.RUNNING['Checking task'], domSource: 'Checking task 执行 Get-Volume 获取卷信息 >' },
+        { tool: 'manage_task', status: 'RUNNING', prefix: 'Killing task', content: '执行 Get-Volume 获取卷信息', expectedPrefixZh: GTL.manage_task.RUNNING['Killing task'], domSource: 'Killing task 执行 Get-Volume 获取卷信息 >' },
+        { tool: 'manage_task', status: 'RUNNING', prefix: 'Sending input to task', content: '执行 Get-Volume 获取卷信息', expectedPrefixZh: GTL.manage_task.RUNNING['Sending input to task'], domSource: 'Sending input to task 执行 Get-Volume 获取卷信息 >' },
+        { tool: 'manage_task', status: 'RUNNING', prefix: 'Listing', content: '执行 Get-Volume 获取卷信息', expectedPrefixZh: GTL.manage_task.RUNNING.Listing, domSource: 'Listing 执行 Get-Volume 获取卷信息 >' },
+        { tool: 'manage_task', status: 'DONE', prefix: 'Checked task', content: '执行 Get-Volume 获取卷信息', expectedPrefixZh: GTL.manage_task.DONE['Checked task'], domSource: 'Checked task 执行 Get-Volume 获取卷信息 >' },
+        { tool: 'manage_task', status: 'DONE', prefix: 'Killed task', content: '执行 Get-Volume 获取卷信息', expectedPrefixZh: GTL.manage_task.DONE['Killed task'], domSource: 'Killed task 执行 Get-Volume 获取卷信息 >' },
+        { tool: 'manage_task', status: 'DONE', prefix: 'Sent input to task', content: '执行 Get-Volume 获取卷信息', expectedPrefixZh: GTL.manage_task.DONE['Sent input to task'], domSource: 'Sent input to task 执行 Get-Volume 获取卷信息 >' },
+        { tool: 'manage_task', status: 'DONE', prefix: 'Listed', content: '执行 Get-Volume 获取卷信息', expectedPrefixZh: GTL.manage_task.DONE.Listed, domSource: 'Listed 执行 Get-Volume 获取卷信息 >' },
+        { tool: 'schedule', status: 'DONE', prefix: 'Timed', content: '5s', expectedPrefixZh: GTL.schedule.DONE.Timed, expectedContentZh: '5 秒', domSource: 'Timed 5s >' },
+        { tool: 'schedule', status: 'WAITING', prefix: 'Waiting', content: '10 seconds', expectedPrefixZh: GTL.schedule.WAITING.Waiting, expectedContentZh: '10 秒', domSource: 'Waiting 10 seconds >' },
+        { tool: 'send_message', status: 'DONE', prefix: 'Messaged', content: '审查员 A', expectedPrefixZh: GTL.send_message.DONE.Messaged, domSource: 'Messaged 审查员 A >' },
+        { tool: 'send_message', status: 'RUNNING', prefix: 'Messaging', content: '审查员 A', expectedPrefixZh: GTL.send_message.RUNNING.Messaging, domSource: 'Messaging 审查员 A >' },
+    ];
+
+    for (const item of genericCases) {
+        const titleParts = item.exitPart
+            ? [{ part: { case: 'text', value: item.rawContent } }, { part: { case: 'text', value: item.exitPart } }]
+            : [{ part: { case: 'text', value: item.content } }];
+        const card = r.TNb({
+            status: item.status,
+            metadata: { toolCall: { name: item.tool } },
+            step: { args: {}, result: { stepRenderInfo: { titlePrefix: item.prefix, titleParts } } },
+        });
+        const reactPrefix = card.props.title.props.children.props.prefix;
+        assert.equal(reactPrefix, item.expectedPrefixZh, `React prefix mismatch for ${item.tool} [${item.prefix}]`);
+        if (item.expectedContentZh) {
+            const reactContent = card.props.title.props.children.props.content;
+            assert.equal(reactContent, item.expectedContentZh, `React content mismatch for ${item.tool}`);
+        }
+
+        const domResult = translateDomFixture({ sourceText: item.domSource }).text;
+        assert.ok(domResult.includes(item.expectedPrefixZh), `DOM fallback missed prefix [${item.expectedPrefixZh}] for ${item.domSource}`);
+        if (item.expectedContentZh) {
+            assert.ok(domResult.includes(item.expectedContentZh), `DOM fallback missed content [${item.expectedContentZh}] for ${item.domSource}`);
+        }
+    }
+
+    const notificationCases = [
+        { type: 'task_notification', raw: '5s timer: Timer has expired', expected: '5 秒定时器：定时器已到期', domRaw: '5s timer: Timer has expired >' },
+        { type: 'task_notification', raw: '1m 20s timer: Timer Cancelled', expected: '1 分钟 20 秒定时器：定时器已取消', domRaw: '1m 20s timer: Timer Cancelled >' },
+        { type: 'task_notification', raw: '执行 Get-Volume 获取卷信息 finished', expected: '执行 Get-Volume 获取卷信息 已完成', domRaw: '执行 Get-Volume 获取卷信息 finished >' },
+        { type: 'task_notification', raw: 'Wait 20 seconds was canceled', expected: 'Wait 20 seconds 已取消', domRaw: 'Wait 20 seconds was canceled >' },
+    ];
+
+    for (const item of notificationCases) {
+        const reactResult = r.oSb({ eventType: item.type, renderInfo: { title: item.raw } });
+        assert.equal(reactResult, item.expected, `React notification mismatch for ${item.raw}`);
+        const domResult = translateDomFixture({ sourceText: item.domRaw }).text.replace(/\s*>\s*$/, '');
+        assert.equal(domResult, item.expected, `DOM fallback notification mismatch for ${item.domRaw}`);
+    }
+
+    for (const [rawStatus, expectedStatus] of [
+        ['finished', '已完成'],
+        ['sent a message', '发送了一条消息'],
+        ['was canceled', '已取消'],
+    ]) {
+        const subagentInput = {
+            eventType: 'subagent_notification',
+            renderInfo: {
+                titleParts: [
+                    { part: { case: 'agent', value: { conversationId: 'fixture', title: '审查员 A' } } },
+                    { part: { case: 'text', value: rawStatus } },
+                ],
+            },
+        };
+        const rendered = translated(r.payloadRegistry.systemMessage.renderer({ step: subagentInput, debugMode: false }));
+        assert.ok(rendered.text.includes(expectedStatus), `React subagent notification missed [${expectedStatus}]`);
+
+        const domResult = translateDomFixture({ sourceText: rawStatus }).text;
+        assert.equal(domResult, expectedStatus, `DOM fallback subagent notification missed [${expectedStatus}]`);
     }
 });
