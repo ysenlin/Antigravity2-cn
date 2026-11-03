@@ -26,6 +26,12 @@
 
 Windows 2.28.2 的会话工具卡片由语言服务经本地 HTTPS 提供。安装阶段，`lib/tool-card-archive.js` 校验完整官方 EXE 及内嵌 `main.js` 两个哈希，`lib/tool-card-source.js` 按字段来源改写固定 UI 表达式。补丁复用 `lib/title-prompt.js` 的备份与还原事务，保持 ZIP 成员偏移和 EXE 长度，回读 CRC 与内容。其他 Windows 版本沿用 DOM 翻译。升级时须由签名安装包复核来源，重新盘点实际调用与旁路，验证作用域、压缩预算及完整应用实际解析的脚本哈希。
 
+| 工具卡片现象 | 首查位置与边界 |
+|---|---|
+| 固定动作、数量或浏览器操作漏译 | `lib/tool-card-source.js` 汇集替换规则，固定文案和浏览器动作分别见 `lib/tool-card-fixed.js`、`lib/tool-card-browser.js`，按工具和字段查询的词条见 `lib/tool-card-labels.js`。按钮、详情和页脚有的绕过公共标题组件，见[该版调用清单](../../../../docs/tool-card-2282-coverage.md)。 |
+| 实时或历史通用卡片的前缀漏译 | `lib/tool-card-payloads.js` 在通用组件读取 `step.result.stepRenderInfo.titlePrefix` 后按来源处理。区分内置工具、工具名覆盖与自定义标题，保留原始步骤和参数。 |
+| 同一短语在标题中应译，出现在命令或文件名中却被改写 | 追踪载荷叶节点及其属性。`lib/renderer/attributes.js` 分别检查 `data-ag-tool-card-raw-title` 和 `data-ag-tool-card-raw-label`。保护范围限定在原字段，相邻按钮仍可翻译。 |
+
 - `lib/dictionary.js` 的 `loadDictionaryFromDir()` / `loadDictionary()`：按文件名排序加载 JSON，按原有规范化规则合并，后加载的同键译文覆盖前者。canonical `loadDictionary()` 要求 24 个清单文件全部存在；缺片或旧 `common.json`、`page_settings.json` 与新分片共存时失败闭锁。通用 `loadDictionaryFromDir()` 仍可用于任意测试目录。目录缺失、空目录、文件不可读或 JSON 非对象时也失败闭锁。词典路径相对模块定位，不依赖当前工作目录。
 - `lib/renderer.js` 的 `generateJs()`：按显式清单读取 `lib/renderer/*.js`，统一换行并注入词典和共享错误函数，生成一个共同作用域的浏览器 IIFE。清单只负责源码拼接顺序；源码文件不单独 require，也不分别注册监听器，交付时必须保留完整 `lib/` 目录。
 - `lib/injections.js` 的 `clean*()` / `inject2xBundles()`：移除旧标记并幂等重建；只处理解包目录，返回结果由安装事务入口决定是否继续打包。目标文件或稳定插入点改变时停止 Candidate，不降级成“成功但少一块”。
