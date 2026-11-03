@@ -185,6 +185,7 @@ test('hardens the Windows installer lifecycle and command execution', () => {
     const processesSource = fs.readFileSync(require.resolve('../lib/processes.js'), 'utf8');
     const installBat = fs.readFileSync(require.resolve('../双击安装中文汉化.bat'), 'utf8');
     const restoreBat = fs.readFileSync(require.resolve('../双击卸载还原官方英文.bat'), 'utf8');
+    for (const entry of [installBat, restoreBat]) assert.doesNotMatch(entry, /\btaskkill\b/i, 'the CLI validates isolation and backups before stopping processes');
 
     assert.match(integritySource, /function ensureWindowsExecutableBackup\(resourcesDir\)/);
     assert.match(integritySource, /function restoreWindowsExecutable\(resourcesDir\)/);
@@ -793,7 +794,9 @@ test('ties the conversation-title language patch to install rollback and officia
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_217 = "a2d7b87f7740aa0b2cfd8412a47feb017961f1ed9a74cc8d5b38df1b939d0b79";/);
     assert.match(titlePromptSource, /const OFFICIAL_LANGUAGE_SERVER_SHA256_2181 = "1ed84e6a1d1e51064d80c9f382ab3a519eb2775cb91d552c63064a18cfdf3cf2";/);
     assert.match(titlePromptSource, /SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256/);
-    assert.match(titlePromptSource, /OFFICIAL_LANGUAGE_SERVER_SHA256_2181,\r?\n\s*OFFICIAL_LANGUAGE_SERVER_SHA256_2211,\r?\n\s*OFFICIAL_LANGUAGE_SERVER_SHA256_2220,\r?\n\s*OFFICIAL_LANGUAGE_SERVER_SHA256_2230,\r?\n\s*OFFICIAL_LANGUAGE_SERVER_SHA256_2240,\r?\n\]\);/);
+    const { OFFICIAL_WINDOWS_2282_SHA256 } = require('../lib/tool-card-archive');
+    assert.equal(OFFICIAL_WINDOWS_2282_SHA256, 'a51a80eb1b355dc523dd9a6d7cec098ad450e3c9fb30d6001806cac86814f37b');
+    assert.ok(require('../lib/title-prompt').SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256.has(OFFICIAL_WINDOWS_2282_SHA256));
     assert.match(
         titlePromptSource,
         /module\.exports = \{[\s\S]*OFFICIAL_LANGUAGE_SERVER_SHA256_2181,/,

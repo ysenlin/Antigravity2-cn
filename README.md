@@ -19,11 +19,13 @@
 | 支持平台 | Windows、macOS |
 | 运行要求 | Node.js；解包/打包 ASAR 为内置纯 Node 实现，无需联网。Windows 完整性写入优先使用仓库内 `vendor/resedit`，缺失时才回退 npm 安装 |
 | 静态词典（当前源码） | 24 个有序 JSON 文件 |
-| 自动回归（当前源码） | 245 项全部通过 |
+| 自动回归（当前源码） | `node --test`，完整 Windows 前端样本可通过 `AG_TOOL_CARD_FROZEN_SOURCE` 指定 |
 
 本项目以当前官方版本、真实安装包和实际界面为准，不用词典总数代替真实覆盖率，也不承诺每个实验功能、低频错误或延迟加载界面绝对没有英文残留。
 
 ## v2.28.2 适配状态
+
+开发分支新增 Windows 工具卡片适配。对已核实的 2.28.2 x64 语言服务，安装时翻译前端组件的动作、状态和提示，区分同名的命令、文件及工具输出。未匹配的其他 Windows 版本沿用 DOM 翻译。范围和验证方法见[工具卡片适配记录](docs/tool-card-2282-coverage.md)。
 
 - 适配 2.28.2 模型用量浮层：补齐 `Usage`（用量）大标题、`5h limit` 与动态 `Nh limit`（N 小时限额）、`N% left`（剩余 N%）动态进度与时间重置规则。
 - 补齐个性化市场（Marketplace）全套分类与第三方热门插件说明：覆盖设计、效率、云托管、开发者工具与商业五大分类，完整汉化 Canva、Figma、Notion、Linear、Dropbox、Vercel、Netlify、Railway、Auth0、Databricks、Stripe 等 26 个主流插件的完整与截断介绍文案及免责声明。
