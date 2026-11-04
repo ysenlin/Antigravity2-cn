@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { createHash } = require('node:crypto');
-const { OFFICIAL_FRONTEND_SHA256 } = require('../lib/tool-card-archive');
+const { OFFICIAL_FRONTEND_SHA256, OFFICIAL_FRONTEND_2290_SHA256 } = require('../lib/tool-card-archive');
 const { patchToolCardSource, TOOL_CARD_SOURCE_MARKER } = require('../lib/tool-card-source');
 const { translateDomFixture } = require('./helpers/localization-fixtures');
 const rows = require('./fixtures/tool-card-states');
@@ -85,12 +85,19 @@ test('raw title attribute gate preserves only title while mixed JSX controls sti
 test('optional frozen complete source parses and patches idempotently', { skip: !process.env.AG_TOOL_CARD_FROZEN_SOURCE }, () => {
     const bytes = fs.readFileSync(process.env.AG_TOOL_CARD_FROZEN_SOURCE);
     const inflated = process.env.AG_TOOL_CARD_FROZEN_SOURCE.endsWith('.gz') ? require('node:zlib').gunzipSync(bytes) : bytes;
-    assert.equal(createHash('sha256').update(inflated).digest('hex'), OFFICIAL_FRONTEND_SHA256, 'complete source is the frozen official frontend');
+    const hash = createHash('sha256').update(inflated).digest('hex');
+    const changes = hash === OFFICIAL_FRONTEND_2290_SHA256 ? [
+        ...require('../lib/tool-card-source-2290').getToolCard2290Replacements(),
+        ...require('../lib/tool-card-headers-2290').getActivityHeader2290Replacements(),
+    ] : undefined;
+    assert.ok([OFFICIAL_FRONTEND_SHA256, OFFICIAL_FRONTEND_2290_SHA256].includes(hash), 'complete source is a frozen official frontend');
     const full = inflated.toString();
-    const patched = patchToolCardSource(full);
+    const patch = value => patchToolCardSource(value, changes);
+    const patched = patch(full);
     new vm.Script(patched);
-    assert.equal(patchToolCardSource(patched), patched);
-    assert.throws(() => patchToolCardSource(full.replace('Moving Mouse in Browser', 'Moving pointer')), /anchors/);
-    assert.throws(() => patchToolCardSource(full + full), /anchors/);
-    assert.throws(() => patchToolCardSource(patched.replace('已在浏览器中移动鼠标', 'Moved Mouse in Browser')), /anchors/);
+    assert.equal(patch(patched), patched);
+    const probe = changes ? 'function H1b(a)' : 'Moving Mouse in Browser';
+    assert.throws(() => patch(full.replace(probe, probe + 'Changed')), /anchors/);
+    assert.throws(() => patch(full + full), /anchors/);
+    assert.throws(() => patch(patched.replace(TOOL_CARD_SOURCE_MARKER, TOOL_CARD_SOURCE_MARKER + 'Changed')), /anchors/);
 });

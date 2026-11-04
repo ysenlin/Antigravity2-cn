@@ -9,8 +9,11 @@
 | `localization_engine.js` | 2.x CLI、隔离模式检查、安装/还原/回滚事务；被 require 时不执行 CLI，帮助和未知参数在安装目录探测前结束；1.x 目录明确拒绝 | 语法、全量测试、JSON 解析；生命周期改动再做目标平台 Candidate/真实验收 |
 | `lib/dictionary.js` / `lib/composite-errors.js` | 词典加载与主进程/渲染层共用错误翻译 | 有序有效词典、技术标识与未知回退 |
 | `lib/runtime-labels.js` | 主进程/渲染层共同序列化的数量、活动和已知工具模板；显式单复数与时态词形 | 数字、词边界、重复数量、变量原样保持和全部入口 |
+| `lib/static-ui-labels.js` | 有字段归属、词义不同于通用动作的静态短词，如模型徽标 New/Notice；原生和 DOM 回退读取同表 | 不改变通用字典，不碰模型名；未知字段值原样 |
 | `lib/runtime-audit.js` / `lib/audit.js` | 默认关闭的本地漏译收集；官方 ASAR、递归 bundle/缓存目录和运行时 JSON 的候选审计、基线对比 | 开关、禁区/敏感标识、上限、真实生成脚本、混排复核、ASAR sidecar 完整性 |
 | `lib/renderer.js` / `lib/renderer/*.js` | `renderer.js` 按显式清单组装浏览器源码并生成一个自包含 IIFE；动态规则实现位于分片文件 | 生成产物语法、DOM 行为、优先级与单一监听器 |
+| `lib/frontend-assets.js` / `lib/frontend-delivery.js` | 已核验 Windows 2.29.0 的安装期中文源码生成、ASAR 条件插入点和仅主窗口精确脚本请求的交付；未知构建保留原路径 | 源码/owner 哈希、Hub 主 frame 与 initiator、一次性路由、异步协议注册、超时/重启/退出、幂等还原和真实 Electron |
+| `lib/frontend-source-2290.js` / `lib/frontend-rules-2290.json` / `lib/frontend-text.js` | 7ae 基础组件前端的精确位置变换及已确认 UI 点的纯文本规则；不扫描 DOM，不包装全局 React 工厂 | input/helper/output 三哈希、原 token、顺序/不重叠、未知回退、技术/用户内容不改、生成语法与实际 UI |
 | `lib/injections.js` / `lib/constants.js` / `lib/wsl-splash.js` | 八个常驻 ASAR 注入面、条件面 `dist/provisionSplash.js`、清理函数、标记与必需目标 | 插入点、幂等与 ASAR 产物 |
 | `lib/io.js` / `lib/processes.js` | 命令参数、文件重试、进程识别与安装目录探测 | 失败路径、隔离副本不终止进程 |
 | `lib/integrity.js` / `lib/title-prompt.js` | ASAR/EXE 完整性与签名、平台会话标题补丁（Windows EXE / macOS 重签）及官方备份 | 平台生命周期与恢复哈希 |
@@ -24,7 +27,13 @@
 
 ## 核心引擎职责
 
-Windows 2.28.2 的会话工具卡片由语言服务经本地 HTTPS 提供。安装阶段，`lib/tool-card-archive.js` 校验完整官方 EXE 及内嵌 `main.js` 两个哈希，`lib/tool-card-source.js` 按字段来源改写固定 UI 表达式。补丁复用 `lib/title-prompt.js` 的备份与还原事务，保持 ZIP 成员偏移和 EXE 长度，回读 CRC 与内容。其他 Windows 版本沿用 DOM 翻译。升级时须由签名安装包复核来源，重新盘点实际调用与旁路，验证作用域、压缩预算及完整应用实际解析的脚本哈希。
+Windows 2.28.2 与 2.29.0 的会话工具卡片由语言服务经本地 HTTPS 提供。安装阶段，`lib/tool-card-archive.js` 校验完整官方 EXE 及内嵌 `main.js` 两个哈希，`lib/tool-card-source.js` 维护共同精确替换校验器和原 2.28.2 规则。2.29.0 的常用工具和原始载荷边界在 `lib/tool-card-source-2290.js`，耗时、过程汇总和已采样任务完成通知在 `lib/tool-card-headers-2290.js`；后者复用已有时间函数和活动词源。补丁复用 `lib/title-prompt.js` 的备份与还原事务，保持 ZIP 成员偏移和 EXE 长度，回读 CRC 与内容。其他 Windows 版本沿用 DOM 翻译。升级时须由签名安装包复核来源，重新盘点实际调用与旁路，验证作用域、压缩预算及完整应用实际解析的脚本哈希。
+
+2.29.0 的语言服务内嵌补丁仍是上述有界组件集合；额外显示迁移由 `frontend-source-2290` 在安装期生成完整 ASAR 前端。成功交付且文档标记匹配时，preload 不启动汉化 DOM 观察器、启动扫描定时器或 Shadow 包装，漏接的 UI 必须补实际源消费者；未知构建或交付失败沿用兼容 DOM。不能套用 2.28.2 的已交付前端升级白名单。实际状态枚举为数字，显示词表按显式状态名查询；命令退出状态仅转换已采样的独立末尾标题部分。组件只处理显示，历史元数据不写回。证据见 [2.29.0 适配记录](../../../../docs/work/upgrade-2.29.0-2026-11-04.md)。
+
+固定译词归 `dicts`，字段语境专用短词归 `static-ui-labels`；配置对象、间接变量和接口返回的固定 UI 仍须接到实际显示点，不因数据来自接口而启动 DOM。测试执行转换后的消费者；词典、另一同名 literal 或未被调用的 provider 命中不能替代真实读者。含变量的已知句族才进入窄纯文本解析器，未知整句保留。
+
+选项显示汉化须同时核对事件身份：使用 label 反查 key 的组件必须处理译名与自定义原名碰撞，selected 与 resolver 使用同一策略；不改全局选项组件、持久化键或自定义名称。整段替换还须回归所有兄弟分支，不能覆盖既有翻译；项目 noun 的完整已知短语和用户 override 分别验证。
 
 | 工具卡片现象 | 首查位置与边界 |
 |---|---|
@@ -56,12 +65,18 @@ Windows 2.28.2 的会话工具卡片由语言服务经本地 HTTPS 提供。安�
 | `dynamic-counts-time.js` | 数量、时长、进度和状态键值等动态句式；插件批量添加按钮同时处理完整标签和拆分数量的延迟插入 |
 | `dynamic-activity-errors.js` | 活动动词、操作详情和错误动态句式。活动详情复用 `labels.js` 的明确命令/路径/标识边界；未知短句和长句均整句回退，不能按小写或词数放行。错误前缀同族（`Failed to …` / `Attachment error:` / `MCP error:`）应成组维护 |
 | `dynamic-announcements.js` | 服务端动态下发通知、模型弃用/下线公告、新特性与订阅计划开放等动态句式 |
-| `guards.js` | 用户内容、代码、路径、资源名、纯文本文件查看器和 Shadow DOM 禁区 |
+| `guards.js` | 用户内容、代码、路径、资源名、纯文本文件查看器和 Shadow DOM 禁区；精确输入节点的双模式 skip 判断仅在同步批次缓存，fastpick 先排除非目标前缀后完整匹配，不缓存依赖文本的 blocked 例外 |
 | `attributes.js` | 属性文案、快捷选择器元素与白名单；tooltip 文本和按钮 input 标签，保留 tooltip ID/定位/事件数据及普通 input value |
 | `translate-node.js` | DOM 遍历与有序文本匹配链，避免分组时重排规则 |
-| `observer.js` | 统一 MutationObserver、Shadow DOM 接入和启动时机；回调内过滤属性名，覆盖自定义 tooltip 文本后缀 |
+| `observer.js` | 统一 MutationObserver、Shadow DOM 接入和启动时机；同批按 `translateNode` 实际到达节点去重，回调内过滤属性名，覆盖自定义 tooltip 文本后缀 |
 
 `lib/renderer/translate-node.js` 的 `translateDynamicText()` 按 `announcement → quota → count → runtime-labels → activity-error` 顺序调用动态规则；`runtime-labels` 同时序列化到原生通知与对话框，属性未命中时也复用动态管道。`lib/renderer.js` 的清单只负责源码拼接顺序。规则返回 `null` 表示未命中；非 `null` 即表示已命中，即使结果与原文相同。调用方必须按 `!== null` 判断匹配，不能用 `!== originalVal` 把“原文也算命中”的结果误判为未命中。新增动态规则应归入对应职责，不重复实现整套规则清单。
+
+`withLocalizationTraversalBatch()` 为一次同步观察回调或启动遍历建立实际访问 WeakSet，并复用 `withLocalizationGuardCache()`；嵌套复用，`finally` 丢弃。不可按父子包含关系直接删除后代事件：被 CODE/PRE 等祖先提前裁剪的后代仍可能有独立控件例外。不可跨批缓存节点保护结果，也不可将父节点的 blocked 布尔用于不同十二层相对深度的子节点。回归见 `renderer-guard-performance` 与 `renderer-mutation-performance`，性能证据见 [2.29.0 适配记录](../../../../docs/work/upgrade-2.29.0-2026-11-04.md)。
+
+已核验 2.29.0 安装时另生成 `dist/ag-cn/{main.js,manifest.json,delivery.js}`。`main.js` 在 ready 中等待交付器初始化，`customScheme.js` 复用原单次 scheme 注册数组，`utils.js` 在官方 Hub WebContents 登记后注册同一内容对象。只有该 Hub 主 frame、当前本地语言服务进程与文件哈希、完整精确 `/main.js` GET/script 请求符合时才使用一次性 `ag-cn` 路由；其他网络不重发，第三方 session 不注册。原内嵌组件补丁和时间/计数 helper 保持不变。
+
+`generateJs(nativeFrontendId)` 等到 DOMContentLoaded，只有文档带有成功执行中文源码后设置的精确 `data-ag-cn-native-frontend` 标记时，才不创建汉化 MutationObserver、五个启动定时器和 attachShadow 包装；浏览器通知翻译保留。未知/失败标记继续原完整 DOM 路径。不能只在回调里跳过已汉化节点来代替停止观察，也不能以该标记声称宿主自身不存在 MutationObserver。修改字典或序列化 helper 后需要重新核验/冻结 native manifest 的 helper/output 哈希，不能绕过失配继续安装。
 
 动态边界回归由 `tests/dynamic-boundaries.test.js` 维护：
 

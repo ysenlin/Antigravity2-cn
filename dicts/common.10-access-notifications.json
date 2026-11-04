@@ -154,5 +154,7 @@
     "Allow Gemini to notify you when the agent needs your attention or completes a task.": "允许 Gemini 在智能体需要您关注或完成任务时通知您。",
     "Could not determine agent config file path": "无法确定智能体配置文件路径",
     "Show token": "显示令牌",
-    "Hide token": "隐藏令牌"
+    "Hide token": "隐藏令牌",
+    "This conversation is also open in another app. Sending messages from both may cause conflicts.": "此会话已在另一个应用中打开。同时在两处发送消息可能会导致冲突。",
+    "Dismiss conversation open elsewhere warning": "忽略会话已在别处打开的警告"
 }

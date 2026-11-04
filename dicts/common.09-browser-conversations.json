@@ -183,5 +183,19 @@
     "Download video": "下载视频",
     "Download File": "下载文件",
     "Agent can scroll on browser pages to access more content.": "智能体可以在浏览器页面上滚动以访问更多内容。",
-    "Agent can retrieve console logs from the browser and return it for further processing.": "智能体可以获取浏览器控制台日志并返回，以供进一步处理。"
+    "Agent can retrieve console logs from the browser and return it for further processing.": "智能体可以获取浏览器控制台日志并返回，以供进一步处理。",
+    "Downloads": "下载",
+    "Downloads, in progress": "下载，正在进行",
+    "No recent downloads": "暂无最近的下载",
+    "Cancel download": "取消下载",
+    "Close downloads": "关闭下载列表",
+    "Show in folder": "在文件夹中显示",
+    "Remove from list": "从列表中移除",
+    "Remove from history": "从历史记录中移除",
+    "Remove from history (Shift+Delete)": "从历史记录中移除 (Shift+Delete)",
+    "Copy Image Address": "复制图片地址",
+    "Copy Link Address": "复制链接地址",
+    "Open Image in New Tab": "在新标签页中打开图片",
+    "Open Link in New Tab": "在新标签页中打开链接",
+    "Open Link in External Browser": "在外部浏览器中打开链接"
 }

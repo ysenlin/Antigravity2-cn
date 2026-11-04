@@ -121,5 +121,21 @@
     "Configure GitHub access policies.": "配置 GitHub 访问策略。",
     "Agents have full access to your machine and external resources.": "智能体可以完全访问您的电脑及外部资源。",
     "Full access": "完全访问",
-    "The deny list follows the same matching rules as the allow list and takes precedence over the allow list.": "禁止列表与允许列表采用相同的匹配规则，并优先于允许列表生效。"
+    "The deny list follows the same matching rules as the allow list and takes precedence over the allow list.": "禁止列表与允许列表采用相同的匹配规则，并优先于允许列表生效。",
+    "Change...": "更改...",
+    "Change…": "更改…",
+    "Voice mode": "语音模式",
+    "Voice": "语音",
+    "Microphone": "麦克风",
+    "Input device for voice mode and dictation.": "用于语音模式和听写的输入设备。",
+    "System default": "系统默认",
+    "Search or enter a URL": "搜索或输入 URL",
+    "Download Location": "下载位置",
+    "Folder where files downloaded in the built-in browser are saved.": "保存内置浏览器下载文件的文件夹。",
+    "Browsing History": "浏览记录",
+    "Clear visited URLs and autocomplete suggestions from the built-in browser.": "清除内置浏览器访问过的网址和自动补全建议。",
+    "Clear visited URLs and autocomplete suggestions from side panel preview.": "清除侧边预览访问过的网址和自动补全建议。",
+    "Access grants": "访问授权",
+    "Commands and files these agents can use.": "这些智能体可使用的命令和文件。",
+    "Folders these agents can access.": "这些智能体可访问的文件夹。"
 }
