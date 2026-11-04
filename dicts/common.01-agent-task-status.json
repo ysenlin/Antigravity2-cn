@@ -165,5 +165,6 @@
     "Messaged Parent Agent": "已向主智能体发送消息",
     "Messaged Subagent": "已向子智能体发送消息",
     "sent a message": "发送了一条消息",
-    "was canceled": "已取消"
+    "was canceled": "已取消",
+    "Interrupted": "已中断"
 }

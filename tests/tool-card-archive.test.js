@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const zlib = require('node:zlib');
 const { createRequire } = require('node:module');
 const test = require('node:test');
-const { patchWindowsToolCardArchiveBuffer, readEmbeddedMainJs, replaceEmbeddedMainJs } = require('../lib/tool-card-archive');
+const { patchWindowsToolCardArchiveBuffer, readEmbeddedMainJs, replaceEmbeddedMainJs, isModifiedToolCardBuild, OFFICIAL_WINDOWS_2290_SHA256 } = require('../lib/tool-card-archive');
 const title = require('../lib/title-prompt');
 
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
@@ -206,6 +206,12 @@ test('only the approved previous frontend can upgrade over the same official bac
     fs.writeFileSync(filename, official);
     assert(installVersion('').patchLanguageServerInPlace(filename, allowed));
     const previous = fs.readFileSync(filename);
+    const version2290 = installVersion('// next', {
+        OFFICIAL_WINDOWS_2290_SHA256: sha256(official),
+        PREVIOUS_TOOL_CARD_FRONTEND_HASHES: new Set([sha256(Buffer.from(transform(source)))]),
+    });
+    assert.equal(version2290.patchLanguageServerInPlace(filename, allowed), false, '2.29.0 must not inherit 2.28.2 predecessor hashes');
+    assert.deepEqual(fs.readFileSync(filename), previous);
     assert.equal(installVersion('// next').patchLanguageServerInPlace(filename, allowed), false);
     const next = installVersion('// next', {PREVIOUS_TOOL_CARD_FRONTEND_HASHES:new Set([sha256(Buffer.from(transform(source)))])});
     const damaged = Buffer.from(previous);
@@ -268,4 +274,15 @@ test('unknown Windows binaries report DOM fallback explicitly', t => {
     const installer = loadTitleWithArchive(patchWindowsToolCardArchiveBuffer);
     assert.equal(installer.patchLanguageServerInPlace(filename, new Set([sha256(official)])), true);
     assert(installer.testLogs.some(line => line.includes('保留 DOM 回退，未启用卡片前端补丁')));
+});
+
+test('recognized 2.29.0 builds with changed outer bytes cannot bootstrap as official', () => {
+    const buildId = Buffer.from('52534453e0dca51134ad162b4c4c44205044422e01000000', 'hex');
+    const changed = Buffer.concat([buildId, Buffer.from(title.CONVERSATION_TITLE_PROMPT_WITH_ATTACHMENTS), Buffer.alloc(1024 * 1024)]);
+    assert.equal(isModifiedToolCardBuild(changed, sha256(changed)), true);
+    assert.equal(isModifiedToolCardBuild(changed, OFFICIAL_WINDOWS_2290_SHA256), false);
+    const evaluation = title.evaluateLanguageServerOfficiality(changed, new Set());
+    assert.equal(evaluation.ok, false);
+    assert.equal(evaluation.reason, 'not-structural-official');
+    assert.equal(patchWindowsToolCardArchiveBuffer(changed), changed, 'partial hash matches never enable the archive patch');
 });

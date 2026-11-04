@@ -334,5 +334,22 @@
     "Failed to capture screenshot": "无法捕获截图",
     "Failed to attach file": "无法附加文件",
     "File size exceeds 20MB limit": "文件大小超过 20MB 限制",
-    "Failed to read file data URL": "无法读取文件 Data URL"
+    "Failed to read file data URL": "无法读取文件 Data URL",
+    "Projects (Archived)": "项目列表（已归档）",
+    "Conversations (Archived)": "会话列表（已归档）",
+    "Workspaces (Archived)": "工作区列表（已归档）",
+    "Ask a side question without interrupting the main conversation": "提出附加问题，不打断主会话",
+    "Stop Side Question": "停止附加提问",
+    "Promote to Conversation": "转为独立会话",
+    "Cannot promote while side question is running": "附加提问运行时无法转为独立会话",
+    "Cannot promote during Battle Mode — end the battle first": "对战模式期间无法转为独立会话，请先结束对战",
+    "Failed to start side question": "无法启动附加提问",
+    "Failed to send side question": "无法发送附加提问",
+    "Add a message...": "添加消息...",
+    "Add an optional message, ⏎ to submit comments": "可选填消息，按 ⏎ 提交评论",
+    "Expand message": "展开消息",
+    "Close message": "关闭消息",
+    "Hide earlier steps": "隐藏更早的步骤",
+    "Conversation Unarchived": "会话已取消归档",
+    "Sort and filter conversations": "排序和筛选会话"
 }

@@ -143,9 +143,13 @@
 
 ## 5. Windows 安装与还原
 
+Windows 2.29.0 加载前交付还须单独验证：`frontend-assets` 从已核验官方 owner 及既有组件补丁产物生成 ASAR 内中文源码，input/helper/output/最终带标记 asset 哈希绑定一致；原 `language_server` ZIP 压缩预算和时间/计数 helper 不变。三个新增 host 锚点（main ready、customScheme 的原注册数组、utils 的 Hub 登记）必须唯一，协议查询兼容实际 Electron 的 Promise/布尔返回并等待完成。只拦已登记主 frame 的精确 GET/script `/main.js`，绑定当前 LS 子进程/port/文件身份及 initiator；不接管全部 HTTPS，不为第三方 session 注册，不放宽 CSP。
+
+用实际 Electron 检查跨 scheme 成功交付和标记后 DOM 引擎不启动；源码/owner 失配、过期或重放路由、进程重启、丢失标记时保留官方加载与 DOM 兼容。分别证明未创建汉化 observer/timer/shadow hook、通知仍可用和历史正文未改；不能用源码字符串检查代替实际加载、只用 fake API 证明运行时契约或把宿主自身观察器算成汉化观察器。字典/helper 变化必须重新冻结 manifest 哈希；候选和实装仍完整执行幂等、失败回滚、三件官方还原哈希和同组历史对照。
+
 工具卡片前端升级时，从同一份已验证签名的 Windows 安装包提取三件官方文件。核对语言服务与其内嵌 `main.js` 的完整哈希。核验变换前后脚本语法、已知锚点唯一、其他 ZIP 成员不变、压缩后仍能留在原空间。用完整隔离应用验证冷启动、刷新、新建窗口实际解析的脚本，再验证旧版仅提示词补丁升级、重复安装、失败回滚和原件还原。未绑定的新版本走 DOM 回退。Windows 卡片补丁只写入该平台已绑定的语言服务。
 
-同一官方版本再次更新卡片补丁时，还要从已交付的上一版卡片前端升级。用旧版实物确认解压后 `main.js` 的 SHA-256，再核对 `lib/tool-card-archive.js` 的 `PREVIOUS_TOOL_CARD_FRONTEND_HASHES`。此清单只识别可升级的旧补丁，官方备份仍独立校验。用同一旧补丁另造一份 ZIP 或外层字节被改动的反例，确认安装器拒绝覆盖。合法旧版升级后，核对重复安装的三件文件哈希一致，卸载后三者恢复官方哈希。正式安装后按[真实会话回归](dynamic-acceptance.md#工具卡片的真实会话回归)核对实际加载。
+同一官方版本再次更新卡片补丁时，还要从已交付的上一版卡片前端升级。用旧版实物确认解压后 `main.js` 的 SHA-256，再核对与该官方构建绑定的历史前端白名单。当前 `lib/tool-card-archive.js` 的 `PREVIOUS_TOOL_CARD_FRONTEND_HASHES` 仅适用于 2.28.2；2.29.0 尚无已交付的历史组件补丁，不能继承该清单。官方备份仍独立校验。用同一旧补丁另造一份 ZIP 或外层字节被改动的反例，确认安装器拒绝覆盖。合法旧版升级后，核对重复安装的三件文件哈希一致，卸载后三者恢复官方哈希。正式安装后按[真实会话回归](dynamic-acceptance.md#工具卡片的真实会话回归)核对实际加载。
 
 先区分两类执行：
 

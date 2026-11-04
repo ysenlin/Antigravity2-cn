@@ -123,7 +123,7 @@ function install20(resourcesDir, options = {}) {
     }
 
     try {
-        if (!inject2xBundles(tempDir)) {
+        if (!inject2xBundles(tempDir, { resourcesDir, ...preflightOptions })) {
             discardNewBackupBeforePack();
             return false;
         }

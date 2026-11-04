@@ -1,6 +1,13 @@
 {
     "Allow/deny agent browser actuation access to specific URLs.": "允许/拒绝智能体访问特定 URL 执行浏览器操作。",
     "Keyboard shortcuts for quick navigation and control.": "用于快速导航和控制的键盘快捷键。",
+    "Navigation": "导航",
+    "Layout Controls": "布局控制",
+    "Previous Side Panel Tab": "上一个侧面板标签页",
+    "Next Side Panel Tab": "下一个侧面板标签页",
+    "Toggle Side Panel": "切换侧面板",
+    "Toggle Maximize Side Panel": "切换最大化侧面板",
+    "Last 7 days": "最近 7 天",
     "RECOMMENDED": "推荐",
     "Open Conversation Picker": "打开会话选择器",
     "Open File Search": "打开文件搜索",

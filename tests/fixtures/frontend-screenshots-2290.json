@@ -1,0 +1,398 @@
+[
+  {
+    "id": "quota-display",
+    "start": 1927814,
+    "mode": "storage",
+    "source": "function hna(a){var b=a.remaining.case===\"remainingFraction\"?a.remaining.value:void 0,c=a.resetTime?ef(a.resetTime):void 0;if(a.description)if(c){{let k=c.getTime()-Date.now();k<=0?c={days:0,hours:0,mins:0,diffMs:k}:(c=Math.floor(k/6E4),c={days:Math.floor(c/1440),hours:Math.floor(c%1440/60),mins:c%60,diffMs:k})}var {days:d,hours:f,mins:g,diffMs:h}=c;c=h<=0?\"Resets in <1m\":`Resets in ${d>0?f>0?`${d}d ${f}h`:`${d}d`:f>0?g>0?`${f}h ${g}m`:`${f}h`:g>0?`${g}m`:\"<1m\"}`}else c=void 0;else c=void 0;return{remainingFraction:b,\nrefreshText:a.description||\"\",subtext:c,disabled:a.disabled??!1}}"
+  },
+  {
+    "id": "account-upgrade-description",
+    "start": 4446138,
+    "mode": "storage",
+    "source": "d?\"Authenticated via Enterprise Gateway\":g&&h?A.createElement(A.Fragment,null,A.createElement(\"span\",{className:\"text-foreground\"},\"Project ID: \",h),E&&A.createElement(A.Fragment,null,A.createElement(\"br\",null),E)):E"
+  },
+  {
+    "id": "quota-Qub",
+    "start": 4677354,
+    "mode": "storage",
+    "source": "function Qub({label:a,remainingFraction:b,refreshText:c,disabled:d}){return A.createElement(XP,{label:A.createElement(\"span\",{className:d?\"text-secondary-foreground\":\"\"},a),description:c,rightElement:A.createElement(\"div\",{className:\"flex flex-row items-center gap-3 flex-shrink-0 w-24 justify-end\"},A.createElement(\"span\",{className:`text-sm font-semibold text-foreground text-right ${d||b===void 0?\"invisible\":\"\"}`},b!==void 0?`${Math.round(b*100)}%`:\"0%\"),A.createElement(\"div\",{className:\"relative w-8 h-8 flex-shrink-0\"},\nA.createElement(Pub,{remainingFraction:b,disabled:d,className:\"w-full h-full\"})))})}"
+  },
+  {
+    "id": "quota-Rub",
+    "start": 4677966,
+    "mode": "storage",
+    "source": "function Rub({group:a}){var b=(0,A.useId)(),c=a.buckets&&a.buckets.length>0;return A.createElement(YP,{title:A.createElement(\"div\",{className:\"flex items-center gap-1.5\"},A.createElement(\"span\",null,a.displayName),a.description&&c&&A.createElement(A.Fragment,null,A.createElement(\"span\",{\"data-tooltip-id\":b,className:\"cursor-pointer select-none inline-flex items-center\"},A.createElement(lt,{name:\"info\",className:\"h-3.5 w-3.5 text-muted-foreground hover:text-foreground transition-colors\"})),A.createElement(ZA,\n{id:b},a.description)))},A.createElement(WP,null,!c&&a.description&&A.createElement(XP,{label:A.createElement(\"span\",{className:\"text-secondary-foreground\"},a.description)}),c&&a.buckets.map((d,f)=>{if(!d.displayName)return null;var g=hna(d);return A.createElement(Qub,{key:d.bucketId||f,label:d.displayName,remainingFraction:g.remainingFraction,refreshText:g.refreshText,disabled:g.disabled})})))}"
+  },
+  {
+    "id": "models-usage-plan-renderer",
+    "start": 4679067,
+    "mode": "storage",
+    "source": "({isActive:a})=>{var b=tB(),c=Ql(mu),d=dm(),f=(0,A.useRef)(0),g=iJ().product.nameShort,h=Ql(Il),k=h?.context.isGcpTos??!1;h=h?.state??\"signedOut\";var l=c&&c.userTier?.description,m=c?.userTier?.upgradeSubscriptionText||\"\";if(!atb.get(\"useAICredits\"))throw Error(\"useAICreditsConfig not found\");var [n,p]=A.useState(void 0),[r,u]=A.useState(void 0),t=(0,A.useCallback)(E=>{d.retrieveUserQuotaSummary?.(void 0,E)?.then(F=>{p(F.response?.groups||[]);u(F.response?.description)}).catch(F=>{b(Ng.USER_QUOTA_FETCH_FAILED,\nF)});d.loadCodeAssist(void 0,void 0,E).catch(F=>{b(Ng.CREDITS_FETCH_FAILED,F)})},[d,b]),v=(0,A.useCallback)(E=>{var F=Date.now();a&&(E||F-f.current>5E3)&&(f.current=F,E&&p(void 0),t(E))},[a,t]),w=(0,A.useCallback)(()=>{v(!0)},[v]);(0,A.useEffect)(()=>{a&&v(!1)},[a,v]);var {useAICredits:x,availableCredits:y}=Ql(JBa),z=Sub(),B=(0,A.useMemo)(()=>E=>z({type:\"setUseAICredits\",useAICredits:E}),[z]),C=()=>{switch(!0){case n===void 0:return A.createElement(YP,{title:\"Model Quota\",subtitle:r},A.createElement(WP,\nnull,A.createElement(\"div\",{className:\"flex items-center justify-center py-8 w-full bg-transparent\"},A.createElement(yw,{className:\"h-6 w-6 text-muted-foreground\"}))));case n&&n.length===0:return A.createElement(YP,{title:\"Model Quota\",subtitle:r},A.createElement(WP,null,A.createElement(\"div\",{className:\"text-sm text-secondary-foreground py-2 px-3\"},\"No quota information available.\")));default:return n.map((E,F)=>A.createElement(Rub,{key:E.displayName||F,group:E}))}};return A.createElement(UP,{title:A.createElement(\"div\",\n{className:\"flex items-center gap-1.5\"},A.createElement(\"span\",null,\"Models & Usage\"),A.createElement(aB,{variant:\"ghost\",size:\"icon-lg\",onClick:w,disabled:n===void 0,title:\"Refresh quota and credits data\",\"aria-label\":\"Refresh quota and credits data\"},A.createElement(lt,{name:\"refresh\",size:20,className:n===void 0?\"animate-spin\":\"\"}))),description:\"Manage your model quota and credits.\"},h===\"signedIn\"&&l&&A.createElement(YP,{title:\"Plan\"},A.createElement(WP,null,A.createElement(XP,{label:A.createElement(\"div\",\n{className:\"text-sm font-medium\"},\"Your Plan: \",l),description:m,rightElement:c?.userTier?.upgradeSubscriptionUri&&A.createElement(\"a\",{href:zC(c.userTier.upgradeSubscriptionUri,\"utm_campaign\",\"ARGON_MODELS_PAGE\"),target:\"_blank\",rel:\"noopener noreferrer\",className:\"select-none rounded px-3 py-1 text-sm font-medium transition-colors cursor-pointer bg-primary text-primary-foreground hover:bg-primary/90\"},c.userTier.upgradeButtonText||\"Upgrade\")}))),y!==void 0&&A.createElement(YP,{title:\"Model Credits\"},\nA.createElement(WP,null,A.createElement(Oub,{label:\"Enable AI Credit Overages\",description:`When toggled on, ${g} will use your AI credits to fulfill model requests once you're out of model quota. ${g} will always use your model quota first before using AI credits.`,isSwitchOn:x,pushUpdate:B}),x&&A.createElement(XP,{label:`Available AI Credits: ${y??\"0\"}`,rightElement:A.createElement(\"div\",{className:\"flex gap-2 bg-transparent\"},A.createElement(CR,{variant:\"secondary\",size:\"sm\",href:`https://antigravity.google/g1-activity?utm_source=antigravity&utm_medium=web&utm_campaign=argon_settings_page_ai_credits_activity_page${c?.email?\n`&email=${encodeURIComponent(c.email)}`:\"\"}`,target:\"_blank\",rel:\"noopener noreferrer\"},\"See Activity\"),A.createElement(CR,{variant:\"primary\",size:\"sm\",href:`https://antigravity.google/g1-credits?utm_source=antigravity&utm_medium=web&utm_campaign=argon_settings_page_add_credits${c?.email?`&email=${encodeURIComponent(c.email)}`:\"\"}`,target:\"_blank\",rel:\"noopener noreferrer\"},\"Get More AI Credits\"))}))),k?A.createElement(YP,{title:\"Model Quota\",subtitle:r},A.createElement(WP,null,A.createElement(\"div\",\n{className:\"text-sm text-secondary-foreground py-2 px-3\"},\"For Antigravity Business consumption options, see\",\" \",A.createElement(\"a\",{href:\"https://antigravity.google/docs/enterprise\",className:\"text-link hover:underline\",target:\"_blank\",rel:\"noopener noreferrer\"},\"documentation\"),\".\"))):A.createElement(\"div\",{className:\"flex flex-col gap-4\"},C()))}"
+  },
+  {
+    "id": "customization-settings-row-renderer",
+    "start": 4751211,
+    "mode": "storage",
+    "source": "({name:a,path:b,onCopyPath:c,description:d,badge:f,disabled:g=!1,adminDisabled:h=!1,disabledReason:k,toggleTooltip:l,isLast:m=!1,onDelete:n,deleteTitle:p=\"Delete\",onToggle:r,toggleChecked:u,toggleDisabled:t=!1,expandableContent:v,actions:w})=>{var x=w||n||r,[y,z]=(0,A.useState)(!1),B=(0,A.useId)(),C=`${B}-name`,E=`${B}-copy`;B=`${B}-delete`;var F=(0,A.useCallback)(()=>{b&&(c?c(b):navigator.clipboard.writeText(b),z(!0),setTimeout(()=>z(!1),2E3))},[b,c]);return A.createElement(\"div\",{className:`group flex items-start justify-between gap-3 px-3 py-2 border-border ${m?\n\"\":\"border-b\"}`},A.createElement(\"div\",{className:\"flex flex-col gap-0.5 min-w-0 flex-1 space-y-0\"},A.createElement(\"div\",{className:\"flex items-center gap-2\"},A.createElement(\"span\",{className:`text-sm font-medium truncate ${h?\"text-muted-foreground opacity-60\":g?\"line-through opacity-40\":\"\"}`,\"data-tooltip-id\":C},a),(k||b)&&A.createElement(ZA,{id:C,delayShow:200,className:\"max-w-[400px] break-all\"},A.createElement(\"span\",{className:\"break-all block\"},k||b)),f),d&&A.createElement(\"div\",{className:\"text-xs text-muted-foreground line-clamp-2 mt-1\"},\nd),v),(x||b)&&A.createElement(\"div\",{className:\"flex items-center gap-3 shrink-0 mt-1 relative\"},A.createElement(\"div\",{className:\"flex items-center gap-0.5\"},w,!w&&b&&A.createElement(A.Fragment,null,A.createElement(aB,{variant:\"ghost\",size:\"icon-sm\",onClick:F,\"aria-label\":\"Copy path\",className:\"rounded opacity-20 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 hover:!text-foreground\",\"data-tooltip-id\":E},y?A.createElement(lt,{name:\"check\",className:\"w-4 h-4 text-green-500\"}):\nA.createElement(lt,{name:\"content_copy\",className:\"w-4 h-4\"})),A.createElement(ZA,{id:E,delayShow:200},\"Copy Path\")),!w&&n&&A.createElement(A.Fragment,null,A.createElement(aB,{variant:\"ghost\",size:\"icon-sm\",onClick:n,\"aria-label\":p,className:\"rounded opacity-20 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 hover:!text-foreground\",\"data-tooltip-id\":B},A.createElement(lt,{name:\"delete\",className:\"w-4 h-4\"})),A.createElement(ZA,{id:B,delayShow:200},p))),r&&u!==void 0&&\nA.createElement($P,{checked:u,onCheckedChange:r,disabled:t,tooltip:l??(t?k:void 0),\"aria-label\":`Toggle ${a}`}),y&&A.createElement(\"div\",{className:\"absolute top-full right-0 mt-1 bg-black/80 text-white text-[10px] px-2 py-1 rounded whitespace-nowrap shadow-md z-50 pointer-events-none\"},\"Path copied!\")))}"
+  },
+  {
+    "id": "delete-agent-tooltip",
+    "start": 4755079,
+    "mode": "display",
+    "source": "\"Delete agent\""
+  },
+  {
+    "id": "plugin-settings-row-producer",
+    "start": 4755158,
+    "mode": "storage",
+    "source": "({plugin:a,onTogglePlugin:b,onDeletePlugin:c,\nonCopyPath:d,isLast:f})=>{var g=a.path?.includes(\"/builtin/\")??!1;return A.createElement(rS,{name:a.displayName||a.name,path:a.path,onCopyPath:d,description:a.description,badge:A.createElement(\"div\",{className:\"flex gap-1 items-center\"},A.createElement(Zwb,{isGlobal:a.isGlobal})),disabled:a.disabled,isLast:f,onDelete:!g&&c?()=>c(a):void 0,deleteTitle:\"Delete plugin\",onToggle:b?h=>b(a,h):void 0,toggleChecked:!a.disabled})}"
+  },
+  {
+    "id": "browser-download-dir-change",
+    "start": 4856027,
+    "mode": "storage",
+    "source": "\"Change\\u2026\""
+  },
+  {
+    "id": "project-add-folder-label",
+    "start": 4994408,
+    "mode": "display",
+    "source": "k?\"Add Resource\":\"Add Folder\""
+  },
+  {
+    "id": "project-conversation-count",
+    "start": 5000305,
+    "mode": "count",
+    "source": "function xBb({activeCount:a,archivedCount:b}){var c=[];a>0&&c.push(a===1?\"1 active conversation\":`${a} active conversations`);b>0&&c.push(b===1?\"1 archived conversation\":`${b} archived conversations`);return c.join(\" and \")}"
+  },
+  {
+    "id": "project-delete-dialog",
+    "start": 5003157,
+    "mode": "storage",
+    "source": "({isOpen:a,projectName:b,onClose:c,onConfirm:d,activeConversationCount:f,archivedConversationCount:g})=>{var h=OT(),{logEvent:k}=wE(),l=(0,A.useCallback)(()=>{k(Mg.PROJECT_DELETE_CONFIRM);d()},[k,d]),m=(0,A.useCallback)(()=>{k(Mg.PROJECT_DELETE_CANCEL);c()},[k,c]),n=(0,A.useMemo)(()=>xBb({activeCount:f,archivedCount:g}),[f,g]);return A.createElement(jB,{isOpen:a,onClose:m,onSubmit:l,title:`Delete ${h.capitalized}`,className:\"rounded-md max-w-md\"},A.createElement(\"div\",null,A.createElement(\"p\",\n{className:\"text-foreground opacity-80 text-sm leading-relaxed mb-3\"},\"Are you sure you want to delete the \",h.lowercase,\" \",A.createElement(\"strong\",null,b),\"?\"),n&&A.createElement(\"p\",{className:\"text-foreground opacity-80 text-sm leading-relaxed mb-4\"},\"This will permanently delete \",A.createElement(\"strong\",null,n),\" \",\"within it.\"),A.createElement(\"div\",{className:\"flex justify-end gap-3\"},A.createElement(aB,{size:\"md\",variant:\"secondary\",onClick:m},\"Cancel\"),A.createElement(aB,{size:\"md\",variant:\"destructive\",\nonClick:l,\"data-autofocus\":\"true\"},\"Delete\"))))}"
+  },
+  {
+    "id": "project-type-template-5003549",
+    "start": 5003549,
+    "mode": "project-template",
+    "source": "`Delete ${h.capitalized}`"
+  },
+  {
+    "id": "project-description",
+    "start": 5012119,
+    "mode": "project-description",
+    "source": "l?Ra?`Agent settings and permissions for conversations outside of ${B.lowercasePlural}.`:\n`Settings for conversations outside of ${B.lowercasePlural}.`:R?A.createElement(\"span\",{className:\"text-red-500\"},\"A \",B.lowercase,\" with this name already exists.\"):Ra?`Manage ${B.lowercase} ${$a?\"resources\":\"folders\"}, agent settings, and permissions.`:`Manage ${B.lowercase} ${$a?\"resources\":\"folders\"} and settings.`"
+  },
+  {
+    "id": "project-type-template-5014688",
+    "start": 5014688,
+    "mode": "project-template",
+    "source": "`Delete ${B.capitalized}`"
+  },
+  {
+    "id": "project-delete-button",
+    "start": 5015113,
+    "mode": "storage",
+    "source": "A.createElement(\"button\",{\"data-testid\":\"delete-project-button\",disabled:!!p,onClick:()=>x(!0),className:`px-3 py-1.5 text-white text-xs font-medium rounded-md transition-colors ${p?\"bg-red-300 dark:bg-red-900/50 cursor-not-allowed opacity-60\":\"bg-red-500 hover:bg-red-600\"}`},\"Delete \",B.capitalized)"
+  },
+  {
+    "id": "sidebar-custom-filters",
+    "start": 5090647,
+    "mode": "array-labels",
+    "source": "[{id:\"last_7_days\",label:\"Last 7 days\",defaultOn:!1,filterConversation:function(a){a=a.lastModifiedTimeMs;var b=Date.now();return a===void 0?!0:b-a<=6048E5},filterProject:function({hasVisibleConversations:a}){return a}}]"
+  },
+  {
+    "id": "standalone-conversation-header",
+    "start": 5680593,
+    "mode": "storage",
+    "source": "{type:\"section-header\",id:\"section-standalone\",title:\"Conversations\",headerActions:k,isCollapsed:C,isCollapsible:!0,collapseId:\"standalone\"}"
+  },
+  {
+    "id": "model-badge-renderer",
+    "start": 6732537,
+    "mode": "badge",
+    "source": "({option:a,iconOnly:b=!1})=>{var c=PD();return a.tagTitle&&a.tagDescription?A.createElement(A.Fragment,null,A.createElement(\"div\",{\"data-tooltip-id\":c,className:`bg-secondary opacity-70 flex items-center gap-1 rounded-full px-1.5 text-xs${b?\" h-4 flex-none\":\"\"}`},!b&&A.createElement(\"span\",null,a.tagTitle),A.createElement(lt,{name:\"info\",className:\"h-3 w-3 flex-none\"})),A.createElement(ZA,{id:c},A.createElement(\"div\",{className:\"max-w-[200px]\"},a.tagDescription))):a.tagTitle?A.createElement(\"div\",\n{className:\"bg-secondary rounded-full px-1.5 text-xs\"},a.tagTitle):null}"
+  },
+  {
+    "id": "marketplace-disclaimer",
+    "start": 7355986,
+    "mode": "storage",
+    "source": "function sjc({text:a,className:b}){var c=mXa(\"https://policies.google.com/privacy\"),d=a.indexOf(\"{privacyPolicyLink}\"),f=d===-1?`${a} `:a.slice(0,d);a=d===-1?\"\":a.slice(d+19);return A.createElement(\"p\",{\"data-testid\":\"third-party-tools-disclaimer\",className:dj(\"m-0 text-xs text-muted-foreground leading-relaxed\",b)},f,A.createElement(kD,{href:\"https://policies.google.com/privacy\",as:\"span\"},A.createElement(\"a\",{href:\"https://policies.google.com/privacy\",target:\"_blank\",rel:\"noopener noreferrer\",onClick:c,\nclassName:\"text-link hover:underline\"},\"https://policies.google.com/privacy\")),a)}"
+  },
+  {
+    "id": "review-tab-aria",
+    "start": 7575041,
+    "mode": "display",
+    "source": "\"Review\""
+  },
+  {
+    "id": "review-tab-title",
+    "start": 7575084,
+    "mode": "display",
+    "source": "()=>\"Review\""
+  },
+  {
+    "id": "review-tab-aria",
+    "start": 7575351,
+    "mode": "display",
+    "source": "\"Browser Subagent Viewer\""
+  },
+  {
+    "id": "open-elsewhere-message",
+    "start": 7741990,
+    "mode": "display",
+    "source": "\"This conversation is also open in another app. Sending messages from both may cause conflicts.\""
+  },
+  {
+    "id": "open-elsewhere-dismissAriaLabel",
+    "start": 7742116,
+    "mode": "display",
+    "source": "\"Dismiss conversation open elsewhere warning\""
+  },
+  {
+    "id": "disclosure-button",
+    "start": 8052195,
+    "mode": "storage",
+    "source": "function h5({onClick:a,label:b,noun:c,count:d,isLoading:f=!1,collapse:g=!1,className:h}){return A.createElement(\"div\",{className:\"flex justify-start\"},A.createElement(aB,{variant:\"custom\",size:\"custom\",disabled:f,onClick:a,\"aria-label\":b??(g?\"See less\":d!==void 0&&d>0?c?`See ${d} more ${c}`:`See ${d} more`:c?`See more ${c}`:\"See more\"),className:dj(\"px-3 py-1 text-xs text-muted-foreground hover:text-foreground focus-visible:text-foreground focus-visible:underline inline-flex items-center gap-1 cursor-pointer\",\nh)},f?\"Loading...\":g?A.createElement(A.Fragment,null,A.createElement(lt,{name:\"remove\",size:13}),\"See less\"):A.createElement(A.Fragment,null,A.createElement(lt,{name:\"add\",size:13}),d?`See ${d} more`:\"See more\")))}"
+  },
+  {
+    "id": "featured-details-config",
+    "start": 8085228,
+    "mode": "storage",
+    "source": "{variant:\"secondary\",size:\"sm\",children:\"Details\"}"
+  },
+  {
+    "id": "featured-eyebrow-text",
+    "start": 8092141,
+    "mode": "storage",
+    "source": "A.createElement(\"span\",{className:\"text-xs font-medium text-muted-foreground truncate\"},c)"
+  },
+  {
+    "id": "sidebar-display-worktree",
+    "start": 8117040,
+    "mode": "display",
+    "source": "J?\"Worktree\":H?G?\"Workspace + Worktree\":\"Workspace\":G?\"Project + Worktree\":\"Project\""
+  },
+  {
+    "id": "sidebar-group-labels",
+    "start": 8117131,
+    "mode": "map",
+    "source": "{project:H?\"Workspace\":\"Project\",repo:\"Repo\",location:\"Environment\",status:\"Status\",none:\"None\"}"
+  },
+  {
+    "id": "sidebar-sort-projects-title",
+    "start": 8117315,
+    "mode": "display",
+    "source": "H?\"Sort Workspaces\":\"Sort Projects\""
+  },
+  {
+    "id": "sidebar-select-8117930",
+    "start": 8117944,
+    "mode": "storage",
+    "source": "P=>{b(P)}"
+  },
+  {
+    "id": "sidebar-select-8118361",
+    "start": 8118375,
+    "mode": "storage",
+    "source": "P=>{d(P)}"
+  },
+  {
+    "id": "sidebar-select-8119026",
+    "start": 8119040,
+    "mode": "storage",
+    "source": "P=>{g?.(P)}"
+  },
+  {
+    "id": "overview-section-options",
+    "start": 8143996,
+    "mode": "array-titles",
+    "source": "[{id:\"subagents\",title:\"Subagents\",defaultEnabled:!0},{id:\"backgroundTasks\",title:\"Background Tasks\",defaultEnabled:!0},{id:\"goals\",title:\"Goals\",defaultEnabled:!0},{id:\"documents\",title:\"Documents\",defaultEnabled:!0},{id:\"artifacts\",title:\"Artifacts\",defaultEnabled:!0},{id:\"links\",title:\"Links\",defaultEnabled:!0},{id:\"modifiedFiles\",title:\"Modified Files\",defaultEnabled:!1},{id:\"uploads\",title:\"Uploads\",defaultEnabled:!1}]"
+  },
+  {
+    "id": "main-agent-default",
+    "start": 8324239,
+    "mode": "display",
+    "source": "hk().get(\"agentScriptsFeature\")?.mainAgentName??\"Main Agent\""
+  },
+  {
+    "id": "sidebar-sort-options",
+    "start": 8376850,
+    "mode": "array-labels",
+    "source": "[{value:\"last_updated\",label:\"Last Updated\"},{value:\"last_user_prompt\",label:\"Last Prompt\"},{value:\"custom\",label:\"Custom Order\"}]"
+  },
+  {
+    "id": "project-menu-copyLabel",
+    "start": 8394303,
+    "mode": "project-template",
+    "source": "`Copy ${w.capitalized} Name`"
+  },
+  {
+    "id": "project-menu-settingsLabel",
+    "start": 8394405,
+    "mode": "project-template",
+    "source": "R?`${w.capitalized} Settings`:void 0"
+  },
+  {
+    "id": "project-menu-archiveLabel",
+    "start": 8394533,
+    "mode": "project-template",
+    "source": "S?c?.label??`Archive ${w.capitalized}`:void 0"
+  },
+  {
+    "id": "project-menu-deleteLabel",
+    "start": 8394617,
+    "mode": "project-template",
+    "source": "Q?void 0:`Delete ${w.capitalized}`"
+  },
+  {
+    "id": "sidebar-project-options-props",
+    "start": 8394926,
+    "mode": "storage",
+    "source": "{isOpen:d,onOpenChange:f,ariaLabel:\"Project options\",...c}"
+  },
+  {
+    "id": "sidebar-accessibility-8394951",
+    "start": 8394961,
+    "mode": "storage",
+    "source": "\"Project options\""
+  },
+  {
+    "id": "sidebar-accessibility-8396934",
+    "start": 8396944,
+    "mode": "storage",
+    "source": "I?\"Add Workspace\":\"Create New Project\""
+  },
+  {
+    "id": "sidebar-add-project-tooltip",
+    "start": 8397024,
+    "mode": "storage",
+    "source": "I?\"Add Workspace\":\n\"Create New Project\""
+  },
+  {
+    "id": "live-review-definition",
+    "start": 8457198,
+    "mode": "storage",
+    "source": "{Content:({treeId:a,tabId:b})=>{var c=Ql(f=>kr(f,a)),d=Ql(f=>Jr(f,a,b,\"reviewChanges\"));return c?A.createElement(ymc,{paneId:b,cascadeId:c.cascadeId,isSidebarOpen:d}):null},hasSidebar:!0,HeaderTitle:({tabId:a})=>\nA.createElement(BHc,{paneId:a}),HeaderActions:({treeId:a,tabId:b})=>{var {mainActions:c,overflowActions:d}=Alc(a,b);b=Ql(h=>kr(h,a))?.cascadeId;var f=TW(b),g=fS(b);return A.createElement(A.Fragment,null,A.createElement(zKb,{workspaceUri:f?.toString(),cascadeId:b,parentConfig:g}),A.createElement(W2,{mainActions:c,overflowActions:d}))},accessibilityLabel:\"Review\",getTabTitle:()=>\"Review\",getTabIcon:()=>\"difference\",shouldTruncate:!0}"
+  },
+  {
+    "id": "live-review-tab-renderer",
+    "start": 8488869,
+    "mode": "storage",
+    "source": "function I5({tab:a,isActive:b,onClick:c,onDoubleClick:d,onClose:f,onCloseOtherTabs:g,hasClosableOtherTabs:h=kIc,dragProps:k,isBeingDragged:l,isPersistent:m,isPinned:n=!1,onTogglePin:p}){var r=hk().get(\"customSidePanels\")??void 0,u=YN(),t=H5[a.content.type],v=t.shouldTruncate,w=t.getTabIcon(a.content,r),x=AS();r=BS(a.content,x)??t.getTabTitle(a.content,r);m=m??Oq(a.content,a.id);var y=!m&&!n,z=$Rb(a)!==void 0;x=y&&!u;var B=n||y&&u;t=`aux-tab-tooltip-${a.id}`;h=[...(z?[{id:n?\"unpin-tab\":\"pin-tab\",testId:n?\n\"unpin-tab\":\"pin-tab\",label:n?\"Unpin Tab\":\"Pin Tab\",onClick:()=>{p?.(\"context_menu\")}}]:[]),{id:\"close-tab\",testId:\"close-tab\",label:\"Close Tab\",disabled:!y,onClick:()=>{f()}},{id:\"close-other-tabs\",testId:\"close-other-tabs\",label:\"Close Other Tabs\",disabled:!h.all||m,onClick:()=>{g?.(\"all\")}},{id:\"close-tabs-to-the-left\",testId:\"close-tabs-to-the-left\",label:\"Close Tabs to the Left\",disabled:!h.left||m,onClick:()=>{g?.(\"left\")}},{id:\"close-tabs-to-the-right\",testId:\"close-tabs-to-the-right\",label:\"Close Tabs to the Right\",\ndisabled:!h.right||m,onClick:()=>{g?.(\"right\")}}];a=A.createElement(\"button\",{type:\"button\",ref:k?.ref,key:a.id,\"data-tab-id\":a.id,\"data-tooltip-id\":m?t:void 0,title:m?void 0:r,\"aria-label\":m?`${r} tab`:void 0,style:{...sW,...k?.style},onPointerDown:k?.onPointerDown,className:dj(\"agy-aux-tab relative py-1 cursor-pointer rounded-lg overflow-hidden text-sm flex items-center group shrink-0 border-none text-left outline-none\",m?\"px-1.5\":\"pl-1.5 pr-2 gap-1\",l?\"bg-muted text-foreground\":b?\"bg-secondary text-foreground\":\n\"bg-transparent text-secondary-foreground hover:bg-muted hover:text-foreground\"),onClick:c,onDoubleClick:d,onAuxClick:C=>{C.button===1&&y&&(C.preventDefault(),f(C))}},A.createElement(\"div\",{className:\"relative flex items-center justify-center w-4 h-4\"},typeof w===\"string\"?A.createElement(lt,{name:w,size:16}):A.createElement(w,{size:16})),!m&&A.createElement(\"div\",{title:a.content.type===\"reviewChanges\"?a.content.reviewChanges.turnDiff?.userInput?.userResponse:r,className:dj(\"agy-aux-tab-title whitespace-nowrap\",\nv?\"max-w-[200px] truncate\":\"\",a.isPreview&&\"italic\")},r),x&&A.createElement(\"div\",{className:dj(\"can-hover:opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-has-[:focus-visible]:opacity-100 has-[:focus-visible]:opacity-100\",\"agy-hover-actions absolute top-0 bottom-0 right-0 flex items-center pr-1.5 pl-4 rounded-r-lg z-10\"),style:{background:b?\"linear-gradient(to right, transparent 0%, var(--secondary) 25%)\":\"linear-gradient(to right, transparent 0%, var(--muted) 25%)\"}},A.createElement(\"span\",\n{role:\"button\",tabIndex:0,\"aria-label\":`Close ${r}`,className:\"flex items-center justify-center p-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-border cursor-pointer border-none bg-transparent outline-none\",onPointerDown:C=>{C.stopPropagation()},onClick:C=>{C.stopPropagation();f(C)},onKeyDown:C=>{if(C.key===\"Enter\"||C.key===\" \")C.preventDefault(),C.stopPropagation(),f(C)}},A.createElement(lt,{name:\"close\",size:14}))),B&&A.createElement(\"span\",{role:\"button\",tabIndex:0,\"aria-label\":n?\n`Unpin ${r}`:`Close ${r}`,\"data-testid\":n?\"unpin-side-panel-tab-button\":void 0,className:dj(\"flex items-center justify-center shrink-0 rounded text-muted-foreground hover:text-foreground cursor-pointer border-none bg-transparent p-0 outline-none\",u?\"w-6 h-6 -mr-1\":\"w-4 h-4 ml-0.5 hover:bg-border\"),onPointerDown:C=>{C.stopPropagation()},onClick:C=>{C.stopPropagation();n?p?.(\"pin_icon\"):f(C)},onKeyDown:C=>{if(C.key===\"Enter\"||C.key===\" \")C.preventDefault(),C.stopPropagation(),n?p?.(\"pin_icon\"):f(C)}},\nA.createElement(lt,{name:n?\"keep\":\"close\",size:16})));return A.createElement(A.Fragment,null,A.createElement(lA,{items:h,asChild:!0,disabled:l,disableLegacyFallback:!0},a),m&&A.createElement(ZA,{id:t,place:\"bottom\"},r))}"
+  },
+  {
+    "id": "theme-preset-dropdown-props",
+    "start": 10457929,
+    "mode": "storage",
+    "source": "{nativeOnMobile:!0,value:v,options:Object.keys(p),displayResolver:Q=>Q,onSelect:O}"
+  },
+  {
+    "id": "contrast-display-resolver",
+    "start": 10458796,
+    "mode": "storage",
+    "source": "a=>{switch(a){case 2:return\"Strong\";default:return\"Default\"}}"
+  },
+  {
+    "id": "git-getActions",
+    "start": 11192327,
+    "mode": "git-method",
+    "source": "getActions(a){var b=a?.upstreamBranch,c=a?.commitsAhead??0,d=(a?.stagedChanges?.length??0)>0,f=d?\"Amend staged changes into the current commit\":\"Stage and amend all changes into the current commit\";return[{key:\"git-commit\",label:\"Commit\",tooltip:d?\n\"Commit staged changes\":\"Stage and commit all changes\",precedence:2,predicate:g=>!(g?.inConflict??!1)&&JKb(g),run:async({agentService:g,workspaceUri:h,state:k,startProgress:l,openDropIn:m,generateCommitMessage:n})=>{var p=e,r=e;try{let z=m(\"commitMessage\",\"\"),B=r(await p(z.result));if(B!==void 0){var {message:u,includeUnstaged:t,unstagedUris:v}=hKb(B),w=u.trim();if(!w){if(!n)throw Error(\"Commit message cannot be empty\");let C=[...k.stagedChanges,...(t?k.workingDirectoryChanges:[])],E=l(\"Generating commit message...\",\n\"generate-commit-message\");try{w=r(await p(n({files:C,includeUnstaged:t})))}catch(F){r();E.reportError({message:Ip(F),title:\"Failed to Generate Commit Message\"});return}E.reportFinished()}var x=l(\"Committing...\");try{if(t&&v.length>0){if(!g.gitStage)throw Error(\"gitStage is not supported by this agent service\");r(await p(g.gitStage($b(Bi,{workspaceUri:h,uris:v}))))}if(!g.gitCommit)throw Error(\"gitCommit is not supported by this agent service\");r(await p(g.gitCommit($b(tja,{workspaceUri:h,message:w}))));\nvar y=k.currentRef;x.reportFinished({title:\"Commit succeeded\",message:y?`Committed to ${y}.`:\"\"})}catch(C){r(),x.reportError({message:Ip(C),title:\"Failed to Commit\"})}}}finally{p()}}},{key:\"git-amend\",label:\"Amend\",tooltip:b&&c===0?`${f}. This commit is already pushed; amending will require a force push.`:f,precedence:1,predicate:g=>!(g?.inConflict??!1)&&JKb(g)&&!!g?.activeCommitId,disabledReason:a?.inConflict?\"Resolve conflicts first\":a?.activeCommitId?JKb(a)?void 0:\"No changes to amend\":\"No commit to amend\",\nrun:async({agentService:g,workspaceUri:h,state:k,startProgress:l})=>{var m=e,n=e;try{let p=l(\"Amending...\");try{if(!((k?.stagedChanges?.length??0)>0)&&(k.workingDirectoryChanges?.length??0)>0){if(!g.gitStage)throw Error(\"gitStage is not supported by this agent service\");n(await m(g.gitStage($b(Bi,{workspaceUri:h,uris:k.workingDirectoryChanges.map(r=>r.uri)}))))}if(!g.gitCommit)throw Error(\"gitCommit is not supported by this agent service\");n(await m(g.gitCommit($b(tja,{workspaceUri:h,amend:!0}))));\np.reportFinished(KKb(k.currentRef))}catch(r){n(),p.reportError({message:Ip(r),title:\"Failed to Amend\"})}}finally{m()}}},{key:\"git-push\",label:\"Push\",tooltip:b?`Push ${c} commit${c===1?\"\":\"s\"} to ${b}`:a?.currentRef?`Publish ${a.currentRef} to origin`:\"Push\",precedence:1,predicate:g=>!(g?.inConflict??!1)&&!!g?.currentRef&&g.hasPushRemote!==!1&&(g.upstreamBranch===void 0||(g.commitsAhead??0)>0),disabledReason:a?.hasPushRemote===!1?\"No remote configured\":a?.currentRef?b!==void 0&&c===0?\"No commits to push\":\nvoid 0:\"Not on a branch\",run:async({agentService:g,workspaceUri:h,state:k,startProgress:l})=>{var m=e,n=e;try{let v=l(\"Pushing...\");try{if(!g.gitPush)throw Error(\"gitPush is not supported by this agent service\");let w=n(await m(g.gitPush($b(vja,{workspaceUri:h}))));g=v;var p=g.reportFinished;{var r=w.reviewUrl;let x;try{x=r?new URL(r):void 0}catch{x=void 0}if(x){let y=x.hostname,z=x.pathname;var u=y===\"github.com\"||z.includes(\"/pull/new/\")?{message:\"Created a new branch on GitHub.\",linkLabel:\"Open a pull request\"}:\ny===\"gitlab.com\"||z.includes(\"/-/merge_requests/new\")?{message:\"The branch was pushed to GitLab.\",linkLabel:\"Open a merge request\"}:y===\"origin.cursor.com\"?{message:\"Created a new branch on Origin.\",linkLabel:\"Open a pull request\"}:/^\\/c\\/.+\\/\\+\\/\\d+/.test(z)||y.includes(\"gerrit\")?{message:\"The change was pushed to Gerrit.\",linkLabel:\"Open the change\"}:{message:\"The remote shared a link for this push.\",linkLabel:\"Open link\"};var t={title:\"Push succeeded\",message:`${u.message} [${u.linkLabel}](${r})`,\nisMarkdown:!0,plainTextFallback:`${u.message} ${u.linkLabel}: ${r}`}}else{let y=k?.upstreamBranch,z=k?.commitsAhead??0;t={title:\"Push succeeded\",message:y?z>0?`Pushed ${z} commit${z===1?\"\":\"s\"} to ${y}.`:`Pushed to ${y}.`:k?.currentRef?`Published ${k.currentRef} to origin.`:\"\"}}}p.call(g,{...t,telemetry:HKb({remote_kind:w.remoteKind,transport:w.transport,push_mode:w.pushMode})})}catch(w){n(),v.reportError({message:Ip(w),title:\"Failed to Push\",telemetry:IKb(w)})}}finally{m()}}}]}"
+  },
+  {
+    "id": "git-tooltip-basis",
+    "start": 11192422,
+    "mode": "git-display",
+    "source": "d?\"Amend staged changes into the current commit\":\"Stage and amend all changes into the current commit\""
+  },
+  {
+    "id": "git-field-11192550",
+    "start": 11192556,
+    "mode": "git-display",
+    "source": "\"Commit\""
+  },
+  {
+    "id": "git-field-11192565",
+    "start": 11192573,
+    "mode": "git-display",
+    "source": "d?\n\"Commit staged changes\":\"Stage and commit all changes\""
+  },
+  {
+    "id": "git-field-11193809",
+    "start": 11193815,
+    "mode": "git-display",
+    "source": "\"Amend\""
+  },
+  {
+    "id": "git-field-11193823",
+    "start": 11193831,
+    "mode": "git-display",
+    "source": "b&&c===0?`${f}. This commit is already pushed; amending will require a force push.`:f"
+  },
+  {
+    "id": "git-field-11193993",
+    "start": 11194008,
+    "mode": "git-display",
+    "source": "a?.inConflict?\"Resolve conflicts first\":a?.activeCommitId?JKb(a)?void 0:\"No changes to amend\":\"No commit to amend\""
+  },
+  {
+    "id": "git-field-11194764",
+    "start": 11194770,
+    "mode": "git-display",
+    "source": "\"Push\""
+  },
+  {
+    "id": "git-field-11194777",
+    "start": 11194785,
+    "mode": "git-display",
+    "source": "b?`Push ${c} commit${c===1?\"\":\"s\"} to ${b}`:a?.currentRef?`Publish ${a.currentRef} to origin`:\"Push\""
+  },
+  {
+    "id": "git-field-11195024",
+    "start": 11195039,
+    "mode": "git-display",
+    "source": "a?.hasPushRemote===!1?\"No remote configured\":a?.currentRef?b!==void 0&&c===0?\"No commits to push\":\nvoid 0:\"Not on a branch\""
+  },
+  {
+    "id": "git-getDiffViewModes",
+    "start": 11197323,
+    "mode": "git-method",
+    "source": "getDiffViewModes(a){var b=a?.targetBranch;return[{id:\"staged_unstaged\",label:\"Uncommitted\",subtitle:\"Staged index changes and working tree changes\",groups:[{type:\"preset\",key:\"staged\"},{type:\"preset\",key:\"workingDirectory\"}]},...(a?.mergeBaseCommitId?[{id:\"branch\",label:\"Branch\",detail:a.currentRef,subtitle:b?`All changes since ${b}`:\"All changes since the branch point\",\ngroups:[{type:\"preset\",key:\"branch\"}]}]:[]),{id:\"agent_edits\",label:\"Agent Edits\",subtitle:\"Files modified by the agent in this conversation\",groups:[{type:\"preset\",key:\"agentEdits\"}]}]}"
+  },
+  {
+    "id": "git-field-11197394",
+    "start": 11197400,
+    "mode": "git-display",
+    "source": "\"Uncommitted\""
+  },
+  {
+    "id": "git-field-11197414",
+    "start": 11197423,
+    "mode": "git-display",
+    "source": "\"Staged index changes and working tree changes\""
+  },
+  {
+    "id": "git-field-11197588",
+    "start": 11197594,
+    "mode": "git-display",
+    "source": "\"Branch\""
+  },
+  {
+    "id": "git-field-11197623",
+    "start": 11197632,
+    "mode": "git-display",
+    "source": "b?`All changes since ${b}`:\"All changes since the branch point\""
+  },
+  {
+    "id": "git-field-11197759",
+    "start": 11197765,
+    "mode": "git-display",
+    "source": "\"Agent Edits\""
+  },
+  {
+    "id": "git-field-11197779",
+    "start": 11197788,
+    "mode": "git-display",
+    "source": "\"Files modified by the agent in this conversation\""
+  }
+]
