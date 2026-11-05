@@ -315,7 +315,8 @@ test('screenshot sidebar families localize display names while sort group filter
 test('model badges and default agent names localize only owned display defaults', () => {
     const A = { Fragment: 'fragment', createElement: (type, props, ...children) => ({ type, props: { ...props, children } }) };
     const text = node => node == null || node === false ? '' : typeof node === 'object' ? node.props.children.map(text).join('') : String(node);
-    const render = screenshotValue('model-badge-renderer', { A, PD: () => 'tooltip', lt: 'icon', ZA: 'tooltip', __agFrontendModelBadgeLabels2290: require('../lib/static-ui-labels').modelBadgeLabels });
+    const helper = vm.runInNewContext(require('../lib/frontend-text').buildFrontendTextSource() + ';__agFrontendText2290');
+    const render = screenshotValue('model-badge-renderer', { A, PD: () => 'tooltip', lt: 'icon', ZA: 'tooltip', __agFrontendText2290: helper, __agFrontendModelBadgeLabels2290: require('../lib/static-ui-labels').modelBadgeLabels });
     for (const [tagTitle, label] of [['New', '新'], ['Notice', '提示'], ['Read', 'Read'], ['toString', 'toString']]) {
         for (const tagDescription of [undefined, 'opaque  Read']) {
             const option = { tagTitle, tagDescription, label: 'Gemini Medium', value: 'model/medium' }, original = JSON.stringify(option);

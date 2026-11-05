@@ -1,7 +1,7 @@
 {
   "inputSha256": "7ae69d6f7c9444419711977847559307bcbae25ebb29aec2ac7bf10548a28a5a",
-  "helperSha256": "6fb3f25740a8925eee85ae31d40379065bae598dfd1d51ad7dab5b8a94370f02",
-  "outputSha256": "1806c1c09bfaf21f3ecfe8b39993564c80684dd5cbfd5973706be94d70d93e85",
+  "helperSha256": "791da791f5d107458540a475daa187d31a54f76a316d27dee065d637e14bb8f3",
+  "outputSha256": "80706f0fa6840ba022fb8bd7779b7d0384d2f296ee43e20427bdd2593a191ab9",
   "catalogDisplay": {
     "items": [
       {
@@ -8498,7 +8498,7 @@
     {
       "start": 6732537,
       "before": "({option:a,iconOnly:b=!1})=>{var c=PD();return a.tagTitle&&a.tagDescription?A.createElement(A.Fragment,null,A.createElement(\"div\",{\"data-tooltip-id\":c,className:`bg-secondary opacity-70 flex items-center gap-1 rounded-full px-1.5 text-xs${b?\" h-4 flex-none\":\"\"}`},!b&&A.createElement(\"span\",null,a.tagTitle),A.createElement(lt,{name:\"info\",className:\"h-3 w-3 flex-none\"})),A.createElement(ZA,{id:c},A.createElement(\"div\",{className:\"max-w-[200px]\"},a.tagDescription))):a.tagTitle?A.createElement(\"div\",\n{className:\"bg-secondary rounded-full px-1.5 text-xs\"},a.tagTitle):null}",
-      "after": "({option:a,iconOnly:b=!1})=>{var c=PD();return a.tagTitle&&a.tagDescription?A.createElement(A.Fragment,null,A.createElement(\"div\",{\"data-tooltip-id\":c,className:`bg-secondary opacity-70 flex items-center gap-1 rounded-full px-1.5 text-xs${b?\" h-4 flex-none\":\"\"}`},!b&&A.createElement(\"span\",null,Object.hasOwn(__agFrontendModelBadgeLabels2290,a.tagTitle)?__agFrontendModelBadgeLabels2290[a.tagTitle]:a.tagTitle),A.createElement(lt,{name:\"info\",className:\"h-3 w-3 flex-none\"})),A.createElement(ZA,{id:c},A.createElement(\"div\",{className:\"max-w-[200px]\"},a.tagDescription))):a.tagTitle?A.createElement(\"div\",\n{className:\"bg-secondary rounded-full px-1.5 text-xs\"},Object.hasOwn(__agFrontendModelBadgeLabels2290,a.tagTitle)?__agFrontendModelBadgeLabels2290[a.tagTitle]:a.tagTitle):null}",
+      "after": "({option:a,iconOnly:b=!1})=>{var c=PD();return a.tagTitle&&a.tagDescription?A.createElement(A.Fragment,null,A.createElement(\"div\",{\"data-tooltip-id\":c,className:`bg-secondary opacity-70 flex items-center gap-1 rounded-full px-1.5 text-xs${b?\" h-4 flex-none\":\"\"}`},!b&&A.createElement(\"span\",null,Object.hasOwn(__agFrontendModelBadgeLabels2290,a.tagTitle)?__agFrontendModelBadgeLabels2290[a.tagTitle]:a.tagTitle),A.createElement(lt,{name:\"info\",className:\"h-3 w-3 flex-none\"})),A.createElement(ZA,{id:c},A.createElement(\"div\",{className:\"max-w-[200px]\"},__agFrontendText2290.announcement(a.tagDescription)))):a.tagTitle?A.createElement(\"div\",\n{className:\"bg-secondary rounded-full px-1.5 text-xs\"},Object.hasOwn(__agFrontendModelBadgeLabels2290,a.tagTitle)?__agFrontendModelBadgeLabels2290[a.tagTitle]:a.tagTitle):null}",
       "kind": "screenshot-model-badge"
     },
     {
@@ -11130,6 +11130,18 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 7639387,
+      "before": "`Updated ${C}`",
+      "after": "`更新于 ${C}`",
+      "kind": "sidebar-tooltip-display"
+    },
+    {
+      "start": 7639402,
+      "before": "`Updated ${E.toLocaleDateString(void 0,{month:\"short\",day:\"numeric\"})}, ${C}`",
+      "after": "`更新于 ${E.toLocaleDateString(void 0,{month:\"short\",day:\"numeric\"})}, ${C}`",
+      "kind": "sidebar-tooltip-display"
+    },
+    {
       "start": 7640039,
       "before": "`Forked from ${l}`",
       "after": "`派生自 ${l}`",
@@ -11140,6 +11152,18 @@
       "before": "\"Archive Conversation\"",
       "after": "\"归档会话\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 7644278,
+      "before": "\"Archive Conversation\"",
+      "after": "\"归档会话\"",
+      "kind": "sidebar-tooltip-display"
+    },
+    {
+      "start": 7644336,
+      "before": "db?\"Unpin\":\"Pin\"",
+      "after": "db?\"取消置顶\":\"置顶\"",
+      "kind": "sidebar-tooltip-display"
     },
     {
       "start": 7650563,
