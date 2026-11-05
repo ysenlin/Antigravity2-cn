@@ -170,6 +170,15 @@ test('translates the 2.24 and 2.26 Argon subscriber notices and keeps model name
     }
 });
 
+test('translates the current Argon availability notice while preserving model names and user content', () => {
+    const source = 'Gemini 4 Argon is currently available to Ultra and paid Pro plan subscribers.';
+    const expected = 'Gemini 4 Argon 目前向 Ultra 和付费 Pro 计划订阅者开放。';
+    assert.equal(translateTextNode(source), expected);
+    assert.equal(translateAttribute(source), expected);
+    assert.equal(translateTextNode('Gemini 4 Argon'), 'Gemini 4 Argon');
+    assert.equal(translateDomFixture({ boundaryAttributes: { 'data-testid': 'user-input-step' }, sourceText: source }).text, source);
+});
+
 test('announcement dates use all English months and validate leap years without timezone parsing', () => {
     const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     for (const [index, month] of months.entries()) {

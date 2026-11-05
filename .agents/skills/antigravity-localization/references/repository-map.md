@@ -105,7 +105,7 @@ Windows 2.28.2 与 2.29.0 的会话工具卡片由语言服务经本地 HTTPS �
 |---|---|
 | 已观察到的完整固定标题、正文及需要精确译文的公告实例 | `dicts/common.12-transitional-notices.json` |
 | 含模型、日期、计划等变量的已知句式 | `lib/renderer/dynamic-announcements.js`；保留变量和未知输入回退，静态精确匹配优先 |
-| 2.29.0 模型徽标中的公告说明 | `lib/frontend-text.js` 的 `announcement` 入口仅调用既有公告解析器，由 `frontend-rules-2290.json` 接到实际徽标消费者；未知说明原样保留，不使用通用短词翻译。回归见 `tests/frontend-sidebar-tooltips-2290.test.js` |
+| 2.29.0 模型徽标中的公告说明 | `lib/frontend-text.js` 的 `announcement` 入口先精确匹配公告分片，再调用既有公告解析器，由 `frontend-rules-2290.json` 接到实际徽标消费者；未知说明原样保留，不使用通用短词翻译。回归见 `tests/frontend-sidebar-tooltips-2290.test.js` |
 | 会话搜索/历史过渡提示的图标拆分文本 | `lib/renderer/text-context.js` 的 `translateConversationSearchNoticeFragment()`；旧结构限定 `role=status` 和已知标题，新组合结构要求完整已知公告上下文，覆盖图标两侧合并句段及独立句点，不把碎片放入全局词典 |
 | 公告回归与分片冲突门禁 | `tests/announcements.test.js`；旧版搜索公告的安全边界仍由 `tests/renderer-safety.test.js` 覆盖 |
 
