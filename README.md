@@ -292,6 +292,12 @@ node localization_engine.js --help
 
 安装成功后重新启动 Antigravity。
 
+真实安装成功后，脚本最后会询问“是否关闭自动更新”：默认选择“是”，直接回车或 10 秒无输入后，将用户配置中的 `autoCheckForUpdates` 设为字符串 `"false"`；输入 `n` 回车则保留当前配置。只关闭官方自动检查开关，手动检查/更新仍按官方逻辑工作，也可在应用设置中重新开启。脚本不修改底层更新器，不拦截更新请求。
+
+配置位于当前用户的标准目录：Windows 为 `%APPDATA%\Antigravity\app_storage.json`，macOS 为 `~/Library/Application Support/Antigravity/app_storage.json`。仅修改上述开关并保留其他字段；写入失败会明确报告，已完成的汉化仍保留，请在应用设置中手动关闭。自定义用户数据目录需在应用中自行设置。
+
+自动化安装可用 `--disable-auto-updates` 在成功后直接关闭，或用 `--keep-auto-updates` 保留当前配置，均跳过等待。隔离副本安装、安装失败和卸载还原不会询问或修改真实用户配置；还原也不会重置用户此前选择的自动更新偏好。
+
 ## 还原官方英文
 
 先完全退出 Antigravity，然后运行：

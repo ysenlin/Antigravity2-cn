@@ -321,11 +321,13 @@ function restore20(resourcesDir, options = {}) {
 // 入口
 // ==========================================
 function printUsage(logger = console) {
-    logger.log('用法: node localization_engine.js [--huifu] [--install-dir <目录>] [--isolated-copy] [--strict-language-server-hash]');
+    logger.log('用法: node localization_engine.js [--huifu] [--install-dir <目录>] [--isolated-copy] [--strict-language-server-hash] [--disable-auto-updates | --keep-auto-updates]');
     logger.log('  --huifu                 还原官方英文文件');
     logger.log('  --install-dir <目录>    指定 Antigravity 安装目录');
     logger.log('  --isolated-copy         仅操作带标记的隔离副本');
     logger.log('  --strict-language-server-hash  language_server 仅接受内置官方哈希（关闭自举）');
+    logger.log('  --disable-auto-updates  汉化成功后关闭用户配置中的自动更新');
+    logger.log('  --keep-auto-updates     不修改用户的自动更新配置');
     logger.log('  --help, -h              显示此帮助');
 }
 
@@ -334,6 +336,7 @@ function parseCliArgs(args, logger = console) {
     let manualDir = "";
     let isolatedCopy = false;
     let strictLanguageServerHash = false;
+    let disableAutoUpdates;
 
     for (let i = 0; i < args.length; i++) {
         const arg = args[i];
@@ -354,17 +357,27 @@ function parseCliArgs(args, logger = console) {
             isolatedCopy = true;
         } else if (arg === '--strict-language-server-hash') {
             strictLanguageServerHash = true;
+        } else if (arg === '--disable-auto-updates' || arg === '--keep-auto-updates') {
+            const choice = arg === '--disable-auto-updates';
+            if (disableAutoUpdates !== undefined && disableAutoUpdates !== choice) {
+                logger.error('[错误] 自动更新选项不能同时指定关闭和保留。');
+                return null;
+            }
+            disableAutoUpdates = choice;
         } else {
             logger.error(`[错误] 未知参数: ${arg}`);
             return null;
         }
     }
 
-    return { help: false, huifu, manualDir, isolatedCopy, strictLanguageServerHash };
+    if (huifu && disableAutoUpdates !== undefined) {
+        logger.error('[错误] 自动更新选项仅用于安装汉化；还原不修改用户配置。');
+        return null;
+    }
+    return { help: false, huifu, manualDir, isolatedCopy, strictLanguageServerHash, disableAutoUpdates };
 }
 
-function main() {
-    const parsed = parseCliArgs(process.argv.slice(2));
+function main(parsed = parseCliArgs(process.argv.slice(2))) {
     if (!parsed) {
         process.exit(1);
         return;
@@ -431,6 +444,25 @@ function main() {
     if (!success) {
         process.exit(1);
     }
+    return success;
+}
+
+async function runCli() {
+    const parsed = parseCliArgs(process.argv.slice(2));
+    const success = main(parsed);
+    if (!success || parsed.help || parsed.huifu || parsed.isolatedCopy) return;
+    const { chooseDisableAutoUpdates, disableAutoUpdateChecking, getAutoUpdateSettingsPath } = require('./lib/auto-update-settings');
+    if (await chooseDisableAutoUpdates(parsed.disableAutoUpdates)) {
+        try {
+            const changed = disableAutoUpdateChecking(getAutoUpdateSettingsPath());
+            console.log(changed ? '[更新] 已关闭用户配置中的自动更新，仍可手动检查更新或在设置中重新开启。' : '[更新] 用户配置中的自动更新已关闭，无需修改。');
+        } catch (error) {
+            console.error(`[错误] 汉化已完成，但关闭自动更新配置失败；请在应用设置中手动关闭。详情: ${error.message}`);
+            process.exitCode = 1;
+        }
+    } else {
+        console.log('[更新] 已保留用户的自动更新配置。');
+    }
 }
 
 module.exports = {
@@ -441,7 +473,11 @@ module.exports = {
     install20,
     restore20,
     rollbackFailed20,
-    main
+    main,
+    runCli
 };
 
-if (require.main === module) main();
+if (require.main === module) runCli().catch(error => {
+    console.error(`[错误] 操作已取消或失败: ${error.message}`);
+    process.exitCode = 1;
+});
