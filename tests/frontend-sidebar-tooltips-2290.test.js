@@ -71,3 +71,23 @@ test('actual model badge tooltip translates complete known notices and preserves
         assert.equal(iconOnly.children[1].props.id, 'tooltip');
     }
 });
+
+test('Argon availability badge consumes exact announcement copy without translating arbitrary descriptions', () => {
+    const helper = vm.runInNewContext(buildFrontendTextSource() + ';__agFrontendText2290');
+    const render = consumer(badge.id, { PD: () => 'tooltip', lt: 'icon', ZA: 'tooltip' });
+    const source = 'Gemini 4 Argon is currently available to Ultra and paid Pro plan subscribers.';
+    const expected = 'Gemini 4 Argon 目前向 Ultra 和付费 Pro 计划订阅者开放。';
+    for (const [tagDescription, translated] of [
+        [source, expected],
+        ['Gemini 4 Argon is now available to paid Pro plan subscribers.', 'Gemini 4 Argon 现已向付费 Pro 计划订阅者开放。'],
+        [source + ' More details soon.', source + ' More details soon.'],
+        [source.replace('Ultra', 'Research'), source.replace('Ultra', 'Research')],
+        ['Settings', 'Settings'],
+    ]) {
+        assert.equal(helper.announcement(tagDescription), translated);
+        const option = { tagTitle: 'Unavailable', tagDescription, disabled: true, label: 'Gemini 4 Argon', value: 'gemini4-argon' };
+        const saved = JSON.stringify(option);
+        assert.equal(text(render({ option })), '不可用' + translated);
+        assert.equal(JSON.stringify(option), saved);
+    }
+});
