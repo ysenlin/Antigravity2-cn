@@ -1,7 +1,7 @@
 {
   "inputSha256": "7ae69d6f7c9444419711977847559307bcbae25ebb29aec2ac7bf10548a28a5a",
   "helperSha256": "6fb3f25740a8925eee85ae31d40379065bae598dfd1d51ad7dab5b8a94370f02",
-  "outputSha256": "7637767f74447e8f9a8575de26d1d9e8eabb7cf7224d0dec72629a6693f51d6b",
+  "outputSha256": "1806c1c09bfaf21f3ecfe8b39993564c80684dd5cbfd5973706be94d70d93e85",
   "catalogDisplay": {
     "items": [
       {
@@ -7368,6 +7368,18 @@
       "kind": "confirmed-ui-return"
     },
     {
+      "start": 6374351,
+      "before": "case \"text\":return F.part.value;",
+      "after": "case \"text\":return __agFrontendText2290(F.part.value);",
+      "kind": "error-display-consumer"
+    },
+    {
+      "start": 6375297,
+      "before": "w?w+(v||\"The agent has encountered an internal error.\"):v",
+      "after": "w?w+__agFrontendText2290(v||\"The agent has encountered an internal error.\"):__agFrontendText2290(v)",
+      "kind": "error-display-consumer"
+    },
+    {
       "start": 6376655,
       "before": "\"Error ID: \"",
       "after": "\"错误 ID：\"",
@@ -11622,6 +11634,12 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 7745378,
+      "before": "x=y=>({label:y,",
+      "after": "x=y=>({label:__agFrontendText2290(y),",
+      "kind": "error-display-consumer"
+    },
+    {
       "start": 7746647,
       "before": "\"Please verify your account to continue using\"",
       "after": "\"请验证您的账号以继续使用\"",
@@ -11644,6 +11662,18 @@
       "before": "\"Log back in\"",
       "after": "\"重新登录\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 7747487,
+      "before": "\"Agent terminated due to error\"",
+      "after": "\"智能体因错误而终止\"",
+      "kind": "error-display-consumer"
+    },
+    {
+      "start": 7747724,
+      "before": "\"Agent terminated due to error\"",
+      "after": "\"智能体因错误而终止\"",
+      "kind": "error-display-consumer"
     },
     {
       "start": 7747857,
