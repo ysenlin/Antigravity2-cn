@@ -169,13 +169,16 @@ test('archive failure occurs during read-only inspection before backups or targe
     assert.equal(mac.inspectLanguageServerForInstall(filename, new Set([sha256(official)]), { resign: false }).alreadyPatched, false);
 });
 
-test('an archive-only translation cannot bootstrap as an official backup with English prompts', () => {
+test('an archive-only Windows translation cannot bootstrap as an official backup with English prompts', () => {
     const { TOOL_CARD_SOURCE_MARKER } = require('../lib/tool-card-source');
     const fixture = zipFixture(Buffer.from(title.CONVERSATION_TITLE_PROMPT_WITH_ATTACHMENTS), [
         ['main.js', source + '\n//' + TOOL_CARD_SOURCE_MARKER],
     ]);
     const modified = Buffer.concat([fixture, Buffer.alloc(182867968 - fixture.length)]);
-    assert.equal(title.evaluateLanguageServerOfficiality(modified, new Set()).ok, false);
+    const win = loadTitleWithArchive(patchWindowsToolCardArchiveBuffer);
+    const evaluation = win.evaluateLanguageServerOfficiality(modified, new Set());
+    assert.equal(evaluation.ok, false);
+    assert.equal(evaluation.reason, 'not-structural-official');
 });
 
 test('a known Windows build with changed archive bytes never becomes an official backup', t => {
@@ -281,7 +284,8 @@ test('recognized 2.29.0 builds with changed outer bytes cannot bootstrap as offi
     const changed = Buffer.concat([buildId, Buffer.from(title.CONVERSATION_TITLE_PROMPT_WITH_ATTACHMENTS), Buffer.alloc(1024 * 1024)]);
     assert.equal(isModifiedToolCardBuild(changed, sha256(changed)), true);
     assert.equal(isModifiedToolCardBuild(changed, OFFICIAL_WINDOWS_2290_SHA256), false);
-    const evaluation = title.evaluateLanguageServerOfficiality(changed, new Set());
+    const win = loadTitleWithArchive(patchWindowsToolCardArchiveBuffer);
+    const evaluation = win.evaluateLanguageServerOfficiality(changed, new Set());
     assert.equal(evaluation.ok, false);
     assert.equal(evaluation.reason, 'not-structural-official');
     assert.equal(patchWindowsToolCardArchiveBuffer(changed), changed, 'partial hash matches never enable the archive patch');

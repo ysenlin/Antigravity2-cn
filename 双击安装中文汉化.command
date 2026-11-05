@@ -2,7 +2,7 @@
 # Antigravity 2.14.0 (2.x) Chinese Localization Tool
 cd "$(dirname "$0")"
 echo "====== 正在安装 macOS 版 Antigravity 中文汉化 ======"
-node localization_engine.js --install-dir /Applications/Antigravity.app
+node localization_engine.js --install-dir /Applications/Antigravity.app "$@"
 status=$?
 echo ""
 if [ "$status" -eq 0 ]; then

@@ -1,7 +1,7 @@
 {
   "inputSha256": "7ae69d6f7c9444419711977847559307bcbae25ebb29aec2ac7bf10548a28a5a",
-  "helperSha256": "b441de2fe7e98385e61766eee4174f01beff8050b62af7fe81bf2def5e7d9c4e",
-  "outputSha256": "dc2b9dd1f548ae6fc75d01fa3221974e9daef3322dd6408e76636d763e93175f",
+  "helperSha256": "6fb3f25740a8925eee85ae31d40379065bae598dfd1d51ad7dab5b8a94370f02",
+  "outputSha256": "7637767f74447e8f9a8575de26d1d9e8eabb7cf7224d0dec72629a6693f51d6b",
   "catalogDisplay": {
     "items": [
       {
@@ -8320,6 +8320,12 @@
       "before": "\"New\"",
       "after": "\"新建\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 6682916,
+      "before": "title:A.createElement(\"span\",null,\"Wait for\",\" \",A.createElement(\"span\",\n{className:\"font-medium\"},Math.round(Number(a.durationMs)/1E3).toString(),\"s\"))",
+      "after": "title:A.createElement(\"span\",null,\"等待\",\" \",A.createElement(\"span\",\n{className:\"font-medium\"},Math.round(Number(a.durationMs)/1E3).toString(),\" 秒\"))",
+      "kind": "wait-duration-label"
     },
     {
       "start": 6684543,

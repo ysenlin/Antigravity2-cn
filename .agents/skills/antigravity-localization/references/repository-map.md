@@ -16,6 +16,7 @@
 | `lib/frontend-source-2290.js` / `lib/frontend-rules-2290.json` / `lib/frontend-text.js` | 7ae 基础组件前端的精确位置变换及已确认 UI 点的纯文本规则；不扫描 DOM，不包装全局 React 工厂 | input/helper/output 三哈希、原 token、顺序/不重叠、未知回退、技术/用户内容不改、生成语法与实际 UI |
 | `lib/injections.js` / `lib/constants.js` / `lib/wsl-splash.js` | 八个常驻 ASAR 注入面、条件面 `dist/provisionSplash.js`、清理函数、标记与必需目标 | 插入点、幂等与 ASAR 产物 |
 | `lib/io.js` / `lib/processes.js` | 命令参数、文件重试、进程识别与安装目录探测 | 失败路径、隔离副本不终止进程 |
+| `lib/auto-update-settings.js` | 真实安装成功后最后提示是否关闭官方自动更新配置，10 秒无输入默认关闭；仅更新当前用户标准目录中的 `app_storage.json`，保留手动更新及其他设置 | Y/n/超时、成功后顺序、隔离/还原/失败无写入、JSON 拒绝及原子替换失败保持原文件；`tests/auto-update-settings.test.js` |
 | `lib/integrity.js` / `lib/title-prompt.js` | ASAR/EXE 完整性与签名、平台会话标题补丁（Windows EXE / macOS 重签）及官方备份 | 平台生命周期与恢复哈希 |
 | `dicts/*.json` | 24 个按文件名顺序加载的静态词典文件；原有 `common.01-*` 至 `common.11-*` 和 `page_settings.01-*` 至 `page_settings.08-*` 为连续语义分片，`common.12-transitional-notices.json` 集中产品公告固定文案 | JSON 解析、分片完整性、对应词条回归、全量测试 |
 | `tests/*.test.js` / `tests/helpers/` | 按领域分组的回归与共享 DOM 夹具，直接调用模块 API | `node --test` |
