@@ -1,7 +1,7 @@
 {
   "inputSha256": "7ae69d6f7c9444419711977847559307bcbae25ebb29aec2ac7bf10548a28a5a",
-  "helperSha256": "55e5fa86f6ac03154c6e7e22194c985dbd582d27190728c705abcaebfe573d1c",
-  "outputSha256": "1acbda9b190f9e86d4be3436506c163750739d152889b3ba5de962b66309e5a8",
+  "helperSha256": "906660b98dc2294eaf9e48d304762036f660805da85c0a418f83b3219514ec92",
+  "outputSha256": "459593680906b1f51441f86f59c731370b609c92e89ce465143c84fb9a2d5561",
   "catalogDisplay": {
     "items": [
       {
@@ -567,6 +567,18 @@
       "start": 1861687,
       "before": "\"Toggle Voice Recording\"",
       "after": "\"切换录音\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 1861762,
+      "before": "label:\"Mute Voice Mic\"",
+      "after": "label:\"静音语音麦克风\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 1861849,
+      "before": "label:\"Mute Voice Speaker\"",
+      "after": "label:\"静音语音扬声器\"",
       "kind": "menu-config-display"
     },
     {
@@ -1194,6 +1206,24 @@
       "kind": "dynamic-ui-boundary"
     },
     {
+      "start": 2544572,
+      "before": "\"Terminal\"",
+      "after": "\"终端\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 2560871,
+      "before": "\"Loading...\"",
+      "after": "\"加载中...\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 2951712,
+      "before": "\"Videos must be at least 1 second long\"",
+      "after": "\"视频时长必须至少为 1 秒\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 2957863,
       "before": "\"Save Video\"",
       "after": "\"保存视频\"",
@@ -1266,6 +1296,12 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 3034453,
+      "before": "\"Enlarged media\"",
+      "after": "\"放大的媒体\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 3035292,
       "before": "\"Loading media...\"",
       "after": "\"正在加载媒体...\"",
@@ -1335,6 +1371,24 @@
       "start": 3053017,
       "before": "\"Scroll to Bottom\"",
       "after": "\"滚动到底部\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 3069189,
+      "before": "\"Scratchpad\"",
+      "after": "\"便签\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 3115948,
+      "before": "\"Sections\"",
+      "after": "\"章节\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 3115988,
+      "before": "\"Overview\"",
+      "after": "\"概览\"",
       "kind": "confirmed-ui-return"
     },
     {
@@ -1488,6 +1542,12 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 3324080,
+      "before": "\"Copied to clipboard\"",
+      "after": "\"已复制到剪贴板\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 3336795,
       "before": "\"Request Review\"",
       "after": "\"请求审查\"",
@@ -1602,6 +1662,24 @@
       "kind": "jsx-child"
     },
     {
+      "start": 3428310,
+      "before": "\"Certificate details\"",
+      "after": "\"证书详情\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 3428766,
+      "before": "\"Certificate is valid\"",
+      "after": "\"证书有效\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 3429186,
+      "before": "\"Certificate is valid\"",
+      "after": "\"证书有效\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 3480841,
       "before": "\"Cut\"",
       "after": "\"剪切\"",
@@ -1674,6 +1752,30 @@
       "kind": "jsx-child"
     },
     {
+      "start": 3584116,
+      "before": "\"Subagent\"",
+      "after": "\"子智能体\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 3730907,
+      "before": "\"Thinking\"",
+      "after": "\"思考中\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 3731289,
+      "before": "\"Thinking\"",
+      "after": "\"思考中\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 3775186,
+      "before": "\"Thinking\"",
+      "after": "\"思考中\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 3944788,
       "before": "\"This page is blocked in the built-in browser by your organization's Context-Aware Access policy.\"",
       "after": "\"您的组织的 Context-Aware Access 策略阻止在内置浏览器中打开此页面。\"",
@@ -1690,6 +1792,18 @@
       "before": "\"Stop\"",
       "after": "\"停止\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 4157628,
+      "before": "\"Request timed out\"",
+      "after": "\"请求超时\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4164936,
+      "before": "\"Typeahead menu\"",
+      "after": "\"候选菜单\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 4227825,
@@ -1752,6 +1866,12 @@
       "kind": "confirmed-ui-return"
     },
     {
+      "start": 4298952,
+      "before": "\"Add Comment\"",
+      "after": "\"添加评论\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4301369,
       "before": "\"Delete\"",
       "after": "\"删除\"",
@@ -1780,6 +1900,18 @@
       "before": "\"Leave a comment\"",
       "after": "\"添加评论\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 4302633,
+      "before": "\"Save Comment\"",
+      "after": "\"保存评论\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4302648,
+      "before": "\"Submit\"",
+      "after": "\"提交\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 4303462,
@@ -1848,6 +1980,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 4328750,
+      "before": "\"Unknown\"",
+      "after": "\"未知\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4330409,
       "before": "`${g.chipLabel||g.summary}. View site information`",
       "after": "`${g.chipLabel||g.summary}。查看网站信息`",
@@ -1876,6 +2014,12 @@
       "before": "\"Close\"",
       "after": "\"关闭\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 4334242,
+      "before": "\"Completed\"",
+      "after": "\"已完成\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 4337065,
@@ -2028,6 +2172,48 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 4357817,
+      "before": "\"Maximum number of attachments reached\"",
+      "after": "\"已达到附件数量上限\"",
+      "kind": "error-display-consumer"
+    },
+    {
+      "start": 4360232,
+      "before": "\"Failed to attach file\"",
+      "after": "\"无法附加文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4360420,
+      "before": "\"Maximum number of attachments reached\"",
+      "after": "\"已达到附件数量上限\"",
+      "kind": "error-display-consumer"
+    },
+    {
+      "start": 4360513,
+      "before": "\"Maximum number of attachments reached\"",
+      "after": "\"已达到附件数量上限\"",
+      "kind": "error-display-consumer"
+    },
+    {
+      "start": 4362080,
+      "before": "\"Maximum number of attachments reached\"",
+      "after": "\"已达到附件数量上限\"",
+      "kind": "error-display-consumer"
+    },
+    {
+      "start": 4362727,
+      "before": "\"Maximum number of attachments reached\"",
+      "after": "\"已达到附件数量上限\"",
+      "kind": "error-display-consumer"
+    },
+    {
+      "start": 4363106,
+      "before": "\"Failed to capture screenshot\"",
+      "after": "\"无法捕获截图\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4398175,
       "before": "\"Open Link in New Tab\"",
       "after": "\"在新标签页中打开链接\"",
@@ -2118,6 +2304,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 4404055,
+      "before": "\"Preview\"",
+      "after": "\"预览\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4404110,
       "before": "\"Open in Side Panel\"",
       "after": "\"在侧边栏打开\"",
@@ -2136,10 +2328,28 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 4409252,
+      "before": "newTabLabel:\"New Browser\",paneTitle:\"Browser\"",
+      "after": "newTabLabel:\"新建浏览器标签页\",paneTitle:\"浏览器\"",
+      "kind": "menu-config-display"
+    },
+    {
       "start": 4409351,
       "before": "\"Open in Built-in Browser\"",
       "after": "\"在内置浏览器中打开\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 4414055,
+      "before": "\"Preview\"",
+      "after": "\"预览\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4414078,
+      "before": "\"Preview\"",
+      "after": "\"预览\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 4416111,
@@ -2172,6 +2382,12 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 4416793,
+      "before": "\"Account\"",
+      "after": "\"账户\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4418205,
       "before": "\"Back\"",
       "after": "\"返回\"",
@@ -2182,6 +2398,12 @@
       "before": "\"Back\"",
       "after": "\"返回\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 4418909,
+      "before": "\"Application\"",
+      "after": "\"通用\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 4419569,
@@ -2314,6 +2536,18 @@
       "before": "\"Delete All Data\"",
       "after": "\"删除所有数据\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 4444669,
+      "before": "\"You cannot sign out from Remote Control. Please sign out on your local application.\"",
+      "after": "\"无法通过远程控制退出登录。请在本机应用中退出登录。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4444978,
+      "before": "\"Enterprise Gateway\"",
+      "after": "\"企业网关\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 4445367,
@@ -2562,6 +2796,12 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 4541483,
+      "before": "\"Remote Control link\"",
+      "after": "\"远程控制链接\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4542642,
       "before": "\"Remote Control\"",
       "after": "\"远程控制\"",
@@ -2764,6 +3004,84 @@
       "before": "\"Agent always asks for review.\"",
       "after": "\"智能体始终会要求您进行审查。\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 4603722,
+      "before": "\"Chat\"",
+      "after": "\"会话\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4603775,
+      "before": "\"Chat Width\"",
+      "after": "\"会话宽度\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4603886,
+      "before": "\"Terminal\"",
+      "after": "\"终端\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4603936,
+      "before": "\"Accessibility\"",
+      "after": "\"无障碍\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4604043,
+      "before": "\"Execution\"",
+      "after": "\"执行\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4604262,
+      "before": "\"General\"",
+      "after": "\"常规\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4604456,
+      "before": "\"General\"",
+      "after": "\"常规\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4604613,
+      "before": "\"Default Customizations\"",
+      "after": "\"默认个性化配置\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4604694,
+      "before": "\"Customize Global Skills\"",
+      "after": "\"自定义全局技能\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4604775,
+      "before": "\"Custom Agents\"",
+      "after": "\"自定义智能体\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4604851,
+      "before": "\"MCP Servers\"",
+      "after": "\"MCP 服务器\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4604947,
+      "before": "\"General\"",
+      "after": "\"常规\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4605066,
+      "before": "\"General\"",
+      "after": "\"常规\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 4605321,
@@ -3516,6 +3834,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 4640545,
+      "before": "\"Something went wrong\"",
+      "after": "\"出错了\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4654989,
       "before": "\"Voice Mode\"",
       "after": "\"语音模式\"",
@@ -4008,6 +4332,12 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 4708648,
+      "before": "\"This shortcut is reserved by browser tabs and may not trigger in Web mode. It works in the Desktop Hub or installed PWA.\"",
+      "after": "\"此快捷键已被浏览器标签页保留，在网页模式下可能无法触发。在桌面客户端或已安装的 PWA 中可正常使用。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4713630,
       "before": "`Recording shortcut for ${b}. Press keys to bind, Enter to save, Escape to cancel.`",
       "after": "`正在为以下操作录制快捷键： ${b}。按键进行绑定，按 Enter 保存，按 Escape 取消。`",
@@ -4218,6 +4548,12 @@
       "kind": "jsx-display-prop"
     },
     {
+      "start": 4732364,
+      "before": "\"Default\"",
+      "after": "\"默认\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4734643,
       "before": "`${d.label}: ${d.tokens.toLocaleString()} tokens`",
       "after": "`${[\"Rules\",\"Skills\",\"Subagents\",\"Mcp Tools\",\"MCP Tools\"].includes(d.label)?__agFrontendText2290(d.label):d.label}: ${d.tokens.toLocaleString()} tokens`",
@@ -4272,6 +4608,24 @@
       "kind": "jsx-child"
     },
     {
+      "start": 4742300,
+      "before": "\"Customization token budget exceeded. Large customizations are excluded from context.\"",
+      "after": "\"个性化配置超出令牌预算。较大的配置将从上下文中排除。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4742394,
+      "before": "\"Rules and customization token budgets exceeded. Large rules are demoted to path pointers and large customizations are excluded from context.\"",
+      "after": "\"规则和个性化配置均超出令牌预算。较大的规则将改为路径引用，较大的个性化配置将从上下文中排除。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4742543,
+      "before": "\"Rules token budget exceeded. Large rules are demoted to path pointers.\"",
+      "after": "\"规则超出令牌预算。较大的规则将改为路径引用。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4742772,
       "before": "\"The breakdown below shows token usage from customizations like rules, skills, and MCP. If a budget is exceeded, large rules are demoted to path pointers and large customizations are excluded automatically.\"",
       "after": "\"下方细目展示规则、技能、MCP 等自定义项的 Token 用量。若超出预算，过大的规则会降级为路径指针，过大的自定义项会被自动排除。\"",
@@ -4294,6 +4648,42 @@
       "before": "\"No token data available.\"",
       "after": "\"没有 Token 使用数据。\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 4745197,
+      "before": "\"Agent data is not available\"",
+      "after": "\"智能体数据不可用\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4745562,
+      "before": "\"Agent data is not available\"",
+      "after": "\"智能体数据不可用\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4746897,
+      "before": "\"Failed to load plugins\"",
+      "after": "\"加载插件失败\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4747966,
+      "before": "\"Local\"",
+      "after": "\"本地\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4747974,
+      "before": "\"Local\"",
+      "after": "\"本地\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4751365,
+      "before": "\"Delete\"",
+      "after": "\"删除\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 4752612,
@@ -4368,6 +4758,12 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 4758437,
+      "before": "\"Workspace\"",
+      "after": "\"工作区\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4758979,
       "before": "\"Connecting to language server...\"",
       "after": "\"正在连接到语言服务器...\"",
@@ -4386,6 +4782,60 @@
       "kind": "jsx-display-prop"
     },
     {
+      "start": 4767766,
+      "before": "\"Clear and friendly\"",
+      "after": "\"清晰友好\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4767872,
+      "before": "\"Confident and clear\"",
+      "after": "\"自信清晰\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4767978,
+      "before": "\"Warm and engaging\"",
+      "after": "\"温暖生动\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4768082,
+      "before": "\"Warm and approachable\"",
+      "after": "\"温和亲切\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4768190,
+      "before": "\"Clear and friendly\"",
+      "after": "\"清晰友好\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4768296,
+      "before": "\"Clear and friendly\"",
+      "after": "\"清晰友好\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4768401,
+      "before": "\"Deep and velvety\"",
+      "after": "\"深沉醇厚\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4768504,
+      "before": "\"Light and precise\"",
+      "after": "\"轻快准确\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4768609,
+      "before": "\"Confident and clear\"",
+      "after": "\"自信清晰\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4774141,
       "before": "\"Close\"",
       "after": "\"关闭\"",
@@ -4398,9 +4848,27 @@
       "kind": "dynamic-ui-template"
     },
     {
+      "start": 4774783,
+      "before": "\"Powered by Gemini Live \\u00b7 \"",
+      "after": "\"由 Gemini Live 提供支持 \\u00b7 \"",
+      "kind": "jsx-child"
+    },
+    {
+      "start": 4774816,
+      "before": "\"You can change this in\"",
+      "after": "\"您可以稍后在\"",
+      "kind": "jsx-child"
+    },
+    {
       "start": 4775191,
       "before": "\"Settings\"",
       "after": "\"设置\"",
+      "kind": "jsx-child"
+    },
+    {
+      "start": 4775207,
+      "before": "\"later.\"",
+      "after": "\"中更改。\"",
       "kind": "jsx-child"
     },
     {
@@ -4408,6 +4876,12 @@
       "before": "`${I.name}, voice ${J+1} of ${uS.length}`",
       "after": "`${I.name}，声音 ${J+1} / ${uS.length}`",
       "kind": "dynamic-ui-template"
+    },
+    {
+      "start": 4776781,
+      "before": "\"Use \"",
+      "after": "\"使用 \"",
+      "kind": "jsx-child"
     },
     {
       "start": 4777180,
@@ -4420,6 +4894,12 @@
       "before": "\"Voice\"",
       "after": "\"语音\"",
       "kind": "jsx-display-prop"
+    },
+    {
+      "start": 4778046,
+      "before": "description:b?\"The voice Jetski speaks with.\":\"The voice used in Voice mode. Powered by Gemini Live.\"",
+      "after": "description:b?\"Jetski 说话的声音。\":\"语音模式使用的声音。由 Gemini Live 提供支持。\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 4778448,
@@ -4476,10 +4956,16 @@
       "kind": "jsx-display-prop"
     },
     {
-      "start": 4782161,
-      "before": "\"How loud Jetski's voice is.\"",
-      "after": "\"Jetski 语音音量。\"",
-      "kind": "jsx-display-prop"
+      "start": 4782147,
+      "before": "description:b?\"How loud Jetski's voice is.\":\"How loud Antigravity's voice is.\"",
+      "after": "description:b?\"Jetski 语音音量。\":\"Antigravity 语音音量。\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 4782324,
+      "before": "\"aria-label\":\"Voice volume\"",
+      "after": "\"aria-label\":\"语音音量\"",
+      "kind": "jsx-attribute"
     },
     {
       "start": 4783303,
@@ -4560,10 +5046,130 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 4791444,
+      "before": "\"Default\"",
+      "after": "\"默认\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4791471,
+      "before": "\"Requires manual review for all terminal commands and file accesses outside of the working folders.\"",
+      "after": "\"需要对工作区文件夹外的所有终端命令和文件访问进行人工审查。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4791589,
+      "before": "\"Useful for typical development with an emphasis on security. It prioritizes safety over speed by requiring manual approval for all terminal commands and files outside the project directory.\"",
+      "after": "\"适用于以安全为重点的典型开发。它通过要求对项目目录外的所有终端命令和文件进行人工批准，将安全性置于速度之上。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4791868,
+      "before": "\"Machine\"",
+      "after": "\"计算机\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4791895,
+      "before": "\"All terminal commands require review. The agent can read or write to any file in the machine.\"",
+      "after": "\"所有终端命令均需审查。智能体可以读写机器上的任意文件。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4792007,
+      "before": "\"Useful for tasks that require file access across your full machine. The agent has full read and write access to all local files, but all proposed terminal commands require manual review and approval before running.\"",
+      "after": "\"适用于需要访问整机文件的任务。智能体对所有本地文件拥有完全的读写权限，但所有拟执行的终端命令在运行前均需人工审查和批准。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4792312,
+      "before": "\"Turbo\"",
+      "after": "\"极速\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4792337,
+      "before": "\"Disables all safety barriers for maximal iteration velocity.\"",
+      "after": "\"禁用所有安全屏障以获得最大迭代速度。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4792416,
+      "before": "\"A high-risk mode that disables all safety barriers. The agent operates with full system access, auto-executes all terminal commands, and reads or writes to all local files without review prompts.\"",
+      "after": "\"一种禁用所有安全屏障的高风险模式。智能体在拥有完全系统访问权限下运行，自动执行所有终端命令，读写所有本地文件且无需审查提示。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4792675,
+      "before": "\"Default\"",
+      "after": "\"默认\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4792702,
+      "before": "\"Default\"",
+      "after": "\"默认\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4792729,
+      "before": "\"Requires manual review for all terminal commands and file accesses outside of the working folders.\"",
+      "after": "\"需要对工作区文件夹外的所有终端命令和文件访问进行人工审查。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4792847,
+      "before": "\"Useful for typical development with an emphasis on security. It prioritizes safety over speed by requiring manual approval for all terminal commands and files outside the project directory.\"",
+      "after": "\"适用于以安全为重点的典型开发。它通过要求对项目目录外的所有终端命令和文件进行人工批准，将安全性置于速度之上。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4793129,
+      "before": "\"Machine\"",
+      "after": "\"计算机\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4793156,
+      "before": "\"All terminal commands require review. The agent can read or write to any file in the machine.\"",
+      "after": "\"所有终端命令均需审查。智能体可以读写机器上的任意文件。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4793268,
+      "before": "\"Useful for tasks that require file access across your full machine. The agent has full read and write access to all local files, but all proposed terminal commands require manual review and approval before running.\"",
+      "after": "\"适用于需要访问整机文件的任务。智能体对所有本地文件拥有完全的读写权限，但所有拟执行的终端命令在运行前均需人工审查和批准。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4793576,
+      "before": "\"Turbo\"",
+      "after": "\"极速\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4793601,
+      "before": "\"Disables all safety barriers for maximal iteration velocity.\"",
+      "after": "\"禁用所有安全屏障以获得最大迭代速度。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4793680,
+      "before": "\"A high-risk mode that disables all safety barriers. The agent operates with full system access, auto-executes all terminal commands, and reads or writes to all local files without review prompts.\"",
+      "after": "\"一种禁用所有安全屏障的高风险模式。智能体在拥有完全系统访问权限下运行，自动执行所有终端命令，读写所有本地文件且无需审查提示。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4803074,
       "before": "\"Back\"",
       "after": "\"返回\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 4825193,
+      "before": "\"Untitled project\"",
+      "after": "\"未命名项目\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 4825757,
@@ -4612,6 +5218,18 @@
       "before": "\"Learn more about\"",
       "after": "\"详细了解\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 4835262,
+      "before": "\"Controls the actions the agent can take.\"",
+      "after": "\"控制智能体可执行的操作。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4835336,
+      "before": "\"Whether the agent asks you to review its documents.\"",
+      "after": "\"控制智能体是否要求您审查其交付件。\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 4835426,
@@ -5664,6 +6282,24 @@
       "kind": "dynamic-ui-template"
     },
     {
+      "start": 4867695,
+      "before": "\"Click to disable tool\"",
+      "after": "\"点击以禁用工具\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4867719,
+      "before": "\"Click to enable tool\"",
+      "after": "\"点击以启用工具\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4867742,
+      "before": "\"Blocked by organization policy\"",
+      "after": "\"被组织策略拦截\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4867915,
       "before": "`${G?\"Disable\":\"Enable\"} ${F.name} tool for ${x}`",
       "after": "`${G?\"禁用\":\"启用\"} ${F.name} 工具，适用于 ${x}`",
@@ -5676,10 +6312,58 @@
       "kind": "jsx-child"
     },
     {
+      "start": 4869504,
+      "before": "\"Sign out of this server?\"",
+      "after": "\"退出此服务器？\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4869691,
       "before": "\"Sign out\"",
       "after": "\"退出登录\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 4869752,
+      "before": "\"Delete server\"",
+      "after": "\"删除服务器\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4870644,
+      "before": "\"Could not determine MCP config file path\"",
+      "after": "\"无法确定 MCP 配置文件路径\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4870834,
+      "before": "\"Failed to open MCP config file\"",
+      "after": "\"无法打开 MCP 配置文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4872562,
+      "before": "\"Could not determine MCP config file path. Please check your home directory settings.\"",
+      "after": "\"无法确定 MCP 配置文件路径。请检查主目录设置。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4874353,
+      "before": "\"Could not read MCP config file\"",
+      "after": "\"无法读取 MCP 配置文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4875163,
+      "before": "\"Could not read MCP config file\"",
+      "after": "\"无法读取 MCP 配置文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4876266,
+      "before": "\"Failed to load MCP servers\"",
+      "after": "\"加载 MCP 服务器失败\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 4877412,
@@ -5766,6 +6450,24 @@
       "kind": "jsx-child"
     },
     {
+      "start": 4881569,
+      "before": "\"Pre Invocation\"",
+      "after": "\"模型调用前\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4881601,
+      "before": "\"Post Invocation\"",
+      "after": "\"模型调用后\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4881624,
+      "before": "\"Stop\"",
+      "after": "\"停止\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4881681,
       "before": "\"Hook will trigger if any tool is executed.\"",
       "after": "\"执行任意工具时都会触发此钩子。\"",
@@ -5790,6 +6492,30 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 4882196,
+      "before": "\"Fires after a tool step completes.\"",
+      "after": "\"在工具步骤完成后触发。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4882247,
+      "before": "\"Fires before the model is called.\"",
+      "after": "\"在调用模型前触发。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4882298,
+      "before": "\"Fires after tool calls finish.\"",
+      "after": "\"在工具调用完成后触发。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4882336,
+      "before": "\"Fires when the execution loop terminates.\"",
+      "after": "\"在执行循环终止时触发。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4882820,
       "before": "\"Options\"",
       "after": "\"选项\"",
@@ -5806,6 +6532,12 @@
       "before": "\"Command:\"",
       "after": "\"命令：\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 4884881,
+      "before": "\"Command is required\"",
+      "after": "\"命令为必填项\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 4885036,
@@ -5836,6 +6568,12 @@
       "before": "\"Delete\"",
       "after": "\"删除\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 4886262,
+      "before": "\"Command is required\"",
+      "after": "\"命令为必填项\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 4886801,
@@ -5898,6 +6636,30 @@
       "kind": "jsx-child"
     },
     {
+      "start": 4892128,
+      "before": "\"Configuration saved successfully!\"",
+      "after": "\"配置保存成功！\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4892404,
+      "before": "\"Hook with this name already exists\"",
+      "after": "\"已存在同名 Hook\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4892967,
+      "before": "\"Are you sure you want to delete this handler?\"",
+      "after": "\"确定要删除此处理器吗？\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4893275,
+      "before": "\"Are you sure you want to delete this hook card?\"",
+      "after": "\"确定要删除此 Hook 卡片吗？\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4893666,
       "before": "\"Loading hooks...\"",
       "after": "\"正在加载 Hook...\"",
@@ -5926,6 +6688,18 @@
       "before": "\"Cancel\"",
       "after": "\"取消\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 4895445,
+      "before": "\"Configure MCP Server\"",
+      "after": "\"配置 MCP 服务器\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4895474,
+      "before": "\"Enter the required configuration values to install this MCP server.\"",
+      "after": "\"输入安装此 MCP 服务器所需的配置值。\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 4897205,
@@ -6138,6 +6912,12 @@
       "kind": "jsx-display-prop"
     },
     {
+      "start": 4911759,
+      "before": "\"Settings\"",
+      "after": "\"设置\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4924092,
       "before": "\"Accounts\"",
       "after": "\"账户\"",
@@ -6168,10 +6948,22 @@
       "kind": "jsx-child"
     },
     {
+      "start": 4927647,
+      "before": "\"Update\"",
+      "after": "\"更新\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4928011,
       "before": "`Make ${Qa.identity||Qa.alias} the default ${Ba.provider} account`",
       "after": "`将 ${Qa.identity||Qa.alias} 设为默认 ${Ba.provider} 账户`",
       "kind": "dynamic-ui-template"
+    },
+    {
+      "start": 4928550,
+      "before": "\"Rename\"",
+      "after": "\"重命名\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 4928678,
@@ -6189,6 +6981,12 @@
       "start": 4929007,
       "before": "`Secret for a new ${Ba.provider} account`",
       "after": "`新 ${Ba.provider} 账户的密钥`",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4929061,
+      "before": "\"Add\"",
+      "after": "\"添加\"",
       "kind": "confirmed-ui-return"
     },
     {
@@ -6378,6 +7176,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 4980841,
+      "before": "\"Google Drive\"",
+      "after": "\"Google 云端硬盘\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 4981538,
       "before": "\"Google Drive\"",
       "after": "\"Google 云端硬盘\"",
@@ -6406,6 +7210,24 @@
       "before": "\"No project selected\"",
       "after": "\"未选择项目\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 4987585,
+      "before": "\"Uploaded project files and in-chat attachments are stored on Google servers and mounted into your cloud sandbox so your agent can read and work with them.\"",
+      "after": "\"上传的项目文件和会话附件存储在 Google 服务器上，并挂载到云端沙箱中，供智能体读取和处理。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4987765,
+      "before": "\"Connected Google Drive and GitHub resources\"",
+      "after": "\"已连接的 Google Drive 和 GitHub 资源\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4987823,
+      "before": "\"Files, folders, and repositories you connect are accessible to your agent in this project, including during background or scheduled runs.\"",
+      "after": "\"您连接的文件、文件夹和仓库可供此项目中的智能体访问，包括在后台或按计划运行时。\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 4991802,
@@ -6486,6 +7308,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 5008467,
+      "before": "\"Workspace\"",
+      "after": "\"工作区\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 5011012,
       "before": "\"No project selected or project management not available.\"",
       "after": "\"未选择项目或项目管理不可用。\"",
@@ -6532,6 +7360,12 @@
       "before": "\"All Workspaces\"",
       "after": "\"所有工作区\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 5012994,
+      "before": "\"Workspace\"",
+      "after": "\"工作区\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 5013132,
@@ -6604,6 +7438,12 @@
       "before": "\"Delete \",B.capitalized)",
       "after": "([\"Project\",\"Workspace\"].includes(B.capitalized)?\"删除\"+__agFrontendText2290(B.capitalized):\"Delete \"+B.capitalized))",
       "kind": "live-owned-display"
+    },
+    {
+      "start": 5015891,
+      "before": "\"Copied to clipboard\"",
+      "after": "\"已复制到剪贴板\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 5016352,
@@ -6762,16 +7602,64 @@
       "kind": "jsx-child"
     },
     {
+      "start": 5121726,
+      "before": "\"Terminal input\"",
+      "after": "\"终端输入\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5463960,
+      "before": "\"Media upload failed after 3 attempts.\"",
+      "after": "\"媒体上传失败，已尝试 3 次。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5496716,
+      "before": "\"Failed to delete plugin. Please try again.\"",
+      "after": "\"删除插件失败，请重试。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5497657,
+      "before": "\"Failed to toggle plugin. Please try again.\"",
+      "after": "\"切换插件状态失败。请重试。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5497937,
+      "before": "\"Failed to toggle plugin. Please try again.\"",
+      "after": "\"切换插件状态失败。请重试。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 5521652,
       "before": "`${a.additions} lines added, ${a.deletions} lines removed`",
       "after": "`${a.additions} 行新增， ${a.deletions} 行删除`",
       "kind": "dynamic-ui-template"
     },
     {
+      "start": 5522021,
+      "before": "\"Commit\"",
+      "after": "\"提交\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5522115,
+      "before": "\"Commit\"",
+      "after": "\"提交\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 5522848,
       "before": "\"Cancel\"",
       "after": "\"取消\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 5528999,
+      "before": "\"Timed out waiting for commit message generation\"",
+      "after": "\"等待生成提交信息超时\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 5534808,
@@ -6784,6 +7672,42 @@
       "before": "\" Conflict\"",
       "after": "\"冲突\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 5539668,
+      "before": "\"Amend succeeded\"",
+      "after": "\"修改提交成功\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5539978,
+      "before": "\"Modified\"",
+      "after": "\"已修改\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5540058,
+      "before": "\"Deleted\"",
+      "after": "\"已删除\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5540134,
+      "before": "\"Renamed\"",
+      "after": "\"已重命名\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5540211,
+      "before": "\"Copied\"",
+      "after": "\"已复制\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5540289,
+      "before": "\"Modified\"",
+      "after": "\"已修改\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 5546249,
@@ -6802,6 +7726,54 @@
       "before": "\"Dismiss\"",
       "after": "\"忽略\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 5556913,
+      "before": "\"Commands\"",
+      "after": "\"命令\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5556971,
+      "before": "\"Files\"",
+      "after": "\"文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5557042,
+      "before": "\"Conversations\"",
+      "after": "\"会话列表\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5557111,
+      "before": "\"Projects\"",
+      "after": "\"项目列表\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5557178,
+      "before": "\"Code Search\"",
+      "after": "\"代码搜索\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5558405,
+      "before": "\"Commands\"",
+      "after": "\"命令\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5559439,
+      "before": "\"Recent Files\"",
+      "after": "\"最近的文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5564111,
+      "before": "\"This conversation is not on disk. Delete it to remove it from your sidebar.\"",
+      "after": "\"此会话未保存在磁盘中。请将其删除，以便从侧边栏中移除。\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 5573139,
@@ -6906,6 +7878,30 @@
       "kind": "jsx-child"
     },
     {
+      "start": 5633030,
+      "before": "\"Type absolute path or navigate folders...\"",
+      "after": "\"输入绝对路径或浏览文件夹…\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5633097,
+      "before": "\"OK\"",
+      "after": "\"确定\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5639755,
+      "before": "\"Terminal\"",
+      "after": "\"终端\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5649673,
+      "before": "case \"system\":return\"System UI\";",
+      "after": "case \"system\":return\"系统默认\";",
+      "kind": "menu-config-display"
+    },
+    {
       "start": 5678410,
       "before": "\"No matching conversations\"",
       "after": "\"没有匹配的会话\"",
@@ -6924,10 +7920,22 @@
       "kind": "confirmed-ui-return"
     },
     {
+      "start": 5679124,
+      "before": "\"Pinned Conversations\"",
+      "after": "\"置顶会话\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 5680616,
       "before": "id:\"section-standalone\",title:\"Conversations\"",
       "after": "id:\"section-standalone\",title:\"会话列表\"",
       "kind": "screenshot-standalone-header"
+    },
+    {
+      "start": 5681444,
+      "before": "\"No conversations yet\"",
+      "after": "\"暂无会话\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 5681833,
@@ -6946,6 +7954,18 @@
       "before": "\"Conversations\"",
       "after": "\"会话列表\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 5682219,
+      "before": "\"Current Workspace\"",
+      "after": "\"当前工作区\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5682327,
+      "before": "\"Same Project\"",
+      "after": "\"同一项目\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 5682468,
@@ -7038,6 +8058,12 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 5695526,
+      "before": "\"Unknown Project\"",
+      "after": "\"未知项目\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 5696588,
       "before": "\"This Computer\"",
       "after": "\"此计算机\"",
@@ -7078,6 +8104,12 @@
       "before": "\"No conversations yet\"",
       "after": "\"暂无会话\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 5772575,
+      "before": "\"Dismiss\"",
+      "after": "\"忽略\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 5774787,
@@ -7212,6 +8244,12 @@
       "kind": "dynamic-ui-template"
     },
     {
+      "start": 5843190,
+      "before": "\"Copied to clipboard\"",
+      "after": "\"已复制到剪贴板\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 5844756,
       "before": "\"Preview unavailable\"",
       "after": "\"预览不可用\"",
@@ -7234,6 +8272,36 @@
       "before": "\"Preview unavailable\"",
       "after": "\"预览不可用\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 5850040,
+      "before": "`Your quota for ${a} will reset on ${b.toLocaleString()}. Switch to another available model to continue.`",
+      "after": "`您对 ${a} 的配额将于 ${b.toLocaleString()} 重置。请切换到其他可用模型以继续。`",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5850146,
+      "before": "`Your quota for ${a} has been reached. Switch to another available model to continue.`",
+      "after": "`您对 ${a} 的配额已用完。请切换到其他可用模型以继续。`",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5850260,
+      "before": "`You need ${f?\"at least \"+f:\"more\"} AI Credits to send messages. To continue using ${a||\"this model\"} now, purchase more AI Credits.`",
+      "after": "`您需要${f?\"至少 \"+f:\"更多\"} AI 额度才能发送消息。如需立即继续使用${a||\"此模型\"}，请购买更多 AI 额度。`",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5850445,
+      "before": "` Your plan's baseline quota will refresh on ${h}.`",
+      "after": "` 您计划的基准配额将于 ${h} 刷新。`",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 5850573,
+      "before": "\" To continue using this model now, enable AI Credit overages.\"",
+      "after": "\" 如需立即继续使用此模型，请启用超量使用。\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 5851706,
@@ -7266,6 +8334,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 5898491,
+      "before": "\"+\",a.collapsedCount,\" more\",\" \",a.collapsedCount===1?\"line\":\"lines\"",
+      "after": "\"+\",a.collapsedCount,\" 行\"",
+      "kind": "dynamic-ui-template"
+    },
+    {
       "start": 6340257,
       "before": "\"Preview unavailable\"",
       "after": "\"预览不可用\"",
@@ -7288,6 +8362,12 @@
       "before": "\"Waiting for user input\"",
       "after": "\"正在等待用户输入\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 6371330,
+      "before": "d=typeof b===\"string\";",
+      "after": "if(typeof a===\"string\"){const P={\"Checked task\":\"已检查任务\",\"Checking task\":\"正在检查任务\",\"Found\":\"已找到\"};a=P[a]||a}if(typeof b===\"string\"){if(b.startsWith(\"Checked task \"))b=\"已检查任务 \"+b.slice(13);else if(b.startsWith(\"Checking task \"))b=\"正在检查任务 \"+b.slice(14);const M=b.match(/^Found\\s+(\\d+)\\s+subagents?$/i);if(M)b=\"已找到 \"+M[1]+\" 个子智能体\";else{const S=b.match(/^(\\d+)\\s+subagents?$/i);if(S)b=S[1]+\" 个子智能体\";}}d=typeof b===\"string\";",
+      "kind": "dynamic-ui-template"
     },
     {
       "start": 6372229,
@@ -7386,6 +8466,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 6378677,
+      "before": "\"Copied to clipboard\"",
+      "after": "\"已复制到剪贴板\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 6379178,
       "before": "\"Copied\"",
       "after": "\"已复制\"",
@@ -7410,10 +8496,70 @@
       "kind": "jsx-child"
     },
     {
+      "start": 6381391,
+      "before": "\"Cannot revert this message\"",
+      "after": "\"无法撤销此消息\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6381424,
+      "before": "\"Undo to this point\"",
+      "after": "\"撤销到此处\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6381449,
+      "before": "\"Cannot revert to a message that was cleared to save space\"",
+      "after": "\"无法撤销已清理以节省空间的消息\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6381514,
+      "before": "\"Cannot revert a message sent while the agent was running\"",
+      "after": "\"无法撤销智能体运行时发送的消息\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6381577,
+      "before": "\"Cannot revert messages before or at the point where Best of N mode was triggered\"",
+      "after": "\"无法撤销触发 Best of N 模式之前或当时的消息\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6381694,
+      "before": "\"Cannot revert messages with artifact comments\"",
+      "after": "\"无法撤销带有制品评论的消息\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6381772,
+      "before": "\"Cannot revert messages with file diff comments\"",
+      "after": "\"无法撤销带有文件差异评论的消息\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6381849,
+      "before": "\"Cannot revert messages with file comments\"",
+      "after": "\"无法撤销带有文件评论的消息\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6383571,
+      "before": "\"Proceeded with\"",
+      "after": "\"已继续执行\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 6385569,
       "before": "\"Open Diff\"",
       "after": "\"查看差异\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 6386683,
+      "before": "\"This undo action will not make any code changes.\"",
+      "after": "\"此撤销操作不会对代码进行任何更改。\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 6386813,
@@ -7468,6 +8614,12 @@
       "before": "\"Confirm\"",
       "after": "\"确认\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 6400064,
+      "before": "\"Comment\"",
+      "after": "\"添加评论\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 6408105,
@@ -7540,6 +8692,18 @@
       "before": "\"Commented on:\"",
       "after": "\"评论对象：\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 6429300,
+      "before": "\"Expand message\"",
+      "after": "\"展开消息\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 6431977,
+      "before": "\"Retry\"",
+      "after": "\"重试\"",
+      "kind": "jsx-attribute"
     },
     {
       "start": 6434231,
@@ -7698,10 +8862,64 @@
       "kind": "jsx-child"
     },
     {
+      "start": 6455977,
+      "before": "\"Bookmarked\"",
+      "after": "\"已添加书签\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6456016,
+      "before": "\"Editing\"",
+      "after": "\"正在编辑\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6456028,
+      "before": "\"Canceled edit to\"",
+      "after": "\"已取消编辑\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6456047,
+      "before": "\"Edited\"",
+      "after": "\"已编辑\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6456155,
+      "before": "\"Canceled removal of bookmark\"",
+      "after": "\"已取消移除书签\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6456208,
+      "before": "\"Deleting\"",
+      "after": "\"正在删除\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6456221,
+      "before": "\"Canceled deletion of\"",
+      "after": "\"已取消删除\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6456244,
+      "before": "\"Deleted\"",
+      "after": "\"已删除\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 6456677,
       "before": "\" tokens\"",
       "after": "\"Token 消耗\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 6457934,
+      "before": "\"Skipped\"",
+      "after": "\"已跳过\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 6464831,
@@ -7788,6 +9006,30 @@
       "kind": "jsx-child"
     },
     {
+      "start": 6479837,
+      "before": "\"Executing\"",
+      "after": "\"正在执行\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 6479849,
+      "before": "\"Executed\"",
+      "after": "\"已执行\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 6481369,
+      "before": "\"Executing\"",
+      "after": "\"正在执行\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 6481381,
+      "before": "\"Executed\"",
+      "after": "\"已执行\"",
+      "kind": "jsx-attribute"
+    },
+    {
       "start": 6481817,
       "before": "\"Go to \"",
       "after": "\"前往\"",
@@ -7872,10 +9114,22 @@
       "kind": "jsx-child"
     },
     {
+      "start": 6498730,
+      "before": "`Open Subagent: ${b} (${c})`:`Open Subagent: ${u}`",
+      "after": "`打开子智能体：${b} (${c})`:`打开子智能体：${u}`",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 6501186,
       "before": "\"Generated media\"",
       "after": "\"生成的媒体\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 6503583,
+      "before": "\"Copied!\"",
+      "after": "\"已复制！\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 6508039,
@@ -7900,6 +9154,84 @@
       "before": "\"Agent encountered an internal error.\"",
       "after": "\"智能体遇到内部错误。\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 6559894,
+      "before": "\"Could not create project\"",
+      "after": "\"无法创建项目\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6565700,
+      "before": "\"Failed to send side question\"",
+      "after": "\"无法发送附加提问\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6566139,
+      "before": "\"Failed to start side question\"",
+      "after": "\"无法启动附加提问\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6569365,
+      "before": "\"A folder in this project could not be loaded because its location is invalid.\"",
+      "after": "\"此项目中的一个文件夹因位置无效而无法加载。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6574216,
+      "before": "\"Custom agents are not available in Best of N mode.\"",
+      "after": "\"自定义智能体在 Best-of-N 模式下不可用。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6575618,
+      "before": "\"No model specified for Battle Mode, falling back to use current selected model\"",
+      "after": "\"未为对战模式指定模型，正在回退到当前选定的模型\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6583960,
+      "before": "\"Untitled Conversation\"",
+      "after": "\"未命名会话\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6588377,
+      "before": "\"View archived in the sidebar (![filter](icon://filter_list) menu).\"",
+      "after": "\"在侧边栏（![filter](icon://filter_list) 菜单）中查看归档会话。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6588484,
+      "before": "\"Conversation Archived\"",
+      "after": "\"会话已归档\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6588540,
+      "before": "\"View archived in the sidebar (Display options menu).\"",
+      "after": "\"在侧边栏（显示选项菜单）中查看归档会话。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6588616,
+      "before": "\"Undo\"",
+      "after": "\"撤销\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 6588784,
+      "before": "\"Conversation Unarchived\"",
+      "after": "\"会话已取消归档\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6590018,
+      "before": "\"Failed to delete conversation\"",
+      "after": "\"删除会话失败\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 6621530,
@@ -7942,6 +9274,18 @@
       "before": "\"Thinking\"",
       "after": "\"思考中\"",
       "kind": "jsx-display-prop"
+    },
+    {
+      "start": 6626424,
+      "before": "`Thought for ${Math.max(1,Number(b.seconds))}s`",
+      "after": "`已思考 ${Math.max(1,Number(b.seconds))} 秒`",
+      "kind": "dynamic-ui-template"
+    },
+    {
+      "start": 6626472,
+      "before": "\"Thought Process\"",
+      "after": "\"思维过程\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 6630457,
@@ -8256,6 +9600,18 @@
       "kind": "fixed-browser-state"
     },
     {
+      "start": 6664830,
+      "before": "\"Searching\"",
+      "after": "\"正在搜索\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 6664842,
+      "before": "\"Searched\"",
+      "after": "\"已搜索\"",
+      "kind": "jsx-attribute"
+    },
+    {
       "start": 6665372,
       "before": "\"Opening URL in Browser\"",
       "after": "\"正在浏览器中打开 URL\"",
@@ -8310,6 +9666,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 6672167,
+      "before": "\"Checkpoint\"",
+      "after": "\"检查点\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 6673030,
       "before": "\"Model Summarization Failed\"",
       "after": "\"模型总结失败\"",
@@ -8340,6 +9702,18 @@
       "kind": "wait-duration-label"
     },
     {
+      "start": 6683350,
+      "before": "\"Editing\"",
+      "after": "\"正在编辑\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 6683379,
+      "before": "\"Edited\"",
+      "after": "\"已编辑\"",
+      "kind": "jsx-attribute"
+    },
+    {
       "start": 6684543,
       "before": "\"Refreshing Browser page\"",
       "after": "\"正在刷新浏览器页面\"",
@@ -8350,6 +9724,24 @@
       "before": "\"Refreshed Browser page\"",
       "after": "\"已刷新浏览器页面\"",
       "kind": "fixed-browser-state"
+    },
+    {
+      "start": 6684976,
+      "before": "\"Reading\"",
+      "after": "\"正在读取\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 6684986,
+      "before": "\"Read\"",
+      "after": "\"已读取\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 6686151,
+      "before": "h?\"Starting\":\"Started\"",
+      "after": "h?\"正在启动\":\"已启动\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 6686230,
@@ -8394,6 +9786,60 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 6703567,
+      "before": "`${v} ${w&&x?\"subagents/tasks\":w?l>1?\"subagents\":\"subagent\":h>1?\"tasks\":\"task\"} running`",
+      "after": "`${v} 个${w&&x?\"子智能体/任务\":w?\"个子智能体\":\"个任务\"}正在运行`",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6703778,
+      "before": "`${m} ${m>1?\"subagents\":\"subagent\"} blocked`",
+      "after": "`${m} 个子智能体已阻塞`",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6703831,
+      "before": "`${m} blocked`",
+      "after": "`${m} 个已阻塞`",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6704358,
+      "before": "\"Working\"",
+      "after": "\"正在运行\"",
+      "kind": "jsx-child"
+    },
+    {
+      "start": 6706514,
+      "before": "\"Shares this repository, with a working copy of its own. Uncommitted changes stay behind.\"",
+      "after": "\"共享此仓库，并拥有独立的工作副本。未提交的更改会保留。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6706682,
+      "before": "\"A full copy of this workspace, uncommitted changes included.\"",
+      "after": "\"此工作区的完整副本，包含未提交的更改。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6706766,
+      "before": "\"Rewinds the conversation only. Files in this workspace stay as they are now.\"",
+      "after": "\"仅回退会话。此工作区中的文件保持现状。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6706845,
+      "before": "\"Keeps working in this workspace. Nothing is copied.\"",
+      "after": "\"继续在此工作区中工作。不复制任何内容。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6708465,
+      "before": "\"Creating the forked conversation...\"",
+      "after": "\"正在创建派生会话...\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 6709929,
       "before": "\"Fork Conversation\"",
       "after": "\"派生会话\"",
@@ -8418,6 +9864,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 6719235,
+      "before": "\"Subagent\"",
+      "after": "\"子智能体\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 6719506,
       "before": "`Cost summary: ${n}`",
       "after": "`费用摘要： ${n}`",
@@ -8428,6 +9880,54 @@
       "before": "\"Click to view more\"",
       "after": "\"点击查看更多\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 6720832,
+      "before": "\"Searched files\"",
+      "after": "\"已搜索文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6721045,
+      "before": "\"Internal search\"",
+      "after": "\"内部搜索\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6721187,
+      "before": "\"Browser task\"",
+      "after": "\"浏览器任务\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6721254,
+      "before": "\"Opened browser\"",
+      "after": "\"已打开浏览器\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6721316,
+      "before": "\"Read URL\"",
+      "after": "\"已读取 URL\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6721377,
+      "before": "\"Searched web\"",
+      "after": "\"已搜索网页\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6721463,
+      "before": "\"Invoked subagent\"",
+      "after": "\"已调用子智能体\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6725423,
+      "before": "\"Copied to clipboard\"",
+      "after": "\"已复制到剪贴板\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 6729367,
@@ -8562,6 +10062,18 @@
       "kind": "dynamic-ui-template"
     },
     {
+      "start": 6737859,
+      "before": "\"Failed to resolve permissions. Please try again.\"",
+      "after": "\"解析权限失败，请重试。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6738568,
+      "before": "\"Failed to update permissions. Please try again.\"",
+      "after": "\"更新权限失败，请重试。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 6738735,
       "before": "`Set up ${I}`",
       "after": "`设置 ${I}`",
@@ -8676,6 +10188,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 6746351,
+      "before": "\"Open Settings\"",
+      "after": "\"打开设置\"",
+      "kind": "menu-config-display"
+    },
+    {
       "start": 6749864,
       "before": "\"Command execution\"",
       "after": "\"命令执行\"",
@@ -8716,6 +10234,12 @@
       "before": "\" around\"",
       "after": "\"在\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 6771688,
+      "before": "\"Notifications\"",
+      "after": "\"通知设置\"",
+      "kind": "jsx-attribute"
     },
     {
       "start": 6776133,
@@ -8784,6 +10308,18 @@
       "kind": "jsx-child"
     },
     {
+      "start": 6823209,
+      "before": "\"Unarchive\"",
+      "after": "\"取消归档\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6823221,
+      "before": "\"Archive\"",
+      "after": "\"归档\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 6823512,
       "before": "\"Delete\"",
       "after": "\"删除\"",
@@ -8800,6 +10336,12 @@
       "before": "\"Untitled Conversation\"",
       "after": "\"未命名会话\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 6828437,
+      "before": "\"Untitled Conversation\"",
+      "after": "\"未命名会话\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 6829632,
@@ -8868,6 +10410,30 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 6835398,
+      "before": "\"Search for commands...\"",
+      "after": "\"搜索命令...\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 6838341,
+      "before": "\"Search for conversations...\"",
+      "after": "\"搜索会话...\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 6839464,
+      "before": "\"Search for files in the project...\"",
+      "after": "\"在项目中搜索文件...\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 6840139,
+      "before": "\"Search projects...\"",
+      "after": "\"搜索项目...\"",
+      "kind": "jsx-attribute"
+    },
+    {
       "start": 6841688,
       "before": "\"Conversations\"",
       "after": "\"会话列表\"",
@@ -8881,6 +10447,12 @@
     },
     {
       "start": 6841884,
+      "before": "\"Code Search\"",
+      "after": "\"代码搜索\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 6841926,
       "before": "\"Code Search\"",
       "after": "\"代码搜索\"",
       "kind": "menu-config-display"
@@ -8914,6 +10486,18 @@
       "before": "\"Paste\"",
       "after": "\"粘贴\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 6848450,
+      "before": "\"Undo\"",
+      "after": "\"撤销\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 6848748,
+      "before": "\"Couldn't mark conversations as read\"",
+      "after": "\"无法将所有会话标记为已读\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 6850802,
@@ -8994,6 +10578,42 @@
       "kind": "jsx-child"
     },
     {
+      "start": 6856587,
+      "before": "\"Build with one agent or a team\"",
+      "after": "\"使用单个智能体或团队构建\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6856632,
+      "before": "\"Describe what you want. Your agent plans and builds it, and brings in other agents when needed.\"",
+      "after": "\"描述您的需求。智能体会制定计划并实施，必要时让其他智能体参与。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6856749,
+      "before": "\"Review plans and walkthroughs\"",
+      "after": "\"审阅计划与执行说明\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6856793,
+      "before": "\"Comment on the plan before your agent starts, and get a walkthrough when it finishes.\"",
+      "after": "\"在智能体开始前评论计划，完成后查看执行说明。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6856901,
+      "before": "\"Set the rules, define the boundaries.\"",
+      "after": "\"设置规则，明确边界。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6856953,
+      "before": "\"By default, agents work in folders you choose and ask before sensitive changes. Adjust this anytime in Settings.\"",
+      "after": "\"默认情况下，智能体在您选择的文件夹中工作，并在执行敏感更改前征求许可。您随时可以在设置中调整。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 6857782,
       "before": "\"Getting started with Google Antigravity\"",
       "after": "\"Google Antigravity 入门\"",
@@ -9016,6 +10636,24 @@
       "before": "\"Open \"",
       "after": "\"打开\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 6864300,
+      "before": "\"Conversation unavailable\"",
+      "after": "\"会话不可用\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6864335,
+      "before": "\"The conversation could not be loaded because its data was not found.\"",
+      "after": "\"无法加载该会话，因为未找到其数据。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7049899,
+      "before": "\"None (clear inherited style)\"",
+      "after": "\"无（清除继承的样式）\"",
+      "kind": "menu-config-display"
     },
     {
       "start": 7070292,
@@ -9054,6 +10692,36 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 7095899,
+      "before": "\"All Files\"",
+      "after": "\"所有文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7105185,
+      "before": "\"Artifact\"",
+      "after": "\"交付件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7105196,
+      "before": "\"Artifact\"",
+      "after": "\"交付件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7105310,
+      "before": "\"Export Artifact\"",
+      "after": "\"导出交付件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7107191,
+      "before": "\"Open\"",
+      "after": "\"打开\"",
+      "kind": "menu-config-display"
+    },
+    {
       "start": 7107606,
       "before": "\"Copy Image\"",
       "after": "\"复制图片\"",
@@ -9076,6 +10744,12 @@
       "before": "\"Search\"",
       "after": "\"搜索\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 7107954,
+      "before": "\"Search\"",
+      "after": "\"搜索\"",
+      "kind": "jsx-attribute"
     },
     {
       "start": 7108041,
@@ -9168,6 +10842,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 7155824,
+      "before": "\"Failed to submit comment. Please try again.\"",
+      "after": "\"提交评论失败，请重试。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7157753,
       "before": "\"Add a message...\"",
       "after": "\"添加消息...\"",
@@ -9222,10 +10902,46 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 7174378,
+      "before": "\"True changes vs the parent workspace\"",
+      "after": "\"相对于父工作区的真实更改\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7174488,
       "before": "\"Agent Edits\"",
       "after": "\"智能体编辑\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 7174511,
+      "before": "\"Files modified by the agent in this conversation\"",
+      "after": "\"智能体在此会话中修改的文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7175769,
+      "before": "\"Agent Edits\"",
+      "after": "\"智能体编辑\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7176137,
+      "before": "\"Changes\"",
+      "after": "\"更改\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7176649,
+      "before": "\"Changes\"",
+      "after": "\"更改\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7177045,
+      "before": "\"Files Changed\"",
+      "after": "\"文件已更改\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7177717,
@@ -9294,6 +11010,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 7195105,
+      "before": "\"Workspace\"",
+      "after": "\"工作区\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7199234,
       "before": "\"Artifact\"",
       "after": "\"交付件\"",
@@ -9340,6 +11062,12 @@
       "before": "\"Copy link\"",
       "after": "\"复制链接\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 7214425,
+      "before": "A.createElement(\"span\",{className:dj(\"text-xs text-muted-foreground\",h?\"group-hover:text-secondary-foreground transition-opacity\":\"\")},a)",
+      "after": "A.createElement(\"span\",{className:dj(\"text-xs text-muted-foreground\",h?\"group-hover:text-secondary-foreground transition-opacity\":\"\")},typeof a===\"string\"?__agFrontendText2290(a):a)",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7216333,
@@ -9412,6 +11140,12 @@
       "before": "\"Documents\"",
       "after": "\"文档\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 7233954,
+      "before": "\"Working...\"",
+      "after": "\"正在运行...\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7235986,
@@ -9534,6 +11268,24 @@
       "kind": "jsx-display-prop"
     },
     {
+      "start": 7252117,
+      "before": "\"Copied!\"",
+      "after": "\"已复制！\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7252146,
+      "before": "\"Collapse command\"",
+      "after": "\"折叠命令\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7252165,
+      "before": "\"Show full command\"",
+      "after": "\"展开完整命令\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7258334,
       "before": "\"Task not found\"",
       "after": "\"未找到任务\"",
@@ -9564,6 +11316,24 @@
       "kind": "generated-tool-activity"
     },
     {
+      "start": 7267826,
+      "before": "\"Explored\"",
+      "after": "\"已探索\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7267974,
+      "before": "\"Edited\"",
+      "after": "\"已编辑\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7269412,
+      "before": "\"Working\"",
+      "after": "\"正在运行\"",
+      "kind": "jsx-child"
+    },
+    {
       "start": 7278800,
       "before": "\"User message\"",
       "after": "\"用户消息\"",
@@ -9576,16 +11346,58 @@
       "kind": "dynamic-ui-template"
     },
     {
+      "start": 7280775,
+      "before": "\"Working\"",
+      "after": "\"正在运行\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7281754,
+      "before": "\"Working\"",
+      "after": "\"正在运行\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7282290,
+      "before": "\"User cancelled agent execution.\"",
+      "after": "\"用户已取消智能体执行。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7282325,
+      "before": "\"Agent execution failed.\"",
+      "after": "\"智能体执行失败。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7282776,
+      "before": "\"Thinking\"",
+      "after": "\"思考中\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7285640,
       "before": "\"Proceed with Plan\"",
       "after": "\"按方案继续\"",
       "kind": "menu-config-display"
     },
     {
+      "start": 7286280,
+      "before": "\"Open\"",
+      "after": "\"打开\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7289881,
       "before": "\"Proceed\"",
       "after": "\"继续\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 7290011,
+      "before": "\"Open\"",
+      "after": "\"打开\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7290714,
@@ -9672,6 +11484,18 @@
       "kind": "jsx-child"
     },
     {
+      "start": 7314636,
+      "before": "\"Enable\"",
+      "after": "\"启用\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7314645,
+      "before": "\"Save & Continue\"",
+      "after": "\"保存并继续\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7314788,
       "before": "`Configure ${c.serverName}`",
       "after": "`配置 ${c.serverName}`",
@@ -9682,6 +11506,36 @@
       "before": "`The ${c.serverName} MCP server requires configuration parameters before it can be started.`",
       "after": "`此 ${c.serverName} MCP 服务器需要配置参数后才能启动。`",
       "kind": "dynamic-ui-template"
+    },
+    {
+      "start": 7322202,
+      "before": "\"Bundled With the App\"",
+      "after": "\"随应用附带\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7322299,
+      "before": "\"Listed in Your Config\"",
+      "after": "\"来自您的配置\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7322355,
+      "before": "\"Found in This Workspace\"",
+      "after": "\"在此工作区中找到\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7324887,
+      "before": "\"Disabled. Open the plugin page to finish setup.\"",
+      "after": "\"已禁用。打开插件页面以完成设置。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7324939,
+      "before": "\"Sign in to finish setting up this plugin.\"",
+      "after": "\"登录以完成此插件的配置。\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7325914,
@@ -9726,6 +11580,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 7329270,
+      "before": "\"Open plugin page\"",
+      "after": "\"打开插件页面\"",
+      "kind": "jsx-attribute"
+    },
+    {
       "start": 7329927,
       "before": "`Loading ${a}...`",
       "after": "`正在加载 ${a}...`",
@@ -9736,6 +11596,12 @@
       "before": "`No ${a} found for`",
       "after": "`没有 ${a} 的匹配项`",
       "kind": "dynamic-ui-template"
+    },
+    {
+      "start": 7332186,
+      "before": "\"Unknown Server\"",
+      "after": "\"未知服务器\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7332910,
@@ -9766,6 +11632,12 @@
       "before": "\"Disabled\"",
       "after": "\"已禁用\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 7334186,
+      "before": "\"Unknown Server\"",
+      "after": "\"未知服务器\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7335561,
@@ -9858,10 +11730,40 @@
       "kind": "jsx-child"
     },
     {
+      "start": 7339241,
+      "before": "\"Click to disable tool\"",
+      "after": "\"点击以禁用工具\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7339265,
+      "before": "\"Click to enable tool\"",
+      "after": "\"点击以启用工具\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7339288,
+      "before": "\"Blocked by organization policy\"",
+      "after": "\"被组织策略拦截\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7339462,
       "before": "`${P?\"Disable\":\"Enable\"} ${N.name} tool for ${E}`",
       "after": "`${P?\"禁用\":\"启用\"} ${N.name} 工具，适用于 ${E}`",
       "kind": "dynamic-ui-template"
+    },
+    {
+      "start": 7341128,
+      "before": "\"Sign out of this server?\"",
+      "after": "\"退出此服务器？\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7341660,
+      "before": "\"Copied to clipboard\"",
+      "after": "\"已复制到剪贴板\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7341871,
@@ -9978,6 +11880,42 @@
       "kind": "confirmed-ui-return"
     },
     {
+      "start": 7348629,
+      "before": "\"Copied\"",
+      "after": "\"已复制\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7353372,
+      "before": "\"App update required\"",
+      "after": "\"需要更新应用\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7353478,
+      "before": "\"Plugin update required\"",
+      "after": "\"需要更新插件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7353587,
+      "before": "\"Error\"",
+      "after": "\"错误\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7353686,
+      "before": "\"Disabled\"",
+      "after": "\"已禁用\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7353879,
+      "before": "\"Disabled\"",
+      "after": "\"已禁用\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7356301,
       "before": "},f,A.createElement(kD,{href:\"https://policies.google.com/privacy\",as:\"span\"}",
       "after": "},d!==-1&&f+\"{privacyPolicyLink}\"+a===\"Google does not control the availability or functionality of third party developer tools. Your data from third party developer tools connected to your Antigravity instance may be shared with Google. Google will protect any such data in accordance with the Google Privacy Policy, found here: {privacyPolicyLink}\"?f.replace(f.trim(),\"Google 不控制第三方开发者工具的可用性或功能。 连接到您 Antigravity 实例的第三方开发者工具中的数据可能会与 Google 共享。 Google 将根据 Google 隐私政策保护任何此类数据，详见：\"):f,A.createElement(kD,{href:\"https://policies.google.com/privacy\",as:\"span\"}",
@@ -10048,6 +11986,30 @@
       "before": "\"Close Logs Modal\"",
       "after": "\"关闭日志弹窗\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 7371562,
+      "before": "\"Running\"",
+      "after": "\"运行中\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7371842,
+      "before": "\"Stopped\"",
+      "after": "\"已停止\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7371969,
+      "before": "\"Error\"",
+      "after": "\"错误\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7372221,
+      "before": "\"Unknown\"",
+      "after": "\"未知\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7375640,
@@ -10212,6 +12174,12 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 7394158,
+      "before": "\"Disabled\"",
+      "after": "\"已禁用\"",
+      "kind": "menu-config-display"
+    },
+    {
       "start": 7394368,
       "before": "\"Overview\"",
       "after": "\"概览\"",
@@ -10266,16 +12234,52 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 7397958,
+      "before": "\"Removing...\"",
+      "after": "\"正在移除...\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7397975,
+      "before": "\"Enabling...\"",
+      "after": "\"正在启用...\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7401995,
       "before": "\"Configured servers\"",
       "after": "\"已配置的服务器\"",
       "kind": "jsx-child"
     },
     {
+      "start": 7403805,
+      "before": "\"No description available.\"",
+      "after": "\"暂无描述。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7404709,
+      "before": "\"Account connected.\"",
+      "after": "\"账户已连接。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7404744,
       "before": "\"Disconnect\"",
       "after": "\"断开连接\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 7404848,
+      "before": "\"This plugin requires authentication before the agent can use its tools.\"",
+      "after": "\"此插件需要完成身份验证后智能体才能使用其工具。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7405072,
+      "before": "\"This plugin requires authentication before the agent can use its tools.\"",
+      "after": "\"此插件需要完成身份验证后智能体才能使用其工具。\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7405781,
@@ -10302,6 +12306,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 7407347,
+      "before": "\"Sign in required.\"",
+      "after": "\"需要登录。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7407381,
       "before": "\"Go to Accounts\"",
       "after": "\"前往账户设置\"",
@@ -10324,6 +12334,18 @@
       "before": "`Configure ${Sa.serverName}`",
       "after": "`配置 ${Sa.serverName}`",
       "kind": "dynamic-ui-template"
+    },
+    {
+      "start": 7409942,
+      "before": "\"Save\"",
+      "after": "\"保存\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 7410717,
+      "before": "\"Open plugin page\"",
+      "after": "\"打开插件页面\"",
+      "kind": "jsx-attribute"
     },
     {
       "start": 7413583,
@@ -10374,6 +12396,36 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 7434312,
+      "before": "\"Authentication required\"",
+      "after": "\"需要身份验证\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7436452,
+      "before": "\"Ask a quick question without interrupting the main conversation.\"",
+      "after": "\"在不中断主会话的情况下快速提问。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7441157,
+      "before": "\"Authentication required\"",
+      "after": "\"需要身份验证\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7443082,
+      "before": "\"Google Drive\"",
+      "after": "\"Google 云端硬盘\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 7452155,
+      "before": "\"Binary file not shown\"",
+      "after": "\"未显示二进制文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7456305,
       "before": "\"Toggle file diff\"",
       "after": "\"切换文件差异\"",
@@ -10392,10 +12444,28 @@
       "kind": "jsx-child"
     },
     {
+      "start": 7476974,
+      "before": "\"+\",Na.count,\" more\",\" \",Na.count===1?\"line\":\"lines\"",
+      "after": "\"+\",Na.count,\" 行\"",
+      "kind": "dynamic-ui-template"
+    },
+    {
+      "start": 7481196,
+      "before": "\"Conflict\"",
+      "after": "\"冲突\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7481928,
       "before": "\"Search\"",
       "after": "\"搜索\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 7481983,
+      "before": "\"Search\"",
+      "after": "\"搜索\"",
+      "kind": "jsx-attribute"
     },
     {
       "start": 7482041,
@@ -10458,10 +12528,40 @@
       "kind": "dynamic-ui-template"
     },
     {
+      "start": 7505561,
+      "before": "\"Add to Chat\"",
+      "after": "\"添加到对话\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 7505643,
+      "before": "\"Copy File Path\"",
+      "after": "\"复制文件路径\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 7505706,
+      "before": "\"Copy File Name\"",
+      "after": "\"复制文件名\"",
+      "kind": "menu-config-display"
+    },
+    {
       "start": 7507695,
       "before": "\"Refresh\"",
       "after": "\"刷新\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 7507757,
+      "before": "\"Workspaces\"",
+      "after": "\"工作区列表\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7507770,
+      "before": "\"Workspace\"",
+      "after": "\"工作区\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7513434,
@@ -10476,6 +12576,18 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 7513512,
+      "before": "\"View Stacked Diff\"",
+      "after": "\"查看堆叠对比\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 7513532,
+      "before": "\"View Split Diff\"",
+      "after": "\"查看分栏对比\"",
+      "kind": "jsx-attribute"
+    },
+    {
       "start": 7513640,
       "before": "\"Collapse Diffs\"",
       "after": "\"折叠差异\"",
@@ -10488,6 +12600,18 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 7513707,
+      "before": "\"Collapse Diffs\"",
+      "after": "\"折叠差异\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 7513724,
+      "before": "\"Expand Diffs\"",
+      "after": "\"展开差异\"",
+      "kind": "jsx-attribute"
+    },
+    {
       "start": 7513780,
       "before": "\"Show Whitespace Changes\"",
       "after": "\"显示空白字符变动\"",
@@ -10498,6 +12622,18 @@
       "before": "\"Hide Whitespace Changes\"",
       "after": "\"隐藏空白字符变动\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 7513854,
+      "before": "\"Show Whitespace Changes\"",
+      "after": "\"显示空白字符变动\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 7513880,
+      "before": "\"Hide Whitespace Changes\"",
+      "after": "\"隐藏空白字符变动\"",
+      "kind": "jsx-attribute"
     },
     {
       "start": 7513972,
@@ -10536,6 +12672,12 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 7514517,
+      "before": "\"Download\"",
+      "after": "\"下载\"",
+      "kind": "jsx-attribute"
+    },
+    {
       "start": 7514584,
       "before": "\"Export as PDF\"",
       "after": "\"导出为 PDF\"",
@@ -10546,6 +12688,12 @@
       "before": "\"Search\"",
       "after": "\"搜索\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 7514665,
+      "before": "\"Search\"",
+      "after": "\"搜索\"",
+      "kind": "jsx-attribute"
     },
     {
       "start": 7514877,
@@ -10686,6 +12834,36 @@
       "kind": "jsx-child"
     },
     {
+      "start": 7570981,
+      "before": "\"Side Panel\"",
+      "after": "\"侧边栏\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 7571224,
+      "before": "\"Overview\"",
+      "after": "\"概览\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 7571275,
+      "before": "\"Overview\"",
+      "after": "\"概览\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7571895,
+      "before": "\"File\"",
+      "after": "\"文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7572917,
+      "before": "\"Directory\"",
+      "after": "\"目录\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7575041,
       "before": "\"Review\"",
       "after": "\"审查\"",
@@ -10701,6 +12879,36 @@
       "start": 7575351,
       "before": "\"Browser Subagent Viewer\"",
       "after": "\"浏览器子智能体查看器\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7579407,
+      "before": "\"Workspace File Explorer\"",
+      "after": "\"工作区文件浏览器\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 7579477,
+      "before": "\"Files\"",
+      "after": "\"文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7579910,
+      "before": "\"Terminal\"",
+      "after": "\"终端\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 7580013,
+      "before": "\"Terminal\"",
+      "after": "\"终端\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7580024,
+      "before": "\"Terminal\"",
+      "after": "\"终端\"",
       "kind": "confirmed-ui-return"
     },
     {
@@ -10860,6 +13068,18 @@
       "kind": "jsx-child"
     },
     {
+      "start": 7607459,
+      "before": "\"Parent Conversation\"",
+      "after": "\"父级会话\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7607667,
+      "before": "\"New Project\"",
+      "after": "\"新建项目\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7608771,
       "before": "`${k} tab`",
       "after": "`${k} 标签页`",
@@ -10944,6 +13164,12 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 7625746,
+      "before": "\"Create Group\"",
+      "after": "\"创建分组\"",
+      "kind": "menu-config-display"
+    },
+    {
       "start": 7627235,
       "before": "`Move to Group: ${a.name}`",
       "after": "`移至分组： ${a.name}`",
@@ -10966,6 +13192,12 @@
       "before": "\"Move to Group\"",
       "after": "\"移动到分组\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 7629475,
+      "before": "\"Telemetry is disabled in Settings\"",
+      "after": "\"设置中已停用遥测\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7631667,
@@ -11130,6 +13362,18 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 7639007,
+      "before": "\"Action required\"",
+      "after": "\"需要操作\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7639072,
+      "before": "\"Working\"",
+      "after": "\"正在运行\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7639387,
       "before": "`Updated ${C}`",
       "after": "`更新于 ${C}`",
@@ -11238,10 +13482,22 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 7667238,
+      "before": "\"Select a folder.\"",
+      "after": "\"选择文件夹\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7667841,
       "before": "\"Create Project\"",
       "after": "\"创建项目\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 7668191,
+      "before": "\"Create a project whose conversations run remotely.\"",
+      "after": "\"创建一个会话在远程运行的项目。\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7668385,
@@ -11254,6 +13510,18 @@
       "before": "\"Project Settings\"",
       "after": "\"项目设置\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 7682013,
+      "before": "\"Search Recent Workspaces\"",
+      "after": "\"搜索最近的工作区\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7682040,
+      "before": "\"Search Projects\"",
+      "after": "\"搜索项目\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7686417,
@@ -11430,6 +13698,24 @@
       "kind": "jsx-display-prop"
     },
     {
+      "start": 7707652,
+      "before": "\"Side question answered.\"",
+      "after": "\"附加提问已回答。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7710125,
+      "before": "\"Side Question\"",
+      "after": "\"附加提问\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7710183,
+      "before": "\"Copied to clipboard\"",
+      "after": "\"已复制到剪贴板\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7711482,
       "before": "\"Resize side question panel\"",
       "after": "\"调整附加提问面板大小\"",
@@ -11538,6 +13824,18 @@
       "kind": "jsx-child"
     },
     {
+      "start": 7714412,
+      "before": "`Thought for ${Math.max(1,Number(O.seconds))}s`",
+      "after": "`已思考 ${Math.max(1,Number(O.seconds))} 秒`",
+      "kind": "dynamic-ui-template"
+    },
+    {
+      "start": 7714460,
+      "before": "\"Thought Process\"",
+      "after": "\"思维过程\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7715301,
       "before": "\"Thinking...\"",
       "after": "\"正在思考...\"",
@@ -11548,6 +13846,48 @@
       "before": "\"Thinking...\"",
       "after": "\"正在思考...\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 7719676,
+      "before": "\"Dismiss\"",
+      "after": "\"忽略\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 7721446,
+      "before": "\"Prompt too simple\"",
+      "after": "\"提示词过于简单\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 7721472,
+      "before": "\"This prompt is straightforward and does not need alternative comparisons.\"",
+      "after": "\"此提示词很明确，不需要其他候选对比。\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 7721556,
+      "before": "\"Not suitable for Best-of-N\"",
+      "after": "\"不适合 Best-of-N 对比生成\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 7721591,
+      "before": "\"This request is not well-suited for parallel Best-of-N generation.\"",
+      "after": "\"此请求不太适合进行并行的 Best-of-N 多路生成。\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 7721668,
+      "before": "\"In a rush\"",
+      "after": "\"时间紧迫 / 急需产出\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 7721686,
+      "before": "\"I prefer an immediate single response to prioritize productivity right now.\"",
+      "after": "\"我希望立即获得单个回答以提升当前的效率。\"",
+      "kind": "menu-config-display"
     },
     {
       "start": 7722350,
@@ -11640,6 +13980,30 @@
       "kind": "jsx-child"
     },
     {
+      "start": 7736219,
+      "before": "\"Files\"",
+      "after": "\"文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7736227,
+      "before": "\"Directories\"",
+      "after": "\"目录\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7739649,
+      "before": "\"Files\"",
+      "after": "\"文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7739813,
+      "before": "\"Files\"",
+      "after": "\"文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7741990,
       "before": "\"This conversation is also open in another app. Sending messages from both may cause conflicts.\"",
       "after": "\"此会话已在另一个应用中打开。同时在两处发送消息可能会导致冲突。\"",
@@ -11664,6 +14028,18 @@
       "kind": "error-display-consumer"
     },
     {
+      "start": 7746283,
+      "before": "\"Your AI credits balance is too low to continue.\"",
+      "after": "\"您的 AI 额度余额过低，无法继续。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7746586,
+      "before": "\"Verification required\"",
+      "after": "\"需要身份验证\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7746647,
       "before": "\"Please verify your account to continue using\"",
       "after": "\"请验证您的账号以继续使用\"",
@@ -11682,10 +14058,34 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 7747089,
+      "before": "\"Action required\"",
+      "after": "\"需要操作\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7747272,
+      "before": "\"Authentication expired\"",
+      "after": "\"身份验证已过期\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7747305,
+      "before": "\"Your session has expired. Please log back in to continue.\"",
+      "after": "\"您的会话已过期。请重新登录以继续。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7747388,
       "before": "\"Log back in\"",
       "after": "\"重新登录\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 7747415,
+      "before": "\"Retry\"",
+      "after": "\"重试\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7747487,
@@ -11724,6 +14124,18 @@
       "kind": "jsx-child"
     },
     {
+      "start": 7748237,
+      "before": "\"Retry\"",
+      "after": "\"重试\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7749939,
+      "before": "\"Insufficient AI Credits\"",
+      "after": "\"AI 额度不足\"",
+      "kind": "menu-config-display"
+    },
+    {
       "start": 7749996,
       "before": "\"Purchase Credits\"",
       "after": "\"购买额度\"",
@@ -11736,9 +14148,21 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 7750647,
+      "before": "\"Model quota reached\"",
+      "after": "\"模型配额已用完\"",
+      "kind": "menu-config-display"
+    },
+    {
       "start": 7750700,
       "before": "\"Select another model\"",
       "after": "\"选择其他模型\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 7750809,
+      "before": "\"Model quota reached\"",
+      "after": "\"模型配额已用完\"",
       "kind": "menu-config-display"
     },
     {
@@ -11754,6 +14178,12 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 7751228,
+      "before": "\"Baseline model quota reached\"",
+      "after": "\"基准模型配额已用完\"",
+      "kind": "menu-config-display"
+    },
+    {
       "start": 7751291,
       "before": "\"Enable Overages\"",
       "after": "\"启用超量使用\"",
@@ -11764,6 +14194,30 @@
       "before": "\"See Plans\"",
       "after": "\"查看计划\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 7752986,
+      "before": "\"Error Loading Models\"",
+      "after": "\"加载模型时出错\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7753121,
+      "before": "\"No models are available for your current project or account. Please check your project settings and IAM permissions.\"",
+      "after": "\"当前项目或账户没有可用模型。请检查项目设置和 IAM 权限。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7753293,
+      "before": "\"Select Model to Send Message\"",
+      "after": "\"选择模型以发送消息\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7753333,
+      "before": "\"Select a model using the model selector in the input box\"",
+      "after": "\"请使用输入框中的模型选择器来选择模型\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7753413,
@@ -11788,6 +14242,30 @@
       "before": "\"Copied!\"",
       "after": "\"已复制！\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 7755602,
+      "before": "\"Skill\"",
+      "after": "\"技能\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 7755694,
+      "before": "\"Agent\"",
+      "after": "\"智能体\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 7755782,
+      "before": "\"Hook\"",
+      "after": "\"钩子\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 7756715,
+      "before": "\"A customization failed to load\"",
+      "after": "\"个性化配置加载失败\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7757101,
@@ -11832,6 +14310,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 7765887,
+      "before": "\"Missing Folder\"",
+      "after": "\"文件夹不存在\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7766330,
       "before": "\"does not exist.\"",
       "after": "\"不存在。\"",
@@ -11842,6 +14326,12 @@
       "before": "\"Dismiss\"",
       "after": "\"忽略\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 7769369,
+      "before": "\"Local Permissions\"",
+      "after": "\"本地权限\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7772293,
@@ -11860,6 +14350,12 @@
       "before": "\"Use Global Settings\"",
       "after": "\"使用全局设置\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 7775856,
+      "before": "\"Browser Configuration Required\"",
+      "after": "\"需要配置浏览器\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7776430,
@@ -11892,6 +14388,30 @@
       "kind": "jsx-child"
     },
     {
+      "start": 7777793,
+      "before": "\"DevTools port is still closed. Please make sure Chrome is running with remote debugging enabled.\"",
+      "after": "\"DevTools 端口仍处于关闭状态。请确保 Chrome 正在运行且已启用远程调试。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7781714,
+      "before": "\"Failed to create worktree\"",
+      "after": "\"创建工作树失败\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7782365,
+      "before": "\"Workspace\"",
+      "after": "\"工作区\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7782377,
+      "before": "\"Worktree\"",
+      "after": "\"工作树\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7791058,
       "before": "`Detached at ${f.slice(0,7)}`",
       "after": "`分离于 ${f.slice(0,7)}`",
@@ -11914,6 +14434,12 @@
       "before": "\"Done\"",
       "after": "\"已完成\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 7800737,
+      "before": "\"Select branch\"",
+      "after": "\"选择分支\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7801944,
@@ -12052,6 +14578,12 @@
       "before": "\"Unknown Environment\"",
       "after": "\"未知环境\"",
       "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7812072,
+      "before": "\"Select Environment\"",
+      "after": "\"选择环境\"",
+      "kind": "jsx-attribute"
     },
     {
       "start": 7813453,
@@ -12342,6 +14874,30 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 7850534,
+      "before": "\"Run in a new jj workspace or Fig share\"",
+      "after": "\"在新的 jj 工作区或 Fig share 中运行\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7850575,
+      "before": "\"Run in a new git worktree\"",
+      "after": "\"在新的 git 工作树中运行\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7850789,
+      "before": "\"Worktree\"",
+      "after": "\"工作树\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7850800,
+      "before": "\"CitC Clone\"",
+      "after": "\"CitC 克隆\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7851170,
       "before": "\"This is a CitC workspace (Fig share)\"",
       "after": "\"这是 CitC 工作区（Fig share）\"",
@@ -12420,10 +14976,40 @@
       "kind": "dynamic-ui-template"
     },
     {
+      "start": 7859265,
+      "before": "\"aria-label\":\"Dismiss microphone warning\"",
+      "after": "\"aria-label\":\"关闭麦克风警告\"",
+      "kind": "jsx-attribute"
+    },
+    {
       "start": 7859959,
       "before": "\"Microphone\"",
       "after": "\"麦克风\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 7866067,
+      "before": "\"Start Live Chat\"",
+      "after": "\"开启实时对话\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7866085,
+      "before": "\"Start Voice mode\"",
+      "after": "\"开始语音模式\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 7866108,
+      "before": "\"End Live chat\"",
+      "after": "\"结束实时对话\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7866124,
+      "before": "\"End Voice mode\"",
+      "after": "\"结束语音模式\"",
+      "kind": "jsx-attribute"
     },
     {
       "start": 7869377,
@@ -12436,6 +15022,18 @@
       "before": "\"Try again\"",
       "after": "\"重试\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 7870501,
+      "before": "\"Live chat\"",
+      "after": "\"实时语音\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7870513,
+      "before": "\"Voice mode\"",
+      "after": "\"语音模式\"",
+      "kind": "jsx-attribute"
     },
     {
       "start": 7874394,
@@ -12468,6 +15066,18 @@
       "kind": "dynamic-ui-template"
     },
     {
+      "start": 7880078,
+      "before": "\"Expand\"",
+      "after": "\"展开\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7880087,
+      "before": "\"Minimize\"",
+      "after": "\"最小化\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7880156,
       "before": "\"Live chat\"",
       "after": "\"实时语音\"",
@@ -12486,10 +15096,34 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 7881366,
+      "before": "\"End Voice mode\"",
+      "after": "\"结束语音模式\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 7882520,
+      "before": "\"Voice recording is unavailable while the Chief of Staff mic is on\"",
+      "after": "\"当幕僚长 (Chief of Staff) 麦克风开启时，语音录制不可用\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7882973,
+      "before": "\"Voice recording is unavailable while the Chief of Staff mic is on\"",
+      "after": "\"当幕僚长 (Chief of Staff) 麦克风开启时，语音录制不可用\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7883076,
       "before": "\"Record Audio\"",
       "after": "\"录制语音\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 7883150,
+      "before": "\"Record Audio\"",
+      "after": "\"录制语音\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7883201,
@@ -12591,6 +15225,18 @@
       "start": 7886424,
       "before": "\"Send message\"",
       "after": "\"发送消息\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 7887210,
+      "before": "\"Cancel (\\u2303C)\"",
+      "after": "\"取消 (\\u2303C)\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 7887229,
+      "before": "\"Cancel (Ctrl+D)\"",
+      "after": "\"取消 (Ctrl+D)\"",
       "kind": "jsx-attribute"
     },
     {
@@ -12750,6 +15396,24 @@
       "kind": "dynamic-ui-template"
     },
     {
+      "start": 7906802,
+      "before": "\"Queued message deleted\"",
+      "after": "\"排队消息已删除\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7906987,
+      "before": "\"Edit\"",
+      "after": "\"编辑\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7907013,
+      "before": "\"Delete\"",
+      "after": "\"删除\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7907197,
       "before": "\"Send Now\"",
       "after": "\"立即发送\"",
@@ -12816,6 +15480,24 @@
       "kind": "dynamic-ui-template"
     },
     {
+      "start": 7910419,
+      "before": "\"Workspaces are not available for this project\"",
+      "after": "\"该项目无可用工作区\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7910474,
+      "before": "\"Worktrees are available for Git repositories\"",
+      "after": "\"工作树仅适用于 Git 仓库\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7910521,
+      "before": "\"Worktrees are not available for this project\"",
+      "after": "\"工作树不适用于此项目\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7928569,
       "before": "\"Thinking \"",
       "after": "\"思考中\"",
@@ -12826,6 +15508,12 @@
       "before": "\"Voice mode\"",
       "after": "\"语音模式\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 7936882,
+      "before": "\"Queued message loaded into editor\"",
+      "after": "\"排队消息已载入编辑器\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7937887,
@@ -12849,6 +15537,18 @@
       "start": 7937998,
       "before": "\", / for actions\"",
       "after": "\"，输入 / 执行操作\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7941978,
+      "before": "\"Queued message sent\"",
+      "after": "\"排队消息已发送\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7942069,
+      "before": "\"Failed to send queued message\"",
+      "after": "\"发送排队消息失败\"",
       "kind": "confirmed-ui-return"
     },
     {
@@ -13068,6 +15768,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 8001022,
+      "before": "\"Continue with different account\"",
+      "after": "\"使用其他账号继续\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8002591,
       "before": "\"FAQ\"",
       "after": "\"常见问题解答\"",
@@ -13132,6 +15838,54 @@
       "before": "\"No plugins available.\"",
       "after": "\"无可用插件。\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 8010208,
+      "before": "\"Build new features\"",
+      "after": "\"开发新功能\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8010241,
+      "before": "\"Hand off a feature and come back to working code.\"",
+      "after": "\"交付功能需求，稍后获取可运行的代码。\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8010328,
+      "before": "\"Debug and fix\"",
+      "after": "\"调试与修复\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8010356,
+      "before": "\"Automatically reproduce bugs, trace causes, test fixes.\"",
+      "after": "\"自动复现问题、追查原因并测试修复。\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8010455,
+      "before": "\"Research anything\"",
+      "after": "\"研究任何主题\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8010487,
+      "before": "\"Ask about your code or any topic, get clear answers.\"",
+      "after": "\"询问代码或任何主题，获得清晰的解答。\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8010573,
+      "before": "\"Write and edit docs\"",
+      "after": "\"编写和编辑文档\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8010607,
+      "before": "\"Draft documents, emails, and notes that sound like you.\"",
+      "after": "\"按您的表达风格起草文档、邮件和笔记。\"",
+      "kind": "menu-config-display"
     },
     {
       "start": 8014454,
@@ -13230,6 +15984,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 8036844,
+      "before": "\"Removing...\"",
+      "after": "\"正在移除...\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8038062,
       "before": "`More actions for ${d}`",
       "after": "`更多操作： ${d}`",
@@ -13258,6 +16018,30 @@
       "before": "\"Create\"",
       "after": "\"创建\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 8039382,
+      "before": "\"Built In\"",
+      "after": "\"内置\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8039636,
+      "before": "\"Workspace\"",
+      "after": "\"工作区\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8039922,
+      "before": "\"Included by\"",
+      "after": "\"包含来源\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8039936,
+      "before": "\"Installed in\"",
+      "after": "\"安装位置\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8044127,
@@ -13416,6 +16200,12 @@
       "kind": "screenshot-settings-consumer"
     },
     {
+      "start": 8053025,
+      "before": "\"Copied to clipboard\"",
+      "after": "\"已复制到剪贴板\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8053180,
       "before": "`More actions for ${a}`",
       "after": "`更多操作： ${a}`",
@@ -13488,6 +16278,18 @@
       "kind": "jsx-child"
     },
     {
+      "start": 8055757,
+      "before": "\"Failed to load your customizations. Please try again.\"",
+      "after": "\"加载您的自定义设置失败，请重试。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8057868,
+      "before": "\"Agent\"",
+      "after": "\"智能体\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8058124,
       "before": "\"Copy Path\"",
       "after": "\"复制路径\"",
@@ -13510,6 +16312,18 @@
       "before": "\"Loading customizations...\"",
       "after": "\"正在加载自定义项...\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 8062185,
+      "before": "\"Your administrator has disabled MCP servers for this workspace.\"",
+      "after": "\"你的管理员已为此工作区禁用了 MCP 服务器。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8062265,
+      "before": "\"No MCP servers yet. Use Add to browse the store.\"",
+      "after": "\"暂无 MCP 服务器。点击添加从市场中浏览。\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8063152,
@@ -13552,6 +16366,12 @@
       "before": "\"Custom Agent Error:\"",
       "after": "\"自定义智能体错误:\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 8064603,
+      "before": "\"No custom agents yet.\"",
+      "after": "\"暂无自定义智能体。\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8064695,
@@ -13600,6 +16420,30 @@
       "before": "\"Try again\"",
       "after": "\"重试\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 8068694,
+      "before": "\"Featured\"",
+      "after": "\"精选\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8072379,
+      "before": "\"Browse the Marketplace\"",
+      "after": "\"浏览市场\"",
+      "kind": "jsx-child"
+    },
+    {
+      "start": 8072477,
+      "before": "\"Find skills, agents, and more in the Marketplace.\"",
+      "after": "\"在市场中查找技能、智能体及更多扩展。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8072657,
+      "before": "\"No plugins available.\"",
+      "after": "\"无可用插件。\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8073710,
@@ -13758,6 +16602,12 @@
       "kind": "confirmed-ui-return"
     },
     {
+      "start": 8088196,
+      "before": "\"No description available.\"",
+      "after": "\"暂无描述。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8088712,
       "before": "\"aria-label\":c,\"data-testid\":\"featured-carousel\"",
       "after": "\"aria-label\":c===\"Featured\"?__agFrontendText2290(c):c,\"data-testid\":\"featured-carousel\"",
@@ -13792,6 +16642,12 @@
       "before": "\"Disabled\"",
       "after": "\"已禁用\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 8095901,
+      "before": "\"Removing...\"",
+      "after": "\"正在移除...\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8096205,
@@ -13842,6 +16698,12 @@
       "kind": "dynamic-ui-template"
     },
     {
+      "start": 8100081,
+      "before": "\"Curated sets of plugins for common workflows and roles.\"",
+      "after": "\"为常见工作流和角色精选的插件合集。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8100200,
       "before": "\"More Plugins\"",
       "after": "\"更多插件\"",
@@ -13864,6 +16726,12 @@
       "before": "\"See more results\"",
       "after": "\"查看更多结果\"",
       "kind": "jsx-display-prop"
+    },
+    {
+      "start": 8100845,
+      "before": "\"Curated sets of plugins for common workflows and roles.\"",
+      "after": "\"为常见工作流和角色精选的插件合集。\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8101044,
@@ -13936,6 +16804,12 @@
       "before": "\"No description available.\"",
       "after": "\"暂无描述。\"",
       "kind": "jsx-display-prop"
+    },
+    {
+      "start": 8107694,
+      "before": "\"Account connected.\"",
+      "after": "\"账户已连接。\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8107729,
@@ -14322,6 +17196,24 @@
       "kind": "jsx-child"
     },
     {
+      "start": 8130533,
+      "before": "\"Customizations\"",
+      "after": "\"个性化\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8130610,
+      "before": "\"Customizations\"",
+      "after": "\"个性化\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8131011,
+      "before": "\"Subagent\"",
+      "after": "\"子智能体\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8132871,
       "before": "\"Search Conversations\"",
       "after": "\"搜索会话\"",
@@ -14344,6 +17236,12 @@
       "before": "\"See all\"",
       "after": "\"显示全部\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 8141606,
+      "before": "k=a.title||a.key||\"Accumulated State\"",
+      "after": "k=__agFrontendText2290(a.title||a.key)||\"Accumulated State\"",
+      "kind": "section-header-display"
     },
     {
       "start": 8143964,
@@ -14424,6 +17322,12 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 8149052,
+      "before": "\"Cancel Task\"",
+      "after": "\"取消任务\"",
+      "kind": "jsx-attribute"
+    },
+    {
       "start": 8151037,
       "before": "\"No file changes\"",
       "after": "\"无文件更改\"",
@@ -14440,6 +17344,12 @@
       "before": "\"See less\"",
       "after": "\"收起\"",
       "kind": "jsx-display-prop"
+    },
+    {
+      "start": 8160513,
+      "before": "\"Agents\"",
+      "after": "\"智能体\"",
+      "kind": "menu-config-display"
     },
     {
       "start": 8160710,
@@ -14598,6 +17508,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 8182358,
+      "before": "f.title))))))};",
+      "after": "__agFrontendText2290(f.title))))))};",
+      "kind": "section-header-display"
+    },
+    {
       "start": 8184974,
       "before": "\"Overview\"",
       "after": "\"概览\"",
@@ -14728,6 +17644,12 @@
       "before": "\"Update Available\"",
       "after": "\"有可用更新\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 8199294,
+      "before": "\"Update Available\"",
+      "after": "\"有可用更新\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8200411,
@@ -15024,6 +17946,48 @@
       "kind": "jsx-child"
     },
     {
+      "start": 8266296,
+      "before": "\"Quote\"",
+      "after": "\"引用\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8267398,
+      "before": "\"Refreshing credentials...\"",
+      "after": "\"正在刷新凭据...\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8267820,
+      "before": "\"Refreshed credentials for all automations.\"",
+      "after": "\"已刷新所有自动化的凭据。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8267975,
+      "before": "\"Failed to refresh credentials\"",
+      "after": "\"刷新凭据失败\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8270074,
+      "before": "\"Refreshed credentials for all automations.\"",
+      "after": "\"已刷新所有自动化的凭据。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8270222,
+      "before": "\"Failed to refresh credentials\"",
+      "after": "\"刷新凭据失败\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8270821,
+      "before": "\"Credentials for one or more automations expire in less than a week.\"",
+      "after": "\"一个或多个自动化的凭据将在一周内过期。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8270907,
       "before": "\"Refreshing credentials...\"",
       "after": "\"正在刷新凭据...\"",
@@ -15036,10 +18000,94 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 8271311,
+      "before": "\"Review pending conversations\"",
+      "after": "\"审查待处理会话\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8271349,
+      "before": "\"Check pending conversations in the last 3 days that require action from me.\"",
+      "after": "\"检查过去 3 天内需要我处理的待办会话。\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8271486,
+      "before": "\"Check CLs that require my attention and fix them in their respective conversations.\"",
+      "after": "\"检查需要我处理的 CL 并在对应的会话中修复它们。\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8271600,
+      "before": "\"Generate personalized rules\"",
+      "after": "\"生成个性化规则\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8271637,
+      "before": "\"Learn from my conversation history to write a personalized set of rules for future agentic interactions.\"",
+      "after": "\"根据我的历史会话记录学习，编写一组个性化规则以供后续智能体交互使用。\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8271769,
+      "before": "\"Discover helpful skills & plugins\"",
+      "after": "\"发现实用的技能与插件\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8271813,
+      "before": "\"Use my conversation history to tell me which skills and plugins would be helpful for me.\"",
+      "after": "\"根据我的会话历史记录推荐对我有所帮助的技能和插件。\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8275174,
+      "before": "\"Conversation copied as Markdown to clipboard\"",
+      "after": "\"会话已作为 Markdown 复制到剪贴板\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8276800,
+      "before": "\"Run (unsandboxed)\"",
+      "after": "\"运行（非沙箱）\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8276839,
+      "before": "\"Read\"",
+      "after": "\"已读取\"",
+      "kind": "menu-config-display"
+    },
+    {
       "start": 8281208,
       "before": "\"Confirm the command is safe to run outside of the sandbox with full network and disk access.\"",
       "after": "\"确认该命令在沙箱外运行是安全的（将拥有完整的网络和磁盘访问权限）。\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 8283193,
+      "before": "\"Yes, and always allow\"",
+      "after": "\"是，且始终允许\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8285492,
+      "before": "\"No\"",
+      "after": "\"否\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8285516,
+      "before": "\"(tell the agent what to do instead)\"",
+      "after": "\"（告知智能体下一步操作）\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 8289581,
+      "before": "\"You've reached the maximum number of turns for this battle. End battle mode to continue.\"",
+      "after": "\"此对战已达到最大轮次。请结束对战模式以继续。\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8293577,
@@ -15052,6 +18100,24 @@
       "before": "\"Stop\"",
       "after": "\"停止\"",
       "kind": "jsx-display-prop"
+    },
+    {
+      "start": 8295964,
+      "before": "\"Stop Subagent\"",
+      "after": "\"停止子智能体\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8296264,
+      "before": "\"Background task\"",
+      "after": "\"后台任务\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8301689,
+      "before": "\"This subagent was killed and can no longer be messaged.\"",
+      "after": "\"此子智能体已终止，无法再向其发送消息。\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8303663,
@@ -15088,6 +18154,12 @@
       "before": "\"What can we get done today?\"",
       "after": "\"今天想完成什么？\"",
       "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8320851,
+      "before": "\"Browse the Marketplace\"",
+      "after": "\"浏览市场\"",
+      "kind": "jsx-child"
     },
     {
       "start": 8320947,
@@ -15180,6 +18252,12 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 8337896,
+      "before": "\"Workspace name cannot be empty\"",
+      "after": "\"工作区名称不能为空\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8340076,
       "before": "\"Workspace Name\"",
       "after": "\"工作区名称\"",
@@ -15238,6 +18316,12 @@
       "before": "\"Create\"",
       "after": "\"创建\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 8347932,
+      "before": "\"Workspace name cannot be empty\"",
+      "after": "\"工作区名称不能为空\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8350036,
@@ -15432,6 +18516,48 @@
       "kind": "jsx-child"
     },
     {
+      "start": 8370931,
+      "before": "\"Create CitC Workspace\"",
+      "after": "\"创建 CitC 工作区\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8370973,
+      "before": "\"Select Cog Workspace\"",
+      "after": "\"选择 Cog 工作区\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8371015,
+      "before": "\"Create Cog Workspace\"",
+      "after": "\"创建 Cog 工作区\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8371057,
+      "before": "\"Select ABFS Workspace (Alpha)\"",
+      "after": "\"选择 ABFS 工作区（Alpha）\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8371109,
+      "before": "\"Create ABFS Workspace (Alpha)\"",
+      "after": "\"创建 ABFS 工作区（Alpha）\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8371153,
+      "before": "\"Set Project Name\"",
+      "after": "\"设置项目名称\"",
+      "kind": "menu-config-display"
+    },
+    {
+      "start": 8371189,
+      "before": "\"Project already exists\"",
+      "after": "\"项目已存在\"",
+      "kind": "menu-config-display"
+    },
+    {
       "start": 8372691,
       "before": "\"New Workspace\"",
       "after": "\"新建工作区\"",
@@ -15480,6 +18606,18 @@
       "kind": "jsx-child"
     },
     {
+      "start": 8379917,
+      "before": "\"Group Actions\"",
+      "after": "\"分组操作\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 8380228,
+      "before": "\"Delete Group\"",
+      "after": "\"删除分组\"",
+      "kind": "menu-config-display"
+    },
+    {
       "start": 8390592,
       "before": "`Managed by the ${x||\"automation\"} automation`",
       "after": "`由以下项目管理： ${x||\"automation\"} 自动化`",
@@ -15492,6 +18630,18 @@
       "kind": "dynamic-ui-template"
     },
     {
+      "start": 8392910,
+      "before": "\"View archived in the sidebar (![filter](icon://filter_list) menu).\"",
+      "after": "\"在侧边栏（![filter](icon://filter_list) 菜单）中查看归档会话。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8392997,
+      "before": "\"View archived in the sidebar (Display options menu).\"",
+      "after": "\"在侧边栏（显示选项菜单）中查看归档会话。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8394303,
       "before": "`Copy ${w.capitalized} Name`",
       "after": "`复制${(({Project:\"项目\",Workspace:\"工作区\"})[w.capitalized]??w.capitalized)}名称`",
@@ -15502,6 +18652,12 @@
       "before": "`${w.capitalized} Settings`",
       "after": "`${(({Project:\"项目\",Workspace:\"工作区\"})[w.capitalized]??w.capitalized)}设置`",
       "kind": "screenshot-project-type-display"
+    },
+    {
+      "start": 8394482,
+      "before": "\"Open in Cider\"",
+      "after": "\"在 Cider 中打开\"",
+      "kind": "menu-config-display"
     },
     {
       "start": 8394545,
@@ -15588,10 +18744,22 @@
       "kind": "jsx-child"
     },
     {
+      "start": 8401118,
+      "before": "I?\"New Conversation in Workspace\":\"New Conversation in Project\"",
+      "after": "I?\"在工作区中新建会话\":\"在项目中新建会话\"",
+      "kind": "jsx-attribute"
+    },
+    {
       "start": 8402443,
       "before": "\"Rename Group\"",
       "after": "\"重命名分组\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 8402470,
+      "before": "\"Rename\"",
+      "after": "\"重命名\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8404457,
@@ -15744,6 +18912,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 8424091,
+      "before": "\"Open in Side Panel\"",
+      "after": "\"在侧边栏打开\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8433261,
       "before": "\"Add to Chat\"",
       "after": "\"添加到对话\"",
@@ -15754,6 +18928,12 @@
       "before": "`${f}. Show in main conversation`",
       "after": "`${f}。在主会话中显示`",
       "kind": "dynamic-ui-template"
+    },
+    {
+      "start": 8437914,
+      "before": "\"Side Question\"",
+      "after": "\"附加提问\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8438445,
@@ -15774,6 +18954,12 @@
       "kind": "dynamic-ui-template"
     },
     {
+      "start": 8439463,
+      "before": "\"Subagent\"",
+      "after": "\"子智能体\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8440899,
       "before": "\"Open File\"",
       "after": "\"打开文件\"",
@@ -15784,6 +18970,18 @@
       "before": "\"Refresh\"",
       "after": "\"刷新\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 8442788,
+      "before": "\"Workspaces\"",
+      "after": "\"工作区列表\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8442801,
+      "before": "\"Workspace\"",
+      "after": "\"工作区\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8445925,
@@ -15864,6 +19062,48 @@
       "kind": "jsx-child"
     },
     {
+      "start": 8453875,
+      "before": "\"Side Panel\"",
+      "after": "\"侧边栏\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8454098,
+      "before": "\"Overview\"",
+      "after": "\"概览\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8454125,
+      "before": "\"Overview\"",
+      "after": "\"概览\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8454758,
+      "before": "\"Open File\"",
+      "after": "\"打开文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8454800,
+      "before": "\"File\"",
+      "after": "\"文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8455764,
+      "before": "\"Directory\"",
+      "after": "\"目录\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8456034,
+      "before": "\"Virtual File Viewer\"",
+      "after": "\"虚拟文件查看器\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8456591,
       "before": "\"Artifacts\"",
       "after": "\"交付件\"",
@@ -15894,6 +19134,18 @@
       "kind": "jsx-child"
     },
     {
+      "start": 8464844,
+      "before": "\"Promote to Conversation\"",
+      "after": "\"转为独立会话\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8464960,
+      "before": "\"Cannot promote while side question is running\"",
+      "after": "\"附加提问运行时无法转为独立会话\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8465268,
       "before": "\"Stop side question\"",
       "after": "\"停止附加提问\"",
@@ -15916,6 +19168,48 @@
       "before": "\"Promote to conversation\"",
       "after": "\"转为独立会话\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 8466430,
+      "before": "\"Side Question\"",
+      "after": "\"附加提问\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8466446,
+      "before": "\"Side Question\"",
+      "after": "\"附加提问\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8469903,
+      "before": "\"Workspace File Explorer\"",
+      "after": "\"工作区文件浏览器\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8469945,
+      "before": "\"Files\"",
+      "after": "\"文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8470572,
+      "before": "\"Terminal\"",
+      "after": "\"终端\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8470675,
+      "before": "\"Terminal\"",
+      "after": "\"终端\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8470686,
+      "before": "\"Terminal\"",
+      "after": "\"终端\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8472060,
@@ -16026,10 +19320,58 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 8480882,
+      "before": "\"Subagent\"",
+      "after": "\"子智能体\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8481210,
+      "before": "\"Actions\"",
+      "after": "\"操作\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8481729,
+      "before": "\"Files\"",
+      "after": "\"文件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8482151,
+      "before": "\"Extensions\"",
+      "after": "\"扩展\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8482595,
+      "before": "\"Extensions\"",
+      "after": "\"扩展\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8483067,
+      "before": "\"Subagents\"",
+      "after": "\"子智能体\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8483587,
+      "before": "\"Artifacts\"",
+      "after": "\"交付件\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8483621,
       "before": "\"Artifact\"",
       "after": "\"交付件\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 8483908,
+      "before": "\"Background Tasks\"",
+      "after": "\"后台任务\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8484321,
@@ -16158,10 +19500,52 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 8527831,
+      "before": "\"Couldn\\u2019t send. Try again.\"",
+      "after": "\"无法发送。请重试。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8527910,
+      "before": "h=d?\"Unmute mic\":\"Mute mic\"",
+      "after": "h=d?\"取消静音麦克风\":\"静音麦克风\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8527938,
+      "before": "a=a?`Back to ${a}`:\"Back to chat\"",
+      "after": "a=a?`返回到 ${a}`:\"返回到聊天\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8528169,
+      "before": "\"End Live chat\"",
+      "after": "\"结束实时对话\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8528185,
+      "before": "\"End Voice mode\"",
+      "after": "\"结束语音模式\"",
+      "kind": "jsx-attribute"
+    },
+    {
       "start": 8528268,
       "before": "\"Live chat in progress\"",
       "after": "\"正在进行实时对话\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 8528292,
+      "before": "\"Voice mode in progress\"",
+      "after": "\"正在进行语音通话\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 8530546,
+      "before": "\"Drag to move\"",
+      "after": "\"拖动以移动\"",
+      "kind": "jsx-child"
     },
     {
       "start": 8531783,
@@ -16206,16 +19590,34 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 8533174,
+      "before": "\"aria-label\":\"Send\"",
+      "after": "\"aria-label\":\"发送\"",
+      "kind": "jsx-attribute"
+    },
+    {
       "start": 8534077,
       "before": "\"Close message\"",
       "after": "\"关闭消息\"",
       "kind": "jsx-attribute"
     },
     {
+      "start": 8534093,
+      "before": "\"Write a message\"",
+      "after": "\"编写消息\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8534763,
       "before": "\"Close\"",
       "after": "\"关闭\"",
       "kind": "jsx-display-prop"
+    },
+    {
+      "start": 8534771,
+      "before": "\"Write a message\"",
+      "after": "\"编写消息\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8550435,
@@ -16278,10 +19680,22 @@
       "kind": "jsx-child"
     },
     {
+      "start": 8556670,
+      "before": "\"Workspace\"",
+      "after": "\"工作区\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8557519,
       "before": "\"Loading...\"",
       "after": "\"加载中...\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 8558206,
+      "before": "\"Untitled Conversation\"",
+      "after": "\"未命名会话\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8559225,
@@ -16338,15 +19752,45 @@
       "kind": "dynamic-ui-template"
     },
     {
+      "start": 8579945,
+      "before": "A.createElement(\"span\",{className:\"text-muted-foreground select-none\"},\"at\")",
+      "after": "A.createElement(\"span\",{className:\"text-muted-foreground select-none\"},\"于\")",
+      "kind": "jsx-child"
+    },
+    {
       "start": 8580610,
       "before": "\"Custom\"",
       "after": "\"自定义\"",
       "kind": "jsx-display-prop"
     },
     {
+      "start": 8581292,
+      "before": "\"Day of the week\"",
+      "after": "\"星期\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8581602,
       "before": "\"Repeat every\"",
       "after": "\"重复间隔\"",
+      "kind": "jsx-child"
+    },
+    {
+      "start": 8581846,
+      "before": "\"Number of hours\"",
+      "after": "\"小时数\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8582026,
+      "before": "A.createElement(\"span\",{className:\"text-muted-foreground select-none\"},\"on the\")",
+      "after": "A.createElement(\"span\",{className:\"text-muted-foreground select-none\"},\"在第\")",
+      "kind": "jsx-child"
+    },
+    {
+      "start": 8582468,
+      "before": "A.createElement(\"span\",{className:\"text-muted-foreground select-none\"},\"on\")",
+      "after": "A.createElement(\"span\",{className:\"text-muted-foreground select-none\"},\"在\")",
       "kind": "jsx-child"
     },
     {
@@ -16554,6 +19998,12 @@
       "kind": "jsx-child"
     },
     {
+      "start": 8616729,
+      "before": "\"Enable\"",
+      "after": "\"启用\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8617485,
       "before": "\"Loading events...\"",
       "after": "\"正在加载事件...\"",
@@ -16584,10 +20034,22 @@
       "kind": "jsx-child"
     },
     {
+      "start": 8622646,
+      "before": "\"Your changes were not saved. Please try again.\"",
+      "after": "\"您的更改未保存。请重试。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8623411,
       "before": "\"Sidecar feature is not available.\"",
       "after": "\"Sidecar 功能不可用。\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 8625255,
+      "before": "\"Resume\"",
+      "after": "\"恢复\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8625444,
@@ -16624,6 +20086,12 @@
       "before": "`Delete ${E}`",
       "after": "`删除 ${E}`",
       "kind": "dynamic-ui-template"
+    },
+    {
+      "start": 8626666,
+      "before": "\"Resume\"",
+      "after": "\"恢复\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8627147,
@@ -16806,10 +20274,40 @@
       "kind": "confirmed-ui-return"
     },
     {
+      "start": 8654106,
+      "before": "\"This computer\"",
+      "after": "\"此计算机\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8654335,
+      "before": "\"Time Zone\"",
+      "after": "\"时区\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8655228,
+      "before": "Ob===\"local\"?\"Uses your local files and tools. Schedules only.\":`Runs even when your computer is off. ${O?\"Schedules and events.\":\n\"Schedules only.\"}`",
+      "after": "Ob===\"local\"?\"使用本地文件和工具。仅支持定时计划。\":`即使计算机处于休眠状态也能运行。${O?\"定时计划与事件。\":\"仅限定时计划。\"}`",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8656819,
       "before": "\"Task\"",
       "after": "\"任务\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 8657407,
+      "before": "\"This computer\"",
+      "after": "\"此计算机\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8658519,
+      "before": "rb===\"cron\"?\"Scheduled\":fc?.displayName||rb",
+      "after": "rb===\"cron\"?\"定时计划\":fc?.displayName||rb",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8659039,
@@ -16914,10 +20412,22 @@
       "kind": "jsx-child"
     },
     {
+      "start": 8663846,
+      "before": "\"Machine\"",
+      "after": "\"计算机\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8664015,
       "before": "\"Runs as\"",
       "after": "\"运行身份\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 8664216,
+      "before": "\"Runs as\"",
+      "after": "\"运行身份\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8664304,
@@ -16980,10 +20490,22 @@
       "kind": "jsx-child"
     },
     {
+      "start": 8668493,
+      "before": "\"Environment\"",
+      "after": "\"环境\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8668622,
       "before": "\"Runs as\"",
       "after": "\"运行身份\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 8668850,
+      "before": "\"Runs as\"",
+      "after": "\"运行身份\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8669254,
@@ -17014,6 +20536,18 @@
       "before": "\"Next\"",
       "after": "\"下一步\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 8671233,
+      "before": "\"Refreshed credentials for all automations.\"",
+      "after": "\"已刷新所有自动化的凭据。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8671387,
+      "before": "\"Failed to refresh credentials\"",
+      "after": "\"刷新凭据失败\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 8673484,
@@ -17118,10 +20652,40 @@
       "kind": "jsx-child"
     },
     {
+      "start": 10282263,
+      "before": "\"Request timed out\"",
+      "after": "\"请求超时\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 10371682,
       "before": "\"Open Folder (Interactive)\"",
       "after": "\"打开文件夹（交互式）\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 10377112,
+      "before": "\"Lost connection to the language server. Agent features may not work.\"",
+      "after": "\"与语言服务器断开连接。智能体功能可能无法正常工作。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10379283,
+      "before": "\"Choose whether to be notified when the agent needs your attention or completes a task.\"",
+      "after": "\"选择当智能体需要您的注意或完成任务时是否接收通知。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10379381,
+      "before": "\"Allow Gemini to notify you when the agent needs your attention or completes a task.\"",
+      "after": "\"允许 Gemini 在智能体需要您关注或完成任务时通知您。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10379537,
+      "before": "\"Notification Preferences\"",
+      "after": "\"通知偏好设置\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 10379590,
@@ -17136,10 +20700,34 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 10382830,
+      "before": "\"Enable Notifications\"",
+      "after": "\"启用通知\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10382861,
+      "before": "\"Download this site as an app to get notified when the agent needs your attention or completes a task.\"",
+      "after": "\"将此站点下载为应用程序，以便在智能体需要您的关注或完成任务时收到通知。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 10382981,
       "before": "\"Got it\"",
       "after": "\"知道了\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 10384889,
+      "before": "\"Enable Notifications\"",
+      "after": "\"启用通知\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10384920,
+      "before": "\"Get notified when the agent needs your attention or completes a task.\"",
+      "after": "\"当智能体需要您的注意或完成任务时获得通知。\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 10385200,
@@ -17184,10 +20772,34 @@
       "kind": "jsx-child"
     },
     {
+      "start": 10400951,
+      "before": "\"Issue numbers\"",
+      "after": "\"Issue 编号\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10400984,
+      "before": "\"Issue actions\"",
+      "after": "\"Issue 操作\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 10402497,
       "before": "\"Access rules\"",
       "after": "\"访问规则\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 10402808,
+      "before": "\"Pull request numbers\"",
+      "after": "\"拉取请求编号\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10402848,
+      "before": "\"Pull request actions\"",
+      "after": "\"拉取请求操作\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 10403966,
@@ -17196,10 +20808,28 @@
       "kind": "jsx-child"
     },
     {
+      "start": 10404309,
+      "before": "\"Branch names\"",
+      "after": "\"分支名称\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10404341,
+      "before": "\"Branch actions\"",
+      "after": "\"分支操作\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 10405918,
       "before": "\"Access rules\"",
       "after": "\"访问规则\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 10426036,
+      "before": "\"Request timed out\"",
+      "after": "\"请求超时\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 10457488,
@@ -17216,14 +20846,14 @@
     {
       "start": 10457930,
       "before": "nativeOnMobile:!0,value:v,",
-      "after": "nativeOnMobile:!0,value:[\"Default\",\"Default Light\",\"Default Dark\"].includes(v)&&!Object.hasOwn(p,__agFrontendText2290(v))?__agFrontendText2290(v):v,",
-      "kind": "live-owned-display"
+      "after": "nativeOnMobile:!0,value:[\"Default\",\"Default Light\",\"Default Dark\",\"Legacy Light\",\"Legacy Dark\"].includes(v)&&!Object.hasOwn(p,__agFrontendText2290(v))?__agFrontendText2290(v):v,",
+      "kind": "theme-preset-props"
     },
     {
       "start": 10457956,
       "before": "options:Object.keys(p),displayResolver:Q=>Q,onSelect:O",
-      "after": "options:Object.keys(p),displayResolver:Q=>[\"Default\",\"Default Light\",\"Default Dark\"].includes(Q)&&!Object.hasOwn(p,__agFrontendText2290(Q))?__agFrontendText2290(Q):Q,onSelect:O",
-      "kind": "screenshot-settings-consumer"
+      "after": "options:Object.keys(p),displayResolver:Q=>[\"Default\",\"Default Light\",\"Default Dark\",\"Legacy Light\",\"Legacy Dark\"].includes(Q)&&!Object.hasOwn(p,__agFrontendText2290(Q))?__agFrontendText2290(Q):Q,onSelect:O",
+      "kind": "theme-preset-props"
     },
     {
       "start": 10458043,
@@ -17290,6 +20920,12 @@
       "before": "\"Dark Theme\"",
       "after": "\"深色主题\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 10781272,
+      "before": "\"Failed to render math\"",
+      "after": "\"数学公式渲染失败\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 10789787,
@@ -17424,10 +21060,94 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 10803806,
+      "before": "\"Navigation\"",
+      "after": "\"导航\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10817281,
+      "before": "\"Unknown\"",
+      "after": "\"未知\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10863387,
+      "before": "\"Search in document...\"",
+      "after": "\"在文档中搜索...\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10865401,
+      "before": "\"Unknown\"",
+      "after": "\"未知\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10915229,
+      "before": "\"Loading...\"",
+      "after": "\"加载中...\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10942579,
+      "before": "\"Cancel\"",
+      "after": "\"取消\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10942588,
+      "before": "\"+ Add\"",
+      "after": "\"+ 添加\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10942963,
+      "before": "\"Target text in PDF...\"",
+      "after": "\"PDF 中的目标文本...\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10944028,
+      "before": "\"Posting...\"",
+      "after": "\"正在发布...\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10944328,
+      "before": "\"Select text in the PDF and click + Add to start commenting.\"",
+      "after": "\"在 PDF 中选择文本并点击“+ 添加”开始评论。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10963549,
+      "before": "\"Hide Thumbnail Sidebar\"",
+      "after": "\"隐藏缩略图侧边栏\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10963574,
+      "before": "\"Show Thumbnail Sidebar\"",
+      "after": "\"显示缩略图侧边栏\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 10963648,
       "before": "\"Toggle Thumbnails\"",
       "after": "\"切换缩略图\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 10963820,
+      "before": "\"Exit Fullscreen\"",
+      "after": "\"退出全屏\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10963838,
+      "before": "\"Enter Fullscreen\"",
+      "after": "\"进入全屏\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 10963908,
@@ -17442,10 +21162,22 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 10964444,
+      "before": "\"Download PDF\"",
+      "after": "\"下载 PDF\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 10964491,
       "before": "\"Download PDF\"",
       "after": "\"下载 PDF\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 10964728,
+      "before": "\"Comments\"",
+      "after": "\"注释/评论\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 10964827,
@@ -17460,6 +21192,18 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 10965048,
+      "before": "\"Disable Text Selection\"",
+      "after": "\"禁用文本选择\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10965073,
+      "before": "\"Enable Text Selection\"",
+      "after": "\"启用文本选择\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 10965148,
       "before": "\"Disable Text Selection\"",
       "after": "\"禁用文本选择\"",
@@ -17470,6 +21214,18 @@
       "before": "\"Enable Text Selection\"",
       "after": "\"启用文本选择\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 10965351,
+      "before": "\"Switch to Light Mode\"",
+      "after": "\"切换到浅色模式\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10965374,
+      "before": "\"Switch to Dark Mode\"",
+      "after": "\"切换到深色模式\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 10965963,
@@ -17484,10 +21240,22 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 10967139,
+      "before": "\"Previous Page\"",
+      "after": "\"上一页\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 10967161,
       "before": "\"Previous Page\"",
       "after": "\"上一页\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 10967703,
+      "before": "\"Next Page\"",
+      "after": "\"下一页\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 10967721,
@@ -17496,10 +21264,34 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 10971592,
+      "before": "\"0 results\"",
+      "after": "\"0 个结果\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10971854,
+      "before": "\"Search\"",
+      "after": "\"搜索\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10972023,
+      "before": "\"Previous match\"",
+      "after": "\"上一处匹配\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 10972046,
       "before": "\"Previous match\"",
       "after": "\"上一处匹配\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 10972189,
+      "before": "\"Next match\"",
+      "after": "\"下一处匹配\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 10972208,
@@ -17508,10 +21300,22 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 10972344,
+      "before": "\"Clear Search\"",
+      "after": "\"清除搜索\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 10972365,
       "before": "\"Clear Search\"",
       "after": "\"清除搜索\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 10972465,
+      "before": "\"Open Search\"",
+      "after": "\"打开搜索\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 10972485,
@@ -17520,10 +21324,28 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 10974518,
+      "before": "\"Zoom Out\"",
+      "after": "\"缩小\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 10974536,
       "before": "\"Zoom Out\"",
       "after": "\"缩小\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 10974901,
+      "before": "\"Zoom Level\"",
+      "after": "\"缩放级别\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10975050,
+      "before": "\"Zoom In\"",
+      "after": "\"放大\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 10975066,
@@ -17532,16 +21354,124 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 10978896,
+      "before": "\"More toolbar actions\"",
+      "after": "\"更多工具栏操作\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10979121,
+      "before": "\"More toolbar actions\"",
+      "after": "\"更多工具栏操作\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10986570,
+      "before": "\"Download\"",
+      "after": "\"下载\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10986590,
+      "before": "\"Comments\"",
+      "after": "\"注释/评论\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10994285,
+      "before": "\"Dismiss\"",
+      "after": "\"忽略\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10995438,
+      "before": "\"Loading...\"",
+      "after": "\"加载中...\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 10996794,
+      "before": "\"Initializing...\"",
+      "after": "\"正在初始化...\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 11113559,
       "before": "\"Unknown\"",
       "after": "\"未知\"",
       "kind": "jsx-child"
     },
     {
+      "start": 11115008,
+      "before": "\"Unknown\"",
+      "after": "\"未知\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 11123856,
+      "before": "\"Folders\"",
+      "after": "\"文件夹\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 11123886,
+      "before": "\"Fork conversation in this folder\"",
+      "after": "\"在此文件夹中分叉会话\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 11123929,
+      "before": "\"Keeps working in this folder. Nothing is copied.\"",
+      "after": "\"继续在此文件夹中工作，不复制任何内容。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 11123998,
+      "before": "\"Rewinds the conversation only. Files in this folder stay as they are now.\"",
+      "after": "\"仅回退会话，此文件夹中的文件保持当前状态。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 11125490,
+      "before": "\"Browser tools are disabled in the Antigravity Android desktop app.\"",
+      "after": "\"Antigravity Android 桌面应用中已禁用浏览器工具。\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 11135400,
+      "before": "\"Search Recent Workspaces\"",
+      "after": "\"搜索最近的工作区\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 11148573,
       "before": "\"Current workspace\"",
       "after": "\"当前工作区\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 11149646,
+      "before": "\"Archive project\"",
+      "after": "\"归档项目\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 11149743,
+      "before": "\"Archive Workspace\"",
+      "after": "\"归档工作区\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 11149821,
+      "before": "\"Archive project\"",
+      "after": "\"归档项目\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 11150134,
+      "before": "\"Search Projects\"",
+      "after": "\"搜索项目\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 11173891,
