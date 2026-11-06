@@ -134,5 +134,7 @@
     "Which workspace the New Conversation button and keyboard shortcut start you in.": "选择通过新建会话按钮和快捷键开始会话时使用的工作区。",
     "Enter to Send": "按 Enter 发送",
     "Send messages with the keyboard's Enter key instead of starting a new line.": "按键盘上的 Enter 键发送消息，而不是换行。",
-    "Instructions and tools": "指令与工具"
+    "Instructions and tools": "指令与工具",
+    "Legacy Light": "经典浅色",
+    "Legacy Dark": "经典深色"
 }
