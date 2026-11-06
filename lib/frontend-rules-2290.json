@@ -1,7 +1,7 @@
 {
   "inputSha256": "7ae69d6f7c9444419711977847559307bcbae25ebb29aec2ac7bf10548a28a5a",
-  "helperSha256": "906660b98dc2294eaf9e48d304762036f660805da85c0a418f83b3219514ec92",
-  "outputSha256": "459593680906b1f51441f86f59c731370b609c92e89ce465143c84fb9a2d5561",
+  "helperSha256": "9319a0e06d932fce0a14c396e37f02bc756adde382362b7364c1307516191ce1",
+  "outputSha256": "ef7a00ff275f4f69b630cf7606ca843725367f9d114d50355225a87fa76b4275",
   "catalogDisplay": {
     "items": [
       {
@@ -17510,7 +17510,7 @@
     {
       "start": 8182358,
       "before": "f.title))))))};",
-      "after": "__agFrontendText2290(f.title))))))};",
+      "after": "__agFrontendText2290(f.title)))))))};",
       "kind": "section-header-display"
     },
     {
