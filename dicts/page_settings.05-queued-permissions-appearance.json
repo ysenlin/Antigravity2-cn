@@ -136,5 +136,6 @@
     "Send messages with the keyboard's Enter key instead of starting a new line.": "按键盘上的 Enter 键发送消息，而不是换行。",
     "Instructions and tools": "指令与工具",
     "Legacy Light": "经典浅色",
-    "Legacy Dark": "经典深色"
+    "Legacy Dark": "经典深色",
+    "System UI": "系统默认"
 }
