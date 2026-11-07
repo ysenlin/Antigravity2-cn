@@ -828,3 +828,81 @@ test('translates agent search query activities cleanly without dangling preposit
         '已搜索 Artificial Analysis benchmark details',
     );
 });
+
+test('translates agent message headers with comprehensive arrow set, subagent counts and task states', () => {
+    // 1. 智能体消息头加全套折叠箭头
+    const arrows = ['>', '›', '˅', '∨', '^', '▼', '▶', '▸', '▾', '⌄', 'v'];
+    for (const arrow of arrows) {
+        assert.equal(translateTextNode(`Message from Parent Agent ${arrow}`), `来自主智能体的消息 ${arrow}`);
+        assert.equal(translateTextNode(`Message from 折叠面板与时间漏译分析 (task-worker) ${arrow}`), `来自 折叠面板与时间漏译分析 (task-worker) 的消息 ${arrow}`);
+        assert.equal(translateTextNode(`Message to Parent Agent ${arrow}`), `发送给主智能体的消息 ${arrow}`);
+        assert.equal(translateTextNode(`Messaged Parent Agent ${arrow}`), `已向主智能体发送消息 ${arrow}`);
+        assert.equal(translateTextNode(`Messaged Subagent ${arrow}`), `已向子智能体发送消息 ${arrow}`);
+        assert.equal(translateTextNode(`Messaging Subagent ${arrow}`), `正在向子智能体发送消息 ${arrow}`);
+    }
+
+    // 1.1 智能体消息头：不带箭头的角色名（防 'v' 截断回归）
+    for (const role of ['dev', 'env', 'prev', 'rev', 'Dev', 'Env', 'developer', 'reviewer']) {
+        assert.equal(translateTextNode(`Message from ${role}`), `来自 ${role} 的消息`);
+        assert.equal(translateTextNode(`Message to ${role}`), `发送给 ${role} 的消息`);
+    }
+    assert.equal(translateTextNode('Message from Parent Agent'), '来自主智能体的消息');
+    assert.equal(translateTextNode('Message from Subagent'), '来自子智能体的消息');
+
+    // 1.2 智能体消息头：带 ASCII 'v' 箭头与 Unicode 箭头的角色名
+    assert.equal(translateTextNode('Message from dev v'), '来自 dev 的消息 v');
+    assert.equal(translateTextNode('Message from dev >'), '来自 dev 的消息 >');
+    assert.equal(translateTextNode('Message to dev v'), '发送给 dev 的消息 v');
+    assert.equal(translateTextNode('Message to dev >'), '发送给 dev 的消息 >');
+    assert.equal(translateTextNode('Message from env v'), '来自 env 的消息 v');
+    assert.equal(translateTextNode('Message from Subagent v'), '来自子智能体的消息 v');
+    assert.equal(translateTextNode('Message from Parent Agent v'), '来自主智能体的消息 v');
+
+    // 2. 子智能体折叠项
+    for (const arrow of arrows) {
+        assert.equal(translateTextNode(`Found 3 subagents ${arrow}`), `已找到 3 个子智能体 ${arrow}`);
+        assert.equal(translateTextNode(`Found 1 subagent ${arrow}`), `已找到 1 个子智能体 ${arrow}`);
+        assert.equal(translateTextNode(`3 subagents ${arrow}`), `3 个子智能体 ${arrow}`);
+        assert.equal(translateTextNode(`subagents ${arrow}`), `子智能体 ${arrow}`);
+    }
+
+    // 3. Checked task、Check task 原形与拆分节点
+    assert.equal(translateTextNode('Checked task 搜索...'), '已检查任务 搜索...');
+    assert.equal(translateTextNode('Check task 搜索...'), '检查任务 搜索...');
+    assert.equal(translateTextNode('Checking task 搜索...'), '正在检查任务 搜索...');
+    assert.equal(translateTextNode('Killed task 搜索...'), '已终止任务 搜索...');
+    assert.equal(translateTextNode('Kill task 搜索...'), '终止任务 搜索...');
+    assert.equal(translateTextNode('Checked task'), '已检查任务');
+    assert.equal(translateTextNode('Check task'), '检查任务');
+    assert.equal(translateTextNode('Checking task'), '正在检查任务');
+    assert.equal(translateTextNode('Killed task'), '已终止任务');
+    assert.equal(translateTextNode('Kill task'), '终止任务');
+    assert.equal(translateTextNode('Sent input to task'), '已向任务发送输入');
+    assert.equal(translateTextNode('Send input to task'), '向任务发送输入');
+    for (const arrow of arrows) {
+        assert.equal(translateTextNode(`Checked task ${arrow}`), `已检查任务 ${arrow}`);
+        assert.equal(translateTextNode(`Check task ${arrow}`), `检查任务 ${arrow}`);
+    }
+
+    // 4. 反馈弹窗账号动态匹配与英文散文保护
+    assert.equal(translateTextNode('Send feedback as fast as possible'), 'Send feedback as fast as possible');
+    assert.equal(translateTextNode('Send feedback as an issue'), 'Send feedback as an issue');
+    assert.equal(translateTextNode('Send feedback as user@example.com'), '以 user@example.com 身份发送反馈');
+    assert.equal(translateTextNode('Send feedback as admin+alerts@corp.google.com'), '以 admin+alerts@corp.google.com 身份发送反馈');
+
+    // 5. Slash commands 菜单
+    assert.equal(translateTextNode('compact'), '压缩会话');
+    assert.equal(translateTextNode('Compact the conversation now (summarize history to free up the context window).'), '立即压缩会话（总结历史以释放上下文窗口）。');
+    assert.equal(translateTextNode('Compact the conversation now (summarize history to free up the context window)'), '立即压缩会话（总结历史以释放上下文窗口）');
+
+    // 6. 任务事件状态流与复合折叠计数项
+    assert.equal(translateTextNode('Started :: build project'), '已启动 :: build project');
+    assert.equal(translateTextNode('Started :: <task>'), '已启动 :: <task>');
+    assert.equal(translateTextNode('Starting :: run unit tests'), '正在启动 :: run unit tests');
+    assert.equal(translateTextNode('Checked task <query>'), '已检查任务 <query>');
+    assert.equal(translateTextNode('Started :: compile workspace >'), '已启动 :: compile workspace >');
+    assert.equal(translateTextNode('Skills Used 4 >'), '已使用技能 4 >');
+    assert.equal(translateTextNode('Skills Used 12 v'), '已使用技能 12 v');
+    assert.equal(translateTextNode('Skills Used >'), '已使用技能 >');
+    assert.equal(translateTextNode('Skills Used'), '已使用技能');
+});

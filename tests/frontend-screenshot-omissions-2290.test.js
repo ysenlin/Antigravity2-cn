@@ -264,12 +264,47 @@ test('covers 2.29.0 subagent activity labels, running status, and browser action
 });
 
 test('covers 2.29.0 step title prefixes and subagent counts in frontend t_ component', () => {
-    const tRule = manifest.rules.find(r => r.start === 6371330);
-    assert.ok(tRule, 't_ step title translator rule must exist at 6371330');
-    assert.match(tRule.after, /Checked task.*已检查任务/);
-    assert.match(tRule.after, /Checking task.*正在检查任务/);
-    assert.match(tRule.after, /Found.*已找到/);
-    assert.match(tRule.after, /subagents?.*个子智能体/);
+    const tRule = manifest.rules.find(r => r.start === 6371037);
+    assert.ok(tRule, 't_ step title translator rule must exist at 6371037');
+    assert.match(tRule.after, /__agFrontendText2290\(a\)/);
+    assert.match(tRule.after, /__agFrontendText2290\(b\)/);
+    assert.match(tRule.after, /__agFrontendText2290\(d\)/);
+    assert.match(tRule.after, /__agFrontendText2290\(f\)/);
+
+    const mRule = manifest.rules.find(r => r.start === 6507384);
+    assert.ok(mRule, 'M_ tool summary extractor rule must exist at 6507384');
+    assert.match(mRule.after, /__agFrontendText2290\(res\)/);
+});
+
+test('covers 2.29.0 voice mode callbar and menu rules for repo and remote', () => {
+    const repoRule = manifest.rules.find(r => r.start === 8117169);
+    assert.ok(repoRule, 'Repo menu rule must exist at 8117169');
+    assert.equal(repoRule.after, '"仓库"');
+
+    const remoteRule = manifest.rules.find(r => r.start === 8116119);
+    assert.ok(remoteRule, 'Remote menu rule must exist at 8116119');
+    assert.equal(remoteRule.after, '"远程"');
+
+    const voiceStatus = manifest.rules.find(r => r.start === 5102274);
+    assert.ok(voiceStatus, 'Voice status rule must exist at 5102274');
+    assert.match(voiceStatus.after, /已开始语音通话/);
+    assert.match(voiceStatus.after, /已结束语音通话/);
+
+    const muteMic = manifest.rules.find(r => r.start === 7870771);
+    assert.ok(muteMic, 'Mute mic rule must exist at 7870771');
+    assert.match(muteMic.after, /静音麦克风/);
+
+    const muteAgent = manifest.rules.find(r => r.start === 7877376);
+    assert.ok(muteAgent, 'Mute Antigravity rule must exist at 7877376');
+    assert.match(muteAgent.after, /静音 \$\{c\}/);
+
+    const endBtn = manifest.rules.find(r => r.start === 7881959);
+    assert.ok(endBtn, 'End button rule must exist at 7881959');
+    assert.equal(endBtn.after, '"结束"');
+
+    const listening = manifest.rules.find(r => r.start === 7927580);
+    assert.ok(listening, 'Listening rule must exist at 7927580');
+    assert.equal(listening.after, '"正在聆听，请随时提问。"');
 });
 
 test('covers 2.29.0 completed thought duration copy across conversation renderers', () => {
@@ -323,6 +358,72 @@ test('covers 2.29.0 custom sections Skills Used, volume description, font, theme
     const diff2 = manifest.rules.find(r => r.start === 7476974);
     assert.ok(diff2, 'Diff 2 more lines rule must exist at 7476974');
     assert.match(diff2.after, /Na\.count," 行"/);
+});
+
+test('covers 2.29.0 remote project selector, overview nzc renderer, and activity raw dispatcher', () => {
+    // 1. Remote project selector rules
+    const newRemote = manifest.rules.find(r => r.start === 7668158);
+    assert.ok(newRemote, 'New Remote Project rule must exist');
+    assert.equal(newRemote.after, '"新建远程项目"');
+
+    const connectGithub = manifest.rules.find(r => r.start === 7669035);
+    assert.ok(connectGithub, 'Connect GitHub rule must exist');
+    assert.equal(connectGithub.after, '"连接 GitHub"');
+
+    const ghRepos = manifest.rules.find(r => r.start === 7669857);
+    assert.ok(ghRepos, 'GitHub Repositories rule must exist');
+    assert.equal(ghRepos.after, '"GitHub 仓库"');
+
+    const loadingRepos = manifest.rules.find(r => r.start === 7670061);
+    assert.ok(loadingRepos, 'Loading Repositories rule must exist');
+    assert.equal(loadingRepos.after, '"正在加载仓库\\u2026"');
+
+    const remoteMenu = manifest.rules.find(r => r.start === 7690353);
+    assert.ok(remoteMenu, 'Remote menu rule must exist');
+    assert.equal(remoteMenu.after, '"远程"');
+
+    const searchRemote = manifest.rules.find(r => r.start === 7690485);
+    assert.ok(searchRemote, 'Search Remote rule must exist');
+    assert.equal(searchRemote.after, '"搜索远程\\u2026"');
+
+    const remoteProjects = manifest.rules.find(r => r.start === 7690645);
+    assert.ok(remoteProjects, 'Remote Projects header rule must exist');
+    assert.equal(remoteProjects.after, '"远程项目"');
+
+    const noFound = manifest.rules.find(r => r.start === 7691086);
+    assert.ok(noFound, 'Optimized No found rule must exist');
+    assert.equal(noFound.after, '"未找到 ",E');
+
+    // 2. Overview section renderer (nzc)
+    const nzcRule = manifest.rules.find(r => r.start === 8133788);
+    assert.ok(nzcRule, 'nzc overview renderer rule must exist');
+    assert.match(nzcRule.after, /__agFrontendText2290\(d\)/);
+    assert.match(nzcRule.after, /__agFrontendText2290\(h\)/);
+
+    // 3. Activity raw message & title renderer (__agActivity2290Raw)
+    const rawRule = manifest.rules.find(r => r.start === 7266826);
+    assert.ok(rawRule, '__agActivity2290Raw rule must exist');
+    assert.match(rawRule.after, /__agFrontendText2290\(a\)/);
+    assert.match(rawRule.after, /__agFrontendText2290\(t\)/);
+
+    // 4. Helper translation coverage for dynamic strings
+    const helper = buildFrontendTextSource(manifest.catalogDisplay);
+    const sandbox = { globalThis: {} };
+    new vm.Script(helper + '\n;globalThis.translate = __agFrontendText2290;').runInNewContext(sandbox);
+    const t = sandbox.globalThis.translate;
+
+    assert.equal(t('Skills Used'), '已使用技能');
+    assert.equal(t('Message from Parent Agent'), '来自主智能体的消息');
+    assert.equal(t('Message from Parent Agent >'), '来自主智能体的消息 >');
+    assert.equal(t('Message from Subagent'), '来自子智能体的消息');
+    assert.equal(t('Remote'), '远程');
+    assert.equal(t('New Remote Project'), '新建远程项目');
+    assert.equal(t('Connect GitHub'), '连接 GitHub');
+    assert.equal(t('GitHub Repositories'), 'GitHub 仓库');
+    assert.equal(t('Search Remote…'), '搜索远程…');
+    assert.equal(t('Remote Projects'), '远程项目');
+    assert.equal(t('Mute Antigravity'), '静音 Antigravity');
+    assert.equal(t('Unmute Antigravity'), '取消静音 Antigravity');
 });
 
 

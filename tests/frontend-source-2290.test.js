@@ -390,7 +390,7 @@ test('disclosure labels and token summaries preserve unknown overrides units and
 
 test('public marketplace display tuples are exact and never mutate catalog objects or mixed groups', () => {
     const catalog = vm.runInNewContext(require('../lib/frontend-text').buildFrontendTextSource() + ';__agFrontendCatalog2290');
-    assert.equal(manifest.catalogDisplay.items.length, 68);
+    assert.equal(manifest.catalogDisplay.items.length, 71);
     const row = manifest.catalogDisplay.items.find(x => x.displayName === 'Browserbase');
     assert.ok(row);
     const item = { ...row, kind: { case: 'plugin' } }, original = JSON.stringify(item);

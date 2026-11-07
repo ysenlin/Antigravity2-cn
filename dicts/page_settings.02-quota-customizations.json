@@ -17,6 +17,8 @@
     "Usage": "用量",
     "Refresh quota and credits data": "刷新配额和额度数据",
     "Manage your model quota and credits.": "管理您的模型配额和额度。",
+    "Models within this group:": "该分组包含的模型：",
+    "Models within this group": "该分组包含的模型",
     "Customizations": "个性化",
     "Build with Google Plugins": "Google 官方推荐插件",
     "Installed Plugins": "已安装插件",

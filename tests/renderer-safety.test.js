@@ -1078,3 +1078,47 @@ test('translates Task not found across text nodes, attributes, and notifications
         '获取工具失败：调用 "chrome-devtools-mcp" 时发生 INVALID_PARAMS：未找到任务'
     );
 });
+
+test('localizes relative timestamps inside user-input-step hover area while strictly protecting user prompts', () => {
+    const timeFixtures = [
+        ['13h ago', '13小时前'],
+        ['just now', '刚刚'],
+        ['Just now', '刚刚'],
+        ['5m ago', '5分钟前'],
+        ['1 minute ago', '1分钟前'],
+        ['2 hours ago', '2小时前'],
+        ['3 days ago', '3天前'],
+        ['1s', '1秒前'],
+    ];
+
+    for (const [source, expected] of timeFixtures) {
+        assert.equal(
+            translateDomFixture({ boundaryAttributes: { 'data-testid': 'user-input-step', 'data-screenshot-volatile': '' }, sourceText: source }).text,
+            expected,
+            `Failed inside user-input-step for timestamp: ${source}`
+        );
+        // data-ag-localization-skip 仍严格保持全局跳过
+        assert.equal(
+            translateDomFixture({ boundaryAttributes: { 'data-ag-localization-skip': '' }, sourceText: source }).text,
+            source,
+            `Failed inside data-ag-localization-skip for timestamp: ${source}`
+        );
+    }
+
+    // 严格保护用户提问正文（即使提问中包含英文单词、time 词汇或 task 描述）
+    const userPrompts = [
+        'How do I implement relative time 13h ago in React?',
+        'Checked task failed in build step',
+        'Can you fix this bug just now?',
+        'Why did the subagent crash 5m ago?',
+        'Please review git status',
+    ];
+
+    for (const prompt of userPrompts) {
+        assert.equal(
+            translateDomFixture({ boundaryAttributes: { 'data-testid': 'user-input-step' }, sourceText: prompt }).text,
+            prompt,
+            `User prompt was accidentally mutated: ${prompt}`
+        );
+    }
+});

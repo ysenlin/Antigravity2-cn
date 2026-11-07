@@ -79,6 +79,18 @@ Windows 2.28.2 与 2.29.0 的会话工具卡片由语言服务经本地 HTTPS �
 
 `generateJs(nativeFrontendId)` 等到 DOMContentLoaded，只有文档带有成功执行中文源码后设置的精确 `data-ag-cn-native-frontend` 标记时，才不创建汉化 MutationObserver、五个启动定时器和 attachShadow 包装；浏览器通知翻译保留。未知/失败标记继续原完整 DOM 路径。不能只在回调里跳过已汉化节点来代替停止观察，也不能以该标记声称宿主自身不存在 MutationObserver。修改字典或序列化 helper 后需要重新核验/冻结 native manifest 的 helper/output 哈希，不能绕过失配继续安装。
 
+### 架构演化准则（2.26.0+ 至 2.29.0 反思）
+- **优先走 Native 前端注入，DOM 监视器仅作跨版本临时兜底**：
+  - 会话历史增长时，DOM 监视器全量遍历会带来不可承受的渲染卡顿和白屏闪烁；2.29.0 引入 Native 注入（AST 规则 + helper + 编译期内嵌词典）彻底解决了长会话性能负担。
+  - **DOM 监视器下线防回退准则**：DOM 监视器下线暴露出的所有动态文案（斜杠命令描述、子智能体事件流、状态通知、时间戳），必须在 Native 前端注入侧（`lib/frontend-text.js` 的 `__agFrontendText2290` 内部）全量对齐与实现，坚决杜绝 Native 模式与 DOM 模式“两张皮”，确保两轨语义 100% 趋同。
+  - **二进制内嵌物理扇区与外层 Native 规则边界**：
+    - Windows `language_server.exe` 内嵌 ZIP 压缩扇区物理预算（`main.dataEnd - main.dataStart = 3,302,512 字节`）已达极限（剩余 0 字节）。**严禁修改 `lib/tool-card-headers-2290.js`**，防止超出扇区预算触发预检失败崩溃；
+    - 语言服务内嵌基准 `7ae69d6f...` 保持完全冻结。所有后续 UI 漏译与新增规则，必须统一维护在 Electron 外层 Native 规则清单（`lib/frontend-rules-2290.json`）与词典 Helper 中，享有不受 EXE 二进制扇区限制的充足空间。
+  - **后端动态推送数据在 JS 源码中无字面量，必须接入渲染出口调度**：
+    - 如 `Skills Used`（概览/侧边栏 Section 标题）与 `Message from Parent Agent`（活动卡片与悬浮气泡）等均由后端 gRPC/WebSocket 数据包动态推送到前端，在 JS 源码中不存在静态字面量；
+    - 必须在通用渲染出口（Section 通用渲染器 `nzc`、消息活动通用渲染器 `__agActivity2290Raw` 等）统一接入 `__agFrontendText(...)` 调度，严禁直接裸传或因 `data-ag-localization-skip` 形成两轨双漏的死角。
+  - **折叠箭头严禁混入普通英文字母**：折叠箭头必须严格限定为 Unicode 专用符号集（`[>›˅∨\^▼▶▸▾⌄]`），严禁将小写英文字母 `v` 作为箭头简单加入全局正则，防止截断角色名或任务名末尾合法单词。
+
 动态边界回归由 `tests/dynamic-boundaries.test.js` 维护：
 
 - 规范化文本用于识别和词典查找；命令、路径、名称和错误详情从原文提取，保留连续空格、引号及大小写。未识别输入返回未经规范化的原文；共享错误函数的原生通知路径也须验证。

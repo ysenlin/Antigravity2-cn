@@ -282,3 +282,96 @@ test('inspectLanguageServerForInstall on macOS upgrades a prompt-only signed pre
         strictHash: false,
     }), /differs outside the expected prompts\/signature/);
 });
+
+test('prepareNativeFrontend records signed Mach-O ownerSha256 on macOS instead of unsigned hash', t => {
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-darwin-frontend-signed-'));
+    t.after(() => fs.rmSync(tempRoot, { recursive: true, force: true }));
+
+    const tempDir = path.join(tempRoot, 'app');
+    const resourcesDir = path.join(tempRoot, 'resources');
+    const distDir = path.join(tempDir, 'dist');
+    const binDir = path.join(resourcesDir, 'bin');
+    fs.mkdirSync(distDir, { recursive: true });
+    fs.mkdirSync(binDir, { recursive: true });
+
+    fs.writeFileSync(path.join(tempDir, 'package.json'), JSON.stringify({ version: '2.29.0' }), 'utf8');
+
+    const hostFiles = {
+        'main.js': 'function init() {\n(0, customScheme_1.registerCustomSchemeHandlers)();\n}\n',
+        'utils.js': 'function setup() {\nregisterWindowWebContents(win, hubContents);\n}\n',
+        'customScheme.js': 'electron_1.protocol.registerSchemesAsPrivileged([\n{ scheme: "ag" }\n]);\n',
+    };
+    for (const [file, content] of Object.entries(hostFiles)) {
+        fs.writeFileSync(path.join(distDir, file), content, 'utf8');
+    }
+
+    const fakeMainSource = '/* official frontend source */\nconst x = 1;\n';
+    const prefix = Buffer.concat([
+        Buffer.alloc(2048),
+        Buffer.alloc(1024 * 1024),
+    ]);
+    prefix.writeUInt32LE(0xfeedfacf, 0);
+    Buffer.from(title.CONVERSATION_TITLE_PROMPT_WITH_ATTACHMENTS).copy(prefix, 16);
+
+    const serverBinary = zipFixture(prefix, [['main.js', fakeMainSource]]);
+    const serverPath = path.join(binDir, 'language_server');
+    fs.writeFileSync(serverPath, serverBinary);
+
+    const binaryHash = sha256(serverBinary);
+    const mockRunCommand = (cmd, args) => {
+        if (args.includes('--sign')) {
+            const target = args[args.length - 1];
+            const content = fs.readFileSync(target);
+            if (!content.includes(Buffer.from('MOCK_ADHOC_SIG'))) {
+                fs.appendFileSync(target, Buffer.from('MOCK_ADHOC_SIG'));
+            }
+        }
+        return { success: true, stderr: '' };
+    };
+
+    const expectedPatchedBinary = Buffer.concat([serverBinary, Buffer.from('/* patched */')]);
+    const expectedSignedBinary = Buffer.concat([expectedPatchedBinary, Buffer.from('MOCK_ADHOC_SIG')]);
+    const expectedPatchedHash = sha256(expectedPatchedBinary);
+    const expectedSignedHash = sha256(expectedSignedBinary);
+
+    const scopedTitle = {
+        SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256: new Set([binaryHash]),
+        inspectLanguageServerForInstall: () => ({
+            expectedPatched: expectedPatchedBinary,
+        }),
+        resignLanguageServerOnMac: (targetPath, options = {}) => {
+            const runner = options.runCommandFileSync || mockRunCommand;
+            return runner('/usr/bin/codesign', ['--sign', '-', targetPath]).success;
+        },
+    };
+    const scopedArchive = {
+        OFFICIAL_DARWIN_2290_SHA256: binaryHash,
+        readEmbeddedMainJs: () => ({ main: { bytes: Buffer.from('const official = true;\n') } }),
+    };
+
+    const darwinAssets = loadScopedFrontendAssets('darwin', {
+        titlePrompt: scopedTitle,
+        toolCardArchive: scopedArchive,
+        frontendSource: { patchFrontendSource2290: () => '/* patched frontend source */\nconst x = 1;\n' },
+    });
+
+    // 默认执行重签时：manifest.ownerSha256 必须等于签名后的二进制哈希，而非未签名的哈希
+    const manifest = darwinAssets.prepareNativeFrontend(tempDir, resourcesDir, {
+        runCommandFileSync: mockRunCommand,
+    });
+    assert.ok(manifest);
+    assert.equal(manifest.version, '2.29.0');
+    assert.equal(manifest.ownerSha256, expectedSignedHash);
+    assert.notEqual(manifest.ownerSha256, expectedPatchedHash);
+
+    const savedManifest = JSON.parse(fs.readFileSync(path.join(distDir, 'ag-cn', 'manifest.json'), 'utf8'));
+    assert.equal(savedManifest.ownerSha256, expectedSignedHash);
+    assert.notEqual(savedManifest.ownerSha256, expectedPatchedHash);
+
+    // 显式指定 resign: false 时，保持回退至未签名哈希
+    const unsignedManifest = darwinAssets.prepareNativeFrontend(tempDir, resourcesDir, {
+        resign: false,
+        runCommandFileSync: mockRunCommand,
+    });
+    assert.equal(unsignedManifest.ownerSha256, expectedPatchedHash);
+});
