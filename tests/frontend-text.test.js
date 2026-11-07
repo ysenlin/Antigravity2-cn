@@ -16,6 +16,14 @@ test('frontend pure translator reuses full time/count/shortcut rules without bro
     for (const value of ['Unknown new status 7x', 'file:///C:/Read', 'Model-X', 'Resets in an unknown interval']) assert.equal(context.translate(value), value);
     assert.equal(context.translate(null), null);
     assert.equal(context.translate(7), 7);
+
+    // Role name ending in 'v' without trailing arrows & prose protection in native mode
+    assert.equal(context.translate('Message from dev'), '来自 dev 的消息');
+    assert.equal(context.translate('Message from dev v'), '来自 dev 的消息 v');
+    assert.equal(context.translate('Message from env'), '来自 env 的消息');
+    assert.equal(context.translate('Send feedback as fast as possible'), 'Send feedback as fast as possible');
+    assert.equal(context.translate('Send feedback as user@example.com'), '以 user@example.com 身份发送反馈');
+
     for (const forbidden of ['new MutationObserver', 'attachShadow =', 'setTimeout(startEngine', 'translateNode(target)']) assert.equal(buildFrontendTextSource().includes(forbidden), false);
 });
 
@@ -32,4 +40,37 @@ test('known static labels bypass dynamic rules while true templates retain their
     assert.equal(context.translate('2 tools disabled'), '2 个工具已禁用');
     assert.ok(context.dynamicCalls >= 2);
     for (const value of ['file:///C:/Read  Space', 'Model-X/Medium', 'Unknown state 99x']) assert.equal(context.translate(value), value);
+});
+
+test('frontend translate.quotaLabel supports dictionary lookups and dynamic model quota breakdown', () => {
+    const context = {};
+    vm.runInNewContext(buildFrontendTextSource() + ';globalThis.translate=__agFrontendText2290;', context);
+    const { quotaLabel } = context.translate;
+    assert.equal(typeof quotaLabel, 'function');
+
+    // 1. Static dictionary lookups
+    assert.equal(quotaLabel('Gemini Models'), 'Gemini 模型');
+    assert.equal(quotaLabel('Claude and GPT models'), 'Claude 与 GPT 模型');
+    assert.equal(quotaLabel('Weekly Limit Remaining'), '每周限额剩余');
+    assert.equal(quotaLabel('Five Hour Limit Remaining'), '5 小时限额剩余');
+
+    // 2. Generic dynamic decomposition
+    assert.equal(quotaLabel('Gemini 2.5 Flash Weekly Limit Remaining'), 'Gemini 2.5 Flash 每周限额剩余');
+    assert.equal(quotaLabel('Claude 3.5 Sonnet Weekly Limit'), 'Claude 3.5 Sonnet 每周限额');
+    assert.equal(quotaLabel('GPT-4o 5-Hour Limit Remaining'), 'GPT-4o 5 小时限额剩余');
+    assert.equal(quotaLabel('5-Hour Limit Remaining'), '5 小时限额剩余');
+    assert.equal(quotaLabel('DeepSeek-V3 5-Hour Limit'), 'DeepSeek-V3 5 小时限额');
+    assert.equal(quotaLabel('5-Hour Limit'), '5 小时限额');
+    assert.equal(quotaLabel('Claude Opus Limit Remaining'), 'Claude Opus 限额剩余');
+    assert.equal(quotaLabel('Limit Remaining'), '限额剩余');
+
+    // 3. Fallback, non-string inputs and custom metadata preservation (Anti-Regression Guards)
+    assert.equal(quotaLabel('Read'), 'Read'); // CRITICAL: preserve custom metadata against global dict collision
+    assert.equal(quotaLabel('Write'), 'Write');
+    assert.equal(quotaLabel('Search'), 'Search');
+    assert.equal(quotaLabel('Custom Unmatched Enterprise Quota'), 'Custom Unmatched Enterprise Quota');
+    assert.equal(quotaLabel(''), '');
+    assert.equal(quotaLabel(null), null);
+    assert.equal(quotaLabel(undefined), undefined);
+    assert.equal(quotaLabel(42), 42);
 });
