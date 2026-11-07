@@ -9,3 +9,4 @@ tmp-*/
 scratch/
 _temp_*
 /.tmp-smoke-*/
+.agents/teamwork/

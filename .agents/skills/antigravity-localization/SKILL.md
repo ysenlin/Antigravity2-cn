@@ -8,6 +8,7 @@ description: Use when maintaining this repository's Antigravity 2.x Simplified C
 ## 核心原则
 
 以当前官方包中实际提供界面的代码和运行窗口为依据。常规渲染注入位于 `app.asar`，已适配的 Windows 会话工具卡片使用语言服务提供的前端。静态词条、动态组合文案和独立进程界面分别验收。
+- **路线定调：优先走 Native，DOM 做跨版本临时兜底**。生产常态下彻底避免运行全量 DOM 监视器以杜绝长会话卡顿与白屏闪烁；所有动态文案（斜杠命令、子智能体消息、折叠箭头、相对时间、配额状态流）必须在 Native 前端助手（`__agFrontendText2290`）中全量覆盖，保证两轨内容语义绝对一致。严禁在折叠箭头正则中混入普通英文小写字母 `v`，避免误伤角色名。
 
 ## 先判断任务范围
 
@@ -30,6 +31,25 @@ description: Use when maintaining this repository's Antigravity 2.x Simplified C
 7. 先写能复现遗漏的测试，再改字典或引擎。动态规则至少覆盖原始样例、一个变体和未知输入回退；对已出现的中英混排样例必须有回归。
 8. 先在隔离副本执行 Candidate，再在获得运行态授权后执行真实安装/还原循环和可见 UI 验收；明确每项结论的证据层级。
 9. 删除仅在官方新版本中确实消失且引擎不再需要的旧词条。字符串未出现不等于功能废弃，先检查是否移动、延迟加载或改为动态生成。
+
+## Native/DOM 双轨架构与防回退准则
+
+1. **优先走 Native 前端注入，DOM 监视器仅作跨版本临时兜底**：
+   - 生产与日常使用中，Native 前端注入为主要路线，加载前完成替换与注入，运行期不启动全局 DOM 监视，杜绝重绘闪烁与长会话前端卡顿崩盘。
+   - DOM 监视器只在降级（未适配新版语言服务或签名未过）时作为跨版本临时兜底安全网。
+2. **两轨内容语义绝对一致**：
+   - 注入侧 Helper（`__agFrontendText2290`）必须与 DOM 侧（`dynamic-counts-time.js`、`dynamic-activity-errors.js`、`labels.js`、`time.js` 等）共用同一套动态规则与全量词典；
+   - 严禁在单个前端组件内硬编码特判（如仅特判某单一命令或单一任务状态）；组件渲染出口（`t_` 状态活动折叠项、`dlb` 输入框弹出描述、错误卡片 `customMessage` 等）必须统一接入 `__agFrontendText(...)` 调度，确保任何后端语言服务推送的动态流（slash commands、定时器触发、子智能体事件流等）均能无缝原生汉化。
+3. **二进制内嵌物理扇区与外层 Native 规则边界**：
+   - Windows `language_server.exe` 内嵌 ZIP 压缩扇区物理预算（`3,302,512 字节`）已达极限（剩余 0 字节）。**严禁修改 `lib/tool-card-headers-2290.js`**，防止超出扇区预算触发预检失败崩溃；
+   - 语言服务内嵌基准 `7ae69d6f...` 保持完全冻结。所有后续 UI 漏译与新增规则，必须统一维护在 Electron 外层 Native 规则清单（`lib/frontend-rules-2290.json`）与词典 Helper 中，享有不受 EXE 二进制扇区限制的充足空间。
+4. **后端动态推送数据在 JS 源码中无字面量，必须接入渲染出口调度**：
+   - 如 `Skills Used`（概览/侧边栏 Section 标题）与 `Message from Parent Agent`（活动卡片与悬浮气泡）等均由后端 gRPC/WebSocket 数据包动态推送到前端，在 JS 源码中不存在静态字面量；
+   - 必须在通用渲染出口（Section 通用渲染器 `nzc`、消息活动通用渲染器 `__agActivity2290Raw` 等）统一接入 `__agFrontendText(...)` 调度，严禁直接裸传或因 `data-ag-localization-skip` 形成两轨双漏的死角。
+5. **插件市场（Marketplace）字段精确核对**：
+   - 第三方扩展与精选货架依赖 `displayName` 与 `description` 全等匹配。必须提取官方最新嵌入资源中的实际文本（包括严格的大小写与标点）维护于 `catalogDisplay`，禁止凭记忆简写导致整个分组回退。
+6. **折叠符号隔离保护**：
+   - 折叠箭头必须严格限定在 Unicode 折叠符号集（`[>›˅∨\^▼▶▸▾⌄]`），严禁把普通英文字母 `v` 扩大为全局折叠箭头，防止截断角色名或任务名末尾合法单词。
 
 ## 翻译决策
 
