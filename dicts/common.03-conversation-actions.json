@@ -225,6 +225,11 @@
     "Safe Merge": "安全合并",
     "Unknown Environment": "未知环境",
     "Unknown Server": "未知服务器",
+    "Remote": "远程",
+    "Local": "本地",
+    "Repo": "仓库",
+    "Group By Repo": "按仓库分组",
+    "Sidebar grouped by repo": "侧边栏已按仓库组织",
     "Move to Group": "移动到分组",
     "New Group": "新建分组",
     "Create Group": "创建分组",
@@ -371,5 +376,9 @@
     "Close message": "关闭消息",
     "Hide earlier steps": "隐藏更早的步骤",
     "Conversation Unarchived": "会话已取消归档",
-    "Sort and filter conversations": "排序和筛选会话"
+    "Sort and filter conversations": "排序和筛选会话",
+    "Mute Antigravity": "静音 Antigravity",
+    "Unmute Antigravity": "取消静音 Antigravity",
+    "Listening. Ask anything.": "正在聆听，请随时提问。",
+    "End Live chat": "结束实时对话"
 }

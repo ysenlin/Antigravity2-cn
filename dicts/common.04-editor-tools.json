@@ -22,6 +22,8 @@
     "Code Search": "代码搜索",
     "Artifact": "交付件",
     "Artifacts": "交付件",
+    "files": "文件",
+    "file": "文件",
     "Artifact Name": "交付件名称",
     "Export Artifact": "导出交付件",
     "Scratch File": "临时文件",
