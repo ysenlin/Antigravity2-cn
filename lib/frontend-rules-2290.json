@@ -1,7 +1,7 @@
 {
   "inputSha256": "7ae69d6f7c9444419711977847559307bcbae25ebb29aec2ac7bf10548a28a5a",
-  "helperSha256": "9319a0e06d932fce0a14c396e37f02bc756adde382362b7364c1307516191ce1",
-  "outputSha256": "ef7a00ff275f4f69b630cf7606ca843725367f9d114d50355225a87fa76b4275",
+  "helperSha256": "ffc435a04163a801142d93dd35e393410475486d652433f2c04f1c124adb1da9",
+  "outputSha256": "b6246cbae03c0222387f3a31950e5b5cd122e5d0cde9101344a1159dca8c078d",
   "catalogDisplay": {
     "items": [
       {
@@ -479,6 +479,27 @@
         "displayName": "Zoho Projects",
         "description": "Connect Zoho Projects to Antigravity to turn tasks and issues into working code. Access project context, investigate bugs, and update work items as you develop.",
         "translatedDescription": "将 Zoho Projects 连接到 Antigravity，把任务和问题转为可运行的代码。在开发过程中获取项目上下文、调查缺陷并更新工作项。"
+      },
+      {
+        "id": "antigravity-plugins-official/plugin/looker",
+        "marketplace": "antigravity-plugins-official",
+        "displayName": "Looker",
+        "description": "Connect to your managed Looker MCP server to explore data, run saved Looks, build dashboards, and validate LookML.",
+        "translatedDescription": "连接到您托管的 Looker MCP 服务器以探索数据、运行已保存的 Look、构建信息中心信息看板并验证 LookML。"
+      },
+      {
+        "id": "antigravity-plugins-partners/plugin/invideo",
+        "marketplace": "antigravity-plugins-partners",
+        "displayName": "invideo",
+        "description": "Connect your agent to invideo's AI-native video editor.",
+        "translatedDescription": "将您的智能体连接到 invideo 的 AI 原生视频编辑器。"
+      },
+      {
+        "id": "antigravity-plugins-partners/plugin/neo4j-skills",
+        "marketplace": "antigravity-plugins-partners",
+        "displayName": "Neo4j",
+        "description": "Agent skills for Neo4j graph database — write Cypher queries, use the official Python or JavaScript drivers, run imports, construct GraphRAG and vector index workflows, or provision Aura instances.",
+        "translatedDescription": "适用于 Neo4j 图数据库的智能体技能 —— 编写 Cypher 查询、使用官方 Python 或 JavaScript 驱动程序、运行导入、构建 GraphRAG 和向量索引工作流，或预配 Aura 实例。"
       }
     ],
     "groups": [
@@ -523,6 +544,12 @@
         "description": "Payments, CRM, accounting, data, identity, customer support, marketing, and workflow automation.",
         "translatedName": "商业与业务",
         "translatedDescription": "支付、CRM、会计、数据、身份认证、客户支持、营销和工作流自动化。"
+      },
+      {
+        "displayName": "More Plugins",
+        "description": "Explore other marketplace customizations",
+        "translatedName": "更多插件",
+        "translatedDescription": "探索更多插件市场的个性化扩展"
       }
     ]
   },
@@ -1804,6 +1831,12 @@
       "before": "\"Typeahead menu\"",
       "after": "\"候选菜单\"",
       "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 4224825,
+      "before": "v=n?blb(n.text,k?.description):",
+      "after": "v=n?blb(__agFrontendText2290(n.text),k?.description):",
+      "kind": "dynamic-ui-template"
     },
     {
       "start": 4227825,
@@ -4036,6 +4069,12 @@
       "before": "\"Attach Antigravity server logs\"",
       "after": "\"附带 Antigravity 服务器日志\"",
       "kind": "jsx-display-prop"
+    },
+    {
+      "start": 4672054,
+      "before": "label:\"Send feedback as \"+a.email,",
+      "after": "label:__agFrontendText2290(\"Send feedback as \"+a.email),",
+      "kind": "dynamic-ui-template"
     },
     {
       "start": 4672178,
@@ -7584,6 +7623,12 @@
       "kind": "confirmed-ui-return"
     },
     {
+      "start": 5102274,
+      "before": "var c=a===\"started\"?`Started voice chat \\u00b7 ${HCb(b)}`:a===\"chat\"?`Voice chat \\u00b7 ${HCb(b)} \\u00b7 ${GCb(b)}`:`Stopped voice chat \\u00b7 ${GCb(b)}`",
+      "after": "var c=a===\"started\"?`已开始语音通话 \\u00b7 ${HCb(b)}`:a===\"chat\"?`语音通话 \\u00b7 ${HCb(b)} \\u00b7 ${GCb(b)}`:`已结束语音通话 \\u00b7 ${GCb(b)}`",
+      "kind": "dynamic-ui-template"
+    },
+    {
       "start": 5103274,
       "before": "`Open ${c}, ${a}`",
       "after": "`打开 ${c}, ${a}`",
@@ -8364,9 +8409,9 @@
       "kind": "jsx-child"
     },
     {
-      "start": 6371330,
-      "before": "d=typeof b===\"string\";",
-      "after": "if(typeof a===\"string\"){const P={\"Checked task\":\"已检查任务\",\"Checking task\":\"正在检查任务\",\"Found\":\"已找到\"};a=P[a]||a}if(typeof b===\"string\"){if(b.startsWith(\"Checked task \"))b=\"已检查任务 \"+b.slice(13);else if(b.startsWith(\"Checking task \"))b=\"正在检查任务 \"+b.slice(14);const M=b.match(/^Found\\s+(\\d+)\\s+subagents?$/i);if(M)b=\"已找到 \"+M[1]+\" 个子智能体\";else{const S=b.match(/^(\\d+)\\s+subagents?$/i);if(S)b=S[1]+\" 个子智能体\";}}d=typeof b===\"string\";",
+      "start": 6371037,
+      "before": "{if(d)return ",
+      "after": "{if(typeof a===\"string\")a=__agFrontendText2290(a);if(typeof b===\"string\")b=__agFrontendText2290(b);if(typeof d===\"string\")d=__agFrontendText2290(d);if(typeof f===\"string\")f=__agFrontendText2290(f);if(d)return ",
       "kind": "dynamic-ui-template"
     },
     {
@@ -9130,6 +9175,12 @@
       "before": "\"Copied!\"",
       "after": "\"已复制！\"",
       "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 6507384,
+      "before": "function M_({toolAction:a,toolSummary:b,toolName:c,isRunning:d=!1}){a=a?.trim();b=b?.trim();return(d?a||b:b||a)||c||\"\"}",
+      "after": "function M_({toolAction:a,toolSummary:b,toolName:c,isRunning:d=!1}){a=a?.trim();b=b?.trim();const res=(d?a||b:b||a)||c||\"\";return typeof res===\"string\"?__agFrontendText2290(res):res}",
+      "kind": "dynamic-ui-template"
     },
     {
       "start": 6508039,
@@ -11316,6 +11367,12 @@
       "kind": "generated-tool-activity"
     },
     {
+      "start": 7266826,
+      "before": "function __agActivity2290Raw(a){return typeof a===\"string\"?A.createElement(\"span\",{\"data-ag-localization-skip\":\"\",title:a},a):a}",
+      "after": "function __agActivity2290Raw(a,t){if(typeof a!==\"string\")return a;var tr=__agFrontendText2290(a);return A.createElement(\"span\",{\"data-ag-localization-skip\":\"\",title:typeof t===\"string\"?__agFrontendText2290(t):tr},tr)}",
+      "kind": "activity-export"
+    },
+    {
       "start": 7267826,
       "before": "\"Explored\"",
       "after": "\"已探索\"",
@@ -13494,6 +13551,12 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 7668158,
+      "before": "\"New Remote Project\"",
+      "after": "\"新建远程项目\"",
+      "kind": "menu-config-display"
+    },
+    {
       "start": 7668191,
       "before": "\"Create a project whose conversations run remotely.\"",
       "after": "\"创建一个会话在远程运行的项目。\"",
@@ -13504,6 +13567,24 @@
       "before": "\"New Workspace\"",
       "after": "\"新建工作区\"",
       "kind": "menu-config-display"
+    },
+    {
+      "start": 7669035,
+      "before": "\"Connect GitHub\"",
+      "after": "\"连接 GitHub\"",
+      "kind": "jsx-child"
+    },
+    {
+      "start": 7669857,
+      "before": "\"GitHub Repositories\"",
+      "after": "\"GitHub 仓库\"",
+      "kind": "jsx-child"
+    },
+    {
+      "start": 7670061,
+      "before": "\"Loading Repositories\\u2026\"",
+      "after": "\"正在加载仓库\\u2026\"",
+      "kind": "jsx-child"
     },
     {
       "start": 7678995,
@@ -13572,6 +13653,24 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 7690353,
+      "before": "\"Remote\"",
+      "after": "\"远程\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 7690485,
+      "before": "\"Search Remote\\u2026\"",
+      "after": "\"搜索远程\\u2026\"",
+      "kind": "jsx-attribute"
+    },
+    {
+      "start": 7690645,
+      "before": "\"Remote Projects\"",
+      "after": "\"远程项目\"",
+      "kind": "jsx-child"
+    },
+    {
       "start": 7690967,
       "before": "`No matching ${E}`",
       "after": "`没有匹配的 ${E}`",
@@ -13585,8 +13684,8 @@
     },
     {
       "start": 7691086,
-      "before": "\"No \"",
-      "after": "\"否\"",
+      "before": "\"No \",E,\" found\"",
+      "after": "\"未找到 \",E",
       "kind": "jsx-child"
     },
     {
@@ -14089,14 +14188,14 @@
     },
     {
       "start": 7747487,
-      "before": "\"Agent terminated due to error\"",
-      "after": "\"智能体因错误而终止\"",
+      "before": "\"Agent terminated due to error\",message:a.customMessage??",
+      "after": "\"智能体因错误而终止\",message:(typeof a.customMessage===\"string\"?__agFrontendText2290(a.customMessage):a.customMessage)??",
       "kind": "error-display-consumer"
     },
     {
       "start": 7747724,
-      "before": "\"Agent terminated due to error\"",
-      "after": "\"智能体因错误而终止\"",
+      "before": "\"Agent terminated due to error\",message:a.customMessage?A.createElement(\"span\",null,a.customMessage):",
+      "after": "\"智能体因错误而终止\",message:a.customMessage?A.createElement(\"span\",null,typeof a.customMessage===\"string\"?__agFrontendText2290(a.customMessage):a.customMessage):",
       "kind": "error-display-consumer"
     },
     {
@@ -15036,6 +15135,12 @@
       "kind": "jsx-attribute"
     },
     {
+      "start": 7870771,
+      "before": "c=a?\"Unmute mic\":\"Mute mic\"",
+      "after": "c=a?\"取消静音麦克风\":\"静音麦克风\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 7874394,
       "before": "`Voice Speed, ${`${a}x`}`",
       "after": "`语音速度， ${`${a}x`}`",
@@ -15052,6 +15157,12 @@
       "before": "\"Voice mode\"",
       "after": "\"语音模式\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 7877376,
+      "before": "c=a?`Unmute ${c}`:`Mute ${c}`",
+      "after": "c=a?`取消静音 ${c}`:`静音 ${c}`",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7878558,
@@ -15100,6 +15211,12 @@
       "before": "\"End Voice mode\"",
       "after": "\"结束语音模式\"",
       "kind": "jsx-attribute"
+    },
+    {
+      "start": 7881959,
+      "before": "\"End\"",
+      "after": "\"结束\"",
+      "kind": "confirmed-ui-return"
     },
     {
       "start": 7882520,
@@ -15495,6 +15612,12 @@
       "start": 7910521,
       "before": "\"Worktrees are not available for this project\"",
       "after": "\"工作树不适用于此项目\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 7927580,
+      "before": "\"Listening. Ask anything.\"",
+      "after": "\"正在聆听，请随时提问。\"",
       "kind": "confirmed-ui-return"
     },
     {
@@ -16626,6 +16749,12 @@
       "kind": "live-owned-display"
     },
     {
+      "start": 8092912,
+      "before": "displayName:\"More Plugins\",description:\"Explore other marketplace customizations\"",
+      "after": "displayName:\"更多插件\",description:\"探索更多插件市场的个性化扩展\"",
+      "kind": "menu-config-display"
+    },
+    {
       "start": 8095253,
       "before": "description:Na.description,logo:Na.logo",
       "after": "description:__agFrontendCatalog2290.description(Na,Na.description),logo:Na.logo",
@@ -16718,7 +16847,7 @@
     {
       "start": 8100463,
       "before": "\"Explore other marketplace customizations\"",
-      "after": "\"探索其他插件市场自定义项\"",
+      "after": "\"探索更多插件市场的个性化扩展\"",
       "kind": "jsx-child"
     },
     {
@@ -16890,6 +17019,12 @@
       "kind": "menu-config-display"
     },
     {
+      "start": 8116119,
+      "before": "\"Remote\"",
+      "after": "\"远程\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
       "start": 8116160,
       "before": "\"Last Updated\"",
       "after": "\"最近更新\"",
@@ -16947,6 +17082,12 @@
       "start": 8117154,
       "before": "\"Project\"",
       "after": "\"项目\"",
+      "kind": "confirmed-ui-return"
+    },
+    {
+      "start": 8117169,
+      "before": "\"Repo\"",
+      "after": "\"仓库\"",
       "kind": "confirmed-ui-return"
     },
     {
@@ -17224,6 +17365,12 @@
       "before": "\"Search Conversations\"",
       "after": "\"搜索会话\"",
       "kind": "jsx-child"
+    },
+    {
+      "start": 8133788,
+      "before": "function nzc({testId:a,icon:b,iconNode:c,label:d,labelClassName:f,badge:g,detail:h,detailClassName:k=\"shrink-0 text-xs text-muted-foreground\",trailing:l}){",
+      "after": "function nzc({testId:a,icon:b,iconNode:c,label:d,labelClassName:f,badge:g,detail:h,detailClassName:k=\"shrink-0 text-xs text-muted-foreground\",trailing:l}){if(typeof d===\"string\")d=__agFrontendText2290(d);if(typeof h===\"string\")h=__agFrontendText2290(h);",
+      "kind": "overview-component"
     },
     {
       "start": 8141403,
