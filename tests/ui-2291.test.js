@@ -6,6 +6,7 @@ const vm = require('node:vm');
 
 const {
     OFFICIAL_WINDOWS_2291_SHA256,
+    OFFICIAL_DARWIN_2291_SHA256,
     OFFICIAL_FRONTEND_2291_SHA256,
     OFFICIAL_WINDOWS_2291_BYTES,
     WINDOWS_2291_BUILD_ID,
@@ -13,7 +14,9 @@ const {
 } = require('../lib/tool-card-archive');
 const {
     SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256,
+    SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256,
     OFFICIAL_LANGUAGE_SERVER_SHA256_2291,
+    OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_2291,
 } = require('../lib/title-prompt');
 const { patchFrontendSource2290 } = require('../lib/frontend-source-2290');
 const manifest2291 = require('../lib/frontend-rules-2291.json');
@@ -22,10 +25,13 @@ const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 
 test('2.29.1 official constants and allowlist bindings are complete and valid', () => {
     assert.equal(OFFICIAL_WINDOWS_2291_SHA256, 'dd122c1937d353f44920f306d36dee5542e036f8a9d4771373d6b2fc5d500dbb');
+    assert.equal(OFFICIAL_DARWIN_2291_SHA256, '4fc02a11d38ec400543ea47d00bb1d4922de26476758e1ab5c116defc3a2d206');
     assert.equal(OFFICIAL_FRONTEND_2291_SHA256, 'eec7297695f3b4f25d4e92f5f9d0bc4efeec86523cddcddddefc3410c5efe37a');
     assert.equal(OFFICIAL_WINDOWS_2291_BYTES, 187440128);
     assert.equal(OFFICIAL_LANGUAGE_SERVER_SHA256_2291, OFFICIAL_WINDOWS_2291_SHA256);
+    assert.equal(OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_2291, OFFICIAL_DARWIN_2291_SHA256);
     assert.ok(SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256.has(OFFICIAL_WINDOWS_2291_SHA256));
+    assert.ok(SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256.has(OFFICIAL_DARWIN_2291_SHA256));
     assert.equal(WINDOWS_2291_BUILD_ID.length, 24);
     assert.equal(isModifiedToolCardBuild(Buffer.alloc(100), OFFICIAL_WINDOWS_2291_SHA256), false);
 });
