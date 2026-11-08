@@ -38,8 +38,11 @@ test('2.29.1 official constants and allowlist bindings are complete and valid', 
 
 test('2.29.1 frontend rules manifest is structurally verified, ordered and bounded', () => {
     assert.equal(manifest2291.inputSha256, 'e529f0f94d7270f582e448e9ad0aac1dfd79c79b7c26ed0525d7cc8f151b882d');
-    assert.equal(manifest2291.outputSha256, '787ad8ddf0d6c75b5ca47d7797f6dc0907330483a2385e65cc5445b328b9f272');
-    assert.equal(manifest2291.rules.length, 3545);
+    assert.equal(manifest2291.outputSha256, '92cd0f4b819a9f921ed749dfab9d8bbde2ff0a3917537d675462d432b42808af');
+    assert.equal(manifest2291.rules.length, 3547);
+
+    assert.ok(manifest2291.rules.some(r => r.before === '"Work in a New Worktree"' && r.after === '"在新工作树中工作"'));
+    assert.ok(manifest2291.rules.some(r => r.before === '"Keeps your checkout untouched"' && r.after === '"保持当前检出不受影响"'));
 
     let end = 0;
     for (const rule of manifest2291.rules) {

@@ -1,7 +1,7 @@
 {
   "inputSha256": "e529f0f94d7270f582e448e9ad0aac1dfd79c79b7c26ed0525d7cc8f151b882d",
   "helperSha256": "ffc435a04163a801142d93dd35e393410475486d652433f2c04f1c124adb1da9",
-  "outputSha256": "787ad8ddf0d6c75b5ca47d7797f6dc0907330483a2385e65cc5445b328b9f272",
+  "outputSha256": "92cd0f4b819a9f921ed749dfab9d8bbde2ff0a3917537d675462d432b42808af",
   "catalogDisplay": {
     "items": [
       {
@@ -12208,6 +12208,18 @@
       "start": 7801558,
       "before": "\"Select branch\"",
       "after": "\"选择分支\""
+    },
+    {
+      "start": 7802509,
+      "before": "\"Work in a New Worktree\"",
+      "after": "\"在新工作树中工作\"",
+      "kind": "jsx-child"
+    },
+    {
+      "start": 7802611,
+      "before": "\"Keeps your checkout untouched\"",
+      "after": "\"保持当前检出不受影响\"",
+      "kind": "jsx-child"
     },
     {
       "start": 7802765,
