@@ -10,6 +10,7 @@ const vm = require('node:vm');
 
 const {
     OFFICIAL_DARWIN_2290_SHA256,
+    OFFICIAL_DARWIN_2291_SHA256,
     OFFICIAL_FRONTEND_2290_SHA256,
     patchWindowsToolCardArchiveBuffer,
 } = require('../lib/tool-card-archive');
@@ -92,6 +93,12 @@ test('registers and exports macOS 2.29.0 language_server SHA-256 in official sup
     assert.equal(OFFICIAL_DARWIN_2290_SHA256, 'fb6e0fc3a1e091e773a3e91ce3e5a4dc93a5f0d30bf305a1ddd70008a2a26a74');
     assert.ok(title.SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256.has(OFFICIAL_DARWIN_2290_SHA256));
     assert.equal(title.OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_2290, OFFICIAL_DARWIN_2290_SHA256);
+});
+
+test('registers and exports macOS 2.29.1 language_server SHA-256 in official support sets', () => {
+    assert.equal(OFFICIAL_DARWIN_2291_SHA256, '4fc02a11d38ec400543ea47d00bb1d4922de26476758e1ab5c116defc3a2d206');
+    assert.ok(title.SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256.has(OFFICIAL_DARWIN_2291_SHA256));
+    assert.equal(title.OFFICIAL_LANGUAGE_SERVER_SHA256_DARWIN_2291, OFFICIAL_DARWIN_2291_SHA256);
 });
 
 test('prepareNativeFrontend creates delivery assets and injects hooks on macOS', t => {
