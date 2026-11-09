@@ -38,11 +38,13 @@ test('2.29.1 official constants and allowlist bindings are complete and valid', 
 
 test('2.29.1 frontend rules manifest is structurally verified, ordered and bounded', () => {
     assert.equal(manifest2291.inputSha256, 'e529f0f94d7270f582e448e9ad0aac1dfd79c79b7c26ed0525d7cc8f151b882d');
-    assert.equal(manifest2291.outputSha256, '92cd0f4b819a9f921ed749dfab9d8bbde2ff0a3917537d675462d432b42808af');
-    assert.equal(manifest2291.rules.length, 3547);
+    assert.equal(manifest2291.helperSha256, 'ffc435a04163a801142d93dd35e393410475486d652433f2c04f1c124adb1da9');
+    assert.equal(manifest2291.outputSha256, '31959ffd9fc0d83eda72cec64a5a4b721f07a86729f73902ff5263882da999dc');
+    assert.equal(manifest2291.rules.length, 3548);
 
     assert.ok(manifest2291.rules.some(r => r.before === '"Work in a New Worktree"' && r.after === '"在新工作树中工作"'));
     assert.ok(manifest2291.rules.some(r => r.before === '"Keeps your checkout untouched"' && r.after === '"保持当前检出不受影响"'));
+    assert.ok(manifest2291.rules.some(r => r.before === '"Open In"' && r.after === '"打开方式"'));
 
     let end = 0;
     for (const rule of manifest2291.rules) {
@@ -78,4 +80,11 @@ test('2.29.1 frontend patch dispatcher routes inputSha256 and handles idempotenc
 test('package.json version matches 2.29.1', () => {
     const pkg = JSON.parse(fs.readFileSync(require.resolve('../package.json'), 'utf8'));
     assert.equal(pkg.version, '2.29.1');
+});
+
+test('2.29.1 link context menu Open In is replaced in native frontend rules', () => {
+    const rule = manifest2291.rules.find(r => r.start === 3123721);
+    assert.ok(rule, 'rule at 3123721 must exist');
+    assert.equal(rule.before, '"Open In"');
+    assert.equal(rule.after, '"打开方式"');
 });
