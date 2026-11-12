@@ -129,5 +129,17 @@
     "Receive product updates, tips, and promotions from Google": "接收 Google 的产品更新、使用提示和推广信息",
     "Authentication expired": "身份验证已过期",
     "Log back in": "重新登录",
-    "Your session has expired. Please log back in to continue.": "您的会话已过期。请重新登录以继续。"
+    "Your session has expired. Please log back in to continue.": "您的会话已过期。请重新登录以继续。",
+    "Your sign-in needs an update. Sign in again to use Voice.": "您的登录状态需要更新。请重新登录以使用语音模式。",
+    "Your sign-in needs an update. ": "您的登录状态需要更新。请",
+    "Sign in again": "重新登录",
+    " to use Voice.": "以使用语音模式。",
+    "Good to see you. What's next?": "很高兴见到你。接下来做什么？",
+    "Hey there, what should we build today?": "你好，今天我们来构建什么？",
+    "Welcome back. Where should we pick up?": "欢迎回来。我们要从哪里继续？",
+    "Open In": "打开方式",
+    "Built-in Browser (Default)": "内置浏览器 (默认)",
+    "External Browser (Default)": "外部浏览器 (默认)",
+    "Side Panel (Default)": "侧边栏面板 (默认)",
+    "Side Panel Preview (Default)": "侧边栏预览 (默认)"
 }

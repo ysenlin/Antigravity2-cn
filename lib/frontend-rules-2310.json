@@ -1,7 +1,7 @@
 {
   "inputSha256": "00c7aa77bcd1f0bce710f98a97be1e10c0b0fe91770d79216c94b47f2e591308",
-  "helperSha256": "acda41eb688e794f73a9594149c55b91997b42897bbc90e7ca47df0504c406c5",
-  "outputSha256": "fcaae2aa53e62939628bf6c7d6ed131c4b0be9a1a6f156737e9810172d954462",
+  "helperSha256": "1c892aeb7ce743a6cf4f3dc6b0f50db70e9937233f983a7db78debb816693918",
+  "outputSha256": "14b465089ea9dec439b04c3e0fff5c01ebd1c72333c03c4d5b89c332bc3755d5",
   "catalogDisplay": {
     "items": [
       {
@@ -2000,6 +2000,11 @@
       "after": "\"会话\""
     },
     {
+      "start": 4732003,
+      "before": "{title:\"Chat Layout\",settings:[",
+      "after": "{title:\"会话布局\",settings:["
+    },
+    {
       "start": 4732122,
       "before": "\"Terminal\"",
       "after": "\"终端\""
@@ -2312,7 +2317,7 @@
     {
       "start": 4739329,
       "before": "\"Fill\"",
-      "after": "\"填满\""
+      "after": "\"全宽\""
     },
     {
       "start": 4739350,
@@ -2357,7 +2362,7 @@
     {
       "start": 4739945,
       "before": "\"Fill\"",
-      "after": "\"填满\""
+      "after": "\"全宽\""
     },
     {
       "start": 4739966,
@@ -3160,6 +3165,16 @@
       "after": "\"浏览器操作执行规则\""
     },
     {
+      "start": 4991886,
+      "before": "description:k?\"Configure allowed and denied URLs for the browser subagent. It runs in the built-in browser, so no separate browser install is needed.\":",
+      "after": "description:k?\"为浏览器子智能体配置允许和禁止访问的 URL。它在内置浏览器中运行，无需单独安装浏览器。\":"
+    },
+    {
+      "start": 4992454,
+      "before": "title:\"Browser\",description:\"Configure built-in browser, link opening, and browser subagent preferences.\"",
+      "after": "title:\"浏览器\",description:\"配置内置浏览器、链接打开方式和浏览器子智能体偏好设置。\""
+    },
+    {
       "start": 4992801,
       "before": "\"Console Telemetry\"",
       "after": "\"控制台遥测\""
@@ -3245,9 +3260,9 @@
       "after": "\"未知\""
     },
     {
-      "start": 5009450,
-      "before": "\"Something went wrong\"",
-      "after": "\"出错了\""
+      "start": 5009415,
+      "before": "function VGb(a,b,c){if(a!==0){b=b||\"Something went wrong\";let d=a!==5&&a!==9;return c&&a===5&&b===\"Your sign-in needs an update. Sign in again to use Voice.\"?{message:b,retryable:d,settingsLink:{before:\"Your sign-in needs an update. \",label:\"Sign in again\",after:\" to use Voice.\",open:c}}:{message:b,retryable:d}}return{message:dR?\"Disconnected\":\"Couldn't connect\",retryable:!0}}",
+      "after": "function VGb(a,b,c){if(a!==0){b=b||\"出错了\";let d=a!==5&&a!==9;return c&&a===5&&(b===\"Your sign-in needs an update. Sign in again to use Voice.\"||b===\"您的登录状态需要更新。请重新登录以使用语音模式。\")?{message:\"您的登录状态需要更新。请重新登录以使用语音模式。\",retryable:d,settingsLink:{before:\"您的登录状态需要更新。请\",label:\"重新登录\",after:\"以使用语音模式。\",open:c}}:{message:__agFrontendText2290(b),retryable:d}}return{message:dR?\"已断开连接\":\"无法连接\",retryable:!0}}"
     },
     {
       "start": 5031687,
@@ -4032,7 +4047,7 @@
     {
       "start": 5153695,
       "before": "description:b?\"The voice Jetski speaks with.\":\"The voice used in Voice mode. Powered by Gemini Live.\"",
-      "after": "description:b?\"Jetski 说话的声音。\":\"语音模式使用的声音。由 Gemini Live 提供支持。\""
+      "after": "description:b?\"Jetski 说话的声音。\":\"语音模式下使用的声音。由 Gemini Live 提供支持。\""
     },
     {
       "start": 5154089,
@@ -4067,7 +4082,7 @@
     {
       "start": 5157780,
       "before": "description:b?\"How loud Jetski's voice is.\":\"How loud Antigravity's voice is.\"",
-      "after": "description:b?\"Jetski 语音音量。\":\"Antigravity 语音音量。\""
+      "after": "description:b?\"Jetski 语音音量。\":\"Antigravity 声音的大小。\""
     },
     {
       "start": 5157957,
@@ -4083,6 +4098,16 @@
       "start": 5158944,
       "before": "\"Voice mode\"",
       "after": "\"语音模式\""
+    },
+    {
+      "start": 5165324,
+      "before": "c=[{value:2,slug:\"non-technical\",label:c.project4k.title,description:c.project4k.description,icon:\"work\"},{value:1,slug:\"developer\",label:c.default.title,description:c.default.description,icon:\"handyman\"}];",
+      "after": "c=[{value:2,slug:\"non-technical\",label:__agFrontendText2290(c.project4k.title),description:__agFrontendText2290(c.project4k.description),icon:\"work\"},{value:1,slug:\"developer\",label:__agFrontendText2290(c.default.title),description:__agFrontendText2290(c.default.description),icon:\"handyman\"}];"
+    },
+    {
+      "start": 5165639,
+      "before": "\"aria-label\":\"Interface Layout\"",
+      "after": "\"aria-label\":\"界面布局\""
     },
     {
       "start": 5165790,
@@ -4783,6 +4808,11 @@
       "start": 5232533,
       "before": "\"Configure agent execution, queued message delivery, and permissions.\"",
       "after": "\"配置智能体执行、消息排队发送和权限。\""
+    },
+    {
+      "start": 5232670,
+      "before": "VP,{title:\"Interface Layout\"}",
+      "after": "VP,{title:\"界面布局\"}"
     },
     {
       "start": 5233732,
@@ -5660,6 +5690,11 @@
       "after": "\"未选择项目或项目管理不可用。\""
     },
     {
+      "start": 5390079,
+      "before": "La?`Manage ${A.lowercase} ${Ra?\"resources\":\"folders\"}, agent settings, and permissions.`:`Manage ${A.lowercase} ${Ra?\"resources\":\"folders\"} and settings.`",
+      "after": "__agFrontendText2290(La?`Manage ${A.lowercase} ${Ra?\"resources\":\"folders\"}, agent settings, and permissions.`:`Manage ${A.lowercase} ${Ra?\"resources\":\"folders\"} and settings.`)"
+    },
+    {
       "start": 5390311,
       "before": "\"Customizations\"",
       "after": "\"个性化\""
@@ -6180,9 +6215,14 @@
       "after": "\"下一步\""
     },
     {
-      "start": 6210432,
-      "before": "\"Copied to clipboard\"",
-      "after": "\"已复制到剪贴板\""
+      "start": 6210371,
+      "before": "l=a===\"column\";a=l?\"Maximize Width\":\"Minimize Width\";var m=h?\"Copied to clipboard\":\"Table options\";",
+      "after": "l=a===\"column\";a=l?\"最大化宽度\":\"恢复默认宽度\";var m=h?\"已复制到剪贴板\":\"表格选项\";"
+    },
+    {
+      "start": 6211399,
+      "before": "B.createElement(dq,{name:\"content_copy\",size:14,className:\"mr-2\"}),\"Copy as Markdown\")",
+      "after": "B.createElement(dq,{name:\"content_copy\",size:14,className:\"mr-2\"}),\"复制为 Markdown\")"
     },
     {
       "start": 6212000,
@@ -12605,6 +12645,11 @@
       "after": "\"更多插件\""
     },
     {
+      "start": 8644590,
+      "before": "B.createElement(\"h2\",{className:\"text-lg font-medium text-foreground\"},\"More Plugins\")",
+      "after": "B.createElement(\"h2\",{className:\"text-lg font-medium text-foreground\"},\"更多插件\")"
+    },
+    {
       "start": 8644741,
       "before": "\"Explore other marketplace customizations\"",
       "after": "\"探索更多插件市场的个性化扩展\""
@@ -13688,6 +13733,11 @@
       "start": 8877419,
       "before": "\"Close\"",
       "after": "\"关闭\""
+    },
+    {
+      "start": 8879693,
+      "before": "const R6=[{named:a=>`Hey ${a}, what should we build today?`,unnamed:\"Hey there, what should we build today?\"},{named:a=>`Welcome back, ${a}. Where should we pick up?`,unnamed:\"Welcome back. Where should we pick up?\"},{named:a=>`Good to see you, ${a}. What's next?`,unnamed:\"Good to see you. What's next?\"}];",
+      "after": "const R6=[{named:a=>`嗨 ${a}，今天我们来构建什么？`,unnamed:\"你好，今天我们来构建什么？\"},{named:a=>`欢迎回来，${a}。我们要从哪里继续？`,unnamed:\"欢迎回来。我们要从哪里继续？\"},{named:a=>`很高兴见到你，${a}。接下来做什么？`,unnamed:\"很高兴见到你。接下来做什么？\"}];"
     },
     {
       "start": 8883188,
@@ -15475,6 +15525,11 @@
       "after": "\"强调颜色\""
     },
     {
+      "start": 11123409,
+      "before": "B.createElement(\"span\",null,\"Code Preview\")",
+      "after": "B.createElement(\"span\",null,\"代码预览\")"
+    },
+    {
       "start": 11123705,
       "before": "a=>{switch(a){case 2:return\"Strong\";default:return\"Default\"}}",
       "after": "a=>{switch(a){case 2:return\"增强\";default:return\"默认\"}}"
@@ -15498,6 +15553,11 @@
       "start": 11125125,
       "before": "\"Font\"",
       "after": "\"字体\""
+    },
+    {
+      "start": 11125227,
+      "before": "TQ,{label:\"Font Size\",value:c3b(m),options:wla,displayResolver:c3b,onSelect:p,nativeOnMobile:!0}",
+      "after": "TQ,{label:\"字号\",value:c3b(m),options:wla,displayResolver:c3b,onSelect:p,nativeOnMobile:!0}"
     },
     {
       "start": 11125356,
