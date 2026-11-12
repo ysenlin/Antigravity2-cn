@@ -85,7 +85,7 @@
     "Untitled Conversation": "未命名会话",
     "Scheduled": "计划任务",
     "Enter scheduled task name...": "输入计划任务名称...",
-    "Enter a prompt for the agent to run...": "输入智能体要执行的提示词...",
+    "Enter a prompt for the agent to run...": "输入供智能体运行的提示词...",
     "All scheduled tasks run as Flash.": "所有计划任务均以 Flash 模型运行。",
     "Delete Permanently": "永久删除",
     "ALL CONVERSATIONS": "所有会话",
@@ -114,8 +114,6 @@
     "New Automation": "新建自动化",
     "Delete Task": "删除任务",
     "Create with Prompt": "使用提示词创建",
-    "Enter a prompt for the agent to run...": "输入供智能体运行的提示词...",
-    "Enter scheduled task name...": "输入计划任务名称...",
     "Enter automation name...": "输入自动化名称...",
     "No scheduled tasks matching your search": "未找到匹配搜索的计划任务",
     "No automations matching your search": "未找到匹配搜索的自动化",
@@ -197,5 +195,6 @@
     "Copy Link Address": "复制链接地址",
     "Open Image in New Tab": "在新标签页中打开图片",
     "Open Link in New Tab": "在新标签页中打开链接",
-    "Open Link in External Browser": "在外部浏览器中打开链接"
+    "Open Link in External Browser": "在外部浏览器中打开链接",
+    "No Results": "无结果"
 }

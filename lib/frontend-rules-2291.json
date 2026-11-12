@@ -1,7 +1,7 @@
 {
   "inputSha256": "e529f0f94d7270f582e448e9ad0aac1dfd79c79b7c26ed0525d7cc8f151b882d",
   "helperSha256": "ffc435a04163a801142d93dd35e393410475486d652433f2c04f1c124adb1da9",
-  "outputSha256": "92cd0f4b819a9f921ed749dfab9d8bbde2ff0a3917537d675462d432b42808af",
+  "outputSha256": "31959ffd9fc0d83eda72cec64a5a4b721f07a86729f73902ff5263882da999dc",
   "catalogDisplay": {
     "items": [
       {
@@ -1303,6 +1303,11 @@
       "start": 3123602,
       "before": "\"Settings\"",
       "after": "\"设置\""
+    },
+    {
+      "start": 3123721,
+      "before": "\"Open In\"",
+      "after": "\"打开方式\""
     },
     {
       "start": 3123772,
