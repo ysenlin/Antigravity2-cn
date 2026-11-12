@@ -62,7 +62,7 @@
     "Select Environment (Ctrl+.)": "选择环境 (Ctrl+.)",
     "Select Environment (⌘.)": "选择环境 (⌘.)",
     "Edit Conversation Title": "编辑会话标题",
-    "Outside of Project": "非项目内",
+    "Outside of Project": "项目外部",
     "Plugin Operation Error:": "插件操作错误：",
     "Missing Folder": "文件夹不存在",
     "does not exist.": "不存在。",
@@ -156,5 +156,9 @@
     "Show token": "显示令牌",
     "Hide token": "隐藏令牌",
     "This conversation is also open in another app. Sending messages from both may cause conflicts.": "此会话已在另一个应用中打开。同时在两处发送消息可能会导致冲突。",
-    "Dismiss conversation open elsewhere warning": "忽略会话已在别处打开的警告"
+    "Dismiss conversation open elsewhere warning": "忽略会话已在别处打开的警告",
+    "a HID device": "HID 设备",
+    "a USB device": "USB 设备",
+    "a serial port": "串行端口",
+    "No compatible devices found.": "未找到兼容的设备。"
 }

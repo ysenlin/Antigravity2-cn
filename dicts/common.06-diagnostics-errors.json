@@ -209,5 +209,19 @@
     "Local Windows environment": "本地 Windows 环境",
     "Windows Subsystem for Linux": "适用于 Linux 的 Windows 子系统 (WSL)",
     "Videos must be at least 1 second long": "视频时长必须至少为 1 秒",
-    "Auto (detected)": "自动（已检测到）"
+    "Auto (detected)": "自动（已检测到）",
+    "Your connection is not private": "您的连接不是私密连接",
+    "Attackers might be trying to steal your information from": "攻击者可能正试图从以下位置窃取您的信息：",
+    "Back to safety": "返回安全连接",
+    "Proceed to ": "继续前往 ",
+    "this browser host cannot resolve downloads": "此浏览器宿主无法处理下载",
+    "Allow microphone access to start Voice": "允许麦克风访问以开启语音",
+    "Microphone blocked. Allow in ": "麦克风已被阻止。请在以下位置允许：",
+    "Microphone blocked in system settings.": "麦克风已在系统设置中被阻止。",
+    "No microphone found. Connect one.": "未找到麦克风。请连接麦克风。",
+    "Microphone is in use or unavailable.": "麦克风正在使用中或不可用。",
+    "Microphone didn't respond.": "麦克风无响应。",
+    "TAR.GZ file uploads are not currently supported in remote mode": "远程模式目前不支持上传 TAR.GZ 文件",
+    "This file type is not currently supported in remote mode": "远程模式目前不支持此文件类型",
+    "Authorization code sign-in is unavailable in this version.": "此版本不支持授权码登录。"
 }
