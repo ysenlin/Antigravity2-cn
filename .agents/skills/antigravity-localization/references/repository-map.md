@@ -12,7 +12,7 @@
 | `lib/static-ui-labels.js` | 有字段归属、词义不同于通用动作的静态短词，如模型徽标 New/Notice；原生和 DOM 回退读取同表 | 不改变通用字典，不碰模型名；未知字段值原样 |
 | `lib/runtime-audit.js` / `lib/audit.js` | 默认关闭的本地漏译收集；官方 ASAR、递归 bundle/缓存目录和运行时 JSON 的候选审计、基线对比 | 开关、禁区/敏感标识、上限、真实生成脚本、混排复核、ASAR sidecar 完整性 |
 | `lib/renderer.js` / `lib/renderer/*.js` | `renderer.js` 按显式清单组装浏览器源码并生成一个自包含 IIFE；动态规则实现位于分片文件 | 生成产物语法、DOM 行为、优先级与单一监听器 |
-| `lib/frontend-assets.js` / `lib/frontend-delivery.js` | 已核验 Windows 2.29.0 / 2.29.1 / 2.31.0 的安装期中文源码生成、ASAR 条件插入点和仅主窗口精确脚本请求的交付；未知构建保留原路径 | 源码/owner 哈希、Hub 主 frame 与 initiator、一次性路由、异步协议注册、超时/重启/退出、幂等还原和真实 Electron |
+| `lib/frontend-assets.js` / `lib/frontend-delivery.js` | 已核验 Windows 2.29.0 / 2.29.1 / 2.31.0 / 2.31.2 的安装期中文源码生成、ASAR 条件插入点和仅主窗口精确脚本请求的交付；未知构建保留原路径 | 源码/owner 哈希、Hub 主 frame 与 initiator、一次性路由、异步协议注册、超时/重启/退出、幂等还原和真实 Electron |
 | `lib/frontend-source-2290.js` / `lib/frontend-rules-2290.json` / `lib/frontend-text.js` | 7ae 基础组件前端的精确位置变换及已确认 UI 点的纯文本规则；不扫描 DOM，不包装全局 React 工厂 | input/helper/output 三哈希、原 token、顺序/不重叠、未知回退、技术/用户内容不改、生成语法与实际 UI |
 | `lib/injections.js` / `lib/constants.js` / `lib/wsl-splash.js` | 八个常驻 ASAR 注入面、条件面 `dist/provisionSplash.js`、清理函数、标记与必需目标 | 插入点、幂等与 ASAR 产物 |
 | `lib/io.js` / `lib/processes.js` | 命令参数、文件重试、进程识别与安装目录探测 | 失败路径、隔离副本不终止进程 |
