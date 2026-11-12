@@ -140,5 +140,11 @@
     "Instructions and tools": "指令与工具",
     "Legacy Light": "经典浅色",
     "Legacy Dark": "经典深色",
-    "System UI": "系统默认"
+    "System UI": "系统默认",
+    "Font Size": "字号",
+    "Code Preview": "代码预览",
+    "Chat Layout": "会话布局",
+    "Outside of Project": "项目外部",
+    "Manage project folders and settings.": "管理项目文件夹与设置。",
+    "Fill": "全宽"
 }

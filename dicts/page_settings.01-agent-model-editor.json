@@ -157,5 +157,12 @@
     "Delete All Data": "删除所有数据",
     "Delete All Remote Agents Data?": "删除所有远程智能体数据？",
     "This permanently deletes all of your Remote Agents conversations, projects, scheduled tasks, connected plugins and settings, and stops any running remote agents. It can't be undone. Data in the desktop app and your Google account are not affected, and you can keep using Remote Agents afterwards.": "这将永久删除您所有的远程智能体会话、项目、计划任务、已连接插件及设置，并停止所有正在运行的远程智能体。此操作无法撤销。桌面客户端和您的 Google 账号中的数据不受影响，操作完成后您仍可继续使用远程智能体。",
-    "Couldn't delete your data. Try again.": "无法删除您的数据。请重试。"
+    "Couldn't delete your data. Try again.": "无法删除您的数据。请重试。",
+    "Interface Layout": "界面布局",
+    "Knowledge Work": "知识工作",
+    "Simplified interface for research, writing, and everyday tasks.": "用于研究、写作和日常任务的简化界面。",
+    "Software Engineering": "软件工程",
+    "Full interface for coding, developer tools, and managing agents.": "用于编码、开发人员工具和管理智能体的完整界面。",
+    "The voice used in Voice mode. Powered by Gemini Live.": "语音模式下使用的声音。由 Gemini Live 提供支持。",
+    "How loud Antigravity's voice is.": "Antigravity 声音的大小。"
 }

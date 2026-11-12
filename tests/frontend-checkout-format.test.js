@@ -10,6 +10,7 @@ const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 const lineEndings = (value, newline) => value.replace(/\r?\n/g, newline);
 const FROZEN_ACTIVITY_SHA256 = '3a0493d338fe54f29cad0bf32683d905c430e81c2e6a6180839d460b2c105b7b';
 const currentManifest = (() => {
+    try { return require('../lib/frontend-rules-2312.json'); } catch {}
     try { return require('../lib/frontend-rules-2310.json'); } catch {}
     try { return require('../lib/frontend-rules-2291.json'); } catch {}
     return require('../lib/frontend-rules-2290.json');

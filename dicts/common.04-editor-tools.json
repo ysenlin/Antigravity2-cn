@@ -319,5 +319,9 @@
     "Certificate details": "证书详情",
     "Certificate is valid": "证书有效",
     "Issued by": "颁发者",
-    "Issued to": "颁发给"
+    "Issued to": "颁发给",
+    "Table options": "表格选项",
+    "Copy as Markdown": "复制为 Markdown",
+    "Maximize Width": "最大化宽度",
+    "Minimize Width": "恢复默认宽度"
 }
