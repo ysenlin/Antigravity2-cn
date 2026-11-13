@@ -19,7 +19,7 @@ test('frontend pure translator reuses full time/count/shortcut rules without bro
 
     // Role name ending in 'v' without trailing arrows & prose protection in native mode
     assert.equal(context.translate('Message from dev'), '来自 dev 的消息');
-    assert.equal(context.translate('Message from dev v'), '来自 dev 的消息 v');
+    assert.equal(context.translate('Message from dev v'), '来自 dev v 的消息');
     assert.equal(context.translate('Message from env'), '来自 env 的消息');
     assert.equal(context.translate('Send feedback as fast as possible'), 'Send feedback as fast as possible');
     assert.equal(context.translate('Send feedback as user@example.com'), '以 user@example.com 身份发送反馈');

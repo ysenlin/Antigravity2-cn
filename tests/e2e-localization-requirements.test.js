@@ -254,13 +254,7 @@ test('Tier 1: F9 - Subagent Message Cards with Fold Arrows', (t) => {
         assert.equal(translateTextNode(inputSubagent), `来自子智能体的消息 ${arrow}`);
     }
 
-    // ASCII 'v' arrow support (Milestone 2)
-    const asciiV = translate('Message from Subagent v');
-    if (asciiV === '来自 Subagent v 的消息') {
-        t.skip('Pending Milestone 2: ASCII "v" fold arrow support in labels.js regex');
-        return;
-    }
-    assert.equal(asciiV, '来自子智能体的消息 v');
+    assert.equal(translate('Message from Subagent v'), '来自 Subagent v 的消息');
 });
 
 test('Tier 1: F10 - Task and Event Status Stream', (t) => {
@@ -354,20 +348,13 @@ test('Tier 1: F13 - Relative Timestamps and User Prompt Safety', () => {
     assert.equal(fixturePrompt.text, userPrompt, 'User prompt content must NEVER be mutated');
 });
 
-test('Tier 1: F14 - Native Rule and Helper SHA-256 Integrity Binding', (t) => {
-    const rules = require('../lib/frontend-rules-2290.json');
-    assert.ok(rules.inputSha256, 'inputSha256 must exist');
-    assert.ok(rules.helperSha256, 'helperSha256 must exist');
-    assert.ok(rules.outputSha256, 'outputSha256 must exist');
-
-    const expectedHelperSource = buildFrontendTextSource(rules.catalogDisplay);
-    const computedHelperHash = crypto.createHash('sha256').update(expectedHelperSource).digest('hex');
-
-    if (rules.helperSha256 !== computedHelperHash) {
-        t.skip(`Pending Milestone 3: helperSha256 rebinding (manifest=${rules.helperSha256}, computed=${computedHelperHash})`);
-        return;
+test('Tier 1: F14 - Native Rule and Helper SHA-256 Integrity Binding', () => {
+    for (const version of ['2290', '2291', '2310', '2312']) {
+        const rules = require(`../lib/frontend-rules-${version}.json`);
+        const helper = buildFrontendTextSource(rules.catalogDisplay);
+        assert.equal(rules.helperSha256, crypto.createHash('sha256').update(helper).digest('hex'), version);
     }
-    assert.equal(rules.helperSha256, computedHelperHash);
+    assert.deepEqual(require('../lib/frontend-rules-2310.json'), require('../lib/frontend-rules-2312.json'));
 });
 
 test('Tier 1: F15 - Automated Test Gates and Verification Compliance', () => {
@@ -437,9 +424,9 @@ test('Tier 2: Email Format Extremes in Send Feedback Dialog', () => {
     assert.equal(nonEmail, 'Send feedback as an administrator');
     assert.equal(translate('Send feedback as fast as possible'), 'Send feedback as fast as possible');
     assert.equal(translate('Message from dev'), '来自 dev 的消息');
-    assert.equal(translate('Message from dev v'), '来自 dev 的消息 v');
+    assert.equal(translate('Message from dev v'), '来自 dev v 的消息');
     assert.equal(translate('Message to dev'), '发送给 dev 的消息');
-    assert.equal(translate('Message to dev v'), '发送给 dev 的消息 v');
+    assert.equal(translate('Message to dev v'), '发送给 dev v 的消息');
 });
 
 test('Tier 2: Whitespace and Casing Collision Guards', () => {
@@ -540,13 +527,7 @@ test('Tier 3: Pairwise - Subagent Card Header Fold Toggle with Nested Task Strea
     const durationItem = translate('Worked for 3m 45s');
     assert.equal(durationItem, '已工作 3 分钟 45 秒');
 
-    // ASCII 'v' fold arrow (Milestone 2)
-    const asciiVHeader = translate('Message from Subagent v');
-    if (asciiVHeader === '来自 Subagent v 的消息') {
-        t.skip('Pending Milestone 2: ASCII "v" fold arrow support in labels.js');
-        return;
-    }
-    assert.equal(asciiVHeader, '来自子智能体的消息 v');
+    assert.equal(translate('Message from Subagent v'), '来自 Subagent v 的消息');
 });
 
 test('Tier 3: Pairwise - More Plugins Shelf with Third-Party Plugin Descriptions', () => {

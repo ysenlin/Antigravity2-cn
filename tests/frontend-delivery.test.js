@@ -27,7 +27,7 @@ function emulateAsarStats(t, { typeIsFile = true, sizeDelta = 0 } = {}) {
     return sizeTypes;
 }
 
-async function fixture(t, overrides = {}) {
+async function fixture(t, overrides = {}, appVersion = '2.29.0') {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-frontend-delivery-'));
     const binary = path.join(root, 'language_server.exe'), assetPath = path.join(root, 'native.js'), manifestPath = path.join(root, 'manifest.json');
     const asset = Buffer.from('document.documentElement.setAttribute("data-ag-cn-native-frontend","test-native");\nconsole.log("中文");');
@@ -38,7 +38,7 @@ async function fixture(t, overrides = {}) {
         unhandle: name => handlers.delete(name), isProtocolHandled: async name => handlers.has(name) };
     let listener, filter;
     const session = { protocol, webRequest: { onBeforeRequest(first, second) { filter = second ? first : null; listener = second || null; } } };
-    const app = new EventEmitter(); app.getVersion = () => '2.29.0';
+    const app = new EventEmitter(); app.getVersion = () => appVersion;
     const process = { pid: 500, spawnfile: binary, exitCode: null, signalCode: null, killed: false };
     let owner = { process, port: 1234, binary };
     const hub = new EventEmitter(); Object.assign(hub, { id: 10, session, mainFrame: { url: 'https://127.0.0.1:1234/' },
@@ -101,6 +101,14 @@ test('unowned or nonexact requests retain native network without fetch or creden
 test('asset manifest and owner failures preserve the official request', async t => {
     const r = await fixture(t, { sourceSha256: '0'.repeat(64) });
     assert.deepEqual(await r.request(), { cancel: false });
+});
+
+test('2.31.2 delivers the verified Native asset for the matching application version', async t => {
+    const r = await fixture(t, { version: '2.31.2' }, '2.31.2');
+    const { redirectURL } = await r.request();
+    assert.match(redirectURL, /^ag-cn:/);
+    const response = await r.response(redirectURL);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), r.asset);
 });
 
 test('owner binding follows exact native child, port and stable binary rather than stale PID', async t => {

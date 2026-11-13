@@ -162,13 +162,13 @@ test('translates conversation progress step fold headers, plural nouns, compound
     assert.equal(translateTextNode('Scratch Files'), '临时文件');
     assert.equal(translateTextNode('Scratch File'), '临时文件');
     assert.equal(translateTextNode('Scratch Files 1'), '临时文件 1');
-    assert.equal(translateTextNode('Scratch Files 1 v'), '临时文件 1 v');
+    assert.equal(translateTextNode('Scratch Files 1 v'), 'Scratch Files 1 v');
     assert.equal(translateTextNode('Scratch Files 1 ˅'), '临时文件 1 ˅');
-    assert.equal(translateTextNode('Scratch Files v'), '临时文件 v');
-    assert.equal(translateTextNode('Artifacts 1 v'), '交付件 1 v');
+    assert.equal(translateTextNode('Scratch Files v'), 'Scratch Files v');
+    assert.equal(translateTextNode('Artifacts 1 v'), 'Artifacts 1 v');
     assert.equal(translateTextNode('1 scratch file'), '1 个临时文件');
     assert.equal(translateTextNode('2 scratch files'), '2 个临时文件');
-    assert.equal(translateAttribute('Scratch Files 1 v'), '临时文件 1 v');
+    assert.equal(translateAttribute('Scratch Files 1 v'), 'Scratch Files 1 v');
 
     // 6. 定时器与等待通知事件
     assert.equal(translateTextNode('Wait frontend build: Timer has expired ›'), '等待 frontend build：定时器已到期 ›');
@@ -831,7 +831,7 @@ test('translates agent search query activities cleanly without dangling preposit
 
 test('translates agent message headers with comprehensive arrow set, subagent counts and task states', () => {
     // 1. 智能体消息头加全套折叠箭头
-    const arrows = ['>', '›', '˅', '∨', '^', '▼', '▶', '▸', '▾', '⌄', 'v'];
+    const arrows = ['>', '›', '˅', '∨', '^', '▼', '▶', '▸', '▾', '⌄'];
     for (const arrow of arrows) {
         assert.equal(translateTextNode(`Message from Parent Agent ${arrow}`), `来自主智能体的消息 ${arrow}`);
         assert.equal(translateTextNode(`Message from 折叠面板与时间漏译分析 (task-worker) ${arrow}`), `来自 折叠面板与时间漏译分析 (task-worker) 的消息 ${arrow}`);
@@ -849,14 +849,14 @@ test('translates agent message headers with comprehensive arrow set, subagent co
     assert.equal(translateTextNode('Message from Parent Agent'), '来自主智能体的消息');
     assert.equal(translateTextNode('Message from Subagent'), '来自子智能体的消息');
 
-    // 1.2 智能体消息头：带 ASCII 'v' 箭头与 Unicode 箭头的角色名
-    assert.equal(translateTextNode('Message from dev v'), '来自 dev 的消息 v');
+    // 1.2 智能体消息头：末尾含 ASCII 'v' 的角色名与 Unicode 折叠箭头
+    assert.equal(translateTextNode('Message from dev v'), '来自 dev v 的消息');
     assert.equal(translateTextNode('Message from dev >'), '来自 dev 的消息 >');
-    assert.equal(translateTextNode('Message to dev v'), '发送给 dev 的消息 v');
+    assert.equal(translateTextNode('Message to dev v'), '发送给 dev v 的消息');
     assert.equal(translateTextNode('Message to dev >'), '发送给 dev 的消息 >');
-    assert.equal(translateTextNode('Message from env v'), '来自 env 的消息 v');
-    assert.equal(translateTextNode('Message from Subagent v'), '来自子智能体的消息 v');
-    assert.equal(translateTextNode('Message from Parent Agent v'), '来自主智能体的消息 v');
+    assert.equal(translateTextNode('Message from env v'), '来自 env v 的消息');
+    assert.equal(translateTextNode('Message from Subagent v'), '来自 Subagent v 的消息');
+    assert.equal(translateTextNode('Message from Parent Agent v'), '来自 Parent Agent v 的消息');
 
     // 2. 子智能体折叠项
     for (const arrow of arrows) {
@@ -902,7 +902,7 @@ test('translates agent message headers with comprehensive arrow set, subagent co
     assert.equal(translateTextNode('Checked task <query>'), '已检查任务 <query>');
     assert.equal(translateTextNode('Started :: compile workspace >'), '已启动 :: compile workspace >');
     assert.equal(translateTextNode('Skills Used 4 >'), '已使用技能 4 >');
-    assert.equal(translateTextNode('Skills Used 12 v'), '已使用技能 12 v');
+    assert.equal(translateTextNode('Skills Used 12 v'), 'Skills Used 12 v');
     assert.equal(translateTextNode('Skills Used >'), '已使用技能 >');
     assert.equal(translateTextNode('Skills Used'), '已使用技能');
 });

@@ -13,6 +13,7 @@ description: Use when maintaining this repository's Antigravity 2.x Simplified C
 ## 先判断任务范围
 
 - 截图或单条漏译：只定位真实英文、补最小词条或规则、增加定向回归测试，不启动全版本审计。
+- 菜单、搜索框或悬浮提示漏译：按[菜单逐层验收](references/upgrade-checklist.md#菜单逐层验收)复核同一入口的相邻状态和子菜单。
 - Windows 工具卡片漏译或误改时，先用[仓库地图](references/repository-map.md)定位组件与 DOM 各自负责的字段，再按[工具卡片验收步骤](references/dynamic-acceptance.md#工具卡片的真实会话回归)核对实机会话和生成产物。
 - 版本升级或“检查遗漏”：完整执行下方流程，并读取 [references/upgrade-checklist.md](references/upgrade-checklist.md)。
 - 版本升级、会话过程或通知的动态验收：同时执行 [references/dynamic-acceptance.md](references/dynamic-acceptance.md)，分别记录旧场景回归、新模板适配和目标平台 UI 结果。

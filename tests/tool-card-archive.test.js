@@ -276,7 +276,7 @@ test('unknown Windows binaries report DOM fallback explicitly', t => {
     fs.writeFileSync(filename, official);
     const installer = loadTitleWithArchive(patchWindowsToolCardArchiveBuffer);
     assert.equal(installer.patchLanguageServerInPlace(filename, new Set([sha256(official)])), true);
-    assert(installer.testLogs.some(line => line.includes('保留 DOM 回退，未启用卡片前端补丁')));
+    assert(installer.testLogs.some(line => line.includes('保留语言服务内嵌前端')));
 });
 
 test('recognized 2.29.0 builds with changed outer bytes cannot bootstrap as official', () => {
