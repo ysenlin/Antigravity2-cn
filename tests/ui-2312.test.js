@@ -29,6 +29,37 @@ const manifest2312 = require('../lib/frontend-rules-2312.json');
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 
 const officialFrontendPath = process.env.AG_FRONTEND_2312_SOURCE;
+test('2.31.2 automation display preserves model IDs and schedule values', { skip: !officialFrontendPath }, () => {
+    const patched = patchFrontendSource2290(fs.readFileSync(officialFrontendPath, 'utf8'));
+    const context = {
+        B: { createElement: (tag, props, ...children) => ({ tag, props, children }) },
+        Ai: () => '', OQ: 'select', PQ: 'trigger', QQ: 'options', RQ: 'option', dq: 'icon',
+    };
+    const source = patched.slice(patched.indexOf('function q3c('), patched.indexOf('function r3c('));
+    const render = vm.runInNewContext(buildFrontendTextSource(manifest2312.catalogDisplay) + source + ';q3c', context);
+    const model = { value: 'model-id', label: 'Gemini 3.8 Flash (High)' };
+    const menu = render({ selected: model.value, options: [model] });
+    assert.equal(menu.props.value, model.value);
+    assert.equal(menu.children[0].children[0].children[0].children[0], 'Gemini 3.8 Flash (高)');
+    const option = menu.children[1].children[0][0];
+    assert.equal(option.props.value, model.value);
+    assert.equal(option.children[0], 'Gemini 3.8 Flash (高)');
+    const fallback = render({ selected: 'unknown High', options: [] });
+    assert.equal(fallback.children[0].children[0].children[0].children[0], 'unknown High');
+
+    for (const display of [
+        'B.createElement("span",null,La?"此计算机":"远程")',
+        '},__agFrontendText2290(U(T)))',
+        'variant:"secondary",onClick:b},"取消")',
+        'text-muted-foreground"},"触发器")',
+        'Ze=Ga==="cron"?"计划任务":',
+        'text-muted-foreground"},\n"指令")',
+        'text-muted-foreground select-none"},"于")',
+        'value:`${q.hour}:${q.minute}`,\nlabel:__agFrontendText2290.scheduleClock(g7(q.hour,q.minute))',
+        'value:`${h}:${g}`,label:__agFrontendText2290.scheduleClock(g7(h,g))',
+    ]) assert.ok(patched.includes(display), display);
+});
+
 test('2.31.2 live marketplace descriptions match the official item and shelf', () => {
     const catalog = vm.runInNewContext(buildFrontendTextSource(manifest2312.catalogDisplay) + ';__agFrontendCatalog2290');
     const item = (marketplace, slug, displayName, description) => ({

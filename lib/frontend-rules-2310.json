@@ -1,7 +1,7 @@
 {
   "inputSha256": "00c7aa77bcd1f0bce710f98a97be1e10c0b0fe91770d79216c94b47f2e591308",
-  "helperSha256": "a982a87a52b31ba0b8f96b46d3c7bb66752665dc3d7470668f625bdce8027fcf",
-  "outputSha256": "ffefa6db1af41cafa5bc80283c0803fb09d45bb3b34cb3469f8d3baca309024a",
+  "helperSha256": "d2110a3b3f86af6ac1319ec35b37f4f3d4c71f604f5b07d719d19d12e268b064",
+  "outputSha256": "2690ba432977e29597633d133ee8bbdd16e2f7c792c23053795df35f65270213",
   "catalogDisplay": {
     "items": [
       {
@@ -15208,9 +15208,29 @@
       "after": "\"小时\""
     },
     {
+      "start": 9175744,
+      "before": "label:g7(h,g)",
+      "after": "label:__agFrontendText2290.scheduleClock(g7(h,g))"
+    },
+    {
+      "start": 9175828,
+      "before": "label:g7(a.hour,a.minute)",
+      "after": "label:__agFrontendText2290.scheduleClock(g7(a.hour,a.minute))"
+    },
+    {
       "start": 9177362,
       "before": "`Keep: ${c}`",
       "after": "`保留： ${c}`"
+    },
+    {
+      "start": 9177854,
+      "before": "},\"at\")",
+      "after": "},\"于\")"
+    },
+    {
+      "start": 9177913,
+      "before": "label:g7(q.hour,q.minute)",
+      "after": "label:__agFrontendText2290.scheduleClock(g7(q.hour,q.minute))"
     },
     {
       "start": 9178442,
@@ -15256,6 +15276,16 @@
       "start": 9182386,
       "before": "\"Save\"",
       "after": "\"保存\""
+    },
+    {
+      "start": 9187029,
+      "before": "var h=b.find(k=>k.value===a)?.label??a;",
+      "after": "var h=b.find(k=>k.value===a)?.label;h=h==null?a:__agFrontendText2290.modelLabel(h);"
+    },
+    {
+      "start": 9188272,
+      "before": "},k.label))))}",
+      "after": "},__agFrontendText2290.modelLabel(k.label)))))}"
     },
     {
       "start": 9195302,
@@ -15588,6 +15618,11 @@
       "after": "\"此计算机\""
     },
     {
+      "start": 9296421,
+      "before": "Ga===\"cron\"?\"Scheduled\":Bb?.displayName||Ga",
+      "after": "Ga===\"cron\"?\"计划任务\":__agFrontendText2290(Bb?.displayName)||Ga"
+    },
+    {
       "start": 9296939,
       "before": "\"Untitled\"",
       "after": "\"未命名\""
@@ -15603,14 +15638,44 @@
       "after": "\"此计算机\""
     },
     {
+      "start": 9297556,
+      "before": ":\"Remote\"),options:",
+      "after": ":\"远程\"),options:"
+    },
+    {
+      "start": 9297601,
+      "before": "label:gb.title",
+      "after": "label:__agFrontendText2290(gb.title)"
+    },
+    {
+      "start": 9297730,
+      "before": "La?\"This computer\":\"Remote\"",
+      "after": "La?\"此计算机\":\"远程\""
+    },
+    {
       "start": 9297876,
       "before": "\"Project\"",
       "after": "\"项目\""
     },
     {
+      "start": 9298239,
+      "before": "},U(T)))",
+      "after": "},__agFrontendText2290(U(T))))"
+    },
+    {
+      "start": 9298367,
+      "before": "onClick:b},\"Cancel\")",
+      "after": "onClick:b},\"取消\")"
+    },
+    {
       "start": 9298530,
       "before": "\"Create\"",
       "after": "\"创建\""
+    },
+    {
+      "start": 9298843,
+      "before": "},\"Trigger\")",
+      "after": "},\"触发器\")"
     },
     {
       "start": 9299290,
@@ -15636,6 +15701,11 @@
       "start": 9300422,
       "before": "\"Scheduled\"",
       "after": "\"计划任务\""
+    },
+    {
+      "start": 9300755,
+      "before": "\"Instructions\"",
+      "after": "\"指令\""
     },
     {
       "start": 9300840,
