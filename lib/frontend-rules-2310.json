@@ -1,7 +1,7 @@
 {
   "inputSha256": "00c7aa77bcd1f0bce710f98a97be1e10c0b0fe91770d79216c94b47f2e591308",
-  "helperSha256": "1c892aeb7ce743a6cf4f3dc6b0f50db70e9937233f983a7db78debb816693918",
-  "outputSha256": "14b465089ea9dec439b04c3e0fff5c01ebd1c72333c03c4d5b89c332bc3755d5",
+  "helperSha256": "d2110a3b3f86af6ac1319ec35b37f4f3d4c71f604f5b07d719d19d12e268b064",
+  "outputSha256": "2690ba432977e29597633d133ee8bbdd16e2f7c792c23053795df35f65270213",
   "catalogDisplay": {
     "items": [
       {
@@ -44,7 +44,10 @@
         "marketplace": "antigravity-plugins-official",
         "displayName": "Gemini API",
         "description": "Build applications with the Gemini Interactions API and Live API, including text, image, video, and speech generation, managed agents, and real-time multimodal streaming.",
-        "translatedDescription": "使用 Gemini Interactions API 和 Live API 构建应用，包括文本、图像、视频和语音生成、托管智能体以及实时多模态流式传输。"
+        "translatedDescription": "使用 Gemini Interactions API 和 Live API 构建应用，包括文本、图像、视频和语音生成、托管智能体以及实时多模态流式传输。",
+        "descriptionVariants": [
+          "Build applications and shell workflows with the Gemini Interactions API, Live API, and Gemini API CLI, including text, image, video, and speech generation, managed agents, and real-time multimodal streaming."
+        ]
       },
       {
         "id": "antigravity-plugins-official/plugin/chrome-devtools-plugin",
@@ -261,7 +264,10 @@
         "marketplace": "antigravity-plugins-partners",
         "displayName": "Context7",
         "description": "Up-to-date documentation lookup. Pull version-specific documentation and code examples directly from source repositories into your LLM context.",
-        "translatedDescription": "查询最新文档。将特定版本的文档和代码示例直接从源码仓库提取到您的 LLM 上下文中。"
+        "translatedDescription": "查询最新文档。将特定版本的文档和代码示例直接从源码仓库提取到您的 LLM 上下文中。",
+        "descriptionVariants": [
+          "Up-to-date documentation lookup. Pull version-specific documentation and code examples directly from source repositories into your coding agent's context."
+        ]
       },
       {
         "id": "antigravity-plugins-partners/plugin/crowdstrike",
@@ -535,6 +541,13 @@
         "displayName": "Spacefast",
         "description": "Turn an idea into a website, dashboard, report, or small web tool you can share. Build it in chat or bring your own work, and publish it with Spacefast.",
         "translatedDescription": "将创意转化为可分享的网站、信息看板、报表或轻量 Web 工具。在对话中构建或导入现有成果，并通过 Spacefast 快速发布。"
+      },
+      {
+        "id": "antigravity-plugins-official/plugin/egm",
+        "marketplace": "antigravity-plugins-official",
+        "displayName": "Elephant-Goldfish Model",
+        "description": "Develop ideas with context and review documents with fresh eyes.",
+        "translatedDescription": "结合上下文拓展想法，从新的角度审阅文档。"
       }
     ],
     "groups": [
@@ -1040,6 +1053,11 @@
       "after": "\"完整的开发者体验。\""
     },
     {
+      "start": 1946781,
+      "before": "const Ppa={daily:\"Daily limit\",weekly:\"Weekly limit\"};function Qpa(a){var b=a.window.trim().toLowerCase();return Ppa[b]?Ppa[b]:/^\\d+[smhd]$/.test(b)?`${b} limit`:a.displayName}",
+      "after": "const Ppa={daily:\"每日限额\",weekly:\"每周限额\"};function Qpa(a){var b=a.window.trim().toLowerCase();return Ppa[b]?Ppa[b]:/^\\d+[smhd]$/.test(b)?`${b} 限额`:__agFrontendText2290(a.displayName)}"
+    },
+    {
       "start": 1947482,
       "before": "refreshText:a.description||\"\"",
       "after": "refreshText:__agFrontendText2290.quota(a.description)||\"\""
@@ -1093,6 +1111,11 @@
       "start": 2136877,
       "before": "\"Show in File Explorer\"",
       "after": "\"在文件资源管理器中显示\""
+    },
+    {
+      "start": 2548726,
+      "before": "return a===\"now\"?\"just now\":`${a} ago`",
+      "after": "return __agFrontendText2290(a===\"now\"?\"just now\":`${a} ago`)"
     },
     {
       "start": 2562415,
@@ -1548,6 +1571,11 @@
       "start": 4405394,
       "before": "\"Typeahead menu\"",
       "after": "\"候选菜单\""
+    },
+    {
+      "start": 4500318,
+      "before": "v=n?Rwb(n.text,k?.description):",
+      "after": "v=n?(()=>{const s=a.item?.scopeItem;const text=s?.case===\"slashCommand\"&&s.value.info?.type===E.SlashCommandType.SYSTEM?__agFrontendText2290(n.text):n.text;return Rwb(text,text===n.text?k?.description:void 0)})():"
     },
     {
       "start": 4503318,
@@ -2013,11 +2041,6 @@
       "start": 4732172,
       "before": "\"Accessibility\"",
       "after": "\"无障碍\""
-    },
-    {
-      "start": 4732251,
-      "before": "\"General\"",
-      "after": "\"常规\""
     },
     {
       "start": 4732279,
@@ -2558,6 +2581,11 @@
       "start": 4750237,
       "before": "\"Application\"",
       "after": "\"通用\""
+    },
+    {
+      "start": 4750834,
+      "before": "function SP(a){return SBb.get(a)??a}",
+      "after": "function SP(a){return __agFrontendText2290(SBb.get(a)??a)}"
     },
     {
       "start": 4756784,
@@ -3390,6 +3418,11 @@
       "after": "\"反馈类型\""
     },
     {
+      "start": 5045258,
+      "before": "},qIb[U]))",
+      "after": "},__agFrontendText2290(qIb[U])))"
+    },
+    {
       "start": 5045385,
       "before": "\"Description\"",
       "after": "\"描述\""
@@ -3463,6 +3496,21 @@
       "start": 5053981,
       "before": "className:d?\"text-secondary-foreground\":\"\"},a)",
       "after": "className:d?\"text-secondary-foreground\":\"\"},__agFrontendText2290.quotaLabel(a))"
+    },
+    {
+      "start": 5054630,
+      "before": "B.createElement(\"span\",null,a.displayName),a.description&&c",
+      "after": "B.createElement(\"span\",null,__agFrontendText2290.quotaLabel(a.displayName)),a.description&&c"
+    },
+    {
+      "start": 5054973,
+      "before": "{id:b},a.description)))},B.createElement(TP",
+      "after": "{id:b},__agFrontendText2290(a.description))))},B.createElement(TP"
+    },
+    {
+      "start": 5055091,
+      "before": "className:\"text-secondary-foreground\"},a.description)}),c&&a.buckets.map",
+      "after": "className:\"text-secondary-foreground\"},__agFrontendText2290(a.description))}),c&&a.buckets.map"
     },
     {
       "start": 5056539,
@@ -3785,9 +3833,14 @@
       "after": "`${[\"Rules\",\"Skills\",\"Subagents\",\"Mcp Tools\",\"MCP Tools\"].includes(d.label)?__agFrontendText2290(d.label):d.label}: ${d.tokens.toLocaleString()} tokens`"
     },
     {
-      "start": 5112622,
-      "before": "\"Hide breakdown\"",
-      "after": "\"隐藏分解项\""
+      "start": 5111827,
+      "before": "B.createElement(\"span\",{className:\"text-secondary-foreground\"},u.label)",
+      "after": "B.createElement(\"span\",{className:\"text-secondary-foreground\"},__agFrontendText2290(u.label))"
+    },
+    {
+      "start": 5112620,
+      "before": "D?\"Hide breakdown\":`Show ${A.length} breakdown${A.length===1?\"\":\"s\"}`",
+      "after": "D?\"隐藏明细\":`展开 ${A.length} 项明细`"
     },
     {
       "start": 5114766,
@@ -4180,9 +4233,14 @@
       "after": "\"未命名项目\""
     },
     {
-      "start": 5202375,
-      "before": "\" projects\"",
-      "after": "\"项目列表\""
+      "start": 5201887,
+      "before": "\"Modified in\"",
+      "after": "\"修改于\""
+    },
+    {
+      "start": 5202366,
+      "before": "a.length,\" projects\"",
+      "after": "a.length,\" 个项目\""
     },
     {
       "start": 5202661,
@@ -4190,14 +4248,14 @@
       "after": "\"未命名项目\""
     },
     {
-      "start": 5202888,
-      "before": "\"Controls the actions the agent can take.\"",
-      "after": "\"控制智能体可执行的操作。\""
+      "start": 5202876,
+      "before": "description:\"Controls the actions the agent can take.\",setting:\"securityPresetV1\"",
+      "after": "description:\"控制智能体可以执行的操作。\",setting:\"securityPresetV1\""
     },
     {
-      "start": 5203044,
-      "before": "\"Controls the actions the agent can take.\"",
-      "after": "\"控制智能体可执行的操作。\""
+      "start": 5203032,
+      "before": "description:\"Controls the actions the agent can take.\",setting:\"permissionPresetV2\"",
+      "after": "description:\"控制智能体可以执行的操作。\",setting:\"permissionPresetV2\""
     },
     {
       "start": 5203204,
@@ -4225,29 +4283,34 @@
       "after": "\"手动自定义单项设置。\""
     },
     {
+      "start": 5210102,
+      "before": "G?B.createElement(cMb,null):\"Controls the actions the agent can take.\"",
+      "after": "G?B.createElement(cMb,null):\"控制智能体可以执行的操作。\""
+    },
+    {
       "start": 5210284,
       "before": "\"Learn more about\"",
       "after": "\"详细了解\""
     },
     {
-      "start": 5212028,
-      "before": "\"Whether the agent asks you to review its documents.\"",
-      "after": "\"控制智能体是否要求您审查其交付件。\""
+      "start": 5211997,
+      "before": "De=G?B.createElement(eMb,null):\"Whether the agent asks you to review its documents.\"",
+      "after": "De=G?B.createElement(eMb,null):\"智能体是否要求您审查其文档。\""
     },
     {
-      "start": 5212117,
-      "before": "\"Also includes\"",
-      "after": "\"此项目还会应用\""
-    },
-    {
-      "start": 5212238,
-      "before": "\"Global Permissions\"",
-      "after": "\"全局权限\""
+      "start": 5212082,
+      "before": "$e=B.createElement(B.Fragment,null,\"Also includes\",\" \",B.createElement(\"span\",{onClick:se,className:\"text-link hover:underline cursor-pointer font-medium\"},\"Global Permissions\"),\" \",\"when working \",M,\".\",\" \",",
+      "after": "$e=B.createElement(B.Fragment,null,\"在处理此项目时，同时包含\",\" \",B.createElement(\"span\",{onClick:se,className:\"text-link hover:underline cursor-pointer font-medium\"},\"全局权限\"),\"。\",\" \","
     },
     {
       "start": 5212534,
       "before": "\"Learn more\"",
       "after": "\"了解更多\""
+    },
+    {
+      "start": 5212587,
+      "before": "\"This project was created for\",\" \",J?B.createElement(B.Fragment,null,\"the \",B.createElement(\"strong\",null,J)):\"an\",\" \",\"automation. \",$e",
+      "after": "\"此项目专为\",\" \",J?B.createElement(B.Fragment,null,\" \",B.createElement(\"strong\",null,J),\" \"):\"\",\"自动化创建。 \",$e"
     },
     {
       "start": 5212875,
@@ -4660,6 +4723,21 @@
       "after": "\"总是询问\""
     },
     {
+      "start": 5223001,
+      "before": "\"Type\",\" \",B.createElement(\"code\"",
+      "after": "\"输入 \",B.createElement(\"code\""
+    },
+    {
+      "start": 5223152,
+      "before": "\"and select\",\" \",B.createElement(\"code\"",
+      "after": "\"并选择\",\" \",B.createElement(\"code\""
+    },
+    {
+      "start": 5223312,
+      "before": "\"to have the agent generate a plan.\"",
+      "after": "\"即可让智能体生成计划。\""
+    },
+    {
       "start": 5223396,
       "before": "\"Permissions\"",
       "after": "\"权限\""
@@ -4668,6 +4746,11 @@
       "start": 5223410,
       "before": "\"Global Permissions\"",
       "after": "\"全局权限\""
+    },
+    {
+      "start": 5223471,
+      "before": "\"Configure what the agent can do in local and remote conversations.\"",
+      "after": "\"配置智能体在本地和远程会话中可执行的操作。\""
     },
     {
       "start": 5223540,
@@ -4683,6 +4766,16 @@
       "start": 5223956,
       "before": "\"Permission Preset\"",
       "after": "\"权限预设\""
+    },
+    {
+      "start": 5224355,
+      "before": "\"Remote\"",
+      "after": "\"远程\""
+    },
+    {
+      "start": 5224377,
+      "before": "\"Controls permissions for remote conversations.\"",
+      "after": "\"控制远程会话的权限。\""
     },
     {
       "start": 5224517,
@@ -4733,6 +4826,11 @@
       "start": 5227017,
       "before": "\"Global Permissions\"",
       "after": "\"全局权限\""
+    },
+    {
+      "start": 5227081,
+      "before": "\"Configure what the agent can do in local and remote conversations.\"",
+      "after": "\"配置智能体在本地和远程会话中可执行的操作。\""
     },
     {
       "start": 5227592,
@@ -5665,6 +5763,11 @@
       "after": "\"编辑标题\""
     },
     {
+      "start": 5378235,
+      "before": "return c.join(\" and \")",
+      "after": "return __agFrontendText2290(c.join(\" and \"))"
+    },
+    {
       "start": 5380788,
       "before": "\"Workspace\"",
       "after": "\"工作区\""
@@ -5673,6 +5776,16 @@
       "start": 5381278,
       "before": "`Delete ${h.capitalized}`",
       "after": "`删除${(({Project:\"项目\",Workspace:\"工作区\"})[h.capitalized]??h.capitalized)}`"
+    },
+    {
+      "start": 5381447,
+      "before": "\"Are you sure you want to delete the \",h.lowercase,\" \",B.createElement(\"strong\",null,b),\"?\"",
+      "after": "\"确定要删除此\",__agFrontendText2290(h.lowercase),\" \",B.createElement(\"strong\",null,b),\" 吗？\""
+    },
+    {
+      "start": 5381625,
+      "before": "\"This will permanently delete \",B.createElement(\"strong\",null,n),\" \",\"within it.\"",
+      "after": "\"这将永久删除其中的 \",B.createElement(\"strong\",null,n),\"。\""
     },
     {
       "start": 5381828,
@@ -5688,6 +5801,16 @@
       "start": 5388716,
       "before": "\"No project selected or project management not available.\"",
       "after": "\"未选择项目或项目管理不可用。\""
+    },
+    {
+      "start": 5389221,
+      "before": "\"Conversations\"",
+      "after": "\"会话列表\""
+    },
+    {
+      "start": 5389825,
+      "before": "La?`Agent settings and permissions for conversations outside of ${A.lowercasePlural}.`:\n`Settings for conversations outside of ${A.lowercasePlural}.`",
+      "after": "__agFrontendText2290(La?`Agent settings and permissions for conversations outside of ${A.lowercasePlural}.`:\n`Settings for conversations outside of ${A.lowercasePlural}.`)"
     },
     {
       "start": 5390079,
@@ -5753,6 +5876,21 @@
       "start": 5392347,
       "before": "\"Danger Zone\"",
       "after": "\"危险区域\""
+    },
+    {
+      "start": 5392406,
+      "before": "label:`Delete ${A.capitalized}`,description",
+      "after": "label:\"删除\"+__agFrontendText2290(A.lowercase),description"
+    },
+    {
+      "start": 5392655,
+      "before": "\"Permanently delete\",\" \",B.createElement(\"strong\",null,H||`this ${A.lowercase}`),D&&B.createElement(B.Fragment,null,\" including \",B.createElement(\"strong\",null,D)),\".\"",
+      "after": "\"永久删除 \",B.createElement(\"strong\",null,H||\"此\"+__agFrontendText2290(A.lowercase)),D&&B.createElement(B.Fragment,null,\"，包括 \",B.createElement(\"strong\",null,D)),\"。\""
+    },
+    {
+      "start": 5393112,
+      "before": "},\"Delete \",A.capitalized)})))",
+      "after": "},\"删除\"+__agFrontendText2290(A.lowercase))})))"
     },
     {
       "start": 5393615,
@@ -6895,6 +7033,11 @@
       "after": "g=(G=r0(n,c===I.CortexStepStatus.DONE?{cascadeId:A,stepIndex:z}:void 0))??g;if(typeof g===\"string\"&&g.includes(\" · Exited with code \"))g=g.replace(/ · Exited with code (-?\\d+)$/,\" · 退出代码为 $1\");A=q0(n,h);"
     },
     {
+      "start": 6926470,
+      "before": "B.createElement(cgc,{conversationId:d.conversationId,title:d.title,canceled:t||D})",
+      "after": "B.createElement(cgc,{conversationId:d.conversationId,title:__agFrontendText2290(d.title),canceled:t||D})"
+    },
+    {
       "start": 6928737,
       "before": "\"Tool Output\"",
       "after": "\"工具输出\""
@@ -7090,6 +7233,11 @@
       "after": "prefix:k?\"正在分析\":\"已分析\""
     },
     {
+      "start": 7073055,
+      "before": "d=(k=ig(d)?void 0:d)??B.createElement",
+      "after": "d=(k=ig(d)?void 0:__agFrontendText2290(d))??B.createElement"
+    },
+    {
       "start": 7073196,
       "before": "\"terminal\"",
       "after": "\"终端\""
@@ -7118,6 +7266,11 @@
       "start": 7077821,
       "before": "`Chunk ${b.position}`",
       "after": "`片段 ${b.position}`"
+    },
+    {
+      "start": 7079354,
+      "before": "B.createElement(B.Fragment,null,F,a.serverName&&",
+      "after": "B.createElement(B.Fragment,null,F===a.toolCall?.name?F:__agFrontendText2290(F),a.serverName&&"
     },
     {
       "start": 7081582,
@@ -7345,6 +7498,11 @@
       "after": "\"新建\""
     },
     {
+      "start": 7111477,
+      "before": "b?B.createElement(cgc,{conversationId:b.conversationId,title:b.title}):B.createElement(Y_,{content:h})",
+      "after": "b?B.createElement(cgc,{conversationId:b.conversationId,title:__agFrontendText2290(b.title)}):B.createElement(Y_,{content:h})"
+    },
+    {
       "start": 7112529,
       "before": "\"Editing\"",
       "after": "\"正在编辑\""
@@ -7543,6 +7701,11 @@
       "start": 7161369,
       "before": "\"Copy\"",
       "after": "\"复制\""
+    },
+    {
+      "start": 7161602,
+      "before": "B.createElement(Sy,{id:f,place:\"top-end\"},t?\"Copied\":\"Copy\")",
+      "after": "B.createElement(Sy,{id:f,place:\"top-end\"},t?\"已复制\":\"复制\")"
     },
     {
       "start": 7161845,
@@ -7788,6 +7951,11 @@
       "start": 7210108,
       "before": "`Copy ${a.label}`",
       "after": "`复制 ${a.label}`"
+    },
+    {
+      "start": 7254582,
+      "before": "className:\"text-sm text-foreground opacity-60 min-w-4 shrink-0 text-right tabular-nums\"},a):null},ipc=",
+      "after": "className:\"text-sm text-foreground opacity-60 min-w-4 shrink-0 text-right tabular-nums\"},__agFrontendText2290(a)):null},ipc="
     },
     {
       "start": 7256364,
@@ -8585,9 +8753,24 @@
       "after": "`正在搜索 ${a}`"
     },
     {
+      "start": 7731199,
+      "before": "!ig(b))return b;(b=c.metadata?.toolSummary",
+      "after": "!ig(b))return __agFrontendText2290(b);(b=c.metadata?.toolSummary"
+    },
+    {
+      "start": 7731498,
+      "before": "a?/^running\\b/i.test(a)?a.replace(/^running\\b/i,\"Running\"):`Running ${dea(a)}`",
+      "after": "a?/^running\\b/i.test(a)?a.replace(/^running\\b/i,\"正在运行\"):`正在运行 ${dea(a)}`"
+    },
+    {
       "start": 7731576,
       "before": ":\"Running command\"",
       "after": ":\"正在运行命令\""
+    },
+    {
+      "start": 7731691,
+      "before": "if(f&&!ig(f))return f;(c=Cyc(a,c))",
+      "after": "if(f&&!ig(f))return __agFrontendText2290(f);(c=Cyc(a,c))"
     },
     {
       "start": 7731779,
@@ -8645,9 +8828,29 @@
       "after": "\"打开\""
     },
     {
+      "start": 7761933,
+      "before": "\"You said\"",
+      "after": "\"您的消息\""
+    },
+    {
       "start": 7762236,
       "before": "`Send all (${a.length})`",
       "after": "`全部发送(${a.length})`"
+    },
+    {
+      "start": 7765547,
+      "before": "\"You said\"",
+      "after": "\"您的消息\""
+    },
+    {
+      "start": 7765897,
+      "before": "a.isLatest&&b?\"Agent working\":\"Agent said\"",
+      "after": "a.isLatest&&b?\"智能体正在工作\":\"智能体的回复\""
+    },
+    {
+      "start": 7768697,
+      "before": "if(b&&!ig(b))return b;var c;if(!(c=kg(gg(a))))",
+      "after": "if(b&&!ig(b))return __agFrontendText2290(b);var c;if(!(c=kg(gg(a))))"
     },
     {
       "start": 7769064,
@@ -8665,6 +8868,11 @@
       "after": "\"智能体执行失败。\""
     },
     {
+      "start": 7775329,
+      "before": "`${u} ${u===1?\"file\":\"files\"} changed`",
+      "after": "`${u} 个文件已变更`"
+    },
+    {
       "start": 7776336,
       "before": "\"Review\"",
       "after": "\"审查\""
@@ -8673,6 +8881,16 @@
       "start": 7778646,
       "before": "\"User cancelled agent execution.\"",
       "after": "\"用户已取消智能体执行。\""
+    },
+    {
+      "start": 7781929,
+      "before": "\"You said\"",
+      "after": "\"您的消息\""
+    },
+    {
+      "start": 7782551,
+      "before": "a.isLatest&&b?\"Agent working\":\"Agent said\"",
+      "after": "a.isLatest&&b?\"智能体正在工作\":\"智能体的回复\""
     },
     {
       "start": 7789887,
@@ -9655,6 +9873,11 @@
       "after": "\"删除终端\""
     },
     {
+      "start": 8038919,
+      "before": "yNa(b,a)||\"Untitled Conversation\"",
+      "after": "yNa(b,a)||\"未命名会话\""
+    },
+    {
       "start": 8039164,
       "before": "\"Conversation\"",
       "after": "\"会话\""
@@ -10135,6 +10358,11 @@
       "after": "\"正在运行\""
     },
     {
+      "start": 8156907,
+      "before": "`Updated ${D}`:`Updated ${C.toLocaleDateString(void 0,{month:\"short\",day:\"numeric\"})}, ${D}`",
+      "after": "`更新于 ${D}`:`更新于 ${C.toLocaleDateString(void 0,{month:\"short\",day:\"numeric\"})} ${D}`"
+    },
+    {
       "start": 8157551,
       "before": "`Forked from ${l}`",
       "after": "`派生自 ${l}`"
@@ -10148,6 +10376,16 @@
       "start": 8162491,
       "before": "\"Archive Conversation\"",
       "after": "\"归档会话\""
+    },
+    {
+      "start": 8162552,
+      "before": "\"Unpin\"",
+      "after": "\"取消置顶\""
+    },
+    {
+      "start": 8162560,
+      "before": "\"Pin\"",
+      "after": "\"置顶\""
     },
     {
       "start": 8162932,
@@ -10213,6 +10451,11 @@
       "start": 8175481,
       "before": "id:\"section-standalone\",title:\"Conversations\"",
       "after": "id:\"section-standalone\",title:\"会话列表\""
+    },
+    {
+      "start": 8176260,
+      "before": "\"No conversations yet\"",
+      "after": "\"暂无会话\""
     },
     {
       "start": 8176649,
@@ -10305,6 +10548,26 @@
       "after": "\"无项目\""
     },
     {
+      "start": 8209502,
+      "before": "`Select project, current: ${nb}`",
+      "after": "`选择项目，当前：${nb}`"
+    },
+    {
+      "start": 8210345,
+      "before": "\"data-testid\":\"project-selector-search\",placeholder:F",
+      "after": "\"data-testid\":\"project-selector-search\",placeholder:__agFrontendText2290(F)"
+    },
+    {
+      "start": 8210854,
+      "before": "\"New Workspace\"",
+      "after": "\"新建工作区\""
+    },
+    {
+      "start": 8211374,
+      "before": "\"No matching \",C",
+      "after": "__agFrontendText2290(`No matching ${C}`)"
+    },
+    {
       "start": 8211615,
       "before": "\"Recent\"",
       "after": "\"最近项\""
@@ -10313,6 +10576,26 @@
       "start": 8211888,
       "before": "\"This Computer\"",
       "after": "\"此计算机\""
+    },
+    {
+      "start": 8212026,
+      "before": "searchPlaceholder:D?\"Search Workspaces\\u2026\":\"Search Projects\\u2026\"",
+      "after": "searchPlaceholder:D?\"搜索工作区\\u2026\":\"搜索项目\\u2026\""
+    },
+    {
+      "start": 8212215,
+      "before": "\"No matching \",C",
+      "after": "__agFrontendText2290(`No matching ${C}`)"
+    },
+    {
+      "start": 8212448,
+      "before": "searchPlaceholder:D?\"Search Workspaces\\u2026\":\n\"Search Projects\\u2026\"",
+      "after": "searchPlaceholder:D?\"搜索工作区\\u2026\":\n\"搜索项目\\u2026\""
+    },
+    {
+      "start": 8212638,
+      "before": "\"No matching \",C",
+      "after": "__agFrontendText2290(`No matching ${C}`)"
     },
     {
       "start": 8212708,
@@ -10328,6 +10611,16 @@
       "start": 8213000,
       "before": "\"Remote Projects\"",
       "after": "\"远程项目\""
+    },
+    {
+      "start": 8213288,
+      "before": "Gb.trim()?`No matching ${C}`:`No remote ${C}`",
+      "after": "__agFrontendText2290(Gb.trim()?`No matching ${C}`:`No remote ${C}`)"
+    },
+    {
+      "start": 8213417,
+      "before": "\"No \",C,\" found\"",
+      "after": "__agFrontendText2290(`No ${C} found`)"
     },
     {
       "start": 8213687,
@@ -10678,6 +10971,11 @@
       "start": 8276090,
       "before": "\"Agent terminated due to error\",message:a.customMessage??",
       "after": "\"智能体因错误而终止\",message:(typeof a.customMessage===\"string\"?__agFrontendText2290(a.customMessage):a.customMessage)??"
+    },
+    {
+      "start": 8276321,
+      "before": "title:\"Agent terminated due to error\",message:a.customMessage?B.createElement(\"span\",null,a.customMessage)",
+      "after": "title:\"智能体因错误而终止\",message:a.customMessage?B.createElement(\"span\",null,(typeof a.customMessage===\"string\"?__agFrontendText2290(a.customMessage):a.customMessage))"
     },
     {
       "start": 8276460,
@@ -11120,6 +11418,11 @@
       "after": "\"正在刷新...\""
     },
     {
+      "start": 8354678,
+      "before": "B.createElement(tT,{className:\"!pt-1 !pb-0 !text-foreground\"},n.displayName)",
+      "after": "B.createElement(tT,{className:\"!pt-1 !pb-0 !text-foreground\"},__agFrontendText2290(n.displayName))"
+    },
+    {
       "start": 8355171,
       "before": "\"Refreshing...\"",
       "after": "\"正在刷新...\""
@@ -11128,6 +11431,11 @@
       "start": 8355277,
       "before": "\"No quota information available.\"",
       "after": "\"无可用配额信息。\""
+    },
+    {
+      "start": 8355845,
+      "before": "f!==void 0&&B.createElement(\"span\",{className:\"text-muted-foreground\"},f,\"% left\")",
+      "after": "f!==void 0&&B.createElement(\"span\",{className:\"text-muted-foreground\"},\"剩余 \",f,\"%\")"
     },
     {
       "start": 8356180,
@@ -11158,6 +11466,11 @@
       "start": 8358866,
       "before": "\"No Model Selected\"",
       "after": "\"未选择模型\""
+    },
+    {
+      "start": 8359412,
+      "before": "`Select model, current: ${y}${A?` ${A}`:\"\"}${G}`",
+      "after": "`选择模型，当前：${y}${A?` ${A}`:\"\"}${G}`"
     },
     {
       "start": 8360715,
@@ -11515,6 +11828,11 @@
       "after": "\"停止录音并发送\""
     },
     {
+      "start": 8419343,
+      "before": "if(!H)return`Send Message ${K}`;",
+      "after": "if(!H)return`发送消息 ${K}`;"
+    },
+    {
       "start": 8419431,
       "before": "\"Queue Message\"",
       "after": "\"排队发送消息\""
@@ -11525,19 +11843,14 @@
       "after": "\"立即发送\""
     },
     {
-      "start": 8419592,
-      "before": "\"Send Message\"",
-      "after": "\"发送消息\""
+      "start": 8419550,
+      "before": "-w-[320px]\"},B.createElement(\"div\",null,L?\"Send Message\":\"Queue Message\",",
+      "after": "-w-[320px]\"},B.createElement(\"div\",null,L?\"发送消息\":\"排队消息\","
     },
     {
-      "start": 8419993,
-      "before": "\"Send Message\"",
-      "after": "\"发送消息\""
-    },
-    {
-      "start": 8420008,
-      "before": "\"Queue Message\"",
-      "after": "\"排队发送消息\""
+      "start": 8419985,
+      "before": "label:L?\"Send Message\":\"Queue Message\",accelerator:\"Enter\",",
+      "after": "label:L?\"发送消息\":\"排队消息\",accelerator:\"Enter\","
     },
     {
       "start": 8420105,
@@ -11628,6 +11941,11 @@
       "start": 8427604,
       "before": "\"Screen Recording\"",
       "after": "\"屏幕录制\""
+    },
+    {
+      "start": 8427680,
+      "before": "B.createElement(\"span\",{className:\"ml-auto pl-3 text-sm text-primary\"},\"Set up\")",
+      "after": "B.createElement(\"span\",{className:\"ml-auto pl-3 text-sm text-primary\"},\"设置\")"
     },
     {
       "start": 8430818,
@@ -11778,6 +12096,11 @@
       "start": 8470878,
       "before": "\"Failed to send queued message\"",
       "after": "\"发送排队消息失败\""
+    },
+    {
+      "start": 8476081,
+      "before": "title:\"Invalid Media\",\nerrorMessage:cb",
+      "after": "title:\"无效媒体\",\nerrorMessage:cb"
     },
     {
       "start": 8476180,
@@ -12625,6 +12948,11 @@
       "after": "displayName:\"更多插件\",description:\"探索更多插件市场的个性化扩展\""
     },
     {
+      "start": 8639220,
+      "before": "description:Ma.description,logo:Ma.logo",
+      "after": "description:__agFrontendCatalog2290.description(Ma,Ma.description),logo:Ma.logo"
+    },
+    {
       "start": 8639603,
       "before": "\"Disabled\"",
       "after": "\"已禁用\""
@@ -12638,6 +12966,16 @@
       "start": 8643106,
       "before": "\"Curated sets of plugins for common workflows and roles.\"",
       "after": "\"为常见工作流和角色精选的插件合集。\""
+    },
+    {
+      "start": 8643319,
+      "before": "return B.createElement(\"section\",{key:Ma.id,\"aria-label\":Ma.displayName,className:\"flex flex-col gap-3\"},B.createElement(\"div\",{className:\"flex flex-col gap-1 px-3\"},B.createElement(\"h2\",{className:\"text-lg font-medium text-foreground\"},Ma.displayName),Ma.description&&B.createElement(\"p\",{className:\"text-sm text-muted-foreground\"},Ma.description))",
+      "after": "return B.createElement(\"section\",{key:Ma.id,\"aria-label\":__agFrontendCatalog2290.group(Ma,\"displayName\"),className:\"flex flex-col gap-3\"},B.createElement(\"div\",{className:\"flex flex-col gap-1 px-3\"},B.createElement(\"h2\",{className:\"text-lg font-medium text-foreground\"},__agFrontendCatalog2290.group(Ma,\"displayName\")),Ma.description&&B.createElement(\"p\",{className:\"text-sm text-muted-foreground\"},__agFrontendCatalog2290.group(Ma,\"description\")))"
+    },
+    {
+      "start": 8643886,
+      "before": "label:qb?`See more in ${Ma.displayName}`:`See less in ${Ma.displayName}`",
+      "after": "label:qb?`查看更多 ${__agFrontendCatalog2290.group(Ma,\"displayName\")}`:`收起 ${__agFrontendCatalog2290.group(Ma,\"displayName\")}`"
     },
     {
       "start": 8644481,
@@ -13055,6 +13393,11 @@
       "after": "\"切换侧边栏\""
     },
     {
+      "start": 8679387,
+      "before": "\"Toggle Sidebar\"",
+      "after": "\"切换侧边栏\""
+    },
+    {
       "start": 8679736,
       "before": "\"Go Back\"",
       "after": "\"返回\""
@@ -13085,6 +13428,11 @@
       "after": "\"搜索会话\""
     },
     {
+      "start": 8685607,
+      "before": "\"Search Conversations\"",
+      "after": "\"搜索会话\""
+    },
+    {
       "start": 8693373,
       "before": "\"See less\"",
       "after": "\"收起\""
@@ -13098,6 +13446,11 @@
       "start": 8693576,
       "before": "k=a.title||a.key||\"Accumulated State\"",
       "after": "k=__agFrontendText2290(a.title||a.key)||\"Accumulated State\""
+    },
+    {
+      "start": 8695393,
+      "before": "label:k,badge:h.length",
+      "after": "label:__agFrontendText2290(k),badge:h.length"
     },
     {
       "start": 8696029,
@@ -13298,6 +13651,11 @@
       "start": 8730045,
       "before": "\"Customize Sections\"",
       "after": "\"自定义分栏\""
+    },
+    {
+      "start": 8730273,
+      "before": "}},p.title))))))",
+      "after": "}},__agFrontendText2290(p.title)))))))"
     },
     {
       "start": 8733072,
@@ -14045,9 +14403,29 @@
       "after": "\"在侧边栏（显示选项菜单）中查看归档会话。\""
     },
     {
+      "start": 8965000,
+      "before": "copyLabel:`Copy ${x.capitalized} Name`",
+      "after": "copyLabel:__agFrontendText2290(`Copy ${x.capitalized} Name`)"
+    },
+    {
+      "start": 8965098,
+      "before": "settingsLabel:R?`${x.capitalized} Settings`:void 0",
+      "after": "settingsLabel:R?__agFrontendText2290(`${x.capitalized} Settings`):void 0"
+    },
+    {
       "start": 8965189,
       "before": "\"Open in Cider\"",
       "after": "\"在 Cider 中打开\""
+    },
+    {
+      "start": 8965242,
+      "before": "c?.label??`Archive ${x.capitalized}`",
+      "after": "c?.label??__agFrontendText2290(`Archive ${x.capitalized}`)"
+    },
+    {
+      "start": 8965312,
+      "before": "deleteLabel:Q?void 0:`Delete ${x.capitalized}`",
+      "after": "deleteLabel:Q?void 0:\"删除\"+__agFrontendText2290(x.lowercase)"
     },
     {
       "start": 8965668,
@@ -14080,6 +14458,16 @@
       "after": "\"创建新项目\""
     },
     {
+      "start": 8967871,
+      "before": "\"Add Workspace\"",
+      "after": "\"添加工作区\""
+    },
+    {
+      "start": 8967887,
+      "before": "\"Create New Project\"",
+      "after": "\"创建新项目\""
+    },
+    {
       "start": 8967948,
       "before": "\"Display Options\"",
       "after": "\"显示选项\""
@@ -14093,6 +14481,16 @@
       "start": 8969104,
       "before": "\"New Conversation\"",
       "after": "\"新建会话\""
+    },
+    {
+      "start": 8972815,
+      "before": "\"New Conversation in Workspace\"",
+      "after": "\"在工作区中新建会话\""
+    },
+    {
+      "start": 8972848,
+      "before": "\"New Conversation in Project\"",
+      "after": "\"在此项目中新建会话\""
     },
     {
       "start": 8974123,
@@ -14113,6 +14511,11 @@
       "start": 8975057,
       "before": "\"Close Sidebar\"",
       "after": "\"关闭侧边栏\""
+    },
+    {
+      "start": 8977074,
+      "before": "text:\"New Conversation\",href:z(w)",
+      "after": "text:\"新建会话\",href:z(w)"
     },
     {
       "start": 8977199,
@@ -14545,6 +14948,16 @@
       "after": "\"无结果\""
     },
     {
+      "start": 9074594,
+      "before": "\"Extensions\"",
+      "after": "\"扩展\""
+    },
+    {
+      "start": 9074837,
+      "before": "\"Extensions\"",
+      "after": "\"扩展\""
+    },
+    {
       "start": 9076663,
       "before": "\"Unpin Tab\"",
       "after": "\"取消置顶标签页\""
@@ -14700,6 +15113,11 @@
       "after": "\"搜索会话\""
     },
     {
+      "start": 9145220,
+      "before": "\"Search Conversations\"",
+      "after": "\"搜索会话\""
+    },
+    {
       "start": 9145747,
       "before": "\"Restore Pane\"",
       "after": "\"还原窗格\""
@@ -14708,6 +15126,11 @@
       "start": 9145762,
       "before": "\"Maximize Pane\"",
       "after": "\"最大化面板\""
+    },
+    {
+      "start": 9145856,
+      "before": "place:\"bottom-end\"},S?\"Restore Pane\":\"Maximize Pane\"",
+      "after": "place:\"bottom-end\"},S?\"还原窗格\":\"最大化窗格\""
     },
     {
       "start": 9146128,
@@ -14785,9 +15208,29 @@
       "after": "\"小时\""
     },
     {
+      "start": 9175744,
+      "before": "label:g7(h,g)",
+      "after": "label:__agFrontendText2290.scheduleClock(g7(h,g))"
+    },
+    {
+      "start": 9175828,
+      "before": "label:g7(a.hour,a.minute)",
+      "after": "label:__agFrontendText2290.scheduleClock(g7(a.hour,a.minute))"
+    },
+    {
       "start": 9177362,
       "before": "`Keep: ${c}`",
       "after": "`保留： ${c}`"
+    },
+    {
+      "start": 9177854,
+      "before": "},\"at\")",
+      "after": "},\"于\")"
+    },
+    {
+      "start": 9177913,
+      "before": "label:g7(q.hour,q.minute)",
+      "after": "label:__agFrontendText2290.scheduleClock(g7(q.hour,q.minute))"
     },
     {
       "start": 9178442,
@@ -14833,6 +15276,16 @@
       "start": 9182386,
       "before": "\"Save\"",
       "after": "\"保存\""
+    },
+    {
+      "start": 9187029,
+      "before": "var h=b.find(k=>k.value===a)?.label??a;",
+      "after": "var h=b.find(k=>k.value===a)?.label;h=h==null?a:__agFrontendText2290.modelLabel(h);"
+    },
+    {
+      "start": 9188272,
+      "before": "},k.label))))}",
+      "after": "},__agFrontendText2290.modelLabel(k.label)))))}"
     },
     {
       "start": 9195302,
@@ -15165,6 +15618,11 @@
       "after": "\"此计算机\""
     },
     {
+      "start": 9296421,
+      "before": "Ga===\"cron\"?\"Scheduled\":Bb?.displayName||Ga",
+      "after": "Ga===\"cron\"?\"计划任务\":__agFrontendText2290(Bb?.displayName)||Ga"
+    },
+    {
       "start": 9296939,
       "before": "\"Untitled\"",
       "after": "\"未命名\""
@@ -15180,14 +15638,44 @@
       "after": "\"此计算机\""
     },
     {
+      "start": 9297556,
+      "before": ":\"Remote\"),options:",
+      "after": ":\"远程\"),options:"
+    },
+    {
+      "start": 9297601,
+      "before": "label:gb.title",
+      "after": "label:__agFrontendText2290(gb.title)"
+    },
+    {
+      "start": 9297730,
+      "before": "La?\"This computer\":\"Remote\"",
+      "after": "La?\"此计算机\":\"远程\""
+    },
+    {
       "start": 9297876,
       "before": "\"Project\"",
       "after": "\"项目\""
     },
     {
+      "start": 9298239,
+      "before": "},U(T)))",
+      "after": "},__agFrontendText2290(U(T))))"
+    },
+    {
+      "start": 9298367,
+      "before": "onClick:b},\"Cancel\")",
+      "after": "onClick:b},\"取消\")"
+    },
+    {
       "start": 9298530,
       "before": "\"Create\"",
       "after": "\"创建\""
+    },
+    {
+      "start": 9298843,
+      "before": "},\"Trigger\")",
+      "after": "},\"触发器\")"
     },
     {
       "start": 9299290,
@@ -15213,6 +15701,11 @@
       "start": 9300422,
       "before": "\"Scheduled\"",
       "after": "\"计划任务\""
+    },
+    {
+      "start": 9300755,
+      "before": "\"Instructions\"",
+      "after": "\"指令\""
     },
     {
       "start": 9300840,

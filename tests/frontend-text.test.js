@@ -19,7 +19,7 @@ test('frontend pure translator reuses full time/count/shortcut rules without bro
 
     // Role name ending in 'v' without trailing arrows & prose protection in native mode
     assert.equal(context.translate('Message from dev'), '来自 dev 的消息');
-    assert.equal(context.translate('Message from dev v'), '来自 dev 的消息 v');
+    assert.equal(context.translate('Message from dev v'), '来自 dev v 的消息');
     assert.equal(context.translate('Message from env'), '来自 env 的消息');
     assert.equal(context.translate('Send feedback as fast as possible'), 'Send feedback as fast as possible');
     assert.equal(context.translate('Send feedback as user@example.com'), '以 user@example.com 身份发送反馈');
@@ -73,4 +73,17 @@ test('frontend translate.quotaLabel supports dictionary lookups and dynamic mode
     assert.equal(quotaLabel(null), null);
     assert.equal(quotaLabel(undefined), undefined);
     assert.equal(quotaLabel(42), 42);
+});
+test('localizes the observed model availability and preserves model names', () => {
+    const translate = vm.runInNewContext(buildFrontendTextSource() + ';__agFrontendText2290');
+    const { translateTextNode } = require('./helpers/localization-fixtures');
+    for (const localize of [translate, translateTextNode]) {
+        assert.equal(localize('Gemini 4 Hydrogen is currently available to paid Pro and Ultra subscribers.'),
+            'Gemini 4 Hydrogen 目前向付费 Pro 和 Ultra 订阅者开放。');
+        assert.equal(localize('Claude Opus 4.6 (Thinking)'), 'Claude Opus 4.6 (思考)');
+        assert.equal(localize('Unknown Model (Thinking)'), 'Unknown Model (Thinking)');
+    }
+    assert.equal(translate.scheduleClock('9:00 AM'), '上午 9:00');
+    assert.equal(translate.scheduleClock('12:30 PM'), '下午 12:30');
+    assert.equal(translate.scheduleClock('13:00 PM'), '13:00 PM');
 });
