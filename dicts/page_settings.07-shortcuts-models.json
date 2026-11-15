@@ -47,6 +47,7 @@
     "To continue using this model now, enable AI Credit overages.": "若要立即继续使用此模型，请启用 AI 额度超限使用。",
     "Your quota for this model is running low.": "您此模型的配额已不多。",
     "Experimental model. Click to provide feedback or opt out.": "实验性模型。点击以提供反馈或选择退出。",
+    "Argon that may offload routine steps to Hydrogen. Same Argon-level quality, fewer tokens used.": "Argon 可将常规步骤交给 Hydrogen 处理，在保持 Argon 级别质量的同时减少 Token 用量。",
     "Voice recording is unavailable while the Chief of Staff mic is on": "当幕僚长 (Chief of Staff) 麦克风开启时，语音录制不可用",
     "Notice": "通知",
     "Leaving Soon": "即将下线",

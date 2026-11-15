@@ -1,7 +1,7 @@
 {
   "inputSha256": "4c0a1ff5659e7dd92e6ad249a386c0dbce2c8e94b88522a2f366ff20b397081e",
-  "helperSha256": "3caf183810ba01dc7a4bf18b2c883c54bc86275a0b06b8ef1ad5b2925ac42ae6",
-  "outputSha256": "689bef54340efce9073a2ebd55330a0ae711e033a68cf128b5f5ea735cf980c9",
+  "helperSha256": "6826bb557743581f316c32e08e7f8ec80692e9efd5be295ada4c7ba315a3fbb1",
+  "outputSha256": "1d9c604a2aa2a0c613c1c9088c6d7e641bc19a9a723f56b7eeb132027a95a080",
   "catalogDisplay": {
     "items": [
       {
@@ -11574,6 +11574,11 @@
       "after": "\"工作树\""
     },
     {
+      "start": 8440485,
+      "before": "\"Send a message in the main conversation first to start a side question\"",
+      "after": "(__agFrontendText2290(\"Send a message in the main conversation first to start a side question\"))"
+    },
+    {
       "start": 8449505,
       "before": "`Detached at ${f.slice(0,7)}`",
       "after": "`分离于 ${f.slice(0,7)}`"
@@ -13619,6 +13624,11 @@
       "after": "\"插件\""
     },
     {
+      "start": 8786772,
+      "before": "\"Environment\"",
+      "after": "(__agFrontendText2290(\"Environment\"))"
+    },
+    {
       "start": 8787116,
       "before": "\"Display\"",
       "after": "\"显示\""
@@ -13882,6 +13892,11 @@
       "start": 8824831,
       "before": "\"No file changes\"",
       "after": "\"无文件更改\""
+    },
+    {
+      "start": 8831599,
+      "before": "\"Side Question\"",
+      "after": "(__agFrontendText2290(\"Side Question\"))"
     },
     {
       "start": 8832431,
@@ -15039,6 +15054,16 @@
       "after": "\"附加提问\""
     },
     {
+      "start": 9140306,
+      "before": "\"New Side Question\"",
+      "after": "(__agFrontendText2290(\"New Side Question\"))"
+    },
+    {
+      "start": 9140411,
+      "before": "\"New Side Question\"",
+      "after": "(__agFrontendText2290(\"New Side Question\"))"
+    },
+    {
       "start": 9140669,
       "before": "\"Subagent\"",
       "after": "\"子智能体\""
@@ -15189,6 +15214,21 @@
       "after": "\"转为独立会话\""
     },
     {
+      "start": 9171844,
+      "before": "\"Side Question\"",
+      "after": "(__agFrontendText2290(\"Side Question\"))"
+    },
+    {
+      "start": 9171933,
+      "before": "\"Side Question\"",
+      "after": "(__agFrontendText2290(\"Side Question\"))"
+    },
+    {
+      "start": 9171949,
+      "before": "\"New Side Question\"",
+      "after": "(__agFrontendText2290(\"New Side Question\"))"
+    },
+    {
       "start": 9174004,
       "before": "\"Custom View\"",
       "after": "\"自定义视图\""
@@ -15277,6 +15317,16 @@
       "start": 9185806,
       "before": "\"Preview\"",
       "after": "\"预览\""
+    },
+    {
+      "start": 9186304,
+      "before": "\"Side Question\"",
+      "after": "(__agFrontendText2290(\"Side Question\"))"
+    },
+    {
+      "start": 9186430,
+      "before": "\"Send a message in the main conversation first to start a side question\"",
+      "after": "(__agFrontendText2290(\"Send a message in the main conversation first to start a side question\"))"
     },
     {
       "start": 9189635,
