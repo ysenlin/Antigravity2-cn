@@ -1,7 +1,7 @@
 {
   "inputSha256": "4c0a1ff5659e7dd92e6ad249a386c0dbce2c8e94b88522a2f366ff20b397081e",
   "helperSha256": "3caf183810ba01dc7a4bf18b2c883c54bc86275a0b06b8ef1ad5b2925ac42ae6",
-  "outputSha256": "42f997bd9f158b6ddef994ef0ade04167e3ae00c4553ca44723d41cfbef19589",
+  "outputSha256": "689bef54340efce9073a2ebd55330a0ae711e033a68cf128b5f5ea735cf980c9",
   "catalogDisplay": {
     "items": [
       {
@@ -15372,6 +15372,16 @@
       "start": 9205894,
       "before": "\"Close Tabs to the Right\"",
       "after": "\"关闭右侧标签页\""
+    },
+    {
+      "start": 9208099,
+      "before": "`Close ${t}`",
+      "after": "`关闭 ${t}`"
+    },
+    {
+      "start": 9208789,
+      "before": "`Close ${t}`",
+      "after": "`关闭 ${t}`"
     },
     {
       "start": 9216630,
