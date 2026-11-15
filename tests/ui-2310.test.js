@@ -112,12 +112,6 @@ test('2.31.0 frontend patch dispatcher routes inputSha256 and handles idempotenc
     assert.equal(patched, dummyOutput);
 });
 
-test('package.json version matches 2.31.0', () => {
-    const pkg = JSON.parse(fs.readFileSync(require.resolve('../package.json'), 'utf8'));
-    assert.ok(['2.31.0', '2.31.2'].includes(pkg.version));
-});
-
-
 test('2.31.0 tool card and activity header replacement rules are bound and verified', () => {
     assert.ok(manifest2310.rules.some(r => r.before === ':"Running command"' && r.after === ':"正在运行命令"'));
     assert.ok(manifest2310.rules.some(r => r.before === ':"Working":"Thinking"' && r.after === ':"正在工作":"正在思考"'));

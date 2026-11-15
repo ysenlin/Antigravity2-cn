@@ -103,12 +103,19 @@ test('asset manifest and owner failures preserve the official request', async t 
     assert.deepEqual(await r.request(), { cancel: false });
 });
 
-test('2.31.2 delivers the verified Native asset for the matching application version', async t => {
-    const r = await fixture(t, { version: '2.31.2' }, '2.31.2');
-    const { redirectURL } = await r.request();
-    assert.match(redirectURL, /^ag-cn:/);
-    const response = await r.response(redirectURL);
-    assert.deepEqual(Buffer.from(await response.arrayBuffer()), r.asset);
+for (const version of ['2.31.2', '2.32.0', '2.32.1']) {
+    test(`${version} delivers the verified Native asset for the matching application version`, async t => {
+        const r = await fixture(t, { version }, version);
+        const { redirectURL } = await r.request();
+        assert.match(redirectURL, /^ag-cn:/);
+        const response = await r.response(redirectURL);
+        assert.deepEqual(Buffer.from(await response.arrayBuffer()), r.asset);
+    });
+}
+
+test('2.32.0 keeps the official script when the manifest is from an older application version', async t => {
+    const r = await fixture(t, { version: '2.31.2' }, '2.32.0');
+    assert.deepEqual(await r.request(), { cancel: false });
 });
 
 test('owner binding follows exact native child, port and stable binary rather than stale PID', async t => {
@@ -302,4 +309,10 @@ test('ASAR-compatible asset reads do not weaken real owner replacement detection
     };
     t.after(() => { fs.promises.readFile = readFile; });
     assert.deepEqual(await r.request(), { cancel: false }, 'same bytes in a replaced disk inode must be rejected');
+});
+
+
+test('2.32.1 rejects an old 2.32.0 manifest even when the frontend source is unchanged', async t => {
+    const r = await fixture(t, { version: '2.32.0' }, '2.32.1');
+    assert.deepEqual(await r.request(), { cancel: false });
 });

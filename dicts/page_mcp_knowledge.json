@@ -51,5 +51,7 @@
     "Tool Call Ready": "工具调用已就绪",
     "Partial tool call arguments (incomplete, may change).": "部分工具调用参数（不完整，可能会变动）。",
     "Complete tool call arguments as key-value pairs.": "以键值对形式呈现完整的工具调用参数。",
-    "Execution duration for this tool call (including pre/post-tool hooks and user approval prompts).": "此工具调用的执行时长（包括前置/后置工具钩子和用户审批提示）。"
+    "Execution duration for this tool call (including pre/post-tool hooks and user approval prompts).": "此工具调用的执行时长（包括前置/后置工具钩子和用户审批提示）。",
+    "View MCP servers": "查看 MCP 服务器",
+    "MCP server error": "MCP 服务器错误"
 }

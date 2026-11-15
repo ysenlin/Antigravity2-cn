@@ -12,9 +12,10 @@
 | `lib/static-ui-labels.js` | 有字段归属、词义不同于通用动作的静态短词，如模型徽标 New/Notice；原生和 DOM 回退读取同表 | 不改变通用字典，不碰模型名；未知字段值原样 |
 | `lib/runtime-audit.js` / `lib/audit.js` | 默认关闭的本地漏译收集；官方 ASAR、递归 bundle/缓存目录和运行时 JSON 的候选审计、基线对比 | 开关、禁区/敏感标识、上限、真实生成脚本、混排复核、ASAR sidecar 完整性 |
 | `lib/renderer.js` / `lib/renderer/*.js` | `renderer.js` 按显式清单组装浏览器源码并生成一个自包含 IIFE；动态规则实现位于分片文件 | 生成产物语法、DOM 行为、优先级与单一监听器 |
-| `lib/frontend-assets.js` / `lib/frontend-delivery.js` | Windows 2.29.0 / 2.29.1 / 2.31.0 / 2.31.2 与 macOS 2.29.0 / 2.29.1 / 2.31.2 的安装期中文源码生成、ASAR 条件插入点和仅主窗口精确脚本请求的交付。版本适配须同时验证安装端 owner 哈希和运行端 manifest 版本 | 源码/owner 哈希、Hub 主 frame 与 initiator、一次性路由、异步协议注册、超时/重启/退出、幂等还原和真实 Electron |
-| `lib/frontend-source-2290.js` / `lib/frontend-rules-2290.json` / `lib/frontend-text.js` | 7ae 基础组件前端的精确位置变换及已确认 UI 点的纯文本规则；不扫描 DOM，不包装全局 React 工厂 | input/helper/output 三哈希、原 token、顺序/不重叠、未知回退、技术/用户内容不改、生成语法与实际 UI |
+| `lib/frontend-assets.js` / `lib/frontend-delivery.js` | Windows 2.29.0 / 2.29.1 / 2.31.0 / 2.31.2 / 2.32.0 / 2.32.1 与 macOS 2.29.0 / 2.29.1 / 2.31.2 / 2.32.0 的安装期中文源码生成、ASAR 条件插入点和仅主窗口精确脚本请求的交付。版本适配须同时验证安装端 owner 哈希和运行端 manifest 版本 | 源码/owner 哈希、Hub 主 frame 与 initiator、一次性路由、异步协议注册、超时/重启/退出、幂等还原和真实 Electron |
+| `lib/frontend-source-2290.js` / `lib/frontend-rules-*.json` / `lib/frontend-text.js` | 各受支持官方前端的精确位置变换及已确认 UI 点的纯文本规则；按输入哈希选择清单，不扫描 DOM，不包装全局 React 工厂 | input/helper/output 三哈希、原 token、顺序/不重叠、词法边界和标识绑定、未知回退、技术/用户内容不改、真实消费者与实际 UI |
 | `lib/injections.js` / `lib/constants.js` / `lib/wsl-splash.js` | 八个常驻 ASAR 注入面、条件面 `dist/provisionSplash.js`、清理函数、标记与必需目标 | 插入点、幂等与 ASAR 产物 |
+| `lib/remote-ssh.js` | 2.32.0 新增的 SSH 条件注入面：独立断线页、认证提示、连接及主机校验错误；通过 `injections.js` 接入安装事务 | 官方锚点唯一、幂等、缺面拒绝、HTML 转义/CSP/主机与密码原值、原生对话框透传边界 |
 | `lib/io.js` / `lib/processes.js` | 命令参数、文件重试、进程识别与安装目录探测 | 失败路径、隔离副本不终止进程 |
 | `lib/auto-update-settings.js` | 真实安装成功后最后提示是否关闭官方自动更新配置，10 秒无输入默认关闭；仅更新当前用户标准目录中的 `app_storage.json`，保留手动更新及其他设置 | Y/n/超时、成功后顺序、隔离/还原/失败无写入、JSON 拒绝及原子替换失败保持原文件；`tests/auto-update-settings.test.js` |
 | `lib/integrity.js` / `lib/title-prompt.js` | ASAR/EXE 完整性与签名、平台会话标题补丁（Windows EXE / macOS 重签）及官方备份 | 平台生命周期与恢复哈希 |
@@ -185,6 +186,9 @@ Windows 2.28.2 与 2.29.0 的会话工具卡片由语言服务经本地 HTTPS �
 | `dist/loadingOverlay.js` | 加载覆盖层 | 必需；原文或已汉化结果必须可识别 |
 | `dist/ideInstall/wizardHtml.js` | 不加载主 preload 的独立向导 | 必需；关键语言和标题必须验证 |
 | `dist/provisionSplash.js` | Windows WSL 首次配置独立 splash | 条件面：检测到 WSL 结构时必需；标题与 `setStatus` 状态经 `lib/wsl-splash.js` 幂等注入，发行版名保留 |
+| `dist/remote/` 的 SSH 显示模块 | 断线独立 HTML、认证窗口及 preload、主进程连接错误 | 条件面：官方主入口引用 SSH 或存在 remote 目录时检查完整模块集合；逐条精确锚点注入，不修改主机身份、密码、CSP、导航 token 与连接行为 |
+
+2.32.0 的远程 Hub 使用主机专属 Electron partition 和自身网络监听；本地 Native delivery 不注册到该分区，远程 Hub 沿用主 preload 的 DOM 路径。独立 SSH 页面通过上述专用注入覆盖。不得用本地 Native 标记或离线 SSH 测试代替远程实际连接/UI 验收。
 
 会话标题、子智能体角色名与工具摘要补丁属于平台条件面：Windows 修改 `language_server.exe`，macOS 修改 `language_server` 后必须 ad-hoc 重签该二进制（保留 `allow-jit`），再重签外层 `.app`。`lib/title-prompt.js` 逐一匹配旧文本模板、附件/图片模板、`Role` 参数说明、通用工具摘要说明及命令专用 `toolSummary` 参数说明。标题必须至少存在一种已知模板，每种最多一份，所有标题生成器前缀必须对应已知模板；2.22.0 五处运行时目标均独立唯一，macOS/Windows 2.23.0 移除旧文本标题模板，余下四处独立唯一。旧模板继续保留用于此前版本兼容。命令摘要说明还出现在转义的 Go 类型符号中，因此以完整未转义字段标签定位实际参数说明，保留类型符号。`Role` 是可见角色名称，`TypeName` 和内部 `Name` 仍是调用标识，不修改。每份模板独立等长替换，重复或未知同族模板拒绝修改。Windows 重装可升级部分模板补丁，但补全后必须与官方备份生成的完整补丁逐字节一致。默认哈希策略为**安装时自举**：体积与全部已知英文模板结构门禁通过后写入 `.bak` + `.meta.json` 锁定本机官方哈希；内置 SHA-256 白名单保留作审计与 `--strict-language-server-hash` 强制模式。已本地化无备份或备份/meta 不一致时 fail closed。安装顺序为「显示文案提示词补丁 → 外层重签」。
 

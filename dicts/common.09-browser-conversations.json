@@ -196,5 +196,13 @@
     "Open Image in New Tab": "在新标签页中打开图片",
     "Open Link in New Tab": "在新标签页中打开链接",
     "Open Link in External Browser": "在外部浏览器中打开链接",
-    "No Results": "无结果"
+    "No Results": "无结果",
+    "Resume 1 comment draft": "继续编辑 1 条评论草稿",
+    "Resume comment draft": "继续编辑评论草稿",
+    "Discard comment draft": "丢弃评论草稿",
+    "Open on phone": "在手机上打开",
+    "Open on another device": "在其他设备上打开",
+    "Pick up this remote conversation on your phone or in any browser. Scan the QR code or open the link below.": "在手机或任意浏览器中继续此远程会话。扫描二维码或打开下方链接。",
+    "Conversation link": "会话链接",
+    "Blocked: file type not allowed": "已阻止：不允许此文件类型"
 }
