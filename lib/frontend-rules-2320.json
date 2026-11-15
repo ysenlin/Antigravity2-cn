@@ -1,7 +1,7 @@
 {
   "inputSha256": "4c0a1ff5659e7dd92e6ad249a386c0dbce2c8e94b88522a2f366ff20b397081e",
   "helperSha256": "3caf183810ba01dc7a4bf18b2c883c54bc86275a0b06b8ef1ad5b2925ac42ae6",
-  "outputSha256": "4a72589696bd1bc113ac1297e60870b94ee10af2136dbd8f9db402b9fc86d460",
+  "outputSha256": "42f997bd9f158b6ddef994ef0ade04167e3ae00c4553ca44723d41cfbef19589",
   "catalogDisplay": {
     "items": [
       {
@@ -10019,14 +10019,9 @@
       "after": "\"刷新\""
     },
     {
-      "start": 8136447,
-      "before": "\"Workspaces\"",
-      "after": "\"工作区列表\""
-    },
-    {
-      "start": 8136460,
-      "before": "\"Workspace\"",
-      "after": "\"工作区\""
+      "start": 8136430,
+      "before": "b=b??(A.length>1?\"Workspaces\":\"Workspace\")",
+      "after": "b=b??(A.length>1?\"工作区列表\":\"工作区\");b=b===\"Workspace\"?\"工作区\":b===\"Workspaces\"?\"工作区列表\":b"
     },
     {
       "start": 8146563,
@@ -10209,9 +10204,9 @@
       "after": "\"文件\""
     },
     {
-      "start": 8206519,
-      "before": "\"Directory\"",
-      "after": "\"目录\""
+      "start": 8206433,
+      "before": "getTabTitle:a=>a.type!==\"directoryView\"?\"Directory\":fB(a.directoryView.directoryUri)||\"Directory\"",
+      "after": "getTabTitle:a=>a.type!==\"directoryView\"?\"目录\":fB(a.directoryView.directoryUri)||\"目录\""
     },
     {
       "start": 8208642,
@@ -15059,6 +15054,11 @@
       "after": "\"刷新\""
     },
     {
+      "start": 9145985,
+      "before": "c=c??(A.length>1?\"Workspaces\":\"Workspace\")",
+      "after": "c=c??(A.length>1?\"工作区列表\":\"工作区\");c=c===\"Workspace\"?\"工作区\":c===\"Workspaces\"?\"工作区列表\":c"
+    },
+    {
       "start": 9150203,
       "before": "\"For Turn\"",
       "after": "\"针对轮次\""
@@ -15127,6 +15127,11 @@
       "start": 9159428,
       "before": "\"Open File\"",
       "after": "\"打开文件\""
+    },
+    {
+      "start": 9160347,
+      "before": "getTabTitle:a=>a.type!==\"directoryView\"?\"Directory\":fB(a.directoryView.directoryUri)||\n\"Directory\"",
+      "after": "getTabTitle:a=>a.type!==\"directoryView\"?\"目录\":fB(a.directoryView.directoryUri)||\n\"目录\""
     },
     {
       "start": 9160704,
