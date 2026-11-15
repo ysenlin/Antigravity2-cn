@@ -139,5 +139,9 @@
     "Commands and files these agents can use.": "这些智能体可使用的命令和文件。",
     "Folders these agents can access.": "这些智能体可访问的文件夹。",
     "Configure built-in browser, link opening, and browser subagent preferences.": "配置内置浏览器、链接打开方式和浏览器子智能体偏好设置。",
-    "Configure allowed and denied URLs for the browser subagent. It runs in the built-in browser, so no separate browser install is needed.": "为浏览器子智能体配置允许和禁止访问的 URL。它在内置浏览器中运行，无需单独安装浏览器。"
+    "Configure allowed and denied URLs for the browser subagent. It runs in the built-in browser, so no separate browser install is needed.": "为浏览器子智能体配置允许和禁止访问的 URL。它在内置浏览器中运行，无需单独安装浏览器。",
+    "1. Accessibility": "1. 辅助功能",
+    "2. Screen Recording": "2. 屏幕录制",
+    "Needs relaunch": "需要重新启动",
+    "Relaunch the app once to activate Screen Recording.": "请重新启动应用以启用屏幕录制。"
 }

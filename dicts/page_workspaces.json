@@ -80,5 +80,12 @@
     "Connected Google Drive and GitHub resources": "已连接的 Google Drive 和 GitHub 资源",
     "Files, folders, and repositories you connect are accessible to your agent in this project, including during background or scheduled runs.": "您连接的文件、文件夹和仓库可供此项目中的智能体访问，包括在后台或按计划运行时。",
     "Uploaded project files and in-chat attachments are stored on Google servers and mounted into your cloud sandbox so your agent can read and work with them.": "上传的项目文件和会话附件存储在 Google 服务器上，并挂载到云端沙箱中，供智能体读取和处理。",
-    "Remove individual uploaded files or connected resources in Project Settings, or delete a project or conversation to remove its stored files.": "在项目设置中移除单个上传文件或已连接资源，也可删除项目或会话以移除其存储的文件。"
+    "Remove individual uploaded files or connected resources in Project Settings, or delete a project or conversation to remove its stored files.": "在项目设置中移除单个上传文件或已连接资源，也可删除项目或会话以移除其存储的文件。",
+    "Failed to unarchive local project": "无法取消归档本地项目",
+    "Failed to clone project locally": "无法将项目克隆到本地",
+    "Clone did not return a valid folder path.": "克隆操作未返回有效的文件夹路径。",
+    "Cloning locally…": "正在克隆到本地…",
+    "Cloning in progress…": "正在克隆…",
+    "Clone to a local folder": "克隆到本地文件夹",
+    "A bash script run in your cloud environment after cloning repositories (or configure interactively in chat with /env-setup).": "克隆仓库后在云端环境运行的 Bash 脚本（也可以在会话中通过 /env-setup 交互配置）。"
 }

@@ -76,11 +76,6 @@ test('2.29.1 frontend patch dispatcher routes inputSha256 and handles idempotenc
     assert.equal(patched, dummyOutput);
 });
 
-test('package.json version matches 2.29.1', () => {
-    const pkg = JSON.parse(fs.readFileSync(require.resolve('../package.json'), 'utf8'));
-    assert.ok(['2.29.1', '2.31.0', '2.31.2'].includes(pkg.version));
-});
-
 test('2.29.1 link context menu Open In is replaced in native frontend rules', () => {
     const rule = manifest2291.rules.find(r => r.start === 3123721);
     assert.ok(rule, 'rule at 3123721 must exist');

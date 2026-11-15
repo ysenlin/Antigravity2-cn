@@ -105,5 +105,11 @@
     "This shortcut is reserved by browser tabs and may not trigger in Web mode. It works in the Desktop Hub or installed PWA.": "此快捷键已被浏览器标签页保留，在网页模式下可能无法触发。在桌面客户端或已安装的 PWA 中可正常使用。",
     "Mute Voice Mic": "静音语音麦克风",
     "Mute Voice Speaker": "静音语音扬声器",
-    "Toggle Voice Recording": "切换录音"
+    "Toggle Voice Recording": "切换录音",
+    "Toggle Word Wrap": "切换自动换行",
+    "Jump to Previous Prompt": "跳转到上一条提示",
+    "Jump to Next Prompt": "跳转到下一条提示",
+    "Submit Prompt (Alternate to Enter)": "提交提示（Enter 键的备用快捷键）",
+    "Enter always submits. This adds a second shortcut.": "Enter 键始终用于提交。此设置可添加另一个快捷键。",
+    "Pin / Unpin Conversation": "置顶或取消置顶会话"
 }

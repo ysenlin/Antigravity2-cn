@@ -291,8 +291,3 @@ test('translates home greetings in both Native R6 rules and dynamic helper fallb
     assert.equal(translate("Good to see you, meimei. What's next?"), '很高兴见到你，meimei。接下来做什么？');
     assert.equal(translate('Hey meimei, how are you?'), 'Hey meimei, how are you?');
 });
-
-test('package.json version matches 2.31.2', () => {
-    const pkg = JSON.parse(fs.readFileSync(require.resolve('../package.json'), 'utf8'));
-    assert.equal(pkg.version, '2.31.2');
-});

@@ -223,5 +223,9 @@
     "Microphone didn't respond.": "麦克风无响应。",
     "TAR.GZ file uploads are not currently supported in remote mode": "远程模式目前不支持上传 TAR.GZ 文件",
     "This file type is not currently supported in remote mode": "远程模式目前不支持此文件类型",
-    "Authorization code sign-in is unavailable in this version.": "此版本不支持授权码登录。"
+    "Authorization code sign-in is unavailable in this version.": "此版本不支持授权码登录。",
+    "File exceeds 512 KB table preview limit.": "文件超出表格预览的 512 KB 限制。",
+    "Table exceeds 100 columns.": "表格列数超过 100。",
+    "Couldn't search files": "无法搜索文件",
+    "GitHub rejected `GH_TOKEN`. Update or unset it, then restart the app.": "GitHub 拒绝了 `GH_TOKEN`。请更新或取消设置后重启应用。"
 }

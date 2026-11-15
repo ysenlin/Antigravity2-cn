@@ -142,5 +142,9 @@
   "External Browser (Default)": "外部浏览器 (默认)",
   "Side Panel (Default)": "侧边栏面板 (默认)",
   "Side Panel Preview (Default)": "侧边栏预览 (默认)",
-  "Set up": "设置"
+  "Set up": "设置",
+    "Credentials stay on this machine and are only sent to the domains listed.": "凭据保存在此计算机上，仅发送到列出的域名。",
+    "Other credentials stay on this machine.": "其他凭据保存在此计算机上。",
+    "Credentials are only sent to the domains listed.": "凭据仅发送到列出的域名。",
+    "Services this plugin connects to on your behalf.": "此插件代表你连接的服务。"
 }
