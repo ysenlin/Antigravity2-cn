@@ -12,7 +12,7 @@
 | `lib/static-ui-labels.js` | 有字段归属、词义不同于通用动作的静态短词，如模型徽标 New/Notice；原生和 DOM 回退读取同表 | 不改变通用字典，不碰模型名；未知字段值原样 |
 | `lib/runtime-audit.js` / `lib/audit.js` | 默认关闭的本地漏译收集；官方 ASAR、递归 bundle/缓存目录和运行时 JSON 的候选审计、基线对比 | 开关、禁区/敏感标识、上限、真实生成脚本、混排复核、ASAR sidecar 完整性 |
 | `lib/renderer.js` / `lib/renderer/*.js` | `renderer.js` 按显式清单组装浏览器源码并生成一个自包含 IIFE；动态规则实现位于分片文件 | 生成产物语法、DOM 行为、优先级与单一监听器 |
-| `lib/frontend-assets.js` / `lib/frontend-delivery.js` | Windows 2.29.0 / 2.29.1 / 2.31.0 / 2.31.2 与 macOS 2.29.0 / 2.29.1 / 2.31.2 / 2.32.0 的安装期中文源码生成、ASAR 条件插入点和仅主窗口精确脚本请求的交付。版本适配须同时验证安装端 owner 哈希和运行端 manifest 版本 | 源码/owner 哈希、Hub 主 frame 与 initiator、一次性路由、异步协议注册、超时/重启/退出、幂等还原和真实 Electron |
+| `lib/frontend-assets.js` / `lib/frontend-delivery.js` | Windows 2.29.0 / 2.29.1 / 2.31.0 / 2.31.2 / 2.32.0 与 macOS 2.29.0 / 2.29.1 / 2.31.2 / 2.32.0 的安装期中文源码生成、ASAR 条件插入点和仅主窗口精确脚本请求的交付。版本适配须同时验证安装端 owner 哈希和运行端 manifest 版本 | 源码/owner 哈希、Hub 主 frame 与 initiator、一次性路由、异步协议注册、超时/重启/退出、幂等还原和真实 Electron |
 | `lib/frontend-source-2290.js` / `lib/frontend-rules-*.json` / `lib/frontend-text.js` | 各受支持官方前端的精确位置变换及已确认 UI 点的纯文本规则；按输入哈希选择清单，不扫描 DOM，不包装全局 React 工厂 | input/helper/output 三哈希、原 token、顺序/不重叠、词法边界和标识绑定、未知回退、技术/用户内容不改、真实消费者与实际 UI |
 | `lib/injections.js` / `lib/constants.js` / `lib/wsl-splash.js` | 八个常驻 ASAR 注入面、条件面 `dist/provisionSplash.js`、清理函数、标记与必需目标 | 插入点、幂等与 ASAR 产物 |
 | `lib/remote-ssh.js` | 2.32.0 新增的 SSH 条件注入面：独立断线页、认证提示、连接及主机校验错误；通过 `injections.js` 接入安装事务 | 官方锚点唯一、幂等、缺面拒绝、HTML 转义/CSP/主机与密码原值、原生对话框透传边界 |
