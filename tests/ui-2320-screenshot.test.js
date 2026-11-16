@@ -118,3 +118,27 @@ test('Argon model explanation uses the same exact dictionary in generated DOM fa
     assert.equal(translateTextNode(description), translatedDescription);
     assert.equal(translateTextNode(description + ' Additional terms apply.'), description + ' Additional terms apply.');
 });
+
+test('2.32.0 review tab, staged changes, and find bar controls are fully localized', { skip: !sourcePath }, () => {
+    const patched = patchedSource();
+
+    // 1. Review Tab title
+    assert.ok(patched.includes('accessibilityLabel:"审查",getTabTitle:()=>\n"审查"'));
+
+    // 2. Trailing agent edits definition
+    assert.ok(patched.includes('{id:"agent_edits",label:"智能体编辑",subtitle:"智能体在此会话中修改的文件"'));
+
+    // 3. Staged changes and working directory classification
+    assert.ok(patched.includes('case "workingDirectory":case "battleManifest":return"更改";case "agentEdits":return"智能体编辑";case "staged":return"已暂存的更改";case "branch":return"分支更改";'));
+    assert.ok(patched.includes('title:"已暂存的更改",diffInfoMap:'));
+
+    // 4. Find bar controls & tooltips
+    assert.ok(patched.includes('"区分大小写 (Aa)"'));
+    assert.ok(patched.includes('"全字匹配 (ab)"'));
+    assert.ok(patched.includes('"使用正则表达式 (.*)"'));
+    assert.ok(patched.includes('b===0?"无结果"'));
+    assert.ok(patched.includes('"关闭 (Escape)"'));
+
+    // 5. Image error
+    assert.ok(patched.includes('d?.("处理图片失败")'));
+});

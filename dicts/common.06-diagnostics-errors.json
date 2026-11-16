@@ -227,5 +227,6 @@
     "File exceeds 512 KB table preview limit.": "文件超出表格预览的 512 KB 限制。",
     "Table exceeds 100 columns.": "表格列数超过 100。",
     "Couldn't search files": "无法搜索文件",
-    "GitHub rejected `GH_TOKEN`. Update or unset it, then restart the app.": "GitHub 拒绝了 `GH_TOKEN`。请更新或取消设置后重启应用。"
+    "GitHub rejected `GH_TOKEN`. Update or unset it, then restart the app.": "GitHub 拒绝了 `GH_TOKEN`。请更新或取消设置后重启应用。",
+    "Failed to process image": "处理图片失败"
 }
