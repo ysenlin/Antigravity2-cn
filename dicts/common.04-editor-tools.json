@@ -323,5 +323,11 @@
     "Table options": "表格选项",
     "Copy as Markdown": "复制为 Markdown",
     "Maximize Width": "最大化宽度",
-    "Minimize Width": "恢复默认宽度"
+    "Minimize Width": "恢复默认宽度",
+    "Match Case (Aa)": "区分大小写 (Aa)",
+    "Match Whole Word (ab)": "全字匹配 (ab)",
+    "Use Regular Expression (.*)": "使用正则表达式 (.*)",
+    "Previous Match (Shift+Enter)": "上一处匹配 (Shift+Enter)",
+    "Next Match (Enter)": "下一处匹配 (Enter)",
+    "Close (Escape)": "关闭 (Escape)"
 }

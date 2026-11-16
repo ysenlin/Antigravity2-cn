@@ -1,7 +1,7 @@
 {
   "inputSha256": "4c0a1ff5659e7dd92e6ad249a386c0dbce2c8e94b88522a2f366ff20b397081e",
-  "helperSha256": "6826bb557743581f316c32e08e7f8ec80692e9efd5be295ada4c7ba315a3fbb1",
-  "outputSha256": "1d9c604a2aa2a0c613c1c9088c6d7e641bc19a9a723f56b7eeb132027a95a080",
+  "helperSha256": "f710762b13e894761c0484538735ed66f0e47cf412330520a72ac5fac8dbed05",
+  "outputSha256": "fef226964454b860bd25af84a41b11f290a2148993015776882d91dbb8324b0f",
   "catalogDisplay": {
     "items": [
       {
@@ -633,6 +633,11 @@
     ]
   },
   "rules": [
+    {
+      "start": 1455646,
+      "before": "case \"workingDirectory\":case \"battleManifest\":return\"Changes\";case \"agentEdits\":return\"Agent Edits\";case \"staged\":return\"Staged Changes\";case \"branch\":return\"Branch Changes\";",
+      "after": "case \"workingDirectory\":case \"battleManifest\":return\"更改\";case \"agentEdits\":return\"智能体编辑\";case \"staged\":return\"已暂存的更改\";case \"branch\":return\"分支更改\";"
+    },
     {
       "start": 1896123,
       "before": "\"Accept Step\"",
@@ -1957,6 +1962,11 @@
       "start": 4710254,
       "before": "\"Failed to attach file\"",
       "after": "\"无法附加文件\""
+    },
+    {
+      "start": 4710582,
+      "before": "\"Failed to process image\"",
+      "after": "\"处理图片失败\""
     },
     {
       "start": 4710775,
@@ -8654,6 +8664,16 @@
       "after": "\"智能体编辑\""
     },
     {
+      "start": 7771553,
+      "before": "\"Staged Changes\"",
+      "after": "\"已暂存的更改\""
+    },
+    {
+      "start": 7771643,
+      "before": "\"Staged Changes\"",
+      "after": "\"已暂存的更改\""
+    },
+    {
       "start": 7771762,
       "before": "\"Changes\"",
       "after": "\"更改\""
@@ -10284,6 +10304,21 @@
       "after": "\"切换侧边栏\""
     },
     {
+      "start": 8218756,
+      "before": "\"Match Case (Aa)\"",
+      "after": "\"区分大小写 (Aa)\""
+    },
+    {
+      "start": 8219180,
+      "before": "\"Match Whole Word (ab)\"",
+      "after": "\"全字匹配 (ab)\""
+    },
+    {
+      "start": 8219619,
+      "before": "\"Use Regular Expression (.*)\"",
+      "after": "\"使用正则表达式 (.*)\""
+    },
+    {
       "start": 8220231,
       "before": "\"Find\"",
       "after": "\"查找\""
@@ -10292,6 +10327,11 @@
       "start": 8220299,
       "before": "\"Find\"",
       "after": "\"查找\""
+    },
+    {
+      "start": 8220612,
+      "before": "\"No Results\"",
+      "after": "\"无结果\""
     },
     {
       "start": 8221141,
@@ -10317,6 +10357,11 @@
       "start": 8222190,
       "before": "\"Close\"",
       "after": "\"关闭\""
+    },
+    {
+      "start": 8222493,
+      "before": "\"Close (Escape)\"",
+      "after": "\"关闭 (Escape)\""
     },
     {
       "start": 8228764,
@@ -15174,6 +15219,11 @@
       "after": "\"审查\""
     },
     {
+      "start": 9162462,
+      "before": "\"Review\"",
+      "after": "\"审查\""
+    },
+    {
       "start": 9162737,
       "before": "\"Browser Subagent Viewer\"",
       "after": "\"浏览器子智能体查看器\""
@@ -17332,6 +17382,16 @@
       "start": 12061608,
       "before": "\"All changes since the branch point\"",
       "after": "\"自分支创建点以来的全部更改\""
+    },
+    {
+      "start": 12061714,
+      "before": "\"Agent Edits\"",
+      "after": "\"智能体编辑\""
+    },
+    {
+      "start": 12061737,
+      "before": "\"Files modified by the agent in this conversation\"",
+      "after": "\"智能体在此会话中修改的文件\""
     }
   ]
 }
