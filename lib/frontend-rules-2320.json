@@ -1,7 +1,7 @@
 {
   "inputSha256": "4c0a1ff5659e7dd92e6ad249a386c0dbce2c8e94b88522a2f366ff20b397081e",
   "helperSha256": "f710762b13e894761c0484538735ed66f0e47cf412330520a72ac5fac8dbed05",
-  "outputSha256": "fef226964454b860bd25af84a41b11f290a2148993015776882d91dbb8324b0f",
+  "outputSha256": "10e0b40b32ebf3855ceabc68ad63fc5607ff99faf1bf02b9338239db11b75ced",
   "catalogDisplay": {
     "items": [
       {
@@ -1187,6 +1187,11 @@
       "start": 2570944,
       "before": "return a===\"now\"?\"just now\":`${a} ago`",
       "after": "return __agFrontendText2290(a===\"now\"?\"just now\":`${a} ago`)"
+    },
+    {
+      "start": 2571239,
+      "before": "Ws=a=>{a=Math.max(1,Math.floor(a/1E3));if(a<60)return`${a}s`;var b=Math.floor(a/60);if(b<60)return`${b}m`;a=Math.floor(b/60);var c=Math.floor(a/24);b%=60;return c>0?`${c}d ${a%24}h ${b}m`:b>0?`${a}h ${b}m`:`${a}h`};",
+      "after": "Ws=a=>{a=Math.max(1,Math.floor(a/1E3));if(a<60)return`${a} 秒`;var b=Math.floor(a/60);if(b<60)return`${b} 分钟`;a=Math.floor(b/60);var c=Math.floor(a/24);b%=60;return c>0?`${c} 天 ${a%24} 小时 ${b} 分钟`:b>0?`${a} 小时 ${b} 分钟`:`${a} 小时`};"
     },
     {
       "start": 2577120,

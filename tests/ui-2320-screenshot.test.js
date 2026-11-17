@@ -142,3 +142,26 @@ test('2.32.0 review tab, staged changes, and find bar controls are fully localiz
     // 5. Image error
     assert.ok(patched.includes('d?.("处理图片失败")'));
 });
+
+test('2.32.0/2.32.2 Ws duration formatter formats seconds, minutes, hours and days into Chinese', { skip: !sourcePath }, () => {
+    const patched = patchedSource();
+    const anchor = 'Ws=a=>{a=Math.max(1,Math.floor(a/1E3));';
+    const start = patched.indexOf(anchor);
+    assert.ok(start >= 0, 'Ws function definition must be present');
+    const end = patched.indexOf('};const JMa=', start) + 2;
+    const wsCode = patched.slice(start, end);
+    const context = vm.createContext({});
+    vm.runInContext('var ' + wsCode, context);
+    const Ws = context.Ws;
+    assert.equal(typeof Ws, 'function');
+    assert.equal(Ws(500), '1 秒');
+    assert.equal(Ws(1000), '1 秒');
+    assert.equal(Ws(59000), '59 秒');
+    assert.equal(Ws(60000), '1 分钟');
+    assert.equal(Ws(5 * 60 * 1000), '5 分钟');
+    assert.equal(Ws(59 * 60 * 1000), '59 分钟');
+    assert.equal(Ws(60 * 60 * 1000), '1 小时');
+    assert.equal(Ws((60 + 30) * 60 * 1000), '1 小时 30 分钟');
+    assert.equal(Ws(24 * 60 * 60 * 1000), '1 天 0 小时 0 分钟');
+    assert.equal(Ws((25 * 60 + 15) * 60 * 1000), '1 天 1 小时 15 分钟');
+});
