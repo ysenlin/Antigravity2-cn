@@ -165,3 +165,19 @@ test('2.32.0/2.32.2 Ws duration formatter formats seconds, minutes, hours and da
     assert.equal(Ws(24 * 60 * 60 * 1000), '1 天 0 小时 0 分钟');
     assert.equal(Ws((25 * 60 + 15) * 60 * 1000), '1 天 1 小时 15 分钟');
 });
+
+test('2.32.0/2.32.2 model retry status and compacting state are routed through frontend text translation', { skip: !sourcePath }, () => {
+    const patched = patchedSource();
+    assert.ok(patched.includes('return __agFrontendText2290(f>0?`Model unavailable, retrying in ${f}s${a}`:`Model unavailable, retrying${a}`)'));
+    assert.ok(patched.includes('"正在压缩":b??"正在运行"'));
+
+    const context = vm.createContext({});
+    vm.runInContext(buildFrontendTextSource(catalogDisplay) + '\n;globalThis.translate = __agFrontendText2290;', context);
+    const tr = context.translate;
+    assert.equal(tr('Model unavailable, retrying in 1s (attempt 1/9)'), '模型暂不可用，1 秒后重试（第 1/9 次）');
+    assert.equal(tr('Model unavailable, retrying in 5s (attempt 2/5)'), '模型暂不可用，5 秒后重试（第 2/5 次）');
+    assert.equal(tr('Model unavailable, retrying in 10s'), '模型暂不可用，10 秒后重试');
+    assert.equal(tr('Model unavailable, retrying (attempt 1/9)'), '模型暂不可用，正在重试（第 1/9 次）');
+    assert.equal(tr('Model unavailable, retrying'), '模型暂不可用，正在重试');
+    assert.equal(tr('Model unavailable, retrying eventually'), 'Model unavailable, retrying eventually');
+});
