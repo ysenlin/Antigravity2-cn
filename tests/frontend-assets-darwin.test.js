@@ -145,6 +145,7 @@ test('prepareNativeFrontend creates delivery assets and injects hooks on macOS',
     const scopedTitle = {
         SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256: new Set([binaryHash]),
         inspectLanguageServerForInstall: () => ({
+            official: serverBinary,
             expectedPatched: serverBinary,
         }),
     };
@@ -351,6 +352,7 @@ test('prepareNativeFrontend records signed Mach-O ownerSha256 on macOS instead o
     const scopedTitle = {
         SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256: new Set([binaryHash]),
         inspectLanguageServerForInstall: () => ({
+            official: serverBinary,
             expectedPatched: expectedPatchedBinary,
         }),
         resignLanguageServerOnMac: (targetPath, options = {}) => {
