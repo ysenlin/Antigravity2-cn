@@ -90,12 +90,32 @@ test('2.33.0 bundle summary routes every original sentence through the shared te
 
 test('2.33.0 work summary translates active and completed labels at the same display output', () => {
     const rule = ruleFor('headerText:a.liveLabel??');
+    const translate = vm.runInNewContext(buildFrontendTextSource(manifest.catalogDisplay) + ';__agFrontendText2290');
+    const duration = vm.runInNewContext('var ' + ruleFor('Ct=a=>{a=Math.max(1,Math.floor(a/1E3));').after + ';Ct');
     const run = liveLabel => vm.runInNewContext('({' + rule.after + '})', {
-        a: { liveLabel }, b: [], Ct: value => value + 's', JYb: () => 12,
-        __agFrontendText2290: text => text === 'Worked for 12s' ? '已工作 12 秒' : text,
+        a: { liveLabel }, b: [], Ct: duration, JYb: () => 600000,
+        __agFrontendText2290: translate,
     }).headerText;
-    assert.equal(run(undefined), '已工作 12 秒');
+    assert.equal(run(undefined), '已工作 10 分钟');
+    assert.equal(run('Worked for 1 小时 30 分钟 ›'), '已工作 1 小时 30 分钟 ›');
+    assert.equal(run('Worked for 10 分钟 in review'), 'Worked for 10 分钟 in review');
     assert.equal(run('Custom  task title'), 'Custom  task title');
+});
+
+test('2.33.0 translates Pull Requests in both the column menu and overview', () => {
+    const translate = vm.runInNewContext(buildFrontendTextSource(manifest.catalogDisplay) + ';__agFrontendText2290');
+    const option = ruleFor('displayOption:{label:"Pull Requests"').after;
+    const overview = ruleFor('overview:{header:"Pull Requests"').after;
+    const result = vm.runInNewContext('({' + option + ',' + overview + '})', {
+        __agFrontendText2290: translate,
+        Jt: url => url === 'known-pr-url' ? {} : undefined,
+    });
+    assert.equal(result.displayOption.label, '拉取请求');
+    assert.equal(result.displayOption.persistentKey, 'conversationDecorationPullRequests');
+    assert.equal(result.displayOption.defaultOn, false);
+    assert.equal(result.overview.header, '拉取请求');
+    assert.equal(result.overview.ownsUrl('known-pr-url'), true);
+    assert.equal(result.overview.ownsUrl('other-url'), false);
 });
 
 test('2.33.0 preserves the latest model retry, compression and duration fixes at the actual rules', () => {

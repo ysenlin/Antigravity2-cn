@@ -6,6 +6,19 @@ const {
     translateDomFixture,
 } = require('./helpers/localization-fixtures');
 
+test('compatibility mode translates localized work durations and the Pull Requests section', () => {
+    for (const [input, expected] of [
+        ['Worked for 10 分钟 ›', '已工作 10 分钟 ›'],
+        ['Worked for 1 小时 30 分钟', '已工作 1 小时 30 分钟'],
+        ['Worked for 12.5 秒', '已工作 12.5 秒'],
+        ['Worked for 10 分钟 in review', 'Worked for 10 分钟 in review'],
+        ['Pull Requests', '拉取请求'],
+    ]) {
+        assert.equal(translateTextNode(input), expected, input);
+        assert.equal(translateAttribute(input), expected, input);
+    }
+});
+
 test('localizes the observed onboarding and shortcut accessibility text in compatibility mode', () => {
     const question = "Let's tailor the experience for you. What best describes your work?";
     assert.equal(translateTextNode(question), '让我们为你定制体验。以下哪项最符合你的工作？');
