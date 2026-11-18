@@ -9,6 +9,7 @@ const { copyFileWithRetry, retryFileOperation } = require('./lib/io');
 const { ensureWindowsWriteAccess, ensureWindowsExecutableBackup, isValidOfficialAsarBackup, preflightAsarBackup, preflightWindowsExecutable, restoreWindowsExecutable, updateElectronAsarIntegrity, resignAppOnMac } = require('./lib/integrity');
 const { patchConversationTitlePrompt, preflightConversationTitlePrompt, restoreConversationTitlePrompt } = require('./lib/title-prompt');
 const { findMissingRequiredInjectionSurfaces, abortInjectionBeforePack, inject2xBundles } = require('./lib/injections');
+const { requiredNativeOwnerSha256 } = require('./lib/frontend-assets');
 
 function validateIsolatedCopyMode(resourcesDir, manualDir, isolatedCopy, logger = console) {
     if (!isolatedCopy) return true;
@@ -53,8 +54,12 @@ function install20(resourcesDir, options = {}) {
         return false;
     }
 
-    const preflightOptions = { strictHash: options.strictLanguageServerHash === true };
-    if (!preflightAsarBackup(resourcesDir) || !preflightWindowsExecutable(resourcesDir)
+    const version = preflightAsarBackup(resourcesDir);
+    const preflightOptions = {
+        strictHash: options.strictLanguageServerHash === true,
+        requiredOfficialSha256: requiredNativeOwnerSha256(version),
+    };
+    if (!version || !preflightWindowsExecutable(resourcesDir)
         || !preflightConversationTitlePrompt(resourcesDir, preflightOptions)) return false;
 
     if (!closeAntigravityProcesses({ skipProcessStop: options.isolatedCopy })) {
@@ -166,9 +171,7 @@ function install20(resourcesDir, options = {}) {
     }
     // 标题补丁必须在外层重签之前：macOS 上改 language_server 字节后需先重签该二进制，再重签 .app。
     try {
-        if (!patchConversationTitlePrompt(resourcesDir, {
-            strictHash: options.strictLanguageServerHash === true,
-        })) {
+        if (!patchConversationTitlePrompt(resourcesDir, preflightOptions)) {
             return rollbackFailed20(resourcesDir, '会话标题语言补丁失败', options);
         }
     } catch (error) {
@@ -261,8 +264,13 @@ function restore20(resourcesDir, options = {}) {
         return false;
     }
 
-    const preflightOptions = { restore: true, strictHash: options.strictLanguageServerHash === true };
-    if (!preflightAsarBackup(resourcesDir, preflightOptions) || !preflightWindowsExecutable(resourcesDir, preflightOptions)
+    const version = preflightAsarBackup(resourcesDir, { restore: true });
+    const preflightOptions = {
+        restore: true,
+        strictHash: options.strictLanguageServerHash === true,
+        requiredOfficialSha256: requiredNativeOwnerSha256(version),
+    };
+    if (!version || !preflightWindowsExecutable(resourcesDir, preflightOptions)
         || !preflightConversationTitlePrompt(resourcesDir, preflightOptions)) return false;
 
     if (!closeAntigravityProcesses({ skipProcessStop: options.isolatedCopy })) {

@@ -13,6 +13,7 @@
     "Asks for Review": "请求审查",
     "Always Proceeds": "始终继续",
     "Always Proceed": "始终继续",
+    "⚠️ Warning: \"Always Proceed\" is enabled without sandbox protection. This is very dangerous and we do not recommend doing this.": "⚠️ 警告：“始终继续”已在未启用沙盒保护的情况下启用。这非常危险，我们不建议这样做。",
     "Command Auto Execution": "命令自动执行",
     "Always Proceed - Agent never asks for confirmation before executing terminal commands (except those in the Deny list). This provides the Agent with the maximum ability to operate over long periods without intervention, but also has the highest risk of an Agent executing an unsafe terminal command.": "始终继续 - 执行终端命令前从不请求确认（黑名单除外）。提供最强免干预运行能力，但风险也最高。",
     "Request Review - Agent always asks for confirmation before executing terminal commands (except those in the Allow list).": "请求审查 - 执行终端命令之前总是请求确认（白名单除外）。",

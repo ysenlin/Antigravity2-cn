@@ -103,7 +103,7 @@ test('asset manifest and owner failures preserve the official request', async t 
     assert.deepEqual(await r.request(), { cancel: false });
 });
 
-for (const version of ['2.31.2', '2.32.0', '2.32.1', '2.32.2']) {
+for (const version of ['2.31.2', '2.32.0', '2.32.1', '2.32.2', '2.33.0']) {
     test(`${version} delivers the verified Native asset for the matching application version`, async t => {
         const r = await fixture(t, { version }, version);
         const { redirectURL } = await r.request();
@@ -113,10 +113,12 @@ for (const version of ['2.31.2', '2.32.0', '2.32.1', '2.32.2']) {
     });
 }
 
-test('2.32.0 keeps the official script when the manifest is from an older application version', async t => {
-    const r = await fixture(t, { version: '2.31.2' }, '2.32.0');
-    assert.deepEqual(await r.request(), { cancel: false });
-});
+for (const [version, staleManifest] of [['2.32.0', '2.31.2'], ['2.33.0', '2.32.2']]) {
+    test(`${version} keeps the official script when the manifest is from an older application version`, async t => {
+        const r = await fixture(t, { version: staleManifest }, version);
+        assert.deepEqual(await r.request(), { cancel: false });
+    });
+}
 
 test('owner binding follows exact native child, port and stable binary rather than stale PID', async t => {
     const r = await fixture(t);
