@@ -231,6 +231,39 @@ test('2.33.0 actual shortcut scheme providers translate labels and descriptions 
         }
     });
 
+test('2.33.0 live tool group translates its separate elapsed counter on every tick',
+    { skip: !process.env.AG_FRONTEND_2330_SOURCE }, () => {
+        const source = fs.readFileSync(process.env.AG_FRONTEND_2330_SOURCE, 'utf8');
+        const output = patchFrontendSource2290(source);
+        const start = output.indexOf('function KMc(');
+        const end = output.indexOf('var MMc=', start);
+        assert.ok(start >= 0 && end > start);
+        let now = 362000;
+        let elapsedState;
+        let tick;
+        const context = vm.createContext({
+            Date: { now: () => now },
+            D: {
+                useState: init => [elapsedState ?? init(), value => { elapsedState = value; }],
+                createElement: (type, props, text) => ({ type, props, text }),
+            },
+            GV: (callback, interval) => { assert.equal(interval, 1000); tick = callback; },
+        });
+        const render = vm.runInContext(buildFrontendTextSource(manifest.catalogDisplay) + '\n'
+            + output.slice(start, end) + '\nLMc', context);
+        const elapsed = () => render({ startedAtMs: 0 });
+        assert.equal(elapsed().props['data-testid'], 'tool-group-elapsed');
+        assert.equal(elapsed().text, '6 分钟 2 秒');
+        for (const [time, label] of [[363000, '6 分钟 3 秒'], [59999, '59 秒'], [60000, '1 分钟 0 秒'],
+            [3600000, '1 小时 0 分钟 0 秒'], [3662000, '1 小时 1 分钟 2 秒'], [-1, '0 秒']]) {
+            now = time;
+            tick();
+            assert.equal(elapsed().text, label);
+        }
+        const original = source.slice(source.indexOf('function KMc('), source.indexOf('const LMc='));
+        assert.equal(render({ startedAtMs: undefined }).text, vm.runInNewContext(original + ';KMc(NaN)'));
+    });
+
 test('2.33.0 official source builds through the shared Native entry and rejects source drift',
     { skip: !process.env.AG_FRONTEND_2330_SOURCE }, () => {
         const source = fs.readFileSync(process.env.AG_FRONTEND_2330_SOURCE, 'utf8');
@@ -240,5 +273,6 @@ test('2.33.0 official source builds through the shared Native entry and rejects 
         assert.equal(patchFrontendSource2290(output), output);
         assert.throws(() => patchFrontendSource2290(source + ' '), /identity/);
         new vm.Script(output);
+        assert.ok(output.includes('D.createElement(Zad,{label:"公告与提示"}'), 'localized announcement region label');
         for (const rule of manifest.rules) assert.equal(source.slice(rule.start, rule.start + rule.before.length), rule.before);
     });

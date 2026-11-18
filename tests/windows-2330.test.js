@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 const {
     OFFICIAL_WINDOWS_2330_SHA256, OFFICIAL_WINDOWS_2330_BYTES, WINDOWS_2330_BUILD_ID,
-    OFFICIAL_DARWIN_2320_SHA256, isModifiedToolCardBuild, readEmbeddedMainJs,
+    OFFICIAL_DARWIN_2330_SHA256, isModifiedToolCardBuild, readEmbeddedMainJs,
 } = require('../lib/tool-card-archive');
 const {
     SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256: windows,
@@ -21,9 +21,9 @@ const commandSummaryField = 'json:"toolSummary" jsonschema:"required" jsonschema
 
 test('Windows 2.33.0 requires the exact Windows Native owner', () => {
     assert.ok(windows.has(OFFICIAL_WINDOWS_2330_SHA256));
-    assert.equal(windows.has(OFFICIAL_DARWIN_2320_SHA256), false);
+    assert.equal(windows.has(OFFICIAL_DARWIN_2330_SHA256), false);
     assert.equal(darwin.has(OFFICIAL_WINDOWS_2330_SHA256), false);
-    assert.equal(requiredNativeOwnerSha256('2.33.0'), process.platform === 'win32' ? OFFICIAL_WINDOWS_2330_SHA256 : undefined);
+    assert.equal(requiredNativeOwnerSha256('2.33.0', 'win32'), OFFICIAL_WINDOWS_2330_SHA256);
     assert.equal(requiredNativeOwnerSha256('2.32.2'), undefined);
     assert.ok(isModifiedToolCardBuild(Buffer.concat([Buffer.from('altered'), WINDOWS_2330_BUILD_ID]), 'unknown'));
 });

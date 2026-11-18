@@ -1,7 +1,7 @@
 {
   "inputSha256": "f066a497c9c61198394cb3218e42ff61d85b03910d81282589c3ef066905f347",
   "helperSha256": "b859cfcd4c8dd62fefb22f274a55e40f03f8e96c922d05a71312e8e0233e6faa",
-  "outputSha256": "2e639d17f1ddd7561d6109fdeb0f3f002d15306da05d86a7e981b0bb9ea51190",
+  "outputSha256": "fdffeda779cc672af191d6df64d729022910342e15c8f93f97b5030a4d21a3de",
   "catalogDisplay": {
     "items": [
       {
@@ -9741,6 +9741,11 @@
       "after": "return d.length>0?__agFrontendText2290(d.join(\", \")):\"完成\""
     },
     {
+      "start": 8098171,
+      "before": "KMc(b-a)",
+      "after": "KMc(b-a).replace(/^(?:\\d+h )?(?:\\d+m )?\\d+s$/,a=>__agFrontendText2290(a.replace(/[hms]/g,b=>({h:\" hours\",m:\" minutes\",s:\" seconds\"})[b])))"
+    },
+    {
       "start": 8104542,
       "before": "headerText:a.liveLabel??`Worked for ${Ct(JYb(b))}`",
       "after": "headerText:__agFrontendText2290(a.liveLabel??`Worked for ${Ct(JYb(b))}`)"
@@ -15424,6 +15429,11 @@
       "start": 9282901,
       "before": "},y.label)),C?D.createElement(jv",
       "after": "},__agFrontendText2290(y.label))),C?D.createElement(jv"
+    },
+    {
+      "start": 9286507,
+      "before": "\"Announcements and tips\"",
+      "after": "\"公告与提示\""
     },
     {
       "start": 9295443,
