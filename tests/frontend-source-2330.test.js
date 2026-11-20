@@ -13,6 +13,43 @@ const ruleFor = needle => {
     return rules[0];
 };
 
+test('2.33.0 model badge tooltips translate the reported values and preserve unknown descriptions', () => {
+    const badge = vm.runInNewContext(
+        buildFrontendTextSource(manifest.catalogDisplay) + ruleFor('var a3=({option:a,iconOnly:').after + ';a3',
+        {
+            D: { Fragment: 'fragment', createElement: (type, props, ...children) => ({ type, children }) },
+            NC: () => 'tooltip-id', Nq: 'icon', Oz: 'tooltip',
+        },
+    );
+    for (const [tagDescription, expected] of [
+        ['For most deep reasoning and complex problems', '适合大多数深度推理和复杂问题'],
+        ['The original Gemini 4 model for advanced workflows', '适用于高级工作流的原版 Gemini 4 模型'],
+        ['For speed and efficiency in execution tasks', '适合需要快速、高效执行的任务'],
+        ['Neon that may offload routine steps to Hydrogen. Same Neon-level quality, fewer tokens used.', 'Neon 可将常规步骤交给 Hydrogen 处理，在保持 Neon 级别质量的同时减少 Token 用量。'],
+        ['Custom  model description', 'Custom  model description'],
+    ]) {
+        const rendered = badge({ option: { tagTitle: 'New', tagDescription } });
+        const tooltip = rendered.children.find(child => child.type === 'tooltip');
+        assert.equal(tooltip.children[0].children[0], expected, tagDescription);
+    }
+});
+
+test('2.33.0 completed question card renders singular and plural counts through the shared helper', () => {
+    const helper = vm.runInNewContext(buildFrontendTextSource(manifest.catalogDisplay) + '\n__agFrontendText2290');
+    const header = 'D.createElement("span",null,g.length," question",g.length===1?"":"s")';
+    const expression = ruleFor(header).after;
+    for (const count of [1, 3]) {
+        const result = vm.runInNewContext(expression, {
+            D: { createElement: (type, props, ...children) => children.join('') },
+            g: { length: count }, __agFrontendText2290: helper,
+        });
+        assert.equal(result, `${count} 个问题`);
+    }
+    assert.equal(helper('Asked 3 questions'), '已询问 3 个问题');
+    assert.equal(helper('1 question'), '1 question');
+    assert.equal(helper.questionCount('3 questions about code'), '3 questions about code');
+});
+
 test('2.33.0 routes onboarding and shortcut labels through the shared text helper', () => {
     assert.match(ruleFor('style:$3c(0)},a)').after, /__agFrontendText2290\.onboardingGreeting\(a\)/);
     assert.match(ruleFor('line-clamp-2"},t.label)').after, /__agFrontendText2290\(t.label\)/);

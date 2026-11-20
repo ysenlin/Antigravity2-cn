@@ -6,6 +6,25 @@ const {
     translateDomFixture,
 } = require('./helpers/localization-fixtures');
 
+test('compatibility renderer translates completed question counts with split text nodes', () => {
+    for (const count of [1, 3]) {
+        translateDomFixture({
+            boundaryAttributes: { class: 'flex items-center gap-1.5 border-b border-border px-2 py-1.5 text-sm text-secondary-foreground' },
+            targetTag: 'SPAN',
+            sourceText: String(count),
+            exercise({ target, textNode, dispatch }) {
+                const fragments = (count === 1 ? [' question'] : [' question', 's']).map(nodeValue => ({
+                    nodeType: 3, nodeValue, parentElement: target, parentNode: target,
+                }));
+                target.childNodes.push(...fragments);
+                dispatch([{ type: 'childList', target, addedNodes: [target] }]);
+                assert.equal(target.textContent, `${count} 个问题`);
+                assert.equal(textNode.nodeValue, String(count));
+            },
+        });
+    }
+});
+
 test('compatibility mode translates localized work durations and the Pull Requests section', () => {
     for (const [input, expected] of [
         ['Worked for 10 分钟 ›', '已工作 10 分钟 ›'],
