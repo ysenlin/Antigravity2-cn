@@ -1,7 +1,7 @@
 {
   "inputSha256": "f066a497c9c61198394cb3218e42ff61d85b03910d81282589c3ef066905f347",
-  "helperSha256": "b859cfcd4c8dd62fefb22f274a55e40f03f8e96c922d05a71312e8e0233e6faa",
-  "outputSha256": "fdffeda779cc672af191d6df64d729022910342e15c8f93f97b5030a4d21a3de",
+  "helperSha256": "45854f86f97565d511cf3a69035ec3744f8a1379bd1384f273a486fb39c4cef8",
+  "outputSha256": "3ae8cc2e7462531e1b3eb20f79bd9042f372735f774493b28f44ca9304c1102e",
   "catalogDisplay": {
     "items": [
       {
@@ -8364,6 +8364,11 @@
       "start": 7436815,
       "before": "\" subagents\"",
       "after": "\"子智能体\""
+    },
+    {
+      "start": 7440377,
+      "before": "D.createElement(\"span\",null,g.length,\" question\",g.length===1?\"\":\"s\")",
+      "after": "D.createElement(\"span\",null,__agFrontendText2290.questionCount(`${g.length} question${g.length===1?\"\":\"s\"}`))"
     },
     {
       "start": 7441029,
