@@ -330,5 +330,7 @@
     "Use Regular Expression (.*)": "使用正则表达式 (.*)",
     "Previous Match (Shift+Enter)": "上一处匹配 (Shift+Enter)",
     "Next Match (Enter)": "下一处匹配 (Enter)",
-    "Close (Escape)": "关闭 (Escape)"
+    "Close (Escape)": "关闭 (Escape)",
+    "Cmd+click to open": "按住 Cmd 并点击打开",
+    "Ctrl+click to open": "按住 Ctrl 并点击打开"
 }
