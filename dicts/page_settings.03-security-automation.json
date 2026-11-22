@@ -159,5 +159,8 @@
     "A Gemini-powered security agent decides if commands should be auto-approved.": "由 Gemini 驱动的安全智能体决定命令是否应自动批准。",
     "Admin escalation": "管理员提权",
     "Browser actions": "浏览器操作",
-    "Unsandboxed commands": "沙箱外命令"
+    "Unsandboxed commands": "沙箱外命令",
+    "Default Cog repository": "默认 Cog 仓库",
+    "Default Cog branch / ref": "默认 Cog 分支或引用",
+    "CitC workspace type": "CitC 工作区类型"
 }

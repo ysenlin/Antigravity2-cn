@@ -254,5 +254,8 @@
   "Loading Repositories...": "正在加载仓库...",
   "Custom…": "自定义…",
   "Custom...": "自定义...",
-  "Archive Project": "归档项目"
+  "Archive Project": "归档项目",
+    "Create automation": "创建自动化",
+    "Failed to create automation.": "创建自动化失败。",
+    "Weekdays": "工作日"
 }
