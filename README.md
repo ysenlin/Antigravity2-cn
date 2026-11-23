@@ -16,7 +16,7 @@ v2.34.0 适配新版侧边栏、输入框、权限卡片、登录页和 macOS �
 | 安装与还原 | 两端共用 Native 前端规则，各自校验官方语言服务。Windows 更新应用 ASAR 的完整性哈希并保留同一资源中的第二条官方记录 |
 | 发布分支 | `main`；`dev` 保留开发提交 |
 | 发行状态 | Git 标签发布；发行页与附件由维护者另行处理 |
-| 本版验收 | macOS 已登录界面实测。Windows x64 应用在 Parallels Windows 11 ARM64 中完成隔离安装、启动、受控组件回放和还原。两端各执行 602 项回归，均为零失败 |
+| 本版验收 | macOS 已登录界面已验证模型「新」徽标。Windows x64 应用在 Parallels Windows 11 ARM64 中完成首版隔离安装、启动、受控组件回放和还原。徽标修订在 macOS 执行 603 项回归，零失败 |
 | 发布语言 | 简体中文 |
 | 支持平台 | Windows、macOS |
 | 运行要求 | Node.js；解包/打包 ASAR 为内置纯 Node 实现，无需联网。Windows 完整性写入优先使用仓库内 `vendor/resedit`，缺失时才回退 npm 安装 |
