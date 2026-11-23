@@ -1,7 +1,7 @@
 {
   "inputSha256": "d52ce739c15044c02a32e1b9df62bfe39dd8164c70a2ab783540e6ed5e070251",
   "helperSha256": "24656298ef83f1aea52c99e50e6ba01c587a668a12fa2a2c2d8dd2500d6b12ec",
-  "outputSha256": "1c6edac021e1ee2c0b6776be3e6a1690a19ebb4e1dc362379ca7645886cf5b32",
+  "outputSha256": "7526f91a432752b900343ac2d9e10938975610acad54a1a1f6d34e943274596a",
   "catalogDisplay": {
     "items": [
       {
@@ -9063,7 +9063,7 @@
     {
       "start": 7583075,
       "before": "var a3=({option:a,iconOnly:b=!1})=>{var c=fL();return a.tagTitle&&a.tagDescription?E.createElement(E.Fragment,null,E.createElement(\"div\",{\"data-tooltip-id\":c,className:`bg-secondary opacity-70 flex items-center gap-1 rounded-full px-1.5 text-sm${b?\" h-4 flex-none\":\"\"}`},!b&&E.createElement(\"span\",null,a.tagTitle),E.createElement(Ew,{name:\"info\",className:\"h-3 w-3 flex-none\"})),E.createElement(zI,{id:c},E.createElement(\"div\",{className:\"max-w-[200px]\"},a.tagDescription))):a.tagTitle?E.createElement(\"div\",\n{className:\"bg-secondary rounded-full px-1.5 text-sm\"},a.tagTitle):null}",
-      "after": "var a3=({option:a,iconOnly:b=!1})=>{var c=fL();return a.tagTitle&&a.tagDescription?E.createElement(E.Fragment,null,E.createElement(\"div\",{\"data-tooltip-id\":c,className:`bg-secondary opacity-70 flex items-center gap-1 rounded-full px-1.5 text-sm${b?\" h-4 flex-none\":\"\"}`},!b&&E.createElement(\"span\",null,__agFrontendText2290(a.tagTitle)),E.createElement(Ew,{name:\"info\",className:\"h-3 w-3 flex-none\"})),E.createElement(zI,{id:c},E.createElement(\"div\",{className:\"max-w-[200px]\"},__agFrontendText2290(a.tagDescription)))):a.tagTitle?E.createElement(\"div\",\n{className:\"bg-secondary rounded-full px-1.5 text-sm\"},__agFrontendText2290(a.tagTitle)):null}"
+      "after": "var a3=({option:a,iconOnly:b=!1})=>{var c=fL(),d=a.tagTitle===\"New\"?__agFrontendModelBadgeLabels2290.New:a.tagTitle&&__agFrontendText2290(a.tagTitle);return a.tagTitle&&a.tagDescription?E.createElement(E.Fragment,null,E.createElement(\"div\",{\"data-tooltip-id\":c,className:`bg-secondary opacity-70 flex items-center gap-1 rounded-full px-1.5 text-sm${b?\" h-4 flex-none\":\"\"}`},!b&&E.createElement(\"span\",null,d),E.createElement(Ew,{name:\"info\",className:\"h-3 w-3 flex-none\"})),E.createElement(zI,{id:c},E.createElement(\"div\",{className:\"max-w-[200px]\"},__agFrontendText2290(a.tagDescription)))):a.tagTitle?E.createElement(\"div\",\n{className:\"bg-secondary rounded-full px-1.5 text-sm\"},d):null}"
     },
     {
       "start": 7583658,

@@ -33,6 +33,20 @@ const extract = (source, start, end) => {
 const nativeSource = () => patchFrontendSource2290(fs.readFileSync(sourcePath, 'utf8'));
 const helperSource = () => buildFrontendTextSource(manifest.catalogDisplay);
 
+test('2.34.0 uses 新 for model badges and 新建 for the New action', () => {
+    const rule = manifest.rules.find(({ before }) => before.startsWith('var a3=({option:a,iconOnly:'));
+    const { badge, translate } = vm.runInNewContext(helperSource() + rule.after
+        + ';({badge:a3,translate:__agFrontendText2290})', { E: react, fL: () => 'id', Ew: 'icon', zI: 'tooltip' });
+    const option = Object.freeze({ tagTitle: 'New', tagDescription: 'For most deep reasoning and complex problems' });
+    const withTooltip = badge({ option });
+    assert.equal(text(withTooltip.children[0]), '新');
+    assert.equal(text(withTooltip.children[1]), '适合大多数深度推理和复杂问题');
+    assert.equal(text(badge({ option: { tagTitle: 'New' } })), '新');
+    assert.equal(text(badge({ option, iconOnly: true }).children[0]), '');
+    assert.equal(text(badge({ option: { tagTitle: 'Vendor Preview' } })), 'Vendor Preview');
+    assert.equal(translate('New'), '新建');
+});
+
 test('2.34.0 recognized effort labels use whole-label translation and preserve raw enum values', () => {
     const modelLabel = vm.runInNewContext(helperSource() + '\n__agFrontendText2290.modelLabel');
     for (const [, label, expected] of levels) {
