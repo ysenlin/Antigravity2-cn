@@ -11,6 +11,26 @@ const { patchFrontendSource2290 } = require('../lib/frontend-source-2290');
 const inputSha256 = 'f039eca519f153aeac9a0f1d10abc7afd8ff4b8009ef78d684669a3c7955f54d';
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 const sourcePath = process.env.AG_FRONTEND_2351_SOURCE;
+
+test('2.35.1 onboarding localizes data-use notices and preserves privacy controls', { skip: !sourcePath }, () => {
+    const source = patchFrontendSource2290(fs.readFileSync(sourcePath, 'utf8'));
+    const start = source.indexOf('var XBc=({productName:');
+    const end = source.indexOf('const VBc=', start);
+    assert.ok(start >= 0 && end > start);
+    const E = { createElement: (type, props, ...children) => ({ type, props, children }) };
+    const render = vm.runInNewContext(source.slice(start, end) + '\nXBc', { E, JJ: 'checkbox', R1: 'back', VBc: 'notice', WBc: 'choice' });
+    const walk = node => [node, ...(node?.children ?? []).flatMap(walk), ...(node?.props?.label ? walk(node.props.label) : [])];
+    const onTelemetryChange = () => {};
+    const consumer = walk(render({ productName: 'Test Product', telemetryEnabled: true, onTelemetryChange }));
+    assert.ok(consumer.includes('开始之前，还有最后一件事…'));
+    assert.ok(consumer.some(node => node?.props?.title === '帮助我们改进 Test Product。'));
+    const checkbox = consumer.find(node => node?.type === 'checkbox');
+    assert.equal(checkbox.props.checked, true);
+    assert.equal(checkbox.props.onChange, onTelemetryChange);
+    assert.ok(consumer.some(node => node?.props?.href === 'https://antigravity.google/terms'));
+    const enterprise = walk(render({ productName: 'Test Product', gcpTos: true }));
+    assert.ok(enterprise.includes('服务条款与数据使用'));
+});
 const ruleFor = needle => {
     const rules = manifest.rules.filter(({ before }) => before.includes(needle));
     assert.equal(rules.length, 1, needle);

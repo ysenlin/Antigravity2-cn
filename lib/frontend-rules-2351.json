@@ -2,7 +2,7 @@
   "version": "2.35.1",
   "inputSha256": "f039eca519f153aeac9a0f1d10abc7afd8ff4b8009ef78d684669a3c7955f54d",
   "helperSha256": "27937737bc88a164d0018b780ac20f972d1e5287ad4410b377efdebd7e2442f6",
-  "outputSha256": "013545ef94fa214bc0c102b4c9fccbb8a0109950c9497c7f76ef6917450f5ee8",
+  "outputSha256": "d2cc21139f5c307274ce1bc4bd5e17dec0b013bddf66e83c9ff17e8188489ff3",
   "catalogDisplay": {
     "items": [
       {
@@ -8072,14 +8072,109 @@
       "after": "\"返回\""
     },
     {
+      "start": 7396430,
+      "before": "\"Terms of Service & Data Use\"",
+      "after": "\"服务条款与数据使用\""
+    },
+    {
+      "start": 7396512,
+      "before": "\"AI coding agents are known to have certain security risks, including autonomous code execution, data exfiltration, prompt injection and supply chain risks. Ensure that you monitor and verify all actions taken by the agent.\"",
+      "after": "\"AI 编程智能体可能带来自动执行代码、数据外泄、提示注入和供应链等安全风险。请监督并核查智能体执行的所有操作。\""
+    },
+    {
+      "start": 7396791,
+      "before": "\" does not collect any of your prompts, content, or model responses but does collect general usage patterns such as feature adoption and active user counts (\\u201cproduct analytics\\u201d). Telemetry data will be handled in accordance with the Google Privacy Policy.\"",
+      "after": "\"不会收集你的提示词、内容或模型回复，但会收集功能使用情况、活跃用户数等一般使用数据（产品分析）。遥测数据将按照 Google 隐私政策处理。\""
+    },
+    {
+      "start": 7397185,
+      "before": "\"Terms and Privacy:\"",
+      "after": "\"条款与隐私\""
+    },
+    {
       "start": 7397421,
       "before": "\"Terms of Service\"",
       "after": "\"服务条款\""
     },
     {
+      "start": 7397610,
+      "before": "\"Privacy Notice\"",
+      "after": "\"隐私声明\""
+    },
+    {
+      "start": 7397632,
+      "before": "\"(excluding product analytics data)\"",
+      "after": "\"（不包括产品分析数据）\""
+    },
+    {
+      "start": 7397918,
+      "before": "\"One last thing before getting started\\u2026\"",
+      "after": "\"开始之前，还有最后一件事…\""
+    },
+    {
+      "start": 7398077,
+      "before": "\"A few things to know, and a couple settings to review.\"",
+      "after": "\"请了解以下事项，并查看两项设置。\""
+    },
+    {
+      "start": 7398262,
+      "before": "\"Optimized for you\"",
+      "after": "\"为你定制\""
+    },
+    {
+      "start": 7398283,
+      "before": "\"Customize your experience across the agent, plugins, and product from the settings and marketplace. We won\\u2019t show you ads or let advertisers influence what \"",
+      "after": "\"你可以在设置和市场中自定义智能体、插件和使用体验。我们不会展示广告，也不会让广告商影响 \""
+    },
+    {
+      "start": 7398450,
+      "before": "\" says.\"",
+      "after": "\" 的回复。\""
+    },
+    {
+      "start": 7398514,
+      "before": "\"Built to help, not hurt\"",
+      "after": "\"安全保障\""
+    },
+    {
+      "start": 7398541,
+      "before": "\"Automated safeguards help to protect your conversations from insecure or unsafe content. That being said, users should be aware of potential agentic risks, including data exfiltration.\"",
+      "after": "\"自动安全措施有助于保护你的会话，减少不安全内容带来的影响。使用智能体仍可能面临数据外泄等风险。\""
+    },
+    {
+      "start": 7398783,
+      "before": "\"You are in control\"",
+      "after": "\"由你掌控\""
+    },
+    {
+      "start": 7398807,
+      "before": "\"\\u2019s agents are powerful and will help you get a lot done better and faster than before, but still make sure to verify the actions taken by the agent.\"",
+      "after": "\" 的智能体可以帮助你更快、更好地完成工作。请务必核查智能体执行的操作。\""
+    },
+    {
+      "start": 7399112,
+      "before": "\"Telemetry is turned off for your account. \"",
+      "after": "\"你的账号已关闭遥测。\""
+    },
+    {
+      "start": 7399159,
+      "before": "\" does not collect any of your prompts, content, or model responses but will still collect general usage patterns (e.g., feature adoption, active user counts).\"",
+      "after": "\"不会收集你的提示词、内容或模型回复，但仍会收集功能使用情况、活跃用户数等一般使用数据。\""
+    },
+    {
+      "start": 7399468,
+      "before": "title:`Help us improve ${a}.`",
+      "after": "title:`帮助我们改进 ${a}。`"
+    },
+    {
+      "start": 7399500,
+      "before": "\"Allow Google to collect and use your Interactions data, subject to the\"",
+      "after": "\"允许 Google 收集并使用你的互动数据。此操作受\""
+    },
+    {
       "start": 7399722,
       "before": "\" Terms of Service\"",
-      "after": "\"服务条款\""
+      "after": "\" 服务条款\""
     },
     {
       "start": 7399747,
@@ -8090,6 +8185,26 @@
       "start": 7399893,
       "before": "\"Google Privacy Policy\"",
       "after": "\"Google 隐私政策\""
+    },
+    {
+      "start": 7399918,
+      "before": "\". You can control this from your settings at any point.\"",
+      "after": "\"约束。你可以随时在设置中更改此选项。\""
+    },
+    {
+      "start": 7400077,
+      "before": "\"Stay up to date.\"",
+      "after": "\"获取最新消息\""
+    },
+    {
+      "start": 7400097,
+      "before": "\"Sign up for newsletters, tips and tricks, and other notifications about \"",
+      "after": "\"订阅 \""
+    },
+    {
+      "start": 7400172,
+      "before": "a,\".\")}))))};",
+      "after": "a,\" 的简讯、使用技巧和其他通知。\")}))))};"
     },
     {
       "start": 7403051,
