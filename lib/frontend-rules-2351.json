@@ -2,7 +2,7 @@
   "version": "2.35.1",
   "inputSha256": "f039eca519f153aeac9a0f1d10abc7afd8ff4b8009ef78d684669a3c7955f54d",
   "helperSha256": "27937737bc88a164d0018b780ac20f972d1e5287ad4410b377efdebd7e2442f6",
-  "outputSha256": "eab003cf61184560820ab45f2ca94585e35c27b7c2268912e6ff64ed87379869",
+  "outputSha256": "f66113f9d087d65d2634caa04871c133996c1edf3e84c18fc3662a4aed65f193",
   "catalogDisplay": {
     "items": [
       {
@@ -12427,6 +12427,11 @@
       "after": "\"SSH 主机\""
     },
     {
+      "start": 8877534,
+      "before": "\"SSH Host\"",
+      "after": "\"SSH 主机\""
+    },
+    {
       "start": 8877701,
       "before": "\"Search Hosts\\u2026\"",
       "after": "\"搜索主机…\""
@@ -12435,6 +12440,16 @@
       "start": 8878163,
       "before": "\"Connect to SSH Host\\u2026\"",
       "after": "(__agFrontendText2290(\"Connect to SSH Host\\u2026\"))"
+    },
+    {
+      "start": 8878403,
+      "before": "q=d.name??\"This Computer\",r=a.kind===\"local\"?q:\"Remote\"",
+      "after": "q=d.name===\"This Computer\"||d.name==null?\"此计算机\":d.name,r=a.kind===\"local\"?q:\"远程\""
+    },
+    {
+      "start": 8878479,
+      "before": "`Where the agent runs, current: ${r} (${h})`:`Where the agent runs, current: ${r}`",
+      "after": "`智能体运行位置，当前：${r} (${h})`:`智能体运行位置，当前：${r}`"
     },
     {
       "start": 8881491,
@@ -12630,6 +12645,16 @@
       "start": 8905801,
       "before": "`${ca}${L.length>0?` (${L.length} ${L.length===1?\"folder was\":\"folders were\"} cloned before the failure)`:\"\"}`",
       "after": "`${__agFrontendText2290(ca)}${L.length>0?`（失败前已克隆 ${L.length} 个文件夹）`:\"\"}`"
+    },
+    {
+      "start": 8911387,
+      "before": "\"Runs on this machine\"",
+      "after": "\"在此计算机上运行\""
+    },
+    {
+      "start": 8911427,
+      "before": "\"Runs in a cloud environment\"",
+      "after": "\"在云环境中运行\""
     },
     {
       "start": 8912782,
@@ -12980,6 +13005,11 @@
       "start": 8975484,
       "before": "\"Snooze for 24 Hours\"",
       "after": "\"暂停提醒 24 小时\""
+    },
+    {
+      "start": 8979916,
+      "before": "\"Permissions cannot be changed while the agent is running\"",
+      "after": "\"智能体正在运行时无法更改权限\""
     },
     {
       "start": 8980079,
@@ -17143,6 +17173,16 @@
     },
     {
       "start": 9759889,
+      "before": "\"New Conversation in Project\"",
+      "after": "\"在此项目中新建会话\""
+    },
+    {
+      "start": 9760306,
+      "before": "\"New Conversation in Workspace\"",
+      "after": "\"在工作区中新建会话\""
+    },
+    {
+      "start": 9760338,
       "before": "\"New Conversation in Project\"",
       "after": "\"在此项目中新建会话\""
     },

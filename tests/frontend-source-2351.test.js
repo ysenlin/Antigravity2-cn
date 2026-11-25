@@ -238,3 +238,13 @@ test('2.35.1 sidebar hover task running status translates Canceling, N task runn
     assert.ok(manifest.rules.some(r => r.start > 8830600 && r.start < 8830800 && r.before === '"Canceling"' && r.after === '"正在取消"'));
     assert.ok(manifest.rules.some(r => r.start > 8830600 && r.start < 8830800 && r.before === '"Unread"' && r.after === '"未读"'));
 });
+
+test('2.35.1 environment switcher and sidebar project tooltip translate This Computer, SSH Host, and New Conversation in Project', () => {
+    assert.ok(manifest.rules.some(r => r.start > 8877500 && r.start < 8877600 && r.before === '"SSH Host"' && r.after === '"SSH 主机"'));
+    assert.ok(manifest.rules.some(r => r.before === 'q=d.name??"This Computer",r=a.kind==="local"?q:"Remote"' && r.after.includes('"此计算机"') && r.after.includes('"远程"')));
+    assert.ok(manifest.rules.some(r => r.before === '"Runs on this machine"' && r.after === '"在此计算机上运行"'));
+    assert.ok(manifest.rules.some(r => r.before === '"Runs in a cloud environment"' && r.after === '"在云环境中运行"'));
+    assert.ok(manifest.rules.some(r => r.start > 9760280 && r.start < 9760400 && r.before === '"New Conversation in Project"' && r.after === '"在此项目中新建会话"'));
+    assert.ok(manifest.rules.some(r => r.start > 9760280 && r.start < 9760400 && r.before === '"New Conversation in Workspace"' && r.after === '"在工作区中新建会话"'));
+    assert.ok(manifest.rules.some(r => r.before === '"Permissions cannot be changed while the agent is running"' && r.after === '"智能体正在运行时无法更改权限"'));
+});
