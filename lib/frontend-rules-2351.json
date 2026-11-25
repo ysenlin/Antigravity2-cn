@@ -2,7 +2,7 @@
   "version": "2.35.1",
   "inputSha256": "f039eca519f153aeac9a0f1d10abc7afd8ff4b8009ef78d684669a3c7955f54d",
   "helperSha256": "27937737bc88a164d0018b780ac20f972d1e5287ad4410b377efdebd7e2442f6",
-  "outputSha256": "f66113f9d087d65d2634caa04871c133996c1edf3e84c18fc3662a4aed65f193",
+  "outputSha256": "013545ef94fa214bc0c102b4c9fccbb8a0109950c9497c7f76ef6917450f5ee8",
   "catalogDisplay": {
     "items": [
       {
@@ -13465,6 +13465,11 @@
       "start": 9061912,
       "before": "\"View plans\"",
       "after": "\"查看订阅计划\""
+    },
+    {
+      "start": 9064147,
+      "before": "\"Model cannot be changed while the agent is running\"",
+      "after": "\"智能体正在运行时无法更改模型\""
     },
     {
       "start": 9075008,

@@ -247,4 +247,5 @@ test('2.35.1 environment switcher and sidebar project tooltip translate This Com
     assert.ok(manifest.rules.some(r => r.start > 9760280 && r.start < 9760400 && r.before === '"New Conversation in Project"' && r.after === '"在此项目中新建会话"'));
     assert.ok(manifest.rules.some(r => r.start > 9760280 && r.start < 9760400 && r.before === '"New Conversation in Workspace"' && r.after === '"在工作区中新建会话"'));
     assert.ok(manifest.rules.some(r => r.before === '"Permissions cannot be changed while the agent is running"' && r.after === '"智能体正在运行时无法更改权限"'));
+    assert.ok(manifest.rules.some(r => r.before === '"Model cannot be changed while the agent is running"' && r.after === '"智能体正在运行时无法更改模型"'));
 });

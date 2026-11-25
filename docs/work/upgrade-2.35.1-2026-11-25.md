@@ -13,7 +13,7 @@
 
 - **ASAR 注入面与宿主变化**：2.35.1 官方 `app.asar` 共 180 个非 `node_modules` 文件，移除旧的 `dist/computer/{hud,hudAgents,hudState}.js`（改由原生 Swift `agy-desktop-helper` 承担，与既有 `desktop-hud` 条件注入保持兼容），新增 `dist/appChannel.js`、`dist/computer/idleProbe.js`、`dist/computer/permissionGuide.js`、`dist/customWindowControls.js`；三个 Native 宿主插入点（`main.js init`、`utils.js hub`、`customScheme.js scheme`）均保持唯一命中，八个常规注入面与 WSL/SSH 注入通过隔离打包。
 - **语言服务提示词结构变化**：2.35.1 中 `run_command` 改为动态构建参数 schema，二进制内不再包含 `json:"toolSummary" ...` 字段前缀（0 次命中），但 `COMMAND_TOOL_SUMMARY_DESCRIPTION` 仍独立唯一出现一次；`lib/title-prompt.js` 在 `commandSummaryFieldCount === 0` 时自动定位并等长替换该独立说明，其余三处（会话标题、子智能体角色、通用任务摘要）继续逐一唯一匹配。Windows 与 macOS 官方二进制均已用实际官方样本通过四处提示词的等长补丁及内嵌 ZIP 逐字节保留测试。
-- **内嵌前端与 Native 清单（`lib/frontend-rules-2351.json`）**：生成 3,802 条有序无重叠 Native 规则，`vm.Script` 语法通过，Native ID（`outputSha256`）为 `f66113f9d087d65d2634caa04871c133996c1edf3e84c18fc3662a4aed65f193`。主要新特性与迁移覆盖：
+- **内嵌前端与 Native 清单（`lib/frontend-rules-2351.json`）**：生成 3,803 条有序无重叠 Native 规则，`vm.Script` 语法通过，Native ID（`outputSha256`）为 `013545ef94fa214bc0c102b4c9fccbb8a0109950c9497c7f76ef6917450f5ee8`。主要新特性与迁移覆盖：
   - 内联权限卡片重做（`Fzc` 对含加粗强调段的 `labelParts` 保持原始命令/域名并在外围短语中文化；`VYc` / `WYc` / `g7c` / `Permission decision` / `Yes, allow for this task` / 权限授予展示）；
   - 行内问答与状态卡片（`No longer active`、`Expired · Action not taken`、`Answered in chat`、`Recommended`、`Type your own answer`）；
   - 侧边栏收件箱模式与筛选重构（`Inbox Mode`、`Working Section`、`Auto-Resolve`、`All caught up`、`Resolved`、`Returned conversation to Inbox`、`Sort Conversations`、`Show Automations`、`Show Plugins`）；
