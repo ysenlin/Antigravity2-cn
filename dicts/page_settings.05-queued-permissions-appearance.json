@@ -149,5 +149,8 @@
     "Chat Layout": "会话布局",
     "Outside of Project": "项目外部",
     "Manage project folders and settings.": "管理项目文件夹与设置。",
-    "Fill": "全宽"
+    "Fill": "全宽",
+    "Agent finished. Queued messages send after background work finishes.": "智能体已完成。排队消息将在后台任务结束后发送。",
+    "Pick one of these themes under Preset in Settings > Appearance.": "可在“设置 > 外观”的“主题预设”下选择其中一款主题。",
+    "Open Appearance": "打开外观设置"
 }

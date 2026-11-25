@@ -194,5 +194,20 @@
     "✓ macOS permissions granted": "✓ 已授予 macOS 权限",
     "Relaunch ↻": "重新启动 ↻",
     "Continue Task →": "继续任务 →",
-    "Unread": "未读"
+    "Unread": "未读",
+    "Permission": "权限",
+    "Permission decision": "权限决策",
+    "Edit permission target": "编辑权限目标",
+    "Yes, allow for this task": "是，允许用于此任务",
+    "Allowed by you": "已由您允许",
+    "Allowed in this conversation": "已在此会话中允许",
+    "Always allowed": "始终允许",
+    "Always allowed in this project": "已在此项目中始终允许",
+    "Any resource": "任意资源",
+    "No longer active": "已不再有效",
+    "Answered in chat": "已在聊天中回答",
+    "Type your own answer": "输入您自己的回答",
+    "Chosen": "已选择",
+    "Model cannot be changed while the agent is running": "智能体正在运行时无法更改模型",
+    "Permissions cannot be changed while the agent is running": "智能体正在运行时无法更改权限"
 }

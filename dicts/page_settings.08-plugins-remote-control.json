@@ -465,5 +465,15 @@
     "Connecting to the live preview…": "正在连接实时预览…",
     "Screen locked: agents can't use this Mac until you unlock it": "屏幕已锁定。解锁后，智能体才能使用这台 Mac。",
     "Live preview unavailable": "实时预览不可用",
-    "not installed": "未安装"
+    "not installed": "未安装",
+    "Added": "已添加",
+    "Plugin disabled": "插件已禁用",
+    "No MCP servers available.": "没有可用的 MCP 服务器。",
+    "Changes plugins can make without asking.": "插件无需询问即可进行的更改。",
+    "Nothing is always allowed. You'll be asked before this plugin makes changes.": "尚未设置始终允许项。此插件进行更改前会先询问您。",
+    "Included with plugin": "随插件附带",
+    "These come with the plugin and can't be revoked.": "这些权限随插件附带，无法撤销。",
+    "Revoke all": "全部撤销",
+    "Manage permissions": "管理权限",
+    "Failed to update the bundle. Please try again.": "更新插件包失败。请重试。"
 }
