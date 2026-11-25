@@ -249,6 +249,7 @@ test('2.35.1 G5 model badge and tooltip description route through Native helper'
 
     const argon = 'The original Gemini 4 model for advanced workflows';
     for (const [description, expected] of [
+        ['For your hardest, long-horizon tasks', '适合最棘手、需要长时间推进的任务'],
         [argon + '. Leaving on Nov 30.', '适用于高级工作流的原版 Gemini 4 模型。将于 11 月 30 日下线。'],
         [argon + '. Leaving on Dec 1.', '适用于高级工作流的原版 Gemini 4 模型。将于 12 月 1 日下线。'],
         [argon + '. Leaving on Feb 30.', argon + '. Leaving on Feb 30.'],

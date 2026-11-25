@@ -64,6 +64,7 @@
     "Experimental model. Click to provide feedback or opt out.": "实验性模型。点击以提供反馈或选择退出。",
     "For most deep reasoning and complex problems": "适合大多数深度推理和复杂问题",
     "The original Gemini 4 model for advanced workflows": "适用于高级工作流的原版 Gemini 4 模型",
+    "For your hardest, long-horizon tasks": "适合最棘手、需要长时间推进的任务",
     "For speed and efficiency in execution tasks": "适合需要快速、高效执行的任务",
     "Neon that may offload routine steps to Hydrogen. Same Neon-level quality, fewer tokens used.": "Neon 可将常规步骤交给 Hydrogen 处理，在保持 Neon 级别质量的同时减少 Token 用量。",
     "Argon that may offload routine steps to Hydrogen. Same Argon-level quality, fewer tokens used.": "Argon 可将常规步骤交给 Hydrogen 处理，在保持 Argon 级别质量的同时减少 Token 用量。",
