@@ -332,5 +332,16 @@
     "Next Match (Enter)": "下一处匹配 (Enter)",
     "Close (Escape)": "关闭 (Escape)",
     "Cmd+click to open": "按住 Cmd 并点击打开",
-    "Ctrl+click to open": "按住 Ctrl 并点击打开"
+    "Ctrl+click to open": "按住 Ctrl 并点击打开",
+    "Open with": "打开方式",
+    "Text viewer": "文本查看器",
+    "Image viewer": "图片查看器",
+    "Video player": "视频播放器",
+    "Audio player": "音频播放器",
+    "HTML viewer": "HTML 查看器",
+    "Notebook viewer": "笔记本查看器",
+    "PDF viewer": "PDF 查看器",
+    "Switch to RTL text direction": "切换为从右到左文本方向",
+    "Switch to default text direction": "切换为默认文本方向",
+    "Applied": "已应用"
 }

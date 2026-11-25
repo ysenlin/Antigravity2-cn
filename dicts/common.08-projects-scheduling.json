@@ -257,5 +257,14 @@
   "Archive Project": "归档项目",
     "Create automation": "创建自动化",
     "Failed to create automation.": "创建自动化失败。",
-    "Weekdays": "工作日"
+    "Weekdays": "工作日",
+    "Clone from Remote": "从远程克隆",
+    "Clone from This Computer": "从此计算机克隆",
+    "Clone locally": "克隆到本地",
+    "Open in Remote": "在远程打开",
+    "Runs on this machine": "在此计算机上运行",
+    "Operating system": "操作系统",
+    "Host environment": "主机环境",
+    "Name unavailable": "名称不可用",
+    "Unnamed": "未命名"
 }

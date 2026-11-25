@@ -175,5 +175,10 @@
   "Authorization code was rejected. Paste a fresh code and try again.": "授权码无效。请粘贴新的授权码后重试。",
   "Sign in in your browser, then paste the authorization code shown on the callback page.": "在浏览器中登录，然后粘贴回调页面显示的授权码。",
   "Paste authorization code": "粘贴授权码",
-  "Submit code": "提交授权码"
+  "Submit code": "提交授权码",
+  "Your plan": "您的计划",
+  "Google One referral": "Google One 推荐",
+  "Share your referral link with friends": "与好友分享您的推荐链接",
+  "Invite a Friend": "邀请好友",
+  "Error starting sign-in: this host can't start it": "启动登录时出错：此主机无法启动登录"
 }
