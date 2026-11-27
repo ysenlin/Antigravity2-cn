@@ -1,8 +1,8 @@
 {
   "version": "2.35.1",
   "inputSha256": "f039eca519f153aeac9a0f1d10abc7afd8ff4b8009ef78d684669a3c7955f54d",
-  "helperSha256": "cf9c8f06e9449c99afa717b62e01411314b96b178c770907ceb87e03fa5f385f",
-  "outputSha256": "ee40d95413e2717de1d99bc5f21fc6dbf68f88d595ce7dc8f07ccdb59818c39f",
+  "helperSha256": "7be21305009536aa54193deac94d9787796f1fa1a2ff27fb1a81507b615cd30e",
+  "outputSha256": "85e550ed4d2917839c2817603240d370dfef5257ac56dc052489062e428eb481",
   "catalogDisplay": {
     "items": [
       {
@@ -3047,6 +3047,11 @@
       "after": "\"企业网关\""
     },
     {
+      "start": 5223071,
+      "before": "J=g?.userTier?.upgradeSubscriptionText||\"\"",
+      "after": "J=__agFrontendText2290(g?.userTier?.upgradeSubscriptionText||\"\")"
+    },
+    {
       "start": 5223886,
       "before": "\"Account\"",
       "after": "\"账户\""
@@ -4150,6 +4155,11 @@
       "start": 5475478,
       "before": "className:\"text-secondary-foreground\"},a.description)}),c&&a.buckets.map",
       "after": "className:\"text-secondary-foreground\"},__agFrontendText2290(a.description))}),c&&a.buckets.map"
+    },
+    {
+      "start": 5476126,
+      "before": "m=c?.userTier?.upgradeSubscriptionText||\"\"",
+      "after": "m=__agFrontendText2290(c?.userTier?.upgradeSubscriptionText||\"\")"
     },
     {
       "start": 5476911,
@@ -14482,14 +14492,39 @@
       "after": "(__agFrontendText2290(\"Having trouble signing in?\"))"
     },
     {
+      "start": 9246279,
+      "before": "`Further action is required to use ${a}`",
+      "after": "`完成账号验证后即可使用 ${a}`"
+    },
+    {
+      "start": 9246390,
+      "before": "\"Please verify your account, then sign in again to continue. Learn more by visiting our\",\" \",",
+      "after": "\"请验证账号，然后重新登录以继续。详情请参阅\","
+    },
+    {
       "start": 9246645,
       "before": "\"FAQ\"",
       "after": "\"常见问题解答\""
     },
     {
+      "start": 9246652,
+      "before": "\".\"",
+      "after": "\"。\""
+    },
+    {
+      "start": 9246663,
+      "before": "\"Verify\"",
+      "after": "\"验证\""
+    },
+    {
       "start": 9246676,
       "before": "\"Continue with different account\"",
       "after": "\"使用其他账号继续\""
+    },
+    {
+      "start": 9246710,
+      "before": "\"Sign in again\"",
+      "after": "\"重新登录\""
     },
     {
       "start": 9247491,
