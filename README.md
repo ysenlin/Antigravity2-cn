@@ -5,7 +5,11 @@
 > [!IMPORTANT]
 > 本项目是非官方社区补丁，与 Google 没有隶属或背书关系。汉化只处理用户界面文案，用户消息、代码、终端输出和技术标识默认保持原样。
 
-## 当前版本适配状态（2.35.2）
+## 当前版本（v2.36.0）
+
+支持 Antigravity 2.36.0 的 macOS arm64 和 Windows x64，两端使用同一份 Native 前端规则，各自绑定官方语言服务。覆盖最大化侧面板的浮动输入框、插件禁用提示、云自动化授权、模型说明与更新提示。包内按条件显示的动态、聊天及凭据入口也纳入了源码审计。[macOS 验收记录](docs/work/upgrade-2.36.0-macos-2026-11-28.md) · [Windows 验收记录](docs/work/upgrade-2.36.0-windows-2026-11-28.md)
+
+## v2.35.2 发布记录
 
 v2.35.2 支持 Antigravity 2.35.2 的 macOS arm64 与 Windows x64 Native 注入，并补齐账号验证页和 Ultra 套餐说明。[2.35.2 适配与验收记录](docs/work/upgrade-2.35.2-2026-11-27.md)
 
@@ -20,7 +24,7 @@ v2.35.2 支持 Antigravity 2.35.2 的 macOS arm64 与 Windows x64 Native 注入�
 | 支持平台 | Windows、macOS |
 | 运行要求 | Node.js；解包/打包 ASAR 为内置纯 Node 实现，无需联网。Windows 完整性写入优先使用仓库内 `vendor/resedit`，缺失时才回退 npm 安装 |
 | 静态词典（当前源码） | 24 个有序 JSON 文件 |
-| 自动回归（当前源码） | `node --test`，可通过 `AG_FRONTEND_2352_SOURCE` 指定新版官方内嵌前端，并使用对应的平台官方二进制夹具 |
+| 自动回归 | `node --test`，可通过 `AG_FRONTEND_2352_SOURCE` 指定 2.35.2 官方内嵌前端，并使用对应的平台官方二进制夹具 |
 
 本项目以当前官方版本、真实安装包和实际界面为准，不用词典总数代替真实覆盖率，也不承诺每个实验功能、低频错误或延迟加载界面绝对没有英文残留。
 

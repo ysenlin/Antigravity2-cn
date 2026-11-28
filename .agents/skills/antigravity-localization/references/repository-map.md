@@ -12,7 +12,7 @@
 | `lib/static-ui-labels.js` | 有字段归属、词义不同于通用动作的静态短词，如模型徽标 New/Notice；原生和 DOM 回退读取同表 | 不改变通用字典，不碰模型名；未知字段值原样 |
 | `lib/runtime-audit.js` / `lib/audit.js` | 默认关闭的本地漏译收集；官方 ASAR、递归 bundle/缓存目录和运行时 JSON 的候选审计、基线对比 | 开关、禁区/敏感标识、上限、真实生成脚本、混排复核、ASAR sidecar 完整性 |
 | `lib/renderer.js` / `lib/renderer/*.js` | `renderer.js` 按显式清单组装浏览器源码并生成一个自包含 IIFE；动态规则实现位于分片文件 | 生成产物语法、DOM 行为、优先级与单一监听器 |
-| `lib/frontend-assets.js` / `lib/frontend-delivery.js` | Windows 2.29.0 / 2.29.1 / 2.31.0 / 2.31.2 / 2.32.0 / 2.32.1 / 2.32.2 / 2.33.0 / 2.34.0 / 2.35.1 / 2.35.2 与 macOS 2.29.0 / 2.29.1 / 2.31.2 / 2.32.0 / 2.33.0 / 2.34.0 / 2.35.1 / 2.35.2 的安装期中文源码生成、ASAR 条件插入点和仅主窗口精确脚本请求的交付。版本适配须同时验证安装端 owner 哈希和运行端 manifest 版本 | 源码/owner 哈希、Hub 主 frame 与 initiator、一次性路由、异步协议注册、超时/重启/退出、幂等还原和真实 Electron |
+| `lib/frontend-assets.js` / `lib/frontend-delivery.js` | Windows 2.29.0 / 2.29.1 / 2.31.0 / 2.31.2 / 2.32.0 / 2.32.1 / 2.32.2 / 2.33.0 / 2.34.0 / 2.35.1 / 2.35.2 / 2.36.0 与 macOS 2.29.0 / 2.29.1 / 2.31.2 / 2.32.0 / 2.33.0 / 2.34.0 / 2.35.1 / 2.35.2 / 2.36.0 的安装期中文源码生成、ASAR 条件插入点和仅主窗口精确脚本请求的交付。版本适配须同时验证安装端 owner 哈希和运行端 manifest 版本 | 源码/owner 哈希、Hub 主 frame 与 initiator、一次性路由、异步协议注册、超时/重启/退出、幂等还原和真实 Electron |
 | `lib/desktop-hud.js` | macOS 2.33.0、2.34.0 独立桌面控制浮层，翻译 `dist/computer/hud{,State,Agents}.js` 的显示字段（2.35.1 起改由原生 Swift `agy-desktop-helper` 承担，ASAR 内已移除该三文件） | 动态状态与数量、原始应用名、停止/继续的消息和令牌、重复注入与锚点漂移 |
 | `lib/frontend-source-2290.js` / `lib/frontend-rules-*.json` / `lib/frontend-text.js` | 各受支持官方前端的精确位置变换及已确认 UI 点的纯文本规则；按输入哈希选择清单，不扫描 DOM，不包装全局 React 工厂 | input/helper/output 三哈希、原 token、顺序/不重叠、词法边界和标识绑定、未知回退、技术/用户内容不改、真实消费者与实际 UI |
 | `lib/injections.js` / `lib/constants.js` / `lib/wsl-splash.js` | 八个常驻 ASAR 注入面、条件面 `dist/provisionSplash.js`、清理函数、标记与必需目标 | 插入点、幂等与 ASAR 产物 |
@@ -190,6 +190,8 @@ Windows 2.28.2 与 2.29.0 的会话工具卡片由语言服务经本地 HTTPS �
 | `dist/remote/` 的 SSH 显示模块 | 断线独立 HTML、认证窗口及 preload、主进程连接错误 | 条件面：官方主入口引用 SSH 或存在 remote 目录时检查完整模块集合；逐条精确锚点注入，不修改主机身份、密码、CSP、导航 token 与连接行为 |
 
 SSH 远程 Hub 使用主机专属 Electron partition 和自身网络监听，WSL 以独立启动器运行语言服务。本地 Native delivery 的交付范围仅含默认分区内、由本机匹配语言服务提供的 Hub。Windows x64 和 macOS arm64 在 2.33.0、2.34.0、2.35.1、2.35.2 各自版本的官方内嵌前端字节一致，分别共用 `frontend-rules-2330.json`、`frontend-rules-2340.json`、`frontend-rules-2351.json`、`frontend-rules-2352.json`，安装和还原预检分别绑定各自的官方语言服务哈希。其 preload 不生成 DOM 扫描和监视器，Native 交付失败、SSH 或 WSL Hub 仍可加载官方前端，独立 SSH 页面继续通过专用源码注入汉化。较早版本沿用原有 DOM 兼容策略。远程实际连接与 UI 需单独验收。
+
+2.36.0 的 Windows x64 与 macOS arm64 各自绑定官方语言服务并共用 `frontend-rules-2360.json`。ASAR 的必需宿主与条件面沿用 2.35.2。Windows 官方安装包与其中的应用 EXE 分别采集 Authenticode 状态，2.36.0 的应用 EXE 以官方包内的 `NotSigned` 和原始字节哈希作为还原基线。
 
 会话标题、子智能体角色名与工具摘要补丁属于平台条件面：Windows 修改 `language_server.exe`，macOS 修改 `language_server` 后必须 ad-hoc 重签该二进制（保留 `allow-jit`），再重签外层 `.app`。`lib/title-prompt.js` 逐一匹配旧文本模板、附件/图片模板、`Role` 参数说明、通用工具摘要说明及命令专用 `toolSummary` 参数说明。标题必须至少存在一种已知模板，每种最多一份，所有标题生成器前缀必须对应已知模板；2.22.0 五处运行时目标均独立唯一，macOS/Windows 2.23.0 移除旧文本标题模板，余下四处独立唯一。旧模板继续保留用于此前版本兼容。此前版本的命令摘要说明还出现在转义的 Go 类型符号中，因此以完整未转义字段标签定位实际参数说明，保留类型符号；2.35.1 起 `run_command` 改用动态 schema，无 `COMMAND_TOOL_SUMMARY_FIELD` 字面量而以独立唯一存在的 `COMMAND_TOOL_SUMMARY_DESCRIPTION` 精确命中（仅在字段前缀为 0 份时允许）。`Role` 是可见角色名称，`TypeName` 和内部 `Name` 仍是调用标识，不修改。每份模板独立等长替换，重复或未知同族模板拒绝修改。Windows 重装可升级部分模板补丁，但补全后必须与官方备份生成的完整补丁逐字节一致。默认哈希策略为**安装时自举**：体积与全部已知英文模板结构门禁通过后写入 `.bak` + `.meta.json` 锁定本机官方哈希；内置 SHA-256 白名单保留作审计与 `--strict-language-server-hash` 强制模式。已本地化无备份或备份/meta 不一致时 fail closed。安装顺序为「显示文案提示词补丁 → 外层重签」。
 

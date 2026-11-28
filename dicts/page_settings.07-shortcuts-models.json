@@ -179,5 +179,13 @@
     "Reset to auto": "重置为自动",
     "Toggle language list": "切换语言列表",
     "Click items to multi-select · Drag or ‹/› pills to reorder": "点击项目可多选 · 拖动或点击 ‹/› 标签可调整顺序",
-    "Search languages to add (e.g. English, Spanish, 中文, yue)...": "搜索要添加的语言（如 English、Spanish、中文、yue）..."
+    "Search languages to add (e.g. English, Spanish, 中文, yue)...": "搜索要添加的语言（如 English、Spanish、中文、yue）...",
+    "Not available on your plan": "您的订阅方案不支持",
+    "Upgrade for access": "升级订阅后可用",
+    "You have exhausted your capacity on this model.": "您已用完此模型的容量。",
+    "You have exhausted your quota on this model.": "您已用完此模型的配额。",
+    "Our servers are experiencing high traffic right now, please try again in a minute.": "服务器当前访问量过大，请稍后重试。",
+    "Your quota for this model has been reached.": "您已达到此模型的配额上限。",
+    "Organization prepaid wallet is empty": "组织预付余额已用完",
+    "Your organization has run out of Antigravity funds. Prompt generation is paused until your administrator adds funds.": "您的组织已用完 Antigravity 余额。管理员充值前将暂停提示词生成。"
 }

@@ -266,5 +266,7 @@
     "Operating system": "操作系统",
     "Host environment": "主机环境",
     "Name unavailable": "名称不可用",
-    "Unnamed": "未命名"
+    "Unnamed": "未命名",
+  "Environment paused": "环境已暂停",
+  "Resume it to see its git changes.": "恢复环境后即可查看其 Git 更改。"
 }
