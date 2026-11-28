@@ -133,5 +133,12 @@
     "Sidecar disabled": "Sidecar 已禁用",
     "Provisioning": "正在配置",
     "Updating": "正在更新",
-    "Stalled": "已停滞"
+    "Stalled": "已停滞",
+    "New Personal Agent": "新建个人智能体",
+    "New Team Agent": "新建团队智能体",
+    "Search by name or identity…": "按名称或身份搜索…",
+    "Filter agents…": "筛选智能体…",
+    "Non-admin": "非管理员",
+    "Agents Options": "智能体选项",
+    "Hide from Sidebar": "从侧边栏隐藏"
 }
