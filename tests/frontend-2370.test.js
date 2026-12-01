@@ -33,6 +33,13 @@ function evaluate(code, globals = {}) {
     return vm.runInNewContext(buildFrontendTextSource(manifest.catalogDisplay) + '\n' + code, { ...globals });
 }
 
+test('2.37.0 translates the credential label when restoring an environment variable card', fixture, () => {
+    const label = evaluate(snippet('function Dj(a){if(a?.location)', 'function Lma(') + ';Kma');
+    assert.equal(label(undefined, 'raw_secret'), '环境变量');
+    assert.equal(label({ rawOptIn: true }, 'http_secret'), '环境变量');
+    assert.equal(label({ location: 'bearer' }, 'http_secret'), 'Bearer');
+});
+
 test('2.37.0 fixes Started N subagents regression and retains all 2.36.0 UI fixes', fixture, () => {
     const code = frontend();
     assert.ok(code.includes('d=`${c?"正在启动":"已启动"} ${b.length} 个子智能体`'));
@@ -136,4 +143,21 @@ test('2.37.0 localizes new reactions, live thinking, theme apply actions, link e
         buttonText: '升级',
         accessText: '升级订阅后可用',
     });
+});
+
+test('2.37.0 tool-card status prefix uses L.CortexStepStatus instead of shadowed K', fixture, () => {
+    const code = frontend();
+    assert.ok(!code.includes('K.CortexStepStatus'), 'found stale K.CortexStepStatus reference in 2.37.0 bundle');
+    assert.ok(code.includes('c===L.CortexStepStatus.DONE?"DONE":c===L.CortexStepStatus.RUNNING?"RUNNING":""'));
+    const start = code.indexOf('l=(A?"已拒绝":q?"已取消":D?"已中断":void 0)');
+    assert.ok(start >= 0);
+    const end = code.indexOf('if(__agP)l=__agP;}', start) + 'if(__agP)l=__agP;}'.length;
+    const stmt = code.slice(start, end);
+    const run = (p, c, J, lInit) => evaluate(
+        `(function(){var A=false,q=false,D=false,l=${JSON.stringify(lInit)},J=${JSON.stringify(J)},p=${JSON.stringify(p)},c=${c};${stmt}var K=void 0;return l;})()`,
+        { L: { CortexStepStatus: { RUNNING: 2, DONE: 3 } } }
+    );
+    assert.equal(run('run_command', 2, 'Running', false), '正在运行');
+    assert.equal(run('run_command', 3, 'Running', true), '已运行');
+    assert.equal(run('read_file', 3, 'Read', true), '已读取');
 });

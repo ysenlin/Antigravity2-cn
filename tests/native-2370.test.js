@@ -95,6 +95,21 @@ test('2.37.0 cross-version anti-regression gate preserves 2.36.0 localized rules
     ]) {
         assert.ok(nextAllAfter.includes(mustHaveAfter), `anti-regression gate failed: missing ${mustHaveAfter}`);
     }
+
+    // 4. Enum module identifiers introduced in `after` must stay consistent with `before` (prevents minified symbol drift like K vs L)
+    for (const enumName of ['CortexStepStatus', 'SlashCommandType']) {
+        const re = new RegExp(`\\b([A-Za-z_$][A-Za-z0-9_$]*)\\.${enumName}\\b`, 'g');
+        const beforeOwners = new Set();
+        const afterOwners = new Set();
+        for (const rule of manifest2370.rules) {
+            for (const m of rule.before.matchAll(re)) beforeOwners.add(m[1]);
+            for (const m of rule.after.matchAll(re)) afterOwners.add(m[1]);
+        }
+        assert.equal(afterOwners.size, 1, `inconsistent ${enumName} module owners in 2.37.0 rules: ${[...afterOwners].join(', ')}`);
+        if (beforeOwners.size > 0) {
+            assert.deepEqual([...afterOwners], [...beforeOwners], `${enumName} module owner mismatch between before and after`);
+        }
+    }
 });
 
 for (const [platform, hash, allowlist, binary] of platforms) {
@@ -117,7 +132,16 @@ for (const [platform, hash, allowlist, binary] of platforms) {
         const zip = readEmbeddedMainJs(official, false);
         assert.ok(official.subarray(zip.base, zip.end + 22).equals(buffer.subarray(zip.base, zip.end + 22)));
         assert.equal(sha(zip.main.bytes), manifest2370.inputSha256);
-        const localized = patchFrontendSource2290(zip.main.bytes.toString());
+        const officialJs = zip.main.bytes.toString();
+        for (const rule of manifest2370.rules) {
+            const prev = officialJs[rule.start - 1] || '';
+            const next = officialJs[rule.start + rule.before.length] || '';
+            const first = rule.after[0] || '';
+            const last = rule.after[rule.after.length - 1] || '';
+            assert.ok(!(/[A-Za-z0-9_$]/.test(prev) && /[A-Za-z0-9_$]/.test(first)), `left identifier glue at ${rule.start}`);
+            assert.ok(!(/[A-Za-z0-9_$]/.test(next) && /[A-Za-z0-9_$]/.test(last)), `right identifier glue at ${rule.start}`);
+        }
+        const localized = patchFrontendSource2290(officialJs);
         assert.equal(sha(localized), manifest2370.outputSha256);
         assert.equal(patchFrontendSource2290(localized), localized);
     });
