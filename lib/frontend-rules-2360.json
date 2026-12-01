@@ -2,7 +2,7 @@
   "version": "2.36.0",
   "inputSha256": "8308222d320d1fc27088a886e94e10ff5866ac0ecffd3a4cef07c3c2837eeb55",
   "helperSha256": "f1716cb3c12bb2d4725d15dcb68d8832620e0d5a8200c2d04e534ace47cc483b",
-  "outputSha256": "61e71343404cb18972c7030c53451746fa3589ab326ce283769799681c2ad36a",
+  "outputSha256": "00cf561de7512f022f2f37df4a36052804156b1a33e7cedc2432291c8835d659",
   "catalogDisplay": {
     "items": [
       {
@@ -2792,6 +2792,16 @@
       "after": "\"全选\""
     },
     {
+      "start": 5764844,
+      "before": "placeholder:\"Enter a URL (e.g. http://localhost:8080)\"",
+      "after": "placeholder:\"输入网址（例如 http://localhost:8080）\""
+    },
+    {
+      "start": 5764932,
+      "before": "\"aria-label\":\"Address bar\"",
+      "after": "\"aria-label\":\"地址栏\""
+    },
+    {
       "start": 5767334,
       "before": "\"Remove from history\"",
       "after": "\"从历史记录中移除\""
@@ -4590,6 +4600,11 @@
       "start": 6293804,
       "before": "\"Saved securely. Secret values are hidden after saving.\"",
       "after": "__agFrontendText2290(\"Saved securely. Secret values are hidden after saving.\")"
+    },
+    {
+      "start": 6293922,
+      "before": "confirmLabel:\"Save\"",
+      "after": "confirmLabel:\"保存\""
     },
     {
       "start": 6294173,
@@ -7367,6 +7382,11 @@
       "after": "\"登录后，请粘贴页面上显示的代码。\""
     },
     {
+      "start": 6615911,
+      "before": "placeholder:\"Paste code\"",
+      "after": "placeholder:\"粘贴授权码\""
+    },
+    {
       "start": 6615949,
       "before": "`Authorization code for ${a}`",
       "after": "`授权码： ${a}`"
@@ -7445,6 +7465,11 @@
       "start": 6650175,
       "before": "\"Retry\"",
       "after": "\"重试\""
+    },
+    {
+      "start": 6653243,
+      "before": "placeholder:\"Filter resources...\"",
+      "after": "placeholder:\"筛选资源...\""
     },
     {
       "start": 6655436,
@@ -9025,6 +9050,11 @@
       "start": 7546060,
       "before": "\"Notifications\"",
       "after": "\"通知设置\""
+    },
+    {
+      "start": 7559269,
+      "before": "placeholder:\"Search file contents...\"",
+      "after": "placeholder:\"搜索文件内容...\""
     },
     {
       "start": 7568297,
@@ -11152,6 +11182,11 @@
       "after": "__agFrontendText2290(\"Saved securely. Secret values are hidden after saving.\")"
     },
     {
+      "start": 8511638,
+      "before": "confirmLabel:\"Save\"",
+      "after": "confirmLabel:\"保存\""
+    },
+    {
       "start": 8513139,
       "before": "\"Dismiss error\"",
       "after": "\"忽略错误\""
@@ -12002,6 +12037,11 @@
       "after": "__agFrontendText2290(\"Saved securely. Secret values are hidden after saving.\")"
     },
     {
+      "start": 8626045,
+      "before": "confirmLabel:\"Save\"",
+      "after": "confirmLabel:\"保存\""
+    },
+    {
       "start": 8626744,
       "before": "\"Try again\"",
       "after": "\"重试\""
@@ -12277,9 +12317,19 @@
       "after": "(__agFrontendText2290(\"File exceeds 512 KB table preview limit.\"))"
     },
     {
+      "start": 8708608,
+      "before": "placeholder:\"Filter rows...\",\"aria-label\":\"Filter rows\"",
+      "after": "placeholder:\"筛选行...\",\"aria-label\":\"筛选行\""
+    },
+    {
       "start": 8709113,
       "before": "\"Clear\"",
       "after": "\"清除\""
+    },
+    {
+      "start": 8711747,
+      "before": "heading:\"This chat's environment is paused\"",
+      "after": "heading:\"此会话的环境已暂停\""
     },
     {
       "start": 8712401,
@@ -12315,6 +12365,11 @@
       "start": 8739215,
       "before": "\"Copy File Name\"",
       "after": "\"复制文件名\""
+    },
+    {
+      "start": 8745006,
+      "before": "placeholder:\"Filter files...\",\"aria-label\":\"Filter files\"",
+      "after": "placeholder:\"筛选文件...\",\"aria-label\":\"筛选文件\""
     },
     {
       "start": 8745372,
@@ -13877,6 +13932,16 @@
       "after": "\"创建项目\""
     },
     {
+      "start": 9116531,
+      "before": "tooltipText:\"Create a new project from one or more folders.\"",
+      "after": "tooltipText:\"从一个或多个文件夹创建新项目。\""
+    },
+    {
+      "start": 9116646,
+      "before": "tooltipText:\"Create a project on this computer or remotely.\"",
+      "after": "tooltipText:\"在此计算机或远程创建项目。\""
+    },
+    {
       "start": 9116808,
       "before": "\"SSH Host\\u2026\"",
       "after": "(__agFrontendText2290(\"SSH Host\\u2026\"))"
@@ -13985,6 +14050,16 @@
       "start": 9135646,
       "before": "\"GitHub Repositories\"",
       "after": "\"GitHub 仓库\""
+    },
+    {
+      "start": 9135789,
+      "before": "placeholder:\"Search Repositories\\u2026\"",
+      "after": "placeholder:\"搜索仓库…\""
+    },
+    {
+      "start": 9136213,
+      "before": "\"New Remote Project\"",
+      "after": "\"新建远程项目\""
     },
     {
       "start": 9136267,
@@ -14282,6 +14357,11 @@
       "after": "\"正在检查...\""
     },
     {
+      "start": 9186646,
+      "before": "placeholder:\"Search connectors\",\"aria-label\":\"Search connectors\"",
+      "after": "placeholder:\"搜索连接器\",\"aria-label\":\"搜索连接器\""
+    },
+    {
       "start": 9188120,
       "before": "\"Sign In\"",
       "after": "\"登录\""
@@ -14437,6 +14517,11 @@
       "after": "`智能体权限预设选择器，当前： ${z}`"
     },
     {
+      "start": 9224797,
+      "before": "\"Your Remote setting\":\"Your This Computer setting\"",
+      "after": "\"您的远程设置\":\"您的此计算机设置\""
+    },
+    {
       "start": 9225145,
       "before": "\"Use Global Settings\"",
       "after": "\"使用全局设置\""
@@ -14500,6 +14585,11 @@
       "start": 9247913,
       "before": "`Detached at ${f.slice(0,7)}`",
       "after": "`分离于 ${f.slice(0,7)}`"
+    },
+    {
+      "start": 9253481,
+      "before": "placeholder:\"Search branches\"",
+      "after": "placeholder:\"搜索分支\""
     },
     {
       "start": 9256647,
@@ -18747,6 +18837,11 @@
       "after": "\"使用现有\""
     },
     {
+      "start": 9971952,
+      "before": "label:\"This Computer\"",
+      "after": "label:\"此计算机\""
+    },
+    {
       "start": 9972066,
       "before": "\"Remote\"",
       "after": "__agFrontendText2290(\"Remote\")"
@@ -18835,6 +18930,11 @@
       "start": 9975900,
       "before": "\"Project already exists\"",
       "after": "\"项目已存在\""
+    },
+    {
+      "start": 9977697,
+      "before": "\"Create Project\"",
+      "after": "\"创建项目\""
     },
     {
       "start": 9978102,
@@ -20262,6 +20362,11 @@
       "after": "__agFrontendText2290(\"Conversation input\")"
     },
     {
+      "start": 10289312,
+      "before": "\"Create Project\"",
+      "after": "\"创建项目\""
+    },
+    {
       "start": 10308636,
       "before": "\"New Conversation\"",
       "after": "\"新建会话\""
@@ -20570,6 +20675,11 @@
       "start": 10430997,
       "before": "\"Clear\"",
       "after": "\"清除\""
+    },
+    {
+      "start": 10439568,
+      "before": "placeholder:\"Search filters\\u2026\"",
+      "after": "placeholder:\"搜索筛选条件…\""
     },
     {
       "start": 10443200,
@@ -21537,6 +21647,11 @@
       "after": "\"开始使用\""
     },
     {
+      "start": 12728035,
+      "before": "heading:\"Remote Control Instances\"",
+      "after": "heading:\"远程控制实例\""
+    },
+    {
       "start": 12728191,
       "before": "\"Loading instances...\"",
       "after": "\"正在加载实例...\""
@@ -22020,6 +22135,16 @@
       "start": 13138376,
       "before": "`Connected to ${c}`",
       "after": "`已连接到 ${c}`"
+    },
+    {
+      "start": 13138444,
+      "before": "heading:\"Switch To\"",
+      "after": "heading:\"切换到\""
+    },
+    {
+      "start": 13138492,
+      "before": "label:\"This Computer\"",
+      "after": "label:\"此计算机\""
     },
     {
       "start": 13148223,
