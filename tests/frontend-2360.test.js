@@ -117,3 +117,66 @@ test('2.36.0 Feeds count, organization alert and update labels render through th
     assert.match(consumers, /"aria-label":H/);
     assert.match(consumers, /delayShow:300,place:"bottom"\},H\)/);
 });
+
+test('2.36.0 remote project selector localizes New Remote Project and GitHub repository search placeholder', fixture, () => {
+    const code = frontend();
+    const block = snippet('title:"GitHub 仓库",icon:"cloud"', 'title:"从远程克隆"');
+    assert.ok(block.includes('testId:"project-selector-github-repos-search",placeholder:"搜索仓库…"'));
+    assert.ok(block.includes('"新建远程项目"'));
+    assert.ok(!block.includes('Search Repositories'));
+    assert.ok(!block.includes('New Remote Project'));
+
+    const menuTooltip = snippet('const Mfd=a=>a.isCloudEnabled?', ':Ffd(a);');
+    assert.ok(menuTooltip.includes('tooltipText:"在此计算机或远程创建项目。"'));
+    assert.ok(!menuTooltip.includes('Create a project on this computer or remotely.'));
+
+    const modalTabs = snippet('const Ryd=[{value:"local",', '];');
+    assert.ok(modalTabs.includes('label:"此计算机"'));
+    assert.ok(!modalTabs.includes('label:"This Computer"'));
+
+    assert.ok(code.includes('R=Vyd[c]??"创建项目"'));
+    assert.ok(!code.includes('R=Vyd[c]??"Create Project"'));
+});
+
+test('2.36.0 search placeholders, SSH machine switcher, paused overlay and credential save buttons are localized', fixture, () => {
+    const code = frontend();
+    for (const expected of [
+        'placeholder:"输入网址（例如 http://localhost:8080）"',
+        '"aria-label":"地址栏"',
+        'placeholder:"搜索文件内容..."',
+        'placeholder:"筛选文件...","aria-label":"筛选文件"',
+        'placeholder:"筛选行...","aria-label":"筛选行"',
+        'placeholder:"筛选资源..."',
+        'placeholder:"搜索筛选条件…"',
+        'placeholder:"搜索分支"',
+        'placeholder:"搜索连接器","aria-label":"搜索连接器"',
+        'placeholder:"粘贴授权码"',
+        'tooltipText:"从一个或多个文件夹创建新项目。"',
+        'heading:"切换到"',
+        'heading:"远程控制实例"',
+        'heading:"此会话的环境已暂停"',
+        '"您的远程设置":"您的此计算机设置"',
+        'confirmLabel:"保存"',
+    ]) {
+        assert.ok(code.includes(expected), `missing localized fragment: ${expected}`);
+    }
+    for (const stale of [
+        'placeholder:"Enter a URL (e.g. http://localhost:8080)"',
+        'placeholder:"Search file contents..."',
+        'placeholder:"Filter files..."',
+        'placeholder:"Filter rows..."',
+        'placeholder:"Filter resources..."',
+        'placeholder:"Search filters\\u2026"',
+        'placeholder:"Search branches"',
+        'placeholder:"Search connectors"',
+        'placeholder:"Paste code"',
+        'tooltipText:"Create a new project from one or more folders."',
+        'heading:"Switch To"',
+        'heading:"Remote Control Instances"',
+        'heading:"This chat\'s environment is paused"',
+        '"Your Remote setting":"Your This Computer setting"',
+        'confirmLabel:"Save"',
+    ]) {
+        assert.ok(!code.includes(stale), `untranslated fragment remains: ${stale}`);
+    }
+});
