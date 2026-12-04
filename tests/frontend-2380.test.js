@@ -139,6 +139,9 @@ test('2.38.0 localizes This Computer selector, SSH Recent group, and related env
         '`${G} 个工具已启用`',
         'action:{label:"身份验证"',
         'pinLabel:h?(g?"取消固定":"固定")+__agFrontendText2290(A.lowercase):void 0',
+        'standaloneSectionTitle:l="会话列表"',
+        'K=[{value:"project",label:__agFrontendText2290(t)}',
+        'description:`控制${/^[A-Za-z]/.test(Na.surfaceLower)?" "+Na.surfaceLower+" ":Na.surfaceLower}会话的权限。`',
         'Mb.description&&F.createElement("p",{className:"text-sm text-muted-foreground"},__agFrontendCatalog2290.group(Mb,"description"))',
     ]) {
         assert.ok(code.includes(expected), `missing 2.38.0 environment/SSH/MCP/marketplace fix: ${expected}`);
