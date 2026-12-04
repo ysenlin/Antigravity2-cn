@@ -103,7 +103,7 @@ test('asset manifest and owner failures preserve the official request', async t 
     assert.deepEqual(await r.request(), { cancel: false });
 });
 
-for (const version of ['2.31.2', '2.32.0', '2.32.1', '2.32.2', '2.33.0', '2.34.0', '2.35.1', '2.35.2', '2.36.0', '2.37.0']) {
+for (const version of ['2.31.2', '2.32.0', '2.32.1', '2.32.2', '2.33.0', '2.34.0', '2.35.1', '2.35.2', '2.36.0', '2.37.0', '2.38.0']) {
     test(`${version} delivers the verified Native asset for the matching application version`, async t => {
         const r = await fixture(t, { version }, version);
         const { redirectURL } = await r.request();

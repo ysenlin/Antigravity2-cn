@@ -161,3 +161,22 @@ test('2.37.0 tool-card status prefix uses L.CortexStepStatus instead of shadowed
     assert.equal(run('run_command', 3, 'Running', true), '已运行');
     assert.equal(run('read_file', 3, 'Read', true), '已读取');
 });
+
+test('2.37.0 tool-group summary keeps d pure English before __agFrontendText2290 so Explored + ran command translates cleanly', fixture, () => {
+    const code = frontend();
+    const start = code.indexOf('d=[];b.length>0&&(b=Ilc(b,c),d.push(b?`Explored ${b}`:"Explored"));');
+    assert.ok(start >= 0, 'expected pure-English Explored push so d.join(", ") translates as one phrase');
+    const marker = '__agFrontendText2290(d.join(", ")):"完成"';
+    const end = code.indexOf(marker, start) + marker.length;
+    assert.ok(end > start);
+    const body = code.slice(start, end);
+    const summarize = (exploredSummary, cmdCount, editedSummary) => evaluate(
+        `(function(){var d=[],b=${exploredSummary !== null ? '[1]' : '[]'},a=Array(${cmdCount}).fill(1),f=${editedSummary !== null ? '[1]' : '[]'},c="",Ilc=(list)=>list===b?${JSON.stringify(exploredSummary || '')}:${JSON.stringify(editedSummary || '')};${body}})()`
+    );
+    assert.equal(summarize('', 1, null), '已探索, 已运行 命令');
+    assert.equal(summarize('1 file', 1, null), '已探索 1 个文件, 已运行 命令');
+    assert.equal(summarize('', 0, null), '已探索');
+    assert.equal(summarize(null, 1, null), '已运行命令');
+    assert.equal(summarize(null, 0, '2 files'), '已编辑 2 个文件');
+    assert.equal(summarize(null, 0, null), '完成');
+});

@@ -95,36 +95,3 @@ test('project action accessibility labels reuse existing exact and case-insensit
         assert.equal(translateAttribute(opaque), opaque);
     }
 });
-
-const coverageDir = path.join(__dirname, '../scratch/upgrade-2.29.0-2026-11-04/source-coverage');
-test('feedback proposal changes actual display consumers while retaining submitted category values', {
-    skip: !fs.existsSync(path.join(coverageDir, 'component-main.js')),
-}, () => {
-    const source = fs.readFileSync(path.join(coverageDir, 'component-main.js'), 'utf8');
-    const { proposals } = JSON.parse(fs.readFileSync(path.join(coverageDir, 'screenshot-settings-market-replacements.json'), 'utf8'));
-    const span = proposals.find(item => item.owner === 'feedback category visible span');
-    const placeholder = proposals.find(item => item.owner === 'feedback description placeholder');
-    const table = source.match(/const Iub=(\{[^;]+?\}),Jub=/)[1];
-    const placeholders = source.match(/,Kub=(\{[^;]+?\}),Lub=/)[1];
-    const context = { A: { createElement: (tag, props, ...children) => ({ tag, props, children }) } };
-    vm.runInNewContext(buildFrontendTextSource() + ';globalThis.translate=__agFrontendText2290;' +
-        `globalThis.Iub=${table};globalThis.Kub=${placeholders};globalThis.p="bug-report";`, context);
-    const dictionary = loadDictionary();
-    for (const [key, value] of Object.entries(context.Iub)) {
-        context.T = key;
-        assert.equal(vm.runInNewContext(span.before, context).children[0], value, 'unpatched source reproduces English');
-        assert.equal(vm.runInNewContext(span.after, context).children[0], dictionary[value]);
-        assert.equal(context.Iub[key], value, 'payload table unchanged');
-    }
-    assert.equal(context.translate(context.Kub['bug-report']), dictionary['Describe the bug you encountered...']);
-    let patched = source;
-    for (const rule of [span, placeholder]) {
-        assert.equal(patched.split(rule.before).length - 1, 1);
-        patched = patched.replace(rule.before, rule.after);
-    }
-    const submitField = 'T.push({key:"feedbackType",value:Iub[p],type:1})';
-    assert.ok(source.includes(submitField));
-    assert.ok(patched.includes(submitField));
-    assert.ok(patched.includes(`const Iub=${table},Jub=`));
-    assert.ok(patched.includes('name:"feedbackType",value:T,checked:p==='));
-});

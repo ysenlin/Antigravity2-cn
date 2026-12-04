@@ -29,15 +29,15 @@
 
 </details>
 
-## 当前版本（v2.37.0）
+## 当前版本（v2.38.0）
 
 | 项目 | 说明 |
 |---|---|
-| 当前适配版本 | **Antigravity 2.37.0**（macOS arm64、Windows x64），同时保留 `2.29.0`–`2.36.0` 等历史构建的既有支持 |
-| 汉化架构 | 双平台共用 Native 前端规则清单（`lib/frontend-rules-2370.json`，4351 条规则），2.33.0+ 生产态停用 DOM 监视器；DOM 兜底侧同步对齐 |
-| 语言服务提示词补丁 | 双平台各自绑定官方 `language_server` SHA-256 与 Windows `RSDS` 指纹，覆盖 **7 处等长提示词模板**（会话标题、子智能体 `Role`、通用/命令 `toolSummary`、`update_focus`、`update_steps` 与浏览器浮层 `intention`），内嵌 ZIP 逐字节不变 |
-| 本轮核心更新 | 完整迁移 2.36.0 全部规则与补漏（远程项目菜单、创建项目弹窗、9 组搜索/筛选框、SSH 切换器、凭据弹窗）；修复 `Started N subagents` 回归；补齐 2.37.0 新增实时思考、表情回应与话题链接、插件主题应用按钮、权限默认标签、链接标题错误、套餐升级页脚、远程自动化聊天入口与 `loadingOverlay.js` 窗口按钮 |
-| 回归门禁 | 新增跨版本防回退门禁（`tests/native-2370.test.js`），强制校验静态规则保留率与关键渲染出口零丢失；全量 `node --test` + 双平台 2.37.0 官方二进制实测通过 |
+| 当前适配版本 | **Antigravity 2.38.0**（macOS arm64、Windows x64），同时保留 `2.29.0`–`2.37.0` 等历史构建的既有支持 |
+| 汉化架构 | 双平台共用 Native 前端规则清单（`lib/frontend-rules-2380.json`，4700+ 条规则），2.33.0+ 生产态停用 DOM 监视器；DOM 兜底侧保留旧版兼容 |
+| 语言服务提示词补丁 | 双平台各自绑定官方 `language_server` SHA-256 与 Windows `RSDS` 指纹，覆盖 **8 处等长提示词模板**（会话标题、子智能体 `Role`、并列子智能体 `Role`、通用/命令 `toolSummary`、`update_focus`、`update_steps` 与浏览器浮层 `intention`），内嵌 ZIP 逐字节不变 |
+| 本轮核心更新 | 完整迁移 2.37.0 全部规则与工具卡片修复；全面覆盖 2.38.0 新增的 13 大功能模块（Chrome Profile 与 Cookie 导入、Computer Use 应用权限与敏感操作确认、Approved Sites 与浏览器文件下载、Live Browser 实时浏览器接管与指针意图、Gemini API Keys、Banked Resets 储备重置、语音听写错误与通话评价/录音管理、Workspace Trust 受限模式、远程技能上传、Context Window 详情浮层、隐私隐藏/节日装点、个人/团队智能体与自动化会话模式、内置浏览器错误页与 Git 分支切换）；新增 `dist/tray.js` 桌面控制托盘分组与 `dist/computer/computerTray.js` 原生通知注入 |
+| 回归门禁 | 新增跨版本防回退门禁（`tests/native-2380.test.js`、`tests/frontend-2380.test.js`），强制校验静态规则保留率、关键渲染出口、枚举模块归属与双平台官方二进制 ZIP 保持；全量 `node --test` + 双平台 2.38.0 官方二进制实测通过 |
 | 运行要求 | Node.js；ASAR 解包/打包为内置纯 Node 实现，无需联网。Windows 完整性写入优先使用仓库内 `vendor/node_modules/resedit` |
 | 发布语言 | 简体中文（24 个有序静态词典分片 `dicts/*.json`） |
 
@@ -90,8 +90,8 @@ node localization_engine.js --huifu --install-dir /Applications/Antigravity.app
 
 - **主渲染界面（Native 加载前替换 + DOM 兜底）**：侧边栏、概览面板、项目与工作区、远程项目菜单、会话过程与工具卡片、步骤清单、实时思考、模型选择与配额、设置、权限、快捷键、插件市场、智能体、MCP、知识库、计划任务、弹窗、下拉菜单、右键菜单与悬浮提示。
 - **动态与组合文案**：相对时间、耗时、数量单复数、文件大小、Token 统计、快捷键标签、配额刷新提示、云端公告及复合错误链（保留路径、服务名、方法名、错误码与原始大小写）。
-- **独立主进程与原生界面**：应用菜单（`menu.js`）、原生右键菜单（`ipcHandlers.js`）、托盘菜单（`tray.js`）、更新菜单与提示（`updater.js`）、加载层与窗口按钮（`loadingOverlay.js`）、内置安装向导（`ideInstall/wizardHtml.js`）、WSL 启动页（`provisionSplash.js`）、SSH 远程断线/认证页（`dist/remote/*`）及主进程/浏览器系统通知。
-- **后端语言服务提示词（`language_server`）**：等长替换会话标题、子智能体显示角色名、通用/命令工具摘要、`update_focus` 实时焦点、`update_steps` 步骤标题与浏览器浮层 `intention` 说明，保留全部调用标识与参数校验规则。
+- **独立主进程与原生界面**：应用菜单（`menu.js`）、原生右键菜单（`ipcHandlers.js`）、托盘菜单及桌面控制分组（`tray.js`）、桌面控制原生通知（`computer/computerTray.js`）、更新菜单与提示（`updater.js`）、加载层与窗口按钮（`loadingOverlay.js`）、内置安装向导（`ideInstall/wizardHtml.js`）、WSL 启动页（`provisionSplash.js`）、SSH 远程断线/认证页（`dist/remote/*`）及主进程/浏览器系统通知。
+- **后端语言服务提示词（`language_server`）**：等长替换会话标题、子智能体与并列子智能体显示角色名、通用/命令工具摘要、`update_focus` 实时焦点、`update_steps` 步骤标题与浏览器浮层 `intention` 说明（共 8 处），保留全部调用标识与参数校验规则。
 
 ### 隔离与防误翻译
 
@@ -142,6 +142,7 @@ docs/images/                            README 实机界面截图说明文件
 
 ## 历史版本记录
 
+- **v2.37.0**：双平台 Native 注入，完整迁移 2.36.0 规则并修复工具卡片 `Explored + ran command` 与 `Started N subagents` 回归，补齐实时思考、话题链接、插件主题应用与 `loadingOverlay.js` 窗口按钮，新增 7 处语言服务提示词与跨版本防回退门禁。
 - **v2.36.0**：支持 macOS arm64 / Windows x64 Native 注入，覆盖浮动输入框、插件禁用提示、云自动化授权、模型说明与更新提示。[macOS 验收记录](docs/work/upgrade-2.36.0-macos-2026-11-28.md) · [Windows 验收记录](docs/work/upgrade-2.36.0-windows-2026-11-28.md)
 - **v2.35.2**：双平台 Native 注入，补齐账号验证页与 Ultra 套餐说明。[适配与验收记录](docs/work/upgrade-2.35.2-2026-11-27.md)
 - **v2.35.1**：适配收件箱、内联权限卡片、听写语言多选、编排器模型选择、插件权限与语言服务 4 处提示词补丁。[适配与验收记录](docs/work/upgrade-2.35.1-2026-11-25.md)

@@ -365,7 +365,6 @@ function transaction({ failStage, throws = false, existingBackup = true, backupC
                 }
             },
             retryFileOperation: operation => operation(),
-            runNpxCommand: args => ({ success: stage(args[2]) }),
         },
         './lib/asar': {
             extractAll: () => {
