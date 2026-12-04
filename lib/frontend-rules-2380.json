@@ -2,7 +2,7 @@
   "version": "2.38.0",
   "inputSha256": "5c455c02c5337713c3985d452f9b6bf7a476c07af6baf57f826097d41ea4dbd3",
   "helperSha256": "5d8a18827aa01f0031939125413fb53d6b1c8d3aeb374fe7917b35ea96378bcd",
-  "outputSha256": "c6c01f436378dd01aa7d8b477ad801b934bcbe36cee8c9f1ad53365d8c1e58f2",
+  "outputSha256": "065dc0c5995ee2e3d6941747ba2a24c2c2dd1ebc8a5a8e120d392e5f239197fb",
   "catalogDisplay": {
     "items": [
       {
@@ -7568,6 +7568,11 @@
       "after": "\"权限预设\""
     },
     {
+      "start": 6750828,
+      "before": "description:`Controls permissions for ${Na.surfaceLower} conversations.`",
+      "after": "description:`控制${/^[A-Za-z]/.test(Na.surfaceLower)?\" \"+Na.surfaceLower+\" \":Na.surfaceLower}会话的权限。`"
+    },
+    {
       "start": 6750945,
       "before": "\"Turbo\"",
       "after": "\"极速\""
@@ -10506,6 +10511,11 @@
       "start": 7757164,
       "before": "\"No conversations yet\"",
       "after": "\"暂无会话\""
+    },
+    {
+      "start": 7757591,
+      "before": "\"Conversations\"",
+      "after": "\"会话列表\""
     },
     {
       "start": 7758719,
@@ -21401,6 +21411,11 @@
       "start": 10469022,
       "before": "\"Customize Sidebar\"",
       "after": "\"自定义侧边栏\""
+    },
+    {
+      "start": 10469817,
+      "before": "K=[{value:\"project\",label:t}",
+      "after": "K=[{value:\"project\",label:__agFrontendText2290(t)}"
     },
     {
       "start": 10469846,
