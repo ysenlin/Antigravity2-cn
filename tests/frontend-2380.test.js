@@ -156,4 +156,9 @@ test('2.38.0 localizes This Computer selector, SSH Recent group, and related env
     assert.ok(kling && harvey);
     assert.equal(catalog.description({ ...kling, kind: { case: 'plugin' } }, kling.description), kling.translatedDescription);
     assert.equal(catalog.description({ ...harvey, kind: { case: 'plugin' } }, harvey.description), harvey.translatedDescription);
+
+    assert.ok(code.includes('var __agD=__agFrontendText2290.announcement(a);a=__agD!==a?__agD:__agFrontendText2290(a)'));
+    const resolveTagDesc = evaluate(`(a)=>{var __agD=__agFrontendText2290.announcement(a);return __agD!==a?__agD:__agFrontendText2290(a)}`);
+    assert.equal(resolveTagDesc('For most deep reasoning and complex problems'), '适合大多数深度推理和复杂问题');
+    assert.equal(resolveTagDesc('Custom unmapped model note'), 'Custom unmapped model note');
 });
