@@ -28,7 +28,7 @@ const {
 // ── Test Harness Helpers ──────────────────────────────────────────────────
 
 function createFrontendRuntime(catalogDisplay) {
-    const rules = require('../lib/frontend-rules-2290.json');
+    const rules = require('../lib/frontend-rules-2380.json');
     const catalog = catalogDisplay || rules.catalogDisplay;
     const source = buildFrontendTextSource(catalog);
     const sandbox = {
@@ -134,13 +134,13 @@ test('Tier 1: F4 - Static Dictionary: Grouped Models Display', () => {
 });
 
 test('Tier 1: F5 - Marketplace Catalog: More Plugins Group Display', () => {
-    const rules = require('../lib/frontend-rules-2290.json');
+    const rules = require('../lib/frontend-rules-2380.json');
     const group = rules.catalogDisplay.groups.find(g => g.displayName === 'More Plugins');
     assert.ok(group, 'catalogDisplay.groups must contain "More Plugins"');
     assert.equal(group.displayName, 'More Plugins');
     assert.equal(group.translatedName, '更多插件');
     assert.equal(group.description, 'Explore other marketplace customizations');
-    assert.equal(group.translatedDescription, '探索更多插件市场的个性化扩展');
+    assert.equal(group.translatedDescription, '探索市场中的其他个性化扩展');
 
     const { catalog } = createFrontendRuntime();
     const mockItem = {
@@ -151,17 +151,18 @@ test('Tier 1: F5 - Marketplace Catalog: More Plugins Group Display', () => {
         kind: { case: 'plugin' },
     };
     const mockGroup = {
+        id: group.id,
         displayName: 'More Plugins',
         description: 'Explore other marketplace customizations',
         items: [mockItem],
     };
 
     assert.equal(catalog.group(mockGroup, 'displayName'), '更多插件');
-    assert.equal(catalog.group(mockGroup, 'description'), '探索更多插件市场的个性化扩展');
+    assert.equal(catalog.group(mockGroup, 'description'), '探索市场中的其他个性化扩展');
 });
 
 test('Tier 1: F6 - Marketplace Catalog: Ecosystem Plugin Descriptions (Looker, Invideo, Neo4j)', () => {
-    const rules = require('../lib/frontend-rules-2290.json');
+    const rules = require('../lib/frontend-rules-2380.json');
     const { catalog } = createFrontendRuntime();
 
     const expectedPlugins = [
@@ -171,7 +172,7 @@ test('Tier 1: F6 - Marketplace Catalog: Ecosystem Plugin Descriptions (Looker, I
         },
         {
             nameMatch: 'invideo',
-            expectedZh: '将您的智能体连接到 invideo 的 AI 原生视频编辑器。',
+            expectedZh: '将您的智能体连接到 invideo 的 AI 原生视频编辑器。它可在真实时间线上剪辑、调色与混音，让您实时预览每项改动的呈现效果。',
         },
         {
             nameMatch: 'neo4j',
@@ -199,12 +200,8 @@ test('Tier 1: F7 - Native Dynamic Quota Label Breakdown', (t) => {
     assert.equal(translate.quotaLabel('Weekly Limit Remaining'), '每周限额剩余');
     assert.equal(translate.quotaLabel('Five Hour Limit Remaining'), '5 小时限额剩余');
 
-    // Dynamic model weekly and 5-hour limit breakdown (Milestone 2)
+    // Dynamic model weekly and 5-hour limit breakdown
     const dynamicWeekly = translate.quotaLabel('Gemini 2.5 Flash Weekly Limit');
-    if (dynamicWeekly === 'Gemini 2.5 Flash Weekly Limit') {
-        t.skip('Pending Milestone 2: translate.quotaLabel dynamic breakdown for <Model> Weekly Limit');
-        return;
-    }
     assert.match(dynamicWeekly, /Gemini 2\.5 Flash (?:每周限额|周配额)/);
 
     const fiveHour = translate.quotaLabel('5-Hour Limit');
@@ -267,12 +264,8 @@ test('Tier 1: F10 - Task and Event Status Stream', (t) => {
     assert.equal(translateTextNode('Checking task'), '正在检查任务');
     assert.equal(translateTextNode('Killed task'), '已终止任务');
 
-    // Started :: <task> (Milestone 2)
+    // Started :: <task>
     const started = translate('Started :: build project');
-    if (started === 'Started :: build project') {
-        t.skip('Pending Milestone 2: Started :: <task> stream prefix translation');
-        return;
-    }
     assert.equal(started, '已启动 :: build project');
     assert.equal(translateTextNode('Started :: build project'), '已启动 :: build project');
 });
@@ -303,12 +296,8 @@ test('Tier 1: F12 - Composite Collapse Counters', (t) => {
         assert.equal(translateTextNode(`Found 2 subagents ${arrow}`), `已找到 2 个子智能体 ${arrow}`);
     }
 
-    // Skills Used <count> <arrow> (Milestone 2)
+    // Skills Used <count> <arrow>
     const skillsUsed = translate('Skills Used 4 >');
-    if (skillsUsed === 'Skills Used 4 >') {
-        t.skip('Pending Milestone 2: Skills Used <count> <arrow> translation');
-        return;
-    }
     assert.match(skillsUsed, /已使用技能 4 >/);
     assert.match(translateTextNode('Skills Used 4 >'), /已使用技能 4 >/);
 });
@@ -349,12 +338,11 @@ test('Tier 1: F13 - Relative Timestamps and User Prompt Safety', () => {
 });
 
 test('Tier 1: F14 - Native Rule and Helper SHA-256 Integrity Binding', () => {
-    for (const version of ['2290', '2291', '2310', '2312']) {
+    for (const version of ['2370', '2380']) {
         const rules = require(`../lib/frontend-rules-${version}.json`);
         const helper = buildFrontendTextSource(rules.catalogDisplay);
         assert.equal(rules.helperSha256, crypto.createHash('sha256').update(helper).digest('hex'), version);
     }
-    assert.deepEqual(require('../lib/frontend-rules-2310.json'), require('../lib/frontend-rules-2312.json'));
 });
 
 test('Tier 1: F15 - Automated Test Gates and Verification Compliance', () => {
@@ -363,7 +351,7 @@ test('Tier 1: F15 - Automated Test Gates and Verification Compliance', () => {
     }, 'localization_engine.js must be valid CommonJS and syntax-clean');
 });
 
-test('Tier 1: F16 - Governance Rules and Architectural Reflection', (t) => {
+test('Tier 1: F16 - Governance Rules and Architectural Reflection', () => {
     const agentsPath = path.join(__dirname, '..', 'AGENTS.md');
     const skillPath = path.join(__dirname, '..', '.agents', 'skills', 'antigravity-localization', 'SKILL.md');
 
@@ -371,10 +359,6 @@ test('Tier 1: F16 - Governance Rules and Architectural Reflection', (t) => {
     assert.ok(fs.existsSync(skillPath), 'SKILL.md must exist');
 
     const agentsContent = fs.readFileSync(agentsPath, 'utf8');
-    if (!agentsContent.includes('优先走 Native')) {
-        t.skip('Pending Milestone 4: Governance reflection update in AGENTS.md');
-        return;
-    }
     assert.ok(agentsContent.includes('优先走 Native，DOM'));
 });
 
@@ -531,7 +515,7 @@ test('Tier 3: Pairwise - Subagent Card Header Fold Toggle with Nested Task Strea
 });
 
 test('Tier 3: Pairwise - More Plugins Shelf with Third-Party Plugin Descriptions', () => {
-    const rules = require('../lib/frontend-rules-2290.json');
+    const rules = require('../lib/frontend-rules-2380.json');
     const { catalog } = createFrontendRuntime();
 
     const lookerItem = rules.catalogDisplay.items.find(x => x.displayName === 'Looker');
@@ -540,7 +524,9 @@ test('Tier 3: Pairwise - More Plugins Shelf with Third-Party Plugin Descriptions
 
     assert.ok(lookerItem && invideoItem && neo4jItem);
 
+    const morePluginsGroup = rules.catalogDisplay.groups.find(g => g.displayName === 'More Plugins');
     const shelfGroup = {
+        id: morePluginsGroup.id,
         displayName: 'More Plugins',
         description: 'Explore other marketplace customizations',
         items: [
@@ -551,7 +537,7 @@ test('Tier 3: Pairwise - More Plugins Shelf with Third-Party Plugin Descriptions
     };
 
     assert.equal(catalog.group(shelfGroup, 'displayName'), '更多插件');
-    assert.equal(catalog.group(shelfGroup, 'description'), '探索更多插件市场的个性化扩展');
+    assert.equal(catalog.group(shelfGroup, 'description'), '探索市场中的其他个性化扩展');
 
     assert.equal(
         catalog.description({ ...lookerItem, kind: { case: 'plugin' } }, lookerItem.description),
@@ -559,7 +545,7 @@ test('Tier 3: Pairwise - More Plugins Shelf with Third-Party Plugin Descriptions
     );
     assert.equal(
         catalog.description({ ...invideoItem, kind: { case: 'plugin' } }, invideoItem.description),
-        '将您的智能体连接到 invideo 的 AI 原生视频编辑器。'
+        '将您的智能体连接到 invideo 的 AI 原生视频编辑器。它可在真实时间线上剪辑、调色与混音，让您实时预览每项改动的呈现效果。'
     );
     assert.equal(
         catalog.description({ ...neo4jItem, kind: { case: 'plugin' } }, neo4jItem.description),

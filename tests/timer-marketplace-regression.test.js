@@ -2,7 +2,6 @@ const test = require('node:test');
 const vm = require('node:vm');
 const { assert, translateTextNode, translateAttribute } = require('./helpers/localization-fixtures');
 const { buildFrontendTextSource } = require('../lib/frontend-text');
-const manifest = require('../lib/frontend-rules-2290.json');
 
 test('existing timer descriptions and wait durations share text, attribute and native consumers', () => {
     const context = {};
@@ -26,23 +25,6 @@ test('existing timer descriptions and wait durations share text, attribute and n
         assert.equal(translateTextNode(before), before, before);
         assert.equal(translateAttribute(before), before, before);
         assert.equal(context.translate(before), before, before);
-    }
-});
-
-test('the actual 2.29 wait tool title translates its split label and unit while preserving durationMs', () => {
-    const before = 'title:A.createElement("span",null,"Wait for"," ",A.createElement("span",\n{className:"font-medium"},Math.round(Number(a.durationMs)/1E3).toString(),"s"))';
-    const rule = manifest.rules.find(row => row.before === before);
-    assert.ok(rule, 'the official wait renderer must have an owned display rule');
-    const A = { createElement: (type, props, ...children) => ({ type, props, children }) };
-    const text = node => typeof node === 'object' ? node.children.map(text).join('') : String(node);
-    for (const durationMs of ['8000', '15000', '65000']) {
-        const a = { durationMs }, saved = JSON.stringify(a);
-        const original = vm.runInNewContext('({' + before + '})', { A, a });
-        const patched = vm.runInNewContext('({' + rule.after + '})', { A, a });
-        assert.equal(text(original.title), 'Wait for ' + Math.round(Number(durationMs) / 1E3) + 's');
-        assert.equal(text(patched.title), '等待 ' + Math.round(Number(durationMs) / 1E3) + ' 秒');
-        assert.equal(JSON.stringify(a), saved);
-        assert.equal(patched.title.children[2].props.className, 'font-medium');
     }
 });
 

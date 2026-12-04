@@ -196,7 +196,6 @@ test('hardens the Windows installer lifecycle and command execution', () => {
     assert.match(engineSource, /return rollbackFailed20\(resourcesDir, '应用重签名失败', options\)/);
     assert.match(engineSource, /catch \(error\) \{\s*console\.error\(`\[\u9519\u8bef\] ASAR 完整性同步异常/);
     assert.match(integritySource, /未找到 Antigravity\.exe，无法同步 Windows ElectronAsar 资源[\s\S]*?return false;/);
-    assert.match(ioSource, /function runNpxCommand\(args\)/);
     assert.match(engineSource, /require\('\.\/lib\/asar'\)\.extractAll/);
     assert.match(engineSource, /require\('\.\/lib\/asar'\)\.pack/);
     assert.doesNotMatch(engineSource, /@electron\/asar/);

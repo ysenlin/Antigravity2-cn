@@ -8,12 +8,9 @@ const { createRequire } = require('node:module');
 
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 const lineEndings = (value, newline) => value.replace(/\r?\n/g, newline);
-const FROZEN_ACTIVITY_SHA256 = '3a0493d338fe54f29cad0bf32683d905c430e81c2e6a6180839d460b2c105b7b';
 const currentManifest = (() => {
-    try { return require('../lib/frontend-rules-2312.json'); } catch {}
-    try { return require('../lib/frontend-rules-2310.json'); } catch {}
-    try { return require('../lib/frontend-rules-2291.json'); } catch {}
-    return require('../lib/frontend-rules-2290.json');
+    try { return require('../lib/frontend-rules-2380.json'); } catch {}
+    return require('../lib/frontend-rules-2370.json');
 })();
 const FROZEN_HELPER_SHA256 = currentManifest.helperSha256;
 
@@ -49,7 +46,6 @@ function generators(functionNewline, rendererNewline) {
     return {
         runtime, composite,
         rendererReads: () => rendererReads,
-        headers: loadVmModule('tool-card-headers-2290', { dependencies }).getActivityHeader2290Replacements,
         frontend: loadVmModule('frontend-text', { dependencies }).buildFrontendTextSource,
     };
 }
@@ -72,13 +68,6 @@ test('VM fixtures retain actual LF and CRLF function sources with identical beha
     assert.equal(crlf.composite.translateCompositeErrorText('Branch main'), '分支 main');
 });
 
-test('activity replacement bytes are checkout-independent and preserve the current frozen output', () => {
-    const frozen = JSON.stringify(require('../lib/tool-card-headers-2290').getActivityHeader2290Replacements());
-    assert.equal(hash(frozen), FROZEN_ACTIVITY_SHA256, 'preserve the pre-change activity bytes');
-    assertSameBytes(JSON.stringify(generators('\r\n').headers()), frozen, 'current CRLF activity source');
-    assertSameBytes(JSON.stringify(generators('\n').headers()), frozen, 'LF checkout activity source');
-});
-
 test('frontend helper bytes are checkout-independent and preserve the current frozen output', () => {
     const frozen = require('../lib/frontend-text').buildFrontendTextSource();
     assert.equal(hash(frozen), FROZEN_HELPER_SHA256, 'match the current native helper manifest');
@@ -87,11 +76,9 @@ test('frontend helper bytes are checkout-independent and preserve the current fr
 });
 
 test('renderer file inputs already normalize LF and CRLF without changing frozen output', () => {
-    const headers = JSON.stringify(require('../lib/tool-card-headers-2290').getActivityHeader2290Replacements());
     const frontend = require('../lib/frontend-text').buildFrontendTextSource();
     for (const newline of ['\n', '\r\n']) {
         const variant = generators('\r\n', newline);
-        assertSameBytes(JSON.stringify(variant.headers()), headers, 'renderer-only activity newline');
         assertSameBytes(variant.frontend(), frontend, 'renderer-only frontend newline');
         assert(variant.rendererReads() > 0, 'exercise actual renderer file inputs');
     }

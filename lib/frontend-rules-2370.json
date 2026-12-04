@@ -2,7 +2,7 @@
   "version": "2.37.0",
   "inputSha256": "110e74988a8684d678b77d2bdea5ac2c49da0759a1cf051761ad05000af613a6",
   "helperSha256": "f1716cb3c12bb2d4725d15dcb68d8832620e0d5a8200c2d04e534ace47cc483b",
-  "outputSha256": "ea01b40ff00f483a54cb68a5cb4efdb131e4dc7489191a2565be6b477f75ce72",
+  "outputSha256": "6f01faec7845e1a99b7a93b3518cc66bdfb1a47f88cbd978ce4c516b052eb607",
   "catalogDisplay": {
     "items": [
       {
@@ -10590,16 +10590,6 @@
       "start": 8361304,
       "before": ":\"Working\":\"Thinking\"",
       "after": ":\"正在工作\":\"正在思考\""
-    },
-    {
-      "start": 8361479,
-      "before": "\"Explored\"",
-      "after": "\"已探索\""
-    },
-    {
-      "start": 8361627,
-      "before": "\"Edited\"",
-      "after": "\"已编辑\""
     },
     {
       "start": 8361654,
