@@ -2,7 +2,7 @@
   "version": "2.38.0",
   "inputSha256": "5c455c02c5337713c3985d452f9b6bf7a476c07af6baf57f826097d41ea4dbd3",
   "helperSha256": "5d8a18827aa01f0031939125413fb53d6b1c8d3aeb374fe7917b35ea96378bcd",
-  "outputSha256": "065dc0c5995ee2e3d6941747ba2a24c2c2dd1ebc8a5a8e120d392e5f239197fb",
+  "outputSha256": "552baeb3737b24a76874b75fe826e4cd63c2e008d9ede04d78b5da535e75df43",
   "catalogDisplay": {
     "items": [
       {
@@ -15905,7 +15905,7 @@
     {
       "start": 9505918,
       "before": "var c=IL(),d=a.tagTitle?.trim();a=a.tagDescription?.trim();return d&&a?",
-      "after": "var c=IL(),d=a.tagTitle?.trim();d=d?(__agFrontendModelBadgeLabels2290[d]??__agFrontendText2290(d)):d;a=a.tagDescription?.trim();a=a?__agFrontendText2290.announcement(a):a;return d&&a?"
+      "after": "var c=IL(),d=a.tagTitle?.trim();d=d?(__agFrontendModelBadgeLabels2290[d]??__agFrontendText2290(d)):d;a=a.tagDescription?.trim();if(a){var __agD=__agFrontendText2290.announcement(a);a=__agD!==a?__agD:__agFrontendText2290(a)}return d&&a?"
     },
     {
       "start": 9507409,
