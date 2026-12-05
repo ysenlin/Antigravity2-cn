@@ -407,6 +407,10 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         'label:`移动到${__agFrontendText2290(',
         '"请先在设置中启用遥测，然后再更改单个会话的遥测设置。"',
         '"会话遥测"',
+        // Diff collapsed lines, Changes/Branch Changes titles, Auto Pin tooltip
+        'title:"更改"',
+        'title:"分支更改"',
+        '"发送消息时自动置顶会话。可按需取消置顶以保持置顶列表精简。"',
     ];
 
     for (const fragment of requiredFragments) {
@@ -416,6 +420,24 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         );
     }
 
+    // Both Diff collapsed line banners must be localized (no "+N more lines" regression)
+    const collapsedLineRules = latestManifest.rules.filter(
+        r => r.before.includes('" more"," "') && r.after.includes('" 行"')
+    );
+    assert.ok(
+        collapsedLineRules.length >= 2,
+        `Cross-version anti-regression gate failed on ${latestFile}: expected >= 2 Diff collapsed-line rules, got ${collapsedLineRules.length}`
+    );
+
+    // Sidebar "Show N More" buttons must be localized (both pinned/group and section lists)
+    const showMoreRules = latestManifest.rules.filter(
+        r => /^`Show \$\{[^}]+\} More`$/.test(r.before) && /^`再显示 \$\{[^}]+\} 项`$/.test(r.after)
+    );
+    assert.ok(
+        showMoreRules.length >= 2,
+        `Cross-version anti-regression gate failed on ${latestFile}: expected >= 2 "Show N More" rules, got ${showMoreRules.length}`
+    );
+
     // Verify tagDescription fallback actually falls back to __agFrontendText2290(...) in latest manifest
     const hasTagDescFallback = latestManifest.rules.some(
         r => r.after.includes('__agFrontendText2290.announcement(') && r.after.includes('__agFrontendText2290(')
@@ -424,6 +446,37 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         hasTagDescFallback,
         `Cross-version anti-regression gate failed on ${latestFile}: model tagDescription must fall back from announcement() to __agFrontendText2290()`
     );
+
+    // Shared Hub UI backfill & dynamic Your plan rule parity across Native helper and DOM fallback
+    const { translate } = createFrontendRuntime();
+    for (const [src, zh] of [
+        ['Pin Project', '固定项目'],
+        ['Unpin Project', '取消固定项目'],
+        ['Pin Entire Project', '固定整个项目'],
+        ['Unpin Entire Project', '取消固定整个项目'],
+        ['Pin Workspace', '固定工作区'],
+        ['Unpin Workspace', '取消固定工作区'],
+        ['Pin Entire Workspace', '固定整个工作区'],
+        ['Unpin Entire Workspace', '取消固定整个工作区'],
+        ['Hide name and email', '隐藏姓名和邮箱'],
+        ['Hide your name, email, and profile photo from the greeting, settings, and feedback screens.', '在欢迎界面、设置和反馈界面中隐藏您的姓名、电子邮箱和头像。'],
+        ['Configure allowed and denied URLs for the browser subagent (invoked with /browser). Requires', '配置浏览器子智能体（通过 /browser 调用）允许和拒绝访问的 URL。需要'],
+        ['Configure allowed and denied URLs for the browser subagent (invoked with /browser). Requires Google Chrome.', '配置浏览器子智能体（通过 /browser 调用）允许和拒绝访问的 URL。需要 Google Chrome。'],
+        ['Configure the websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires', '配置智能体可在浏览器中访问或直接读取的网站（与「常规 → 权限」使用同一列表）。浏览器子智能体需要'],
+        ['Configure the websites the agent can visit in the browser or read directly (same list as General → Permissions). Browser subagent requires Google Chrome.', '配置智能体可在浏览器中访问或直接读取的网站（与「常规 → 权限」使用同一列表）。浏览器子智能体需要 Google Chrome。'],
+        ['Your plan: Google AI Ultra', '您的计划：Google AI Ultra'],
+        ['Your plan: Google AI Pro (ADC)', '您的计划：Google AI Pro (ADC)'],
+        ['Your Plan: Google AI Plus', '您的计划：Google AI Plus'],
+        ['Your Plan: Antigravity Starter Quota', '您的套餐：Antigravity 基础配额'],
+        ['Show 1 More', '再显示 1 项'],
+        ['Show 4 more...', '再显示 4 项...'],
+    ]) {
+        assert.equal(translate(src), zh, `Native helper mismatch for "${src}"`);
+        assert.equal(translateTextNode(src), zh, `DOM fallback mismatch for "${src}"`);
+    }
+    const unknownPlanProse = 'Your plan: check this sentence. Next sentence.';
+    assert.equal(translate(unknownPlanProse), unknownPlanProse);
+    assert.equal(translateTextNode(unknownPlanProse), unknownPlanProse);
 });
 
 // ══════════════════════════════════════════════════════════════════════════
