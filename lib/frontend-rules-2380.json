@@ -1,8 +1,8 @@
 {
   "version": "2.38.0",
   "inputSha256": "5c455c02c5337713c3985d452f9b6bf7a476c07af6baf57f826097d41ea4dbd3",
-  "helperSha256": "5b879f07d9db67ff1d76d372af7ee9a40163c80c16fc163d84af9f8a4a86342e",
-  "outputSha256": "c26919bb722d801905283a50884c856cd1bfd274f6c64ce4e238c676d0fd0642",
+  "helperSha256": "187deb079a1f7b9d3dbc35c1c74aabc47cb135fcc45da5910c64129bffee2f72",
+  "outputSha256": "11ebb9a2381d08f4844c16eae5f257137d50b75c5b8b5a9ca18a1c8f8c041478",
   "catalogDisplay": {
     "items": [
       {
@@ -11403,6 +11403,21 @@
       "after": "\"更改\""
     },
     {
+      "start": 8499698,
+      "before": "title:\"Changes\"",
+      "after": "title:\"更改\""
+    },
+    {
+      "start": 8499800,
+      "before": "title:\"Branch Changes\"",
+      "after": "title:\"分支更改\""
+    },
+    {
+      "start": 8499889,
+      "before": "title:\"Branch Changes\"",
+      "after": "title:\"分支更改\""
+    },
+    {
       "start": 8500124,
       "before": "\"Changes\"",
       "after": "\"更改\""
@@ -14411,6 +14426,11 @@
       "start": 9158384,
       "before": "\"Failed to load some diffs\"",
       "after": "\"部分差异加载失败\""
+    },
+    {
+      "start": 9161612,
+      "before": "\"+\",jb.count,\" more\",\" \",jb.count===1?\"line\":\"lines\"",
+      "after": "\"+\",jb.count,\" 行\""
     },
     {
       "start": 9165876,
@@ -21481,6 +21501,11 @@
       "start": 10468097,
       "before": "\"Auto Pin\"",
       "after": "__agFrontendText2290(\"Auto Pin\")"
+    },
+    {
+      "start": 10468315,
+      "before": "\"Automatically pin conversations when you send a message. Unpin as needed to keep your Pinned list focused.\"",
+      "after": "\"发送消息时自动置顶会话。可按需取消置顶以保持置顶列表精简。\""
     },
     {
       "start": 10468674,

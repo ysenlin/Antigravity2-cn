@@ -117,6 +117,10 @@ test('2.38.0 cross-version anti-regression gate preserves 2.37.0 localized rules
         'label:`移动到${__agFrontendText2290(',
         '"请先在设置中启用遥测，然后再更改单个会话的遥测设置。"',
         '"会话遥测"',
+        'title:"更改"',
+        'title:"分支更改"',
+        '"+",jb.count," 行"',
+        '"发送消息时自动置顶会话。可按需取消置顶以保持置顶列表精简。"',
     ]) {
         assert.ok(nextAllAfter.includes(mustHaveAfter), `anti-regression gate failed: missing ${mustHaveAfter}`);
     }

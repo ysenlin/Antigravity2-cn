@@ -180,7 +180,13 @@ test('2.38.0 localizes This Computer selector, SSH Recent group, and related env
         'label:`移动到${__agFrontendText2290(n.lowercase)}`',
         'message:"请先在设置中启用遥测，然后再更改单个会话的遥测设置。"',
         '"aria-label":"会话遥测"',
+        'key:"workingDirectory",title:"更改",diffInfoMap:h.data.workingDirectory',
+        'key:"branch",title:"分支更改",diffInfoMap:m,loading:!0',
+        'key:"branch",title:"分支更改",diffInfoMap:h.data.branch',
+        '"+",jb.count," 行"',
+        '"发送消息时自动置顶会话。可按需取消置顶以保持置顶列表精简。"',
     ]) {
         assert.ok(code.includes(expected), `missing 2.38.0 context menu / fork fix: ${expected}`);
     }
+    assert.ok(!code.includes('"+",jb.count," more"," "'), 'Diff jb.count +N more lines must be localized');
 });
