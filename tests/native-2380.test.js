@@ -95,6 +95,28 @@ test('2.38.0 cross-version anti-regression gate preserves 2.37.0 localized rules
         '"储备重置次数"',
         '"上下文窗口"',
         '"工作区信任已关闭"',
+        // Recent 2.38.0 omissions & Fork context menu anti-regression gate
+        '__agFrontendText2290.announcement(',
+        '"会话列表"',
+        'value:"project",label:__agFrontendText2290(',
+        '会话的权限。`',
+        '__agFrontendCatalog2290.group(Mb,"description")',
+        'label:"分叉"',
+        'title:"分叉"',
+        '"在当前工作区中分叉"',
+        '"在共享工作区中分叉"',
+        '"在新工作区中分叉"',
+        '"此步骤记录的工作区快照副本。"',
+        '"正在为派生会话创建工作树..."',
+        '"正在为派生会话创建工作区..."',
+        '"分叉警告"',
+        '"分叉会话失败"',
+        ':"标记为已处理"',
+        'label:`新建${__agFrontendText2290(',
+        'label:`从${__agFrontendText2290(',
+        'label:`移动到${__agFrontendText2290(',
+        '"请先在设置中启用遥测，然后再更改单个会话的遥测设置。"',
+        '"会话遥测"',
     ]) {
         assert.ok(nextAllAfter.includes(mustHaveAfter), `anti-regression gate failed: missing ${mustHaveAfter}`);
     }

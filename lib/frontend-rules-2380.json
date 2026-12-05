@@ -1,8 +1,8 @@
 {
   "version": "2.38.0",
   "inputSha256": "5c455c02c5337713c3985d452f9b6bf7a476c07af6baf57f826097d41ea4dbd3",
-  "helperSha256": "5d8a18827aa01f0031939125413fb53d6b1c8d3aeb374fe7917b35ea96378bcd",
-  "outputSha256": "552baeb3737b24a76874b75fe826e4cd63c2e008d9ede04d78b5da535e75df43",
+  "helperSha256": "5b879f07d9db67ff1d76d372af7ee9a40163c80c16fc163d84af9f8a4a86342e",
+  "outputSha256": "c26919bb722d801905283a50884c856cd1bfd274f6c64ce4e238c676d0fd0642",
   "catalogDisplay": {
     "items": [
       {
@@ -12348,9 +12348,29 @@
       "after": "`全部发送(${a.length})`"
     },
     {
+      "start": 8720321,
+      "before": "\"Fork in Current Workspace\"",
+      "after": "\"在当前工作区中分叉\""
+    },
+    {
+      "start": 8720503,
+      "before": "\"Fork in Shared Workspace\"",
+      "after": "\"在共享工作区中分叉\""
+    },
+    {
+      "start": 8720558,
+      "before": "\"Fork in New Workspace\"",
+      "after": "\"在新工作区中分叉\""
+    },
+    {
       "start": 8720724,
       "before": "\"Shares this repository, with a working copy of its own. Uncommitted changes stay behind.\"",
       "after": "\"共享此仓库，并拥有独立的工作副本。未提交的更改会保留。\""
+    },
+    {
+      "start": 8720834,
+      "before": "\"A copy of the workspace snapshot recorded at this step.\"",
+      "after": "\"此步骤记录的工作区快照副本。\""
     },
     {
       "start": 8720893,
@@ -12368,9 +12388,29 @@
       "after": "\"继续在此工作区中工作。不复制任何内容。\""
     },
     {
+      "start": 8722695,
+      "before": "\"Creating worktree for the forked conversation...\"",
+      "after": "\"正在为派生会话创建工作树...\""
+    },
+    {
+      "start": 8722763,
+      "before": "\"Creating workspace for the forked conversation...\"",
+      "after": "\"正在为派生会话创建工作区...\""
+    },
+    {
       "start": 8722833,
       "before": "\"Creating the forked conversation...\"",
       "after": "\"正在创建派生会话...\""
+    },
+    {
+      "start": 8723184,
+      "before": "\"Fork warning\"",
+      "after": "\"分叉警告\""
+    },
+    {
+      "start": 8723442,
+      "before": "\"Failed to fork conversation\"",
+      "after": "\"分叉会话失败\""
     },
     {
       "start": 8727222,
@@ -15493,6 +15533,26 @@
       "after": "\"设置中已停用遥测\""
     },
     {
+      "start": 9429895,
+      "before": "\"Enable telemetry in Settings before changing per-conversation telemetry.\"",
+      "after": "\"请先在设置中启用遥测，然后再更改单个会话的遥测设置。\""
+    },
+    {
+      "start": 9433381,
+      "before": "label:`New ${n.capitalized}...`",
+      "after": "label:`新建${__agFrontendText2290(n.lowercase)}...`"
+    },
+    {
+      "start": 9433528,
+      "before": "label:`Remove from ${n.capitalized}`",
+      "after": "label:`从${__agFrontendText2290(n.lowercase)}中移除`"
+    },
+    {
+      "start": 9433784,
+      "before": "label:`Move to ${n.capitalized}`",
+      "after": "label:`移动到${__agFrontendText2290(n.lowercase)}`"
+    },
+    {
       "start": 9434296,
       "before": "\"Split Right\"",
       "after": "\"向右拆分\""
@@ -15548,6 +15608,11 @@
       "after": "\"遥测数据\""
     },
     {
+      "start": 9436759,
+      "before": "\"Conversation Telemetry\"",
+      "after": "\"会话遥测\""
+    },
+    {
       "start": 9437801,
       "before": "\"Restore\"",
       "after": "\"恢复\""
@@ -15561,6 +15626,11 @@
       "start": 9438084,
       "before": "\"Return to Inbox\"",
       "after": "\"返回收件箱\""
+    },
+    {
+      "start": 9438101,
+      "before": ":\"Resolve\"",
+      "after": ":\"标记为已处理\""
     },
     {
       "start": 9438223,
@@ -15596,6 +15666,11 @@
       "start": 9438968,
       "before": "\"Copy\"",
       "after": "\"复制\""
+    },
+    {
+      "start": 9439067,
+      "before": "label:\"Fork\"",
+      "after": "label:\"分叉\""
     },
     {
       "start": 9439226,
@@ -20431,6 +20506,11 @@
       "start": 10232404,
       "before": "\"Copy\"",
       "after": "\"复制\""
+    },
+    {
+      "start": 10232675,
+      "before": "title:\"Fork\"",
+      "after": "title:\"分叉\""
     },
     {
       "start": 10233479,
