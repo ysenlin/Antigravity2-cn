@@ -185,8 +185,12 @@ test('2.38.0 localizes This Computer selector, SSH Recent group, and related env
         'key:"branch",title:"分支更改",diffInfoMap:h.data.branch',
         '"+",jb.count," 行"',
         '"发送消息时自动置顶会话。可按需取消置顶以保持置顶列表精简。"',
+        '`再显示 ${R.items.length-L} 项`',
+        '`再显示 ${U.items.length-ha} 项`',
     ]) {
         assert.ok(code.includes(expected), `missing 2.38.0 context menu / fork fix: ${expected}`);
     }
     assert.ok(!code.includes('"+",jb.count," more"," "'), 'Diff jb.count +N more lines must be localized');
+    assert.ok(!code.includes('`Show ${R.items.length-L} More`'), 'Sidebar Show N More must be localized');
+    assert.ok(!code.includes('`Show ${U.items.length-ha} More`'), 'Sidebar section Show N More must be localized');
 });

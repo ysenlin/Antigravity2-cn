@@ -429,6 +429,15 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         `Cross-version anti-regression gate failed on ${latestFile}: expected >= 2 Diff collapsed-line rules, got ${collapsedLineRules.length}`
     );
 
+    // Sidebar "Show N More" buttons must be localized (both pinned/group and section lists)
+    const showMoreRules = latestManifest.rules.filter(
+        r => /^`Show \$\{[^}]+\} More`$/.test(r.before) && /^`再显示 \$\{[^}]+\} 项`$/.test(r.after)
+    );
+    assert.ok(
+        showMoreRules.length >= 2,
+        `Cross-version anti-regression gate failed on ${latestFile}: expected >= 2 "Show N More" rules, got ${showMoreRules.length}`
+    );
+
     // Verify tagDescription fallback actually falls back to __agFrontendText2290(...) in latest manifest
     const hasTagDescFallback = latestManifest.rules.some(
         r => r.after.includes('__agFrontendText2290.announcement(') && r.after.includes('__agFrontendText2290(')
@@ -459,6 +468,8 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         ['Your plan: Google AI Pro (ADC)', '您的计划：Google AI Pro (ADC)'],
         ['Your Plan: Google AI Plus', '您的计划：Google AI Plus'],
         ['Your Plan: Antigravity Starter Quota', '您的套餐：Antigravity 基础配额'],
+        ['Show 1 More', '再显示 1 项'],
+        ['Show 4 more...', '再显示 4 项...'],
     ]) {
         assert.equal(translate(src), zh, `Native helper mismatch for "${src}"`);
         assert.equal(translateTextNode(src), zh, `DOM fallback mismatch for "${src}"`);
