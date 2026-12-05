@@ -54,7 +54,7 @@ test('injects the real native builder and translates labels using the shared dic
     assert.equal(inject2xBundles(tempDir), true);
     const injected = fs.readFileSync(ipcPath, 'utf8');
     const build = vm.runInNewContext(`${injected}\nbuildContextMenuTemplate`, {});
-    const labels = ['Rename', 'Mark Unread', 'Mark Read', 'Copy', 'Split', 'Archive', 'Delete'];
+    const labels = ['Rename', 'Mark Unread', 'Mark Read', 'Copy', 'Fork', 'Split', 'Archive', 'Delete'];
     const result = build(labels.map((label, id) => ({ label, id })), () => {});
     assert.deepEqual(Array.from(result, item => item.label), labels.map(label => dictionary[label]));
 });

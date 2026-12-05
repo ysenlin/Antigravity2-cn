@@ -161,4 +161,26 @@ test('2.38.0 localizes This Computer selector, SSH Recent group, and related env
     const resolveTagDesc = evaluate(`(a)=>{var __agD=__agFrontendText2290.announcement(a);return __agD!==a?__agD:__agFrontendText2290(a)}`);
     assert.equal(resolveTagDesc('For most deep reasoning and complex problems'), '适合大多数深度推理和复杂问题');
     assert.equal(resolveTagDesc('Custom unmapped model note'), 'Custom unmapped model note');
+
+    // Conversation context menu (Fork, Resolve, Move to Project/Workspace, Telemetry) & Fork flows
+    for (const expected of [
+        'id:"fork",type:"submenu",label:"分叉"',
+        'F.createElement(FO,{title:"分叉"}',
+        'label:h?.label??"在当前工作区中分叉"',
+        'label:k?.label??"在共享工作区中分叉"',
+        'label:"在新工作区中分叉"',
+        '"此步骤记录的工作区快照副本。"',
+        'd?.progressTitle??"正在为派生会话创建工作树..."',
+        'case 3:w="正在为派生会话创建工作区...";',
+        '{title:"分叉警告",',
+        '{title:"分叉会话失败",',
+        'label:v?"返回收件箱":"标记为已处理"',
+        'id:"project-new",label:`新建${__agFrontendText2290(n.lowercase)}...`',
+        'id:"project-remove",label:`从${__agFrontendText2290(n.lowercase)}中移除`',
+        'label:`移动到${__agFrontendText2290(n.lowercase)}`',
+        'message:"请先在设置中启用遥测，然后再更改单个会话的遥测设置。"',
+        '"aria-label":"会话遥测"',
+    ]) {
+        assert.ok(code.includes(expected), `missing 2.38.0 context menu / fork fix: ${expected}`);
+    }
 });

@@ -362,6 +362,70 @@ test('Tier 1: F16 - Governance Rules and Architectural Reflection', () => {
     assert.ok(agentsContent.includes('优先走 Native，DOM'));
 });
 
+test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (Recent Omissions)', () => {
+    const libDir = path.join(__dirname, '..', 'lib');
+    const ruleFiles = fs.readdirSync(libDir)
+        .filter(f => /^frontend-rules-\d+\.json$/.test(f))
+        .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
+    assert.ok(ruleFiles.length > 0, 'Expected at least one frontend-rules-*.json manifest');
+
+    const latestFile = ruleFiles[ruleFiles.length - 1];
+    const latestManifest = JSON.parse(fs.readFileSync(path.join(libDir, latestFile), 'utf8'));
+    const allAfter = latestManifest.rules.map(r => r.after).join('\n');
+
+    // Obfuscation-resilient semantic fragments that MUST survive every future version upgrade
+    const requiredFragments = [
+        // Model selector tagDescription fallback to main dictionary (5dd6dde)
+        '__agFrontendText2290.announcement(',
+        // Sidebar standalone section title, group-by Project/Workspace, Remote/Cloud permissions (7c3047f)
+        '"会话列表"',
+        'value:"project",label:__agFrontendText2290(',
+        '会话的权限。`',
+        // Environment selector, SSH recent, MCP auth, Marketplace shelf description (a07ef59)
+        'label:"此计算机"',
+        'label:"最近项"',
+        '"身份验证"',
+        '个工具已启用`',
+        '__agFrontendCatalog2290.group(',
+        ',"description")',
+        '固定整个${__agFrontendText2290(',
+        '取消固定${__agFrontendText2290(',
+        // Conversation context menu Fork, Resolve, Move to Project/Workspace, Telemetry & Fork flows
+        'label:"分叉"',
+        'title:"分叉"',
+        '"在当前工作区中分叉"',
+        '"在共享工作区中分叉"',
+        '"在新工作区中分叉"',
+        '"此步骤记录的工作区快照副本。"',
+        '"正在为派生会话创建工作树..."',
+        '"正在为派生会话创建工作区..."',
+        '"分叉警告"',
+        '"分叉会话失败"',
+        ':"标记为已处理"',
+        'label:`新建${__agFrontendText2290(',
+        'label:`从${__agFrontendText2290(',
+        'label:`移动到${__agFrontendText2290(',
+        '"请先在设置中启用遥测，然后再更改单个会话的遥测设置。"',
+        '"会话遥测"',
+    ];
+
+    for (const fragment of requiredFragments) {
+        assert.ok(
+            allAfter.includes(fragment),
+            `Cross-version anti-regression gate failed on ${latestFile}: missing "${fragment}"`
+        );
+    }
+
+    // Verify tagDescription fallback actually falls back to __agFrontendText2290(...) in latest manifest
+    const hasTagDescFallback = latestManifest.rules.some(
+        r => r.after.includes('__agFrontendText2290.announcement(') && r.after.includes('__agFrontendText2290(')
+    );
+    assert.ok(
+        hasTagDescFallback,
+        `Cross-version anti-regression gate failed on ${latestFile}: model tagDescription must fall back from announcement() to __agFrontendText2290()`
+    );
+});
+
 // ══════════════════════════════════════════════════════════════════════════
 // TIER 2: Boundary & Corner Cases (Adversarial Robustness)
 // ══════════════════════════════════════════════════════════════════════════
