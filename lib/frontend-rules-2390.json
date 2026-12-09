@@ -1,8 +1,8 @@
 {
   "version": "2.39.0",
   "inputSha256": "e7d4992fa2388334a410049d29fc81c5bde46bfb22c9da3bbec53568c87b51a0",
-  "helperSha256": "a28be563f05eb34b5b1189519fefe5d887a752ac620cb02d4f507c2dca770937",
-  "outputSha256": "1a8bee769a3713a33a962df2a8069378e995d60fe0f2aaa55406d0dfe6778be6",
+  "helperSha256": "06ecc23ebd4abec16d212862f40a9ef004e8d559153a1e7f9928e1661528f204",
+  "outputSha256": "e767ab4f47ab2fd2b8313e104ef40d261c6b7932f60323c3316de0dfb17e218c",
   "catalogDisplay": {
     "items": [
       {
@@ -1681,6 +1681,11 @@
       "start": 3716254,
       "before": "\"Open in New Tab\"",
       "after": "\"在新标签页中打开\""
+    },
+    {
+      "start": 3736978,
+      "before": "label:A?\"Unmute (m)\":\"Mute (m)\"",
+      "after": "label:A?\"取消静音 (m)\":\"静音 (m)\""
     },
     {
       "start": 3737277,
@@ -3461,6 +3466,11 @@
       "start": 6241692,
       "before": "\"Back to safety\"",
       "after": "__agFrontendText2290(\"Back to safety\")"
+    },
+    {
+      "start": 6261432,
+      "before": "h=h??\"Leave a comment\";",
+      "after": "h=h??\"添加评论\";"
     },
     {
       "start": 6261460,
@@ -5891,6 +5901,11 @@
       "start": 6797298,
       "before": "\"No quota information available.\"",
       "after": "\"无可用配额信息。\""
+    },
+    {
+      "start": 6797679,
+      "before": "a!==void 0&&(h=String(a)+\"% left\")",
+      "after": "a!==void 0&&(h=\"剩余 \"+String(a)+\"%\")"
     },
     {
       "start": 6804324,
@@ -10633,6 +10648,11 @@
       "after": "\"提交评论失败，请重试。\""
     },
     {
+      "start": 8908434,
+      "before": "F.createElement(\"h2\",{className:\"font-medium\"},\"Submit comment\",d.length<=1?\"\":\"s\")",
+      "after": "F.createElement(\"h2\",{className:\"font-medium\"},\"提交评论\")"
+    },
+    {
       "start": 8908799,
       "before": "\"Add a message...\"",
       "after": "\"添加消息...\""
@@ -14643,6 +14663,11 @@
       "after": "`上下文窗口已使用 ${k}%`"
     },
     {
+      "start": 9889733,
+      "before": "b=f+\"% used\";f+=\"% of the context window used\"",
+      "after": "b=\"已使用 \"+f+\"%\";f=\"已使用 \"+f+\"% 上下文窗口\""
+    },
+    {
       "start": 9889961,
       "before": "\"Context Window\"",
       "after": "\"上下文窗口\""
@@ -15538,9 +15563,14 @@
       "after": "\"隐藏节日装点\""
     },
     {
-      "start": 10094071,
-      "before": "\"Hide Seasonal Touches\"",
-      "after": "\"隐藏节日装点\""
+      "start": 10093934,
+      "before": "F.createElement(\"span\",null,\"hide snow\")",
+      "after": "F.createElement(\"span\",null,\"隐藏雪花\")"
+    },
+    {
+      "start": 10094019,
+      "before": "F.createElement(YG,{id:d,place:\"top\",delayShow:200},\"Hide Seasonal Touches\")",
+      "after": "F.createElement(YG,{id:d,place:\"top\",delayShow:200},\"隐藏节日装点\")"
     },
     {
       "start": 10096022,
@@ -15744,8 +15774,8 @@
     },
     {
       "start": 10125034,
-      "before": "c=a?\"Unmute mic\":\"Mute mic\"",
-      "after": "c=a?\"取消静音麦克风\":\"静音麦克风\""
+      "before": "c=a?\"Unmute mic\":\"Mute mic\",d=c;b&&(d=a?\"Unmute mic (\"+b+\")\":\"Mute mic (\"+b+\")\");",
+      "after": "c=a?\"取消静音麦克风\":\"静音麦克风\",d=c;b&&(d=a?\"取消静音麦克风 (\"+b+\")\":\"静音麦克风 (\"+b+\")\");"
     },
     {
       "start": 10126156,
@@ -15776,6 +15806,11 @@
       "start": 10131362,
       "before": "\"Voice mode\"",
       "after": "\"语音模式\""
+    },
+    {
+      "start": 10131685,
+      "before": "var c=a?\"Unmute Antigravity\":\"Mute Antigravity\";b=b?a?\"Unmute Antigravity (\"+b+\")\":\"Mute Antigravity (\"+b+\")\":c}else c=a?\"Unmute Jetski\":\"Mute Jetski\",b=b?`${c} (${b})`:c;",
+      "after": "var c=a?\"取消静音 Antigravity\":\"静音 Antigravity\";b=b?a?\"取消静音 Antigravity (\"+b+\")\":\"静音 Antigravity (\"+b+\")\":c}else c=a?\"取消静音 Jetski\":\"静音 Jetski\",b=b?`${c} (${b})`:c;"
     },
     {
       "start": 10132825,
@@ -21063,9 +21098,9 @@
       "after": "\"无法发送。请重试。\""
     },
     {
-      "start": 11198204,
-      "before": "h=d?\"Unmute mic\":\"Mute mic\"",
-      "after": "h=d?\"取消静音麦克风\":\"静音麦克风\""
+      "start": 11198201,
+      "before": "ca=h=d?\"Unmute mic\":\"Mute mic\";g&&(ca=d?\"Unmute mic (\"+g+\")\":\"Mute mic (\"+g+\")\");a=a?\"Back to \"+a:\"Back to chat\";",
+      "after": "ca=h=d?\"取消静音麦克风\":\"静音麦克风\";g&&(ca=d?\"取消静音麦克风 (\"+g+\")\":\"静音麦克风 (\"+g+\")\");a=a?\"返回 \"+a:\"返回聊天\";"
     },
     {
       "start": 11198508,
@@ -22828,6 +22863,11 @@
       "after": "\"加载中...\""
     },
     {
+      "start": 13961913,
+      "before": "ariaLabel:`Comment on page ${h.pageNumber}`",
+      "after": "ariaLabel:`在第 ${h.pageNumber} 页评论`"
+    },
+    {
       "start": 13979948,
       "before": "\"Cancel\"",
       "after": "\"取消\""
@@ -23101,6 +23141,16 @@
       "start": 14188651,
       "before": "{id:b,label:\"Connect GitHub\",title:\"\"",
       "after": "{id:b,label:\"连接 GitHub\",title:\"\""
+    },
+    {
+      "start": 14193246,
+      "before": "displayOption:{get label(){return\"Pull Requests\"}",
+      "after": "displayOption:{get label(){return\"拉取请求\"}"
+    },
+    {
+      "start": 14193362,
+      "before": "overview:{get header(){return\"Pull Requests\"}",
+      "after": "overview:{get header(){return\"拉取请求\"}"
     },
     {
       "start": 14199236,

@@ -176,6 +176,15 @@ test('2.39.0 helper translates Swarm builtin plugin, Upload all local (N), and U
     // Send feedback as email dynamic rule
     assert.equal(evaluate('__agFrontendText2290("Send feedback as user@example.com")'), '以 user@example.com 身份发送反馈');
     assert.equal(evaluate('__agFrontendText2290("Send feedback as plain prose")'), 'Send feedback as plain prose');
+    // Quota refresh with "less than a minute"
+    assert.equal(
+        evaluate('__agFrontendText2290.quota("You have used some of your 5-hour limit, it will fully refresh in less than a minute.")'),
+        '您已使用部分 5 小时限额，将在 不到 1 分钟 后完全刷新。'
+    );
+    assert.equal(
+        evaluate('__agFrontendText2290.quota("You have used some of your 5-hour limit, it will fully refresh in unknown span.")'),
+        'You have used some of your 5-hour limit, it will fully refresh in unknown span.'
+    );
 });
 
 test('2.39.0 covers round-2 macOS real-UI screenshots and voice regressions', fixture, () => {
@@ -233,6 +242,18 @@ test('2.39.0 covers round-2 macOS real-UI screenshots and voice regressions', fi
         'ea="搜索"+r.surface+"\\u2026",fa=W?"搜索工作区\\u2026":"搜索项目\\u2026"',
         'Tb="暂无"+r.surfaceLower+"工作区",wc="暂无"+r.surfaceLower+"项目",bd="新建"+r.surface+"项目",Hc="在"+r.surface+"中打开"',
         'title:"从"+r.surface+"克隆"',
+        // Pull Requests, hide snow, Leave a comment, % left / % used
+        'displayOption:{get label(){return"拉取请求"}',
+        'overview:{get header(){return"拉取请求"}',
+        'F.createElement("span",null,"隐藏雪花")',
+        '"隐藏节日装点"',
+        'h=h??"添加评论";',
+        '"提交评论"',
+        'a!==void 0&&(h="剩余 "+String(a)+"%")',
+        'b="已使用 "+f+"%";f="已使用 "+f+"% 上下文窗口"',
+        // Voice mute tooltips
+        'c=a?"取消静音麦克风":"静音麦克风",d=c;b&&(d=a?"取消静音麦克风 ("+b+")":"静音麦克风 ("+b+")");',
+        'var c=a?"取消静音 Antigravity":"静音 Antigravity";b=b?a?"取消静音 Antigravity ("+b+")":"静音 Antigravity ("+b+")":c',
     ]) {
         assert.ok(code.includes(expected), `missing 2.39.0 round-2 fix fragment: ${expected}`);
     }
