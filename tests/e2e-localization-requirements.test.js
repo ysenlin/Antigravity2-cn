@@ -456,6 +456,14 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         '会收集使用数据以帮助 Google 改进性能和功能。"',
         'title:"模型选择"',
         '搜索工作区\\u2026',
+        // Pull Requests, hide snow, Leave a comment, % left / % used
+        '"拉取请求"',
+        '"隐藏雪花"',
+        'h=h??"添加评论";',
+        '"剩余 "+String(',
+        '"已使用 "+',
+        '"静音麦克风"',
+        '"静音 Antigravity"',
     ];
 
     for (const fragment of requiredFragments) {
