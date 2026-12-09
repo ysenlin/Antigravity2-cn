@@ -338,7 +338,7 @@ test('Tier 1: F13 - Relative Timestamps and User Prompt Safety', () => {
 });
 
 test('Tier 1: F14 - Native Rule and Helper SHA-256 Integrity Binding', () => {
-    for (const version of ['2370', '2380']) {
+    for (const version of ['2370', '2380', '2390']) {
         const rules = require(`../lib/frontend-rules-${version}.json`);
         const helper = buildFrontendTextSource(rules.catalogDisplay);
         assert.equal(rules.helperSha256, crypto.createHash('sha256').update(helper).digest('hex'), version);
@@ -388,8 +388,6 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         '个工具已启用`',
         '__agFrontendCatalog2290.group(',
         ',"description")',
-        '固定整个${__agFrontendText2290(',
-        '取消固定${__agFrontendText2290(',
         // Conversation context menu Fork, Resolve, Move to Project/Workspace, Telemetry & Fork flows
         'label:"分叉"',
         'title:"分叉"',
@@ -402,21 +400,83 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         '"分叉警告"',
         '"分叉会话失败"',
         ':"标记为已处理"',
-        'label:`新建${__agFrontendText2290(',
-        'label:`从${__agFrontendText2290(',
-        'label:`移动到${__agFrontendText2290(',
         '"请先在设置中启用遥测，然后再更改单个会话的遥测设置。"',
         '"会话遥测"',
         // Diff collapsed lines, Changes/Branch Changes titles, Auto Pin tooltip
         'title:"更改"',
         'title:"分支更改"',
         '"发送消息时自动置顶会话。可按需取消置顶以保持置顶列表精简。"',
+        // 2.39.0 real-UI leak fixes (round 1: 12 points)
+        '"界面布局"',
+        '"固定此会话"',
+        '"取消固定此会话"',
+        '"更新于 "',
+        '"不限时间"',
+        '"暂无自动化"',
+        '"必填"',
+        '"使用本地文件和工具。仅支持定时计划。"',
+        '"市场"',
+        '"已安装"',
+        '"上传全部本地项 ("',
+        '"回答有帮助"',
+        '"回答无帮助"',
+        '"已工作 "',
+        '"请求审查"',
+        '"在沙箱中运行命令；执行敏感操作前询问。"',
+        // 2.39.0 real-UI leak fixes (round 2: macOS screenshots + voice regressions)
+        '"提问任何问题，使用 @ 提及，/ 执行操作"',
+        '"向子智能体发送消息，使用 @ 提及，/ 执行操作"',
+        'get label(){return"此计算机"}',
+        '身份发送反馈"',
+        '"字体大小"',
+        '，即可在此计算机的聊天中按 API 价格使用 Gemini 模型。"',
+        '"内置浏览器"',
+        '"为浏览器子智能体配置允许和拒绝的网址。它运行在内置浏览器中，无需单独安装浏览器。"',
+        '"管理项目文件夹和设置。"',
+        '"删除工作区":"删除项目"',
+        '"永久删除"',
+        '"选择 Antigravity 的声音"',
+        'title:"听写"',
+        '`语音速度，${',
+        // 2.39.0 deep-audit high-frequency UI anti-regression rules
+        'title:"已置顶"',
+        'title:"智能体编辑"',
+        'tooltip:"立即发送"',
+        'tooltip:"终止终端"',
+        'label:"运行中"',
+        'label:"查看更多结果"',
+        'title:"添加 MCP 服务器"',
+        'placeholder:"写评论..."',
+        'body:v?`智能体已完成：${v}`:"智能体已完成"',
+        'return"系统消息"',
+        // Account page, Delete All Data dialog, and dynamic surface/productName rules
+        '删除所有 "+',
+        'label:"启用遥测"',
+        'label:"营销邮件"',
+        '会收集使用数据以帮助 Google 改进性能和功能。"',
+        'title:"模型选择"',
+        '搜索工作区\\u2026',
     ];
 
     for (const fragment of requiredFragments) {
         assert.ok(
             allAfter.includes(fragment),
             `Cross-version anti-regression gate failed on ${latestFile}: missing "${fragment}"`
+        );
+    }
+
+    // Pin/Unpin Entire Project/Workspace & New/Remove/Move Project/Workspace (supports template or 2.39.0 dual-branch ternary form)
+    const requiredAnyOf = [
+        ['固定整个${__agFrontendText2290(', '"固定整个工作区":"固定整个项目"'],
+        ['取消固定${__agFrontendText2290(', '"取消固定工作区":"取消固定项目"'],
+        ['label:`新建${__agFrontendText2290(', '"新建工作区...":"新建项目..."'],
+        ['label:`从${__agFrontendText2290(', '"从工作区移除":"从项目移除"'],
+        ['label:`移动到${__agFrontendText2290(', '"移动到工作区":"移动到项目"'],
+    ];
+    for (const variants of requiredAnyOf) {
+        assert.ok(
+            variants.some(v => allAfter.includes(v)),
+            `Cross-version anti-regression gate failed on ${latestFile}: missing any of ${variants.join(' | ')}`
         );
     }
 
@@ -429,9 +489,11 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         `Cross-version anti-regression gate failed on ${latestFile}: expected >= 2 Diff collapsed-line rules, got ${collapsedLineRules.length}`
     );
 
-    // Sidebar "Show N More" buttons must be localized (both pinned/group and section lists)
+    // Sidebar "Show N More" buttons must be localized (both pinned/group and section lists; supports template or 2.39.0 concat form)
     const showMoreRules = latestManifest.rules.filter(
-        r => /^`Show \$\{[^}]+\} More`$/.test(r.before) && /^`再显示 \$\{[^}]+\} 项`$/.test(r.after)
+        r => (/`Show \$\{[^}]+\} More`/.test(r.before) || /"Show "\+String\([^)]+\)\+" More"/.test(r.before))
+            && /`再显示 \$\{[^}]+\} 项`/.test(r.after)
+            && (!r.before.includes('"Show Less"') || r.after.includes('"收起"'))
     );
     assert.ok(
         showMoreRules.length >= 2,
