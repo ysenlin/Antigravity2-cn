@@ -1,8 +1,8 @@
 {
   "version": "2.39.0",
   "inputSha256": "e7d4992fa2388334a410049d29fc81c5bde46bfb22c9da3bbec53568c87b51a0",
-  "helperSha256": "5258baea0987833cfa8d0a7a80f3fbba049ed8a44d80126585a040ff679507c1",
-  "outputSha256": "c1751183c2d41e8897300bb1d4d9c6574f02d3467b79693c565c213f3f612197",
+  "helperSha256": "a28be563f05eb34b5b1189519fefe5d887a752ac620cb02d4f507c2dca770937",
+  "outputSha256": "1a8bee769a3713a33a962df2a8069378e995d60fe0f2aaa55406d0dfe6778be6",
   "catalogDisplay": {
     "items": [
       {
@@ -1468,9 +1468,19 @@
       "after": "__agFrontendText2290(\"File Explorer\")"
     },
     {
+      "start": 3218628,
+      "before": "function mA(){return\"Couldn't connect\"}",
+      "after": "function mA(){return\"无法连接\"}"
+    },
+    {
       "start": 3218779,
       "before": "\"Reconnecting\\u2026\"",
       "after": "(__agFrontendText2290(\"Reconnecting\\u2026\"))"
+    },
+    {
+      "start": 3219191,
+      "before": "return{message:nA?\"Disconnected\":mA(),retryable:!0}",
+      "after": "return{message:nA?\"已断开连接\":mA(),retryable:!0}"
     },
     {
       "start": 3283494,
@@ -1643,9 +1653,9 @@
       "after": "\"正在请求您的权限：\""
     },
     {
-      "start": 3447205,
-      "before": "\"Agent finished\"",
-      "after": "\"智能体已完成\""
+      "start": 3447175,
+      "before": "body:v?`Agent finished: ${v}`:\"Agent finished\"",
+      "after": "body:v?`智能体已完成：${v}`:\"智能体已完成\""
     },
     {
       "start": 3452640,
@@ -1983,9 +1993,19 @@
       "after": "\"已复制到剪贴板\""
     },
     {
+      "start": 4122554,
+      "before": "function eK(a,b){if(a===\"request_review\"||b.consolidateRequestReview&&a===\"default\")return\"Request Review\";switch(a){case \"default\":return\"Default\";case \"auto\":return\"Auto\";case \"turbo\":return\"Turbo\";default:return a}}",
+      "after": "function eK(a,b){if(a===\"request_review\"||b.consolidateRequestReview&&a===\"default\")return\"请求审查\";switch(a){case \"default\":return\"默认\";case \"auto\":return\"Auto\";case \"turbo\":return\"Turbo\";default:return a}}"
+    },
+    {
       "start": 4122910,
       "before": "\"Every command requires approval.\"",
       "after": "\"每个命令都需要批准。\""
+    },
+    {
+      "start": 4122945,
+      "before": "if(b.consolidateRequestReview&&a===\"default\")return\"Run commands in sandbox; ask before sensitive operations.\";",
+      "after": "if(b.consolidateRequestReview&&a===\"default\")return\"在沙箱中运行命令；执行敏感操作前询问。\";"
     },
     {
       "start": 4123087,
@@ -2231,6 +2251,11 @@
       "start": 4548772,
       "before": "\"Message input\"",
       "after": "\"消息输入框\""
+    },
+    {
+      "start": 4551038,
+      "before": "X==null&&(X=\"Send message\");",
+      "after": "X==null&&(X=\"发送消息\");"
     },
     {
       "start": 4555202,
@@ -2753,6 +2778,16 @@
       "after": "\"侧边栏\""
     },
     {
+      "start": 5091741,
+      "before": "\"Built-in Browser\"",
+      "after": "\"内置浏览器\""
+    },
+    {
+      "start": 5091777,
+      "before": "\"New Tab\"",
+      "after": "\"新建标签页\""
+    },
+    {
       "start": 5091787,
       "before": "\"External Browser\"",
       "after": "\"外部浏览器\""
@@ -2948,6 +2983,11 @@
       "after": "`+${a} 更多`"
     },
     {
+      "start": 5461647,
+      "before": "l>0&&(m=\"Show more (\"+String(l)+\")\");",
+      "after": "l>0&&(m=\"显示更多 (\"+String(l)+\")\");"
+    },
+    {
       "start": 5462890,
       "before": "\"Copied\"",
       "after": "\"已复制\""
@@ -3026,6 +3066,11 @@
       "start": 6084973,
       "before": "var Ofc=Object.freeze({surface:\"Remote\",surfaceLower:\"remote\",agents:\"Remote Agents\",agentsLower:\"remote agents\",conversations:\"Remote Conversations\",permissions:\"Remote Permissions\",only:\"Remote only\",project:\"Remote Project\"});\nfunction Pfc(a){a=Nfc(a);if(a===\"Remote\")return Ofc;var b=a.toLowerCase();return Object.freeze({surface:a,surfaceLower:b,agents:`${a} Agents`,agentsLower:`${b} agents`,conversations:`${a} Conversations`,permissions:`${a} Permissions`,only:`${a} only`,project:`${a} Project`})}",
       "after": "var Ofc=Object.freeze({surface:\"远程\",surfaceLower:\"远程\",agents:\"远程智能体\",agentsLower:\"远程智能体\",conversations:\"远程会话\",permissions:\"远程权限\",only:\"仅限远程\",project:\"远程项目\"});\nfunction Pfc(a){a=Nfc(a);if(a===\"Remote\")return Ofc;var b=a.toLowerCase();return Object.freeze({surface:a,surfaceLower:b,agents:`${a}智能体`,agentsLower:`${b}智能体`,conversations:`${a}会话`,permissions:`${a}权限`,only:`仅限${a}`,project:`${a}项目`})}"
+    },
+    {
+      "start": 6086009,
+      "before": "var h=\"The \"+f.surfaceLower+\" workspace is not running\",k=\"The preview did not respond on port \"+g+\".\",l=\"Nothing is running on port \"+g",
+      "after": "var h=\"该\"+f.surfaceLower+\"工作区未在运行\",k=\"预览在端口 \"+g+\" 上未响应。\",l=\"端口 \"+g+\" 上未运行任何服务\""
     },
     {
       "start": 6086996,
@@ -3653,6 +3698,11 @@
       "after": "\"账户\""
     },
     {
+      "start": 6436351,
+      "before": "m=\"Telemetry is turned off for your account. This means \"+m.product.nameShort+\" does not collect any of your prompts, content, or model responses, but will still collect general usage patterns (e.g., feature adoption, active user counts).\"",
+      "after": "m=\"您的账户已关闭遥测。这意味着 \"+m.product.nameShort+\" 不会收集您的任何提示词、内容或模型响应，但仍会收集常规使用情况（例如功能采用率、活跃用户数）。\""
+    },
+    {
       "start": 6436679,
       "before": "\"Telemetry is turned off for your account.\"",
       "after": "(__agFrontendText2290(\"Telemetry is turned off for your account.\"))"
@@ -3661,6 +3711,11 @@
       "start": 6437506,
       "before": "\"This setting is turned off for your account.\"",
       "after": "(__agFrontendText2290(\"This setting is turned off for your account.\"))"
+    },
+    {
+      "start": 6438483,
+      "before": "id:\"browsing-data\",screen:\"Browser\",sectionId:\"defaultLinkOpenTarget\",label:()=>\"Browsing data\",description:()=>\"Clear history, cookies and site data from the built-in browser, or manage cookies for each site.\"",
+      "after": "id:\"browsing-data\",screen:\"Browser\",sectionId:\"defaultLinkOpenTarget\",label:()=>\"浏览数据\",description:()=>\"清除内置浏览器中的历史记录、Cookie 和网站数据，或按网站管理 Cookie。\""
     },
     {
       "start": 6438859,
@@ -3693,9 +3748,24 @@
       "after": "\"允许、询问或阻止智能体在浏览器中访问或直接读取的网站（与“常规 → 权限”共用同一列表）。浏览器子智能体运行在内置浏览器中，无需单独安装浏览器。\""
     },
     {
+      "start": 6439747,
+      "before": "a.usesWebviewBrowserSubagent?\"Configure allowed and denied URLs for the browser subagent. It runs in the built-in browser, so no separate browser install is needed.\":\"Configure allowed and denied URLs for the browser subagent (invoked with /browser). Requires Google Chrome.\"",
+      "after": "a.usesWebviewBrowserSubagent?\"为浏览器子智能体配置允许和拒绝的网址。它运行在内置浏览器中，无需单独安装浏览器。\":\"为浏览器子智能体（通过 /browser 调用）配置允许和拒绝的网址。需要 Google Chrome。\""
+    },
+    {
+      "start": 6440189,
+      "before": "id:\"account-telemetry\",screen:\"Account\",sectionId:\"account-general\",label:()=>\"Enable telemetry\",description:a=>\"When toggled on, \"+a.productNameShort+\" collects usage data to help Google enhance performance and features.\"",
+      "after": "id:\"account-telemetry\",screen:\"Account\",sectionId:\"account-general\",label:()=>\"启用遥测\",description:a=>\"开启后，\"+a.productNameShort+\" 会收集使用数据以帮助 Google 改进性能和功能。\""
+    },
+    {
       "start": 6440580,
       "before": "\"Marketing emails\"",
       "after": "\"营销邮件\""
+    },
+    {
+      "start": 6440599,
+      "before": "description:a=>\"Receive product updates, tips, and promotions from Google \"+a.productNameShort+\n\" via email.\"",
+      "after": "description:a=>\"通过电子邮件接收 Google \"+a.productNameShort+\" 的产品更新、提示和推广信息。\""
     },
     {
       "start": 6440904,
@@ -3708,9 +3778,89 @@
       "after": "\"您的方案：\""
     },
     {
+      "start": 6442372,
+      "before": "id:\"account-delete-data\",screen:\"Account\",section:a=>a.hostedAgentsLabel+\" Data\",label:a=>\"Delete all \"+a.hostedAgentsLabel+\" data\",description:a=>\"Permanently delete your \"+a.hostedAgentsSurfaceLower+\" conversations, projects, scheduled tasks, connected plugins and settings. Data in the desktop app and your Google account are not affected.\"",
+      "after": "id:\"account-delete-data\",screen:\"Account\",section:a=>a.hostedAgentsLabel+\" 数据\",label:a=>\"删除所有 \"+a.hostedAgentsLabel+\" 数据\",description:a=>\"永久删除您的\"+a.hostedAgentsSurfaceLower+\"会话、项目、计划任务、已连接的插件和设置。桌面应用和您的 Google 账户中的数据不受影响。\""
+    },
+    {
+      "start": 6442984,
+      "before": "function Tnc(){return\"Interface Layout\"}",
+      "after": "function Tnc(){return\"界面布局\"}"
+    },
+    {
+      "start": 6443177,
+      "before": "function Unc(a){return a.voiceIsInternal?\"Voice\":\"Voice mode\"}",
+      "after": "function Unc(a){return a.voiceIsInternal?\"语音\":\"语音模式\"}"
+    },
+    {
+      "start": 6443743,
+      "before": "a.isCloudEnabled?\"This computer\":\"Permission preset\"",
+      "after": "a.isCloudEnabled?\"此计算机\":\"权限预设\""
+    },
+    {
+      "start": 6444033,
+      "before": "description:a=>\"Controls permissions for \"+a.hostedAgentsSurface.toLowerCase()+\" conversations.\"",
+      "after": "description:a=>\"控制\"+a.hostedAgentsSurface.toLowerCase()+\"会话的权限。\""
+    },
+    {
+      "start": 6446382,
+      "before": "Xnc={id:\"voice-voice\",screen:\"General\",section:Unc,label:()=>\"Voice\",description:a=>a.voiceIsInternal?\"The voice Jetski speaks with.\":\"The voice used in Voice mode. Powered by Gemini Live.\",keywords:[\"speech\",\"voice mode\"],isVisible:a=>a.showVoice},Ync=[{id:\"voice-microphone\",screen:\"General\",section:Unc,label:()=>\"Microphone\",description:()=>\"Input device for voice mode and dictation.\",keywords:[\"voice\",\"input device\",\n\"mic\"],isVisible:a=>a.showMicrophone},{id:\"voice-volume\",screen:\"General\",section:Unc,label:()=>\"Volume\",description:a=>a.voiceIsInternal?\"How loud Jetski's voice is.\":\"How loud Antigravity's voice is.\",keywords:[\"voice\",\"loud\",\"audio\"],isVisible:a=>a.showVolume},{id:\"voice-save-audio-recordings\",screen:\"General\",section:Unc,label:()=>\"Save audio recordings\",description:()=>\"Only stored on your machine.\",keywords:[\"voice\",\"recordings\",\"delete recordings\"],isVisible:a=>a.showSaveAudioRecordings}],\nZnc={id:\"dictation\",screen:\"General\",section:()=>\"Dictation\",label:()=>\"Dictation languages\",description:()=>\"Constrain voice dictation to selected languages in priority order. Leave empty to auto-detect.\"",
+      "after": "Xnc={id:\"voice-voice\",screen:\"General\",section:Unc,label:()=>\"语音\",description:a=>a.voiceIsInternal?\"Jetski 说话的声音。\":\"语音模式下使用的声音。由 Gemini Live 提供支持。\",keywords:[\"speech\",\"voice mode\"],isVisible:a=>a.showVoice},Ync=[{id:\"voice-microphone\",screen:\"General\",section:Unc,label:()=>\"麦克风\",description:()=>\"用于语音模式和听写的输入设备。\",keywords:[\"voice\",\"input device\",\n\"mic\"],isVisible:a=>a.showMicrophone},{id:\"voice-volume\",screen:\"General\",section:Unc,label:()=>\"音量\",description:a=>a.voiceIsInternal?\"Jetski 语音音量。\":\"Antigravity 声音的大小。\",keywords:[\"voice\",\"loud\",\"audio\"],isVisible:a=>a.showVolume},{id:\"voice-save-audio-recordings\",screen:\"General\",section:Unc,label:()=>\"保存音频录音\",description:()=>\"仅保存在你的本机上。\",keywords:[\"voice\",\"recordings\",\"delete recordings\"],isVisible:a=>a.showSaveAudioRecordings}],\nZnc={id:\"dictation\",screen:\"General\",section:()=>\"听写\",label:()=>\"听写语言\",description:()=>\"按优先级顺序将语音听写限制为所选语言。留空则自动检测。\""
+    },
+    {
+      "start": 6448257,
+      "before": "id:\"theme\",screen:\"Appearance\",section:LT,label:()=>\"Theme\"",
+      "after": "id:\"theme\",screen:\"Appearance\",section:LT,label:()=>\"主题\""
+    },
+    {
+      "start": 6448425,
+      "before": "id:\"appearance-contrast\",screen:\"Appearance\",section:LT,label:()=>\"Contrast\"",
+      "after": "id:\"appearance-contrast\",screen:\"Appearance\",section:LT,label:()=>\"对比度\""
+    },
+    {
+      "start": 6448605,
+      "before": "id:\"appearance-font\",screen:\"Appearance\",section:LT,label:()=>\"Font\"",
+      "after": "id:\"appearance-font\",screen:\"Appearance\",section:LT,label:()=>\"字体\""
+    },
+    {
+      "start": 6448773,
+      "before": "screen:\"Appearance\",section:LT,label:()=>\"Font size\"",
+      "after": "screen:\"Appearance\",section:LT,label:()=>\"字体大小\""
+    },
+    {
+      "start": 6448931,
+      "before": "id:\"appearance-seasonal-touches\",screen:\"Appearance\",section:LT,label:()=>\"Seasonal touches\",description:()=>\"Small holiday details through Jan 1\"",
+      "after": "id:\"appearance-seasonal-touches\",screen:\"Appearance\",section:LT,label:()=>\"节日装点\",description:()=>\"持续至 1 月 1 日的节日小装饰\""
+    },
+    {
+      "start": 6449182,
+      "before": "id:\"appearance-agent-emotes\",screen:\"Appearance\",section:LT,label:()=>\"Agent emotes\",description:()=>\n\"Play hover and status emotes on agent avatars\"",
+      "after": "id:\"appearance-agent-emotes\",screen:\"Appearance\",section:LT,label:()=>\"智能体表情\",description:()=>\n\"在智能体头像上播放悬停和状态表情\""
+    },
+    {
       "start": 6450573,
       "before": "\"Your plan: \"",
       "after": "\"您的方案：\""
+    },
+    {
+      "start": 6450748,
+      "before": "id:\"models-ai-credit-overages\",screen:\"Models\",section:joc,label:()=>\"Enable AI credit overages\"",
+      "after": "id:\"models-ai-credit-overages\",screen:\"Models\",section:joc,label:()=>\"启用 AI 额度超量使用\""
+    },
+    {
+      "start": 6450845,
+      "before": "description:a=>\"When toggled on, \"+a.productName+\" will use your AI credits to fulfill model requests once you're out of model quota. \"+a.productName+\" will always use your model quota first before using AI credits.\"",
+      "after": "description:a=>\"开启后，当模型配额耗尽时，\"+a.productName+\" 将使用您的 AI 额度处理模型请求。\"+a.productName+\" 始终优先使用模型配额。\""
+    },
+    {
+      "start": 6451174,
+      "before": "id:\"models-available-ai-credits\",screen:\"Models\",section:joc,label:a=>\"Available AI credits: \"+String(a.availableCredits??\"0\")",
+      "after": "id:\"models-available-ai-credits\",screen:\"Models\",section:joc,label:a=>\"可用 AI 额度：\"+String(a.availableCredits??\"0\")"
+    },
+    {
+      "start": 6452447,
+      "before": "id:\"models-quota\",screen:\"Models\",label:()=>\"Model Quota\"",
+      "after": "id:\"models-quota\",screen:\"Models\",label:()=>\"模型配额\""
     },
     {
       "start": 6455606,
@@ -3783,6 +3933,11 @@
       "after": "label:(u=>u===\"Upgrade to AI Ultra\"?\"升级到 AI Ultra\":u===\"Upgrade to AI Pro\"?\"升级到 AI Pro\":__agFrontendText2290(u))(a.upgradeButtonText||\"Upgrade\")"
     },
     {
+      "start": 6530045,
+      "before": "F.createElement(BT,{title:g?\"Other plan options\":\"Select plan\"",
+      "after": "F.createElement(BT,{title:g?\"其他方案选项\":\"选择方案\""
+    },
+    {
       "start": 6531826,
       "before": "D+\" (disabled by admin)\"",
       "after": "`${D}（管理员已禁用）`"
@@ -3833,6 +3988,21 @@
       "after": "title:__agFrontendText2290(d.title),id:d.id,collapsible:d.collapsible"
     },
     {
+      "start": 6624804,
+      "before": "q=\"Delete All \"+b.agents+\" Data?\",r=\"This permanently deletes all of your \"+b.agents+\" conversations, projects, scheduled tasks, connected plugins and settings, and stops any running \"+\nb.agentsLower+\". It can't be undone. Data in the desktop app and your Google account are not affected, and you can keep using \"+b.agents+\" afterwards.\";",
+      "after": "q=\"删除所有 \"+b.agents+\" 数据？\",r=\"这将永久删除您的所有 \"+b.agents+\" 会话、项目、计划任务、已连接的插件和设置，并停止任何正在运行的 \"+\nb.agentsLower+\"。此操作无法撤销。桌面应用和您的 Google 账户中的数据不受影响，之后您仍可继续使用 \"+b.agents+\"。\";"
+    },
+    {
+      "start": 6625149,
+      "before": "F.createElement(ET,{title:b.agents+\" Data\"}",
+      "after": "F.createElement(ET,{title:b.agents+\" 数据\"}"
+    },
+    {
+      "start": 6625285,
+      "before": "F.createElement(DT,{label:\"Delete all \"+b.agents+\" data\",description:\"Permanently delete your \"+b.surfaceLower+\" conversations, projects, scheduled tasks, connected plugins and settings. Data in the desktop app and your Google account are not affected.\"",
+      "after": "F.createElement(DT,{label:\"删除所有 \"+b.agents+\" 数据\",description:\"永久删除您的\"+b.surfaceLower+\"会话、项目、计划任务、已连接的插件和设置。桌面应用和您的 Google 账户中的数据不受影响。\""
+    },
+    {
       "start": 6625670,
       "before": "\"Delete All Data\"",
       "after": "\"删除所有数据\""
@@ -3868,6 +4038,11 @@
       "after": "Q=__agFrontendText2290(g?.userTier?.upgradeSubscriptionText||\"\")"
     },
     {
+      "start": 6628452,
+      "before": "r=\"When toggled on, \"+f.product.nameShort+\" collects usage data to help Google enhance performance and features.\";",
+      "after": "r=\"开启后，\"+f.product.nameShort+\" 会收集使用数据以帮助 Google 改进性能和功能。\";"
+    },
+    {
       "start": 6628568,
       "before": "\"Receive product updates, tips, and promotions from Google \"+f.product.nameShort+\" via email.\"",
       "after": "`通过电子邮件接收 Google ${f.product.nameShort} 的产品更新、提示和推广信息。`"
@@ -3878,6 +4053,11 @@
       "after": "\"您的方案：\""
     },
     {
+      "start": 6628687,
+      "before": "H=\"Sign in from the \"+cU+\" panel.\";var U=\"Sign in to use \"+cU+\"!\",Z=\"Open \"+cU+\" panel\";",
+      "after": "H=\"请从 \"+cU+\" 面板登录。\";var U=\"登录以使用 \"+cU+\"！\",Z=\"打开 \"+cU+\" 面板\";"
+    },
+    {
       "start": 6628808,
       "before": "\"Account\"",
       "after": "\"账户\""
@@ -3886,6 +4066,16 @@
       "start": 6628830,
       "before": "\"Manage your plan, credentials, and general preferences.\"",
       "after": "\"管理您的订阅计划、凭证及常规偏好设置。\""
+    },
+    {
+      "start": 6628889,
+      "before": "p&&F.createElement(ET,{title:\"General\"},\nF.createElement(CT,null,F.createElement(\"div\",{id:\"account-telemetry\",className:\"w-full\"},F.createElement(Hnc,{label:\"Enable telemetry\",description:r,userSettings:h,disabled:q})),X&&F.createElement(\"div\",{id:\"account-marketing-emails\",className:\"w-full\"},F.createElement(Inc,{label:\"Marketing emails\"",
+      "after": "p&&F.createElement(ET,{title:\"常规\"},\nF.createElement(CT,null,F.createElement(\"div\",{id:\"account-telemetry\",className:\"w-full\"},F.createElement(Hnc,{label:\"启用遥测\",description:r,userSettings:h,disabled:q})),X&&F.createElement(\"div\",{id:\"account-marketing-emails\",className:\"w-full\"},F.createElement(Inc,{label:\"营销邮件\""
+    },
+    {
+      "start": 6629366,
+      "before": "F.createElement(ET,{title:\"Account\"},F.createElement(CT,null,a&&F.createElement(\"div\",\n{id:\"account-plan\",className:\"w-full\"},F.createElement(DT,{label:F.createElement(\"div\",{className:\"font-medium\"},R?u:\"Your plan\"",
+      "after": "F.createElement(ET,{title:\"账户\"},F.createElement(CT,null,a&&F.createElement(\"div\",\n{id:\"account-plan\",className:\"w-full\"},F.createElement(DT,{label:F.createElement(\"div\",{className:\"font-medium\"},R?u:\"您的方案\""
     },
     {
       "start": 6629609,
@@ -4393,6 +4583,11 @@
       "after": "\"在 Chrome 中未找到所选站点的 Cookie。\""
     },
     {
+      "start": 6676662,
+      "before": "K?Ep(\"Cleared built-in browser data\"):Ep(\"Cleared built-in browser history\")",
+      "after": "K?Ep(\"已清除内置浏览器数据\"):Ep(\"已清除内置浏览器历史记录\")"
+    },
+    {
       "start": 6676854,
       "before": "\"Browsing data\"",
       "after": "__agFrontendText2290(\"Browsing data\")"
@@ -4658,6 +4853,11 @@
       "after": "\"更改…\""
     },
     {
+      "start": 6701110,
+      "before": "tabs:[{id:\"local\",label:\"This Computer\"},{id:\"cloud\",label:\"Remote\"}]",
+      "after": "tabs:[{id:\"local\",label:\"此计算机\"},{id:\"cloud\",label:\"远程\"}]"
+    },
+    {
       "start": 6701873,
       "before": "\"Clear\"",
       "after": "\"清除\""
@@ -4666,6 +4866,11 @@
       "start": 6702202,
       "before": "\"The browser subagent has been disabled by your administrator. Contact your administrator to enable browser use.\"",
       "after": "\"管理员已禁用浏览器子智能体。请联系管理员启用浏览器使用权限。\""
+    },
+    {
+      "start": 6702962,
+      "before": "\"Configure allowed and denied URLs for the browser subagent (invoked with /browser). Requires \",T,\".\"),rightElement:F.createElement($G,{variant:\"secondary\",size:\"sm\",onClick:()=>{A(!0)}},\"Edit\")",
+      "after": "\"为浏览器子智能体（通过 /browser 调用）配置允许和拒绝的网址。需要 \",T,\"。\"),rightElement:F.createElement($G,{variant:\"secondary\",size:\"sm\",onClick:()=>{A(!0)}},\"编辑\")"
     },
     {
       "start": 6703189,
@@ -5228,6 +5433,11 @@
       "after": "\"清除\""
     },
     {
+      "start": 6746101,
+      "before": "F.createElement(BT,{title:\"Developer\",description:\"Developer-only tools. These settings do not affect other users.\"}",
+      "after": "F.createElement(BT,{title:\"开发者\",description:\"仅供开发者使用的工具。这些设置不会影响其他用户。\"}"
+    },
+    {
       "start": 6748872,
       "before": "\"Please describe the issue in detail. The more actionable your feedback, the quicker our team can address your request. Some helpful information includes:\"",
       "after": "\"请详细描述您遇到的问题。您的反馈越具体，我们的团队就能越快处理您的请求。一些有帮助的信息包括：\""
@@ -5333,6 +5543,11 @@
       "after": "\"在此处输入您的反馈...\""
     },
     {
+      "start": 6755244,
+      "before": "V=\"Send feedback as \"+a.email;",
+      "after": "V=\"以 \"+a.email+\" 身份发送反馈\";"
+    },
+    {
       "start": 6755302,
       "before": "title:rU(\"Provide Feedback\")",
       "after": "title:__agFrontendText2290(rU(\"Provide Feedback\"))"
@@ -5381,6 +5596,11 @@
       "start": 6760027,
       "before": "\"Attach Antigravity server logs\"",
       "after": "\"附带 Antigravity 服务器日志\""
+    },
+    {
+      "start": 6760215,
+      "before": "label:b?\"Send feedback with your account\":V",
+      "after": "label:b?\"使用您的账号发送反馈\":V"
     },
     {
       "start": 6760348,
@@ -5446,6 +5666,11 @@
       "start": 6766522,
       "before": "\"API Keys\"",
       "after": "\"API 密钥\""
+    },
+    {
+      "start": 6766554,
+      "before": "F.createElement(F.Fragment,\nnull,\"Add \",F.createElement(duc,null),\" to use Gemini models at API pricing for chats on this computer.\")",
+      "after": "F.createElement(F.Fragment,\nnull,\"添加\",F.createElement(duc,null),\"，即可在此计算机的聊天中按 API 价格使用 Gemini 模型。\")"
     },
     {
       "start": 6766851,
@@ -5738,6 +5963,11 @@
       "after": "\"您的方案：\""
     },
     {
+      "start": 6814902,
+      "before": "Q=\"When toggled on, \"+h+\" will use your AI credits to fulfill model requests once you're out of model quota. \"+h+\" will always use your model quota first before using AI credits.\"",
+      "after": "Q=\"开启后，当模型配额耗尽时，\"+h+\" 将使用您的 AI 额度处理模型请求。\"+h+\" 始终优先使用模型配额。\""
+    },
+    {
       "start": 6815206,
       "before": "\"Models & Usage\"",
       "after": "\"模型与用量\""
@@ -5786,6 +6016,11 @@
       "start": 6817217,
       "before": "\"Get More AI Credits\"",
       "after": "\"获取更多 AI 额度\""
+    },
+    {
+      "start": 6817273,
+      "before": "F.createElement(ET,{title:\"Model Selection\"}",
+      "after": "F.createElement(ET,{title:\"模型选择\"}"
     },
     {
       "start": 6817725,
@@ -6343,6 +6578,11 @@
       "after": "\"关闭\""
     },
     {
+      "start": 6931163,
+      "before": "h?.isGoogleInternal===!1?\"Choose Antigravity's Voice\":\"Choose Jetski's Voice\"",
+      "after": "h?.isGoogleInternal===!1?\"选择 Antigravity 的声音\":\"选择 Jetski 的声音\""
+    },
+    {
       "start": 6931342,
       "before": "\"Powered by Gemini Live \\u00b7 \"",
       "after": "\"由 Gemini Live 提供支持 \\u00b7 \""
@@ -6466,6 +6706,11 @@
       "start": 6948671,
       "before": "\"Voice mode\"",
       "after": "\"语音模式\""
+    },
+    {
+      "start": 6949076,
+      "before": "F.createElement(ET,{title:\"Dictation\",id:\"dictation\"}",
+      "after": "F.createElement(ET,{title:\"听写\",id:\"dictation\"}"
     },
     {
       "start": 6950103,
@@ -7236,6 +7481,11 @@
       "start": 6994312,
       "before": "\"Configure agent execution, queued message delivery, and permissions.\"",
       "after": "\"配置智能体执行、消息排队发送和权限。\""
+    },
+    {
+      "start": 6994433,
+      "before": "F.createElement(ET,{title:\"Interface Layout\",id:\"general-interface-layout\"}",
+      "after": "F.createElement(ET,{title:\"界面布局\",id:\"general-interface-layout\"}"
     },
     {
       "start": 6995602,
@@ -8068,6 +8318,11 @@
       "after": "\"工作区\""
     },
     {
+      "start": 7135952,
+      "before": "title:h.lowercase===\"workspace\"?\"Delete Workspace\":\"Delete Project\"",
+      "after": "title:h.lowercase===\"workspace\"?\"删除工作区\":\"删除项目\""
+    },
+    {
       "start": 7136163,
       "before": "\"Are you sure you want to delete the \",h.lowercase,\" \",F.createElement(\"strong\",null,b),\"?\"",
       "after": "\"确定要删除此\",__agFrontendText2290(h.lowercase),\" \",F.createElement(\"strong\",null,b),\" 吗？\""
@@ -8086,6 +8341,11 @@
       "start": 7136642,
       "before": "\"Delete\"",
       "after": "\"删除\""
+    },
+    {
+      "start": 7137923,
+      "before": "f?g?\"Manage workspace resources and settings.\":\n\"Manage workspace folders and settings.\":g?\"Manage project resources and settings.\":\"Manage project folders and settings.\"",
+      "after": "f?g?\"管理工作区资源和设置。\":\n\"管理工作区文件夹和设置。\":g?\"管理项目资源和设置。\":\"管理项目文件夹和设置。\""
     },
     {
       "start": 7145355,
@@ -8158,6 +8418,11 @@
       "after": "\"尚未添加文件夹。\""
     },
     {
+      "start": 7147966,
+      "before": "Yb=D.lowercase===\"workspace\"?\"Delete workspace\":\"Delete project\",tc=D.lowercase===\"workspace\"?\"Delete Workspace\":\"Delete Project\"",
+      "after": "Yb=D.lowercase===\"workspace\"?\"删除工作区\":\"删除项目\",tc=D.lowercase===\"workspace\"?\"删除工作区\":\"删除项目\""
+    },
+    {
       "start": 7149277,
       "before": "\"Google3 Configuration\"",
       "after": "\"Google3 配置\""
@@ -8166,6 +8431,11 @@
       "start": 7149401,
       "before": "\"Danger Zone\"",
       "after": "\"危险区域\""
+    },
+    {
+      "start": 7149657,
+      "before": "F.createElement(\"span\",\nnull,\"Permanently delete\",\" \",F.createElement(\"strong\",null,O||`this ${D.lowercase}`),N&&F.createElement(F.Fragment,null,\" including \",F.createElement(\"strong\",null,N)),\".\")",
+      "after": "F.createElement(\"span\",\nnull,\"永久删除\",\" \",F.createElement(\"strong\",null,O||(D.lowercase===\"workspace\"?\"此工作区\":\"此项目\")),N&&F.createElement(F.Fragment,null,\"，包括 \",F.createElement(\"strong\",null,N)),\"。\")"
     },
     {
       "start": 7160423,
@@ -9588,6 +9858,11 @@
       "after": "\"暂无智能体\""
     },
     {
+      "start": 8177936,
+      "before": "id:\"section-pinned\",\ntitle:\"Pinned\"",
+      "after": "id:\"section-pinned\",\ntitle:\"已置顶\""
+    },
+    {
       "start": 8178882,
       "before": "label:S?\"Show \"+String(T.items.length-O)+\" More\":\"Show Less\"",
       "after": "label:S?`再显示 ${T.items.length-O} 项`:\"收起\""
@@ -9696,6 +9971,11 @@
       "start": 8291749,
       "before": "className:\"text-sm text-foreground opacity-60 min-w-4 shrink-0 text-right tabular-nums\"},a):null},m9c=",
       "after": "className:\"text-sm text-foreground opacity-60 min-w-4 shrink-0 text-right tabular-nums\"},__agFrontendText2290(a)):null},m9c="
+    },
+    {
+      "start": 8293400,
+      "before": "active:{label:\"Active\",dotClass:\"bg-success\"},provisioning:{label:\"Provisioning\",dotClass:\"bg-muted-foreground/60\"},updating:{label:\"Updating\",dotClass:\"bg-primary\"},stopped:{label:\"Stopped\",dotClass:\"bg-muted-foreground/50\"},failed:{label:\"Failed\",dotClass:\"bg-error\"}",
+      "after": "active:{label:\"活跃\",dotClass:\"bg-success\"},provisioning:{label:\"正在配置\",dotClass:\"bg-muted-foreground/60\"},updating:{label:\"正在更新\",dotClass:\"bg-primary\"},stopped:{label:\"已停止\",dotClass:\"bg-muted-foreground/50\"},failed:{label:\"失败\",dotClass:\"bg-error\"}"
     },
     {
       "start": 8293686,
@@ -10158,6 +10438,11 @@
       "after": "\"正在创建项目…\""
     },
     {
+      "start": 8677512,
+      "before": "tag:\"queued-message-send-failed\",\ntitle:\"Failed to send queued message\"",
+      "after": "tag:\"queued-message-send-failed\",\ntitle:\"发送排队消息失败\""
+    },
+    {
       "start": 8769769,
       "before": "`${k.length} comments`",
       "after": "`${k.length} 条评论`"
@@ -10231,6 +10516,16 @@
       "start": 8815855,
       "before": "\"Open\"",
       "after": "\"打开\""
+    },
+    {
+      "start": 8816168,
+      "before": "iconName:\"refresh\",tooltip:\"Refresh\",onClick:P,ariaLabel:\"Refresh\"",
+      "after": "iconName:\"refresh\",tooltip:\"刷新\",onClick:P,ariaLabel:\"刷新\""
+    },
+    {
+      "start": 8816354,
+      "before": "iconName:\"link\",tooltip:\"Copy Link\",onClick:Y",
+      "after": "iconName:\"link\",tooltip:\"复制链接\",onClick:Y"
     },
     {
       "start": 8816481,
@@ -10643,6 +10938,11 @@
       "after": "a=(f=f&&!b)?\"等待您的批准\":a.isSubagent?a.focus||\"正在工作\":"
     },
     {
+      "start": 9005456,
+      "before": "a===void 0&&(a=\"Worked for \"+vB(CKc(b)));return{headerText:a",
+      "after": "a===void 0&&(a=\"已工作 \"+vB(CKc(b)));return{headerText:__agFrontendText2290(a)"
+    },
+    {
       "start": 9006301,
       "before": "v=`${v} ${v===1?\"update\":\"updates\"}`;r=r>0?`Worked for ${vB(r)} \\u00b7 ${v}`:v;",
       "after": "v=`${v} 条更新`;r=r>0?`已工作 ${vB(r)} \\u00b7 ${v}`:v;"
@@ -11023,6 +11323,16 @@
       "after": "\"分叉警告\""
     },
     {
+      "start": 9087355,
+      "before": "autoDismissMs:0,primaryAction:{label:\"Open\"}",
+      "after": "autoDismissMs:0,primaryAction:{label:\"打开\"}"
+    },
+    {
+      "start": 9087590,
+      "before": "k({title:\"Failed to fork conversation\",message:\"The server returned no conversation to fork into.\"",
+      "after": "k({title:\"分叉会话失败\",message:\"服务器未返回可供分叉的目标会话。\""
+    },
+    {
       "start": 9087778,
       "before": "\"Failed to fork conversation\"",
       "after": "\"分叉会话失败\""
@@ -11253,6 +11563,11 @@
       "after": "\"回答无帮助\""
     },
     {
+      "start": 9158073,
+      "before": "F.createElement(YG,{id:g,place:\"top-start\"},\"Good response\"),F.createElement(YG,{id:d,place:\"top-start\"},\"Bad response\")",
+      "after": "F.createElement(YG,{id:g,place:\"top-start\"},\"回答有帮助\"),F.createElement(YG,{id:d,place:\"top-start\"},\"回答无帮助\")"
+    },
+    {
       "start": 9161687,
       "before": "`${t} ${t===1?\"file\":\"files\"} changed`",
       "after": "`${t} 个文件已变更`"
@@ -11351,6 +11666,11 @@
       "start": 9216501,
       "before": "ariaLabel:\"Permission decision\"",
       "after": "ariaLabel:\"权限决策\""
+    },
+    {
+      "start": 9217483,
+      "before": "label:\"Deny\",isDisabled:!q||V||x||!!Z",
+      "after": "label:\"拒绝\",isDisabled:!q||V||x||!!Z"
     },
     {
       "start": 9228832,
@@ -11673,6 +11993,11 @@
       "after": "__agFrontendText2290(\"Add your API key or configuration to use this plugin.\")"
     },
     {
+      "start": 9273264,
+      "before": "action:{label:\"Configure\",ariaLabel:B",
+      "after": "action:{label:\"配置\",ariaLabel:B"
+    },
+    {
       "start": 9273384,
       "before": "\"Saved securely. Secret values are hidden after saving.\"",
       "after": "__agFrontendText2290(\"Saved securely. Secret values are hidden after saving.\")"
@@ -11911,6 +12236,11 @@
       "start": 9314535,
       "before": "\"Copied to clipboard\"",
       "after": "\"已复制到剪贴板\""
+    },
+    {
+      "start": 9314567,
+      "before": "p=p??\"Remove\";var u=f!==void 0&&d!==void 0",
+      "after": "p=p??\"移除\";var u=f!==void 0&&d!==void 0"
     },
     {
       "start": 9314776,
@@ -12273,6 +12603,11 @@
       "after": "\"重试\""
     },
     {
+      "start": 9373620,
+      "before": "F.createElement(M3,{title:\"Skills\",count:b.length}",
+      "after": "F.createElement(M3,{title:\"技能\",count:b.length}"
+    },
+    {
       "start": 9375164,
       "before": "\"No description available.\"",
       "after": "\"暂无描述。\""
@@ -12578,6 +12913,11 @@
       "after": "title:\"分支更改\""
     },
     {
+      "start": 9471807,
+      "before": "key:\"agentEdits\",\ntitle:\"Agent Edits\"",
+      "after": "key:\"agentEdits\",\ntitle:\"智能体编辑\""
+    },
+    {
       "start": 9471962,
       "before": "\"Changes\"",
       "after": "\"更改\""
@@ -12708,6 +13048,11 @@
       "after": "(__agFrontendText2290(\"Couldn't search files\"))"
     },
     {
+      "start": 9536450,
+      "before": "{code:\"A\",title:\"Added (Staged)\"},added:{code:\"A\",title:\"Added\"},untracked:{code:\"U\",title:\"Untracked\"},deleted:{code:\"D\",title:\"Deleted\"},modified:{code:\"M\",title:\"Modified\"}",
+      "after": "{code:\"A\",title:\"已添加（已暂存）\"},added:{code:\"A\",title:\"已添加\"},untracked:{code:\"U\",title:\"未跟踪\"},deleted:{code:\"D\",title:\"已删除\"},modified:{code:\"M\",title:\"已修改\"}"
+    },
+    {
       "start": 9540901,
       "before": "\"Refresh\"",
       "after": "\"刷新\""
@@ -12778,6 +13123,11 @@
       "after": "\"导出为 PDF\""
     },
     {
+      "start": 9551618,
+      "before": "iconName:\"search\",tooltip:\"Search\",ariaLabel:\"Search\"",
+      "after": "iconName:\"search\",tooltip:\"搜索\",ariaLabel:\"搜索\""
+    },
+    {
       "start": 9551910,
       "before": "\"Open in Code Search\"",
       "after": "\"在代码搜索中打开\""
@@ -12791,6 +13141,16 @@
       "start": 9553550,
       "before": "\"Refresh\"",
       "after": "__agFrontendText2290(\"Refresh\")"
+    },
+    {
+      "start": 9553607,
+      "before": "iconName:\"content_copy\",tooltip:\"Copy Path\"",
+      "after": "iconName:\"content_copy\",tooltip:\"复制路径\""
+    },
+    {
+      "start": 9553796,
+      "before": "iconName:\"open_in_new\",tooltip:\"Open in Code Search\"",
+      "after": "iconName:\"open_in_new\",tooltip:\"在代码搜索中打开\""
     },
     {
       "start": 9565096,
@@ -12891,6 +13251,11 @@
       "start": 9605503,
       "before": "\"Failed to fetch diffs\"",
       "after": "\"获取差异失败\""
+    },
+    {
+      "start": 9605703,
+      "before": "F.createElement(Y3,{title:\"Changes\",\ntestId:\"review-changes-section-paused\"}",
+      "after": "F.createElement(Y3,{title:\"更改\",\ntestId:\"review-changes-section-paused\"}"
     },
     {
       "start": 9605829,
@@ -13248,9 +13613,19 @@
       "after": "var BHd=(a,b)=>{if(b)return\"已拒绝\";if(a===M.CortexStepStatus.CANCELED)return\"已取消\";if(a===M.CortexStepStatus.INTERRUPTED)return\"已中断\";if(a===M.CortexStepStatus.ERROR)return\"发生错误\"};"
     },
     {
+      "start": 9688018,
+      "before": "if(a!==void 0)return(b=b?.titlePrefix)?typeof a===\"string\"?`${b} ${a}`:F.createElement(\"span\",{className:\"inline-flex items-center gap-1\"},b,a):a;",
+      "after": "if(a!==void 0)return(b=b?.titlePrefix)?typeof a===\"string\"?__agFrontendText2290(`${b} ${a}`):F.createElement(\"span\",{className:\"inline-flex items-center gap-1\"},__agFrontendText2290(b),a):typeof a===\"string\"?__agFrontendText2290(a):a;"
+    },
+    {
       "start": 9688179,
       "before": "case \"goal_stop\":return\"Goal Verification\";case \"idle_no_message\":return\"Idle Guard Warning\";case \"fork_notice\":return\"Fork Environment Notice\";",
       "after": "case \"goal_stop\":return\"目标验证\";case \"idle_no_message\":return\"空闲保护警告\";case \"fork_notice\":return\"分支副本环境提示\";"
+    },
+    {
+      "start": 9688478,
+      "before": "if(b)return b}return\"System Message\"};var j4=",
+      "after": "if(b)return b}return\"系统消息\"};var j4="
     },
     {
       "start": 9689314,
@@ -13778,6 +14153,11 @@
       "after": "\"重命名\""
     },
     {
+      "start": 9779456,
+      "before": "label:O?H?\"Unpin This Conversation\":\"Pin This Conversation\":H?\"Unpin\":\"Pin\"",
+      "after": "label:O?H?\"取消固定此会话\":\"固定此会话\":H?\"取消固定\":\"固定\""
+    },
+    {
       "start": 9779678,
       "before": "label:P?ba?\"Unpin Workspace\":\"Unpin Project\":ba?\"Pin Entire Workspace\":\"Pin Entire Project\"",
       "after": "label:P?ba?\"取消固定工作区\":\"取消固定项目\":ba?\"固定整个工作区\":\"固定整个项目\""
@@ -13833,6 +14213,11 @@
       "after": "\"更多选项\""
     },
     {
+      "start": 9784078,
+      "before": "[n&&\"Scheduled\",p&&m.surface]",
+      "after": "[n&&\"计划任务\",p&&m.surface]"
+    },
+    {
       "start": 9784195,
       "before": "r=\"Forked from \"+(q??\"\")",
       "after": "r=`分叉自 ${q??\"\"}`"
@@ -13863,9 +14248,19 @@
       "after": "\"未读\""
     },
     {
+      "start": 9784941,
+      "before": "\"Updated \"+G:\"Updated \"+H.toLocaleDateString(void 0,{month:\"short\",day:\"numeric\"})+\", \"+G",
+      "after": "\"更新于 \"+G:\"更新于 \"+H.toLocaleDateString(void 0,{month:\"short\",day:\"numeric\"})+\" \"+G"
+    },
+    {
       "start": 9785855,
       "before": "\" \\u00b7 Offline\"",
       "after": "\" · 离线\""
+    },
+    {
+      "start": 9794651,
+      "before": "primaryAction:{label:\"Undo\"},actionCallback:()=>{l(q,\"toast\")}",
+      "after": "primaryAction:{label:\"撤销\"},actionCallback:()=>{l(q,\"toast\")}"
     },
     {
       "start": 9799948,
@@ -13936,6 +14331,11 @@
       "start": 9812520,
       "before": "\"Delete Permanently\"",
       "after": "\"永久删除\""
+    },
+    {
+      "start": 9819566,
+      "before": "m={running:{label:\"Working\",dotClass:\"bg-success\"},stalled:{label:\"Stalled\",dotClass:\"bg-warning\"},failed:{label:\"Failed\",dotClass:\"bg-error\"},idle:{label:\"Idle\",dotClass:\"bg-muted-foreground/50\"}}",
+      "after": "m={running:{label:\"正在运行\",dotClass:\"bg-success\"},stalled:{label:\"已停滞\",dotClass:\"bg-warning\"},failed:{label:\"失败\",dotClass:\"bg-error\"},idle:{label:\"空闲\",dotClass:\"bg-muted-foreground/50\"}}"
     },
     {
       "start": 9822627,
@@ -14103,6 +14503,11 @@
       "after": "m.name===m.repoLabel?__agFrontendText2290(g):`${m.repoLabel} \\u00b7 ${__agFrontendText2290(g)}`"
     },
     {
+      "start": 9861958,
+      "before": "ea=\"Search \"+r.surface+\"\\u2026\",fa=W?\"Search Workspaces\\u2026\":\"Search Projects\\u2026\"",
+      "after": "ea=\"搜索\"+r.surface+\"\\u2026\",fa=W?\"搜索工作区\\u2026\":\"搜索项目\\u2026\""
+    },
+    {
       "start": 9866184,
       "before": "\"Select Workspace\"",
       "after": "\"选择工作区\""
@@ -14121,6 +14526,11 @@
       "start": 9866342,
       "before": "\"No Project\"",
       "after": "\"无项目\""
+    },
+    {
+      "start": 9866892,
+      "before": "Tb=\"No \"+r.surfaceLower+\" workspaces\",wc=\"No \"+r.surfaceLower+\" projects\",bd=\"New \"+r.surface+\" Project\",Hc=\"Open in \"+r.surface",
+      "after": "Tb=\"暂无\"+r.surfaceLower+\"工作区\",wc=\"暂无\"+r.surfaceLower+\"项目\",bd=\"新建\"+r.surface+\"项目\",Hc=\"在\"+r.surface+\"中打开\""
     },
     {
       "start": 9868347,
@@ -14151,6 +14561,11 @@
       "start": 9870683,
       "before": "placeholder:\"Search Repositories\\u2026\"",
       "after": "placeholder:\"搜索仓库…\""
+    },
+    {
+      "start": 9871346,
+      "before": "title:\"Clone from \"+r.surface",
+      "after": "title:\"从\"+r.surface+\"克隆\""
     },
     {
       "start": 9871621,
@@ -14256,6 +14671,11 @@
       "start": 9897716,
       "before": "\"Thinking...\"",
       "after": "__agFrontendText2290(\"Thinking...\")"
+    },
+    {
+      "start": 9899543,
+      "before": "\"aria-label\":\"Send reply\",tooltip:\"Send reply\"",
+      "after": "\"aria-label\":\"发送回复\",tooltip:\"发送回复\""
     },
     {
       "start": 9900679,
@@ -15343,6 +15763,11 @@
       "after": "__agFrontendText2290(\"Voice speed\")"
     },
     {
+      "start": 10128706,
+      "before": "\"aria-label\":`Voice Speed, ${a}x`",
+      "after": "\"aria-label\":`语音速度，${a}x`"
+    },
+    {
       "start": 10131350,
       "before": "\"Live chat\"",
       "after": "\"实时语音\""
@@ -15351,6 +15776,11 @@
       "start": 10131362,
       "before": "\"Voice mode\"",
       "after": "\"语音模式\""
+    },
+    {
+      "start": 10132825,
+      "before": "g=`Voice speed, ${a}x`",
+      "after": "g=`语音速度，${a}x`"
     },
     {
       "start": 10134521,
@@ -15533,6 +15963,11 @@
       "after": "\"删除\""
     },
     {
+      "start": 10157272,
+      "before": "tooltip:\"Send Now\",\"aria-label\":g,\"data-queued-action\":\"send-now\"",
+      "after": "tooltip:\"立即发送\",\"aria-label\":g,\"data-queued-action\":\"send-now\""
+    },
+    {
       "start": 10157464,
       "before": "\"Edit\"",
       "after": "\"编辑\""
@@ -15603,9 +16038,19 @@
       "after": "\"排队消息已载入编辑器\""
     },
     {
+      "start": 10188589,
+      "before": "\"Message subagent, @ to mention, / for actions\"",
+      "after": "\"向子智能体发送消息，使用 @ 提及，/ 执行操作\""
+    },
+    {
       "start": 10188637,
       "before": "\"Message subagent, @ to mention\"",
       "after": "\"向子智能体发送消息，使用 @ 提及\""
+    },
+    {
+      "start": 10188711,
+      "before": "\"Ask anything, @ to mention, / for actions\"",
+      "after": "\"提问任何问题，使用 @ 提及，/ 执行操作\""
     },
     {
       "start": 10188755,
@@ -15881,6 +16326,11 @@
       "start": 10261374,
       "before": "\"Having trouble signing in?\"",
       "after": "(__agFrontendText2290(\"Having trouble signing in?\"))"
+    },
+    {
+      "start": 10273933,
+      "before": "title:\"Continue with Google\"}",
+      "after": "title:\"使用 Google 继续\"}"
     },
     {
       "start": 10277729,
@@ -16618,6 +17068,11 @@
       "after": "\"复制路径\""
     },
     {
+      "start": 10378304,
+      "before": "vc=\"Upload all local (\"+String(lb.length)+\")\"",
+      "after": "vc=\"上传全部本地项 (\"+String(lb.length)+\")\""
+    },
+    {
       "start": 10378562,
       "before": "\"Loading customizations...\"",
       "after": "\"正在加载自定义项...\""
@@ -16731,6 +17186,16 @@
       "start": 10383310,
       "before": "\"Automations\"",
       "after": "\"自动化\""
+    },
+    {
+      "start": 10385997,
+      "before": "title:\"Add MCP server\",className:\"max-w-[520px]",
+      "after": "title:\"添加 MCP 服务器\",className:\"max-w-[520px]"
+    },
+    {
+      "start": 10389260,
+      "before": "\"aria-label\":`Remove ${a.displayName}`,\ndisabled:k,onClick:g},\"Remove\")",
+      "after": "\"aria-label\":`移除 ${a.displayName}`,\ndisabled:k,onClick:g},\"移除\")"
     },
     {
       "start": 10394278,
@@ -16988,6 +17453,11 @@
       "after": "\"技能\""
     },
     {
+      "start": 10428791,
+      "before": "F.createElement(fWd,{label:\"See more results\"",
+      "after": "F.createElement(fWd,{label:\"查看更多结果\""
+    },
+    {
       "start": 10429599,
       "before": "\"Try again\"",
       "after": "__agFrontendText2290(\"Try again\")"
@@ -17021,6 +17491,11 @@
       "start": 10433756,
       "before": "\"Customizations views\"",
       "after": "\"个性化视图\""
+    },
+    {
+      "start": 10433961,
+      "before": "switch(f){case \"browse\":var h=\"Marketplace\";break a;case \"installed\":h=\"Installed\";break a}",
+      "after": "switch(f){case \"browse\":var h=\"市场\";break a;case \"installed\":h=\"已安装\";break a}"
     },
     {
       "start": 10435331,
@@ -18243,6 +18718,11 @@
       "after": "title:\"分叉\""
     },
     {
+      "start": 10620661,
+      "before": "name:\"fork_left\",size:16,className:\"text-secondary-foreground shrink-0\"}),F.createElement(\"span\",null,\"Fork\"))",
+      "after": "name:\"fork_left\",size:16,className:\"text-secondary-foreground shrink-0\"}),F.createElement(\"span\",null,\"分叉\"))"
+    },
+    {
       "start": 10621427,
       "before": "\"Split\"",
       "after": "\"拆分\""
@@ -18416,6 +18896,11 @@
       "start": 10644641,
       "before": "\"Settings - \"",
       "after": "\"设置 - \""
+    },
+    {
+      "start": 10645208,
+      "before": "\"Error: Artifacts from \"+d.surfaceLower+\" conversations are not available here.\"",
+      "after": "\"错误：此处无法查看\"+d.surfaceLower+\"会话中的产物。\""
     },
     {
       "start": 10646007,
@@ -18666,6 +19151,11 @@
       "start": 10740833,
       "before": "\"This subagent was killed and can no longer be messaged.\"",
       "after": "\"此子智能体已终止，无法再向其发送消息。\""
+    },
+    {
+      "start": 10740911,
+      "before": "aa=\"Messaging subagents isn't supported in \"+fa.surfaceLower+\" conversations yet.\"",
+      "after": "aa=fa.surfaceLower+\"会话暂不支持向子智能体发送消息。\""
     },
     {
       "start": 10743494,
@@ -19338,6 +19828,11 @@
       "after": "\"智能体选项\""
     },
     {
+      "start": 10862306,
+      "before": "function Q5d(a){switch(a){case 0:return\"Never\";case 7:return\"7 days\";case 14:return\"14 days\";default:return\"3 days\"}}function R5d(a){switch(a){case 7:return\"7 days\";case 14:return\"14 days\";case 21:return\"21 days\";default:return\"Any time\"}}",
+      "after": "function Q5d(a){switch(a){case 0:return\"从不\";case 7:return\"7 天\";case 14:return\"14 天\";default:return\"3 天\"}}function R5d(a){switch(a){case 7:return\"7 天\";case 14:return\"14 天\";case 21:return\"21 天\";default:return\"不限时间\"}}"
+    },
+    {
       "start": 10862571,
       "before": "case \"last_user_prompt\":return\"Last Prompt\";case \"custom\":return\"Manual Order\";default:return\"Last Updated\"",
       "after": "case \"last_user_prompt\":return\"最后提示时间\";case \"custom\":return\"手动排序\";default:return\"最近更新\""
@@ -19381,6 +19876,11 @@
       "start": 10865649,
       "before": "\"Filters\"",
       "after": "(__agFrontendText2290(\"Filters\"))"
+    },
+    {
+      "start": 10865660,
+      "before": "F.createElement(XK,{\"data-testid\":\"customize-advanced-filters\"},F.createElement(\"span\",null,\"Filters\"))",
+      "after": "F.createElement(XK,{\"data-testid\":\"customize-advanced-filters\"},F.createElement(\"span\",null,\"筛选条件\"))"
     },
     {
       "start": 10865856,
@@ -19551,6 +20051,11 @@
       "start": 10882265,
       "before": "\"Needs Input\"",
       "after": "(__agFrontendText2290(\"Needs Input\"))"
+    },
+    {
+      "start": 10882298,
+      "before": "{id:\"status-in-progress\",label:\"Running\"}",
+      "after": "{id:\"status-in-progress\",label:\"运行中\"}"
     },
     {
       "start": 10882340,
@@ -19858,6 +20363,11 @@
       "after": "\"移动会话\""
     },
     {
+      "start": 10970941,
+      "before": "yf.pendingProjectMove.targetProjectId===\"outside-of-project\"?\"Remove\":\"Move\"",
+      "after": "yf.pendingProjectMove.targetProjectId===\"outside-of-project\"?\"移除\":\"移动\""
+    },
+    {
       "start": 10971096,
       "before": "\"Rename Group\"",
       "after": "\"重命名分组\""
@@ -20151,6 +20661,11 @@
       "start": 11089803,
       "before": "\"Terminal\"",
       "after": "__agFrontendText2290(\"Terminal\")"
+    },
+    {
+      "start": 11089899,
+      "before": "tooltip:\"Kill Terminal\",testId:`aux-terminal-kill-${A}`",
+      "after": "tooltip:\"终止终端\",testId:`aux-terminal-kill-${A}`"
     },
     {
       "start": 11090190,
@@ -20898,6 +21413,11 @@
       "after": "\"每次运行新建会话\""
     },
     {
+      "start": 11295789,
+      "before": "(\"span\",{className:\"h-1.5 w-1.5 rounded-full bg-warning\",\"aria-hidden\":\"true\"}),\"Required\"):null}",
+      "after": "(\"span\",{className:\"h-1.5 w-1.5 rounded-full bg-warning\",\"aria-hidden\":\"true\"}),\"必填\"):null}"
+    },
+    {
       "start": 11297279,
       "before": "\"Prompt\"",
       "after": "\"提示词\""
@@ -21056,6 +21576,11 @@
       "start": 11316868,
       "before": "\"No runs yet\"",
       "after": "\"暂无运行记录\""
+    },
+    {
+      "start": 11360518,
+      "before": "1 rounded bg-secondary px-1.5 py-0.5 font-mono text-sm font-medium text-error\"},\"Required\")",
+      "after": "1 rounded bg-secondary px-1.5 py-0.5 font-mono text-sm font-medium text-error\"},\"必填\")"
     },
     {
       "start": 11363980,
@@ -21318,6 +21843,16 @@
       "after": "\"时区\""
     },
     {
+      "start": 11442841,
+      "before": "title:Ab.kind===\"cloud\"?S.surface:\"This computer\"",
+      "after": "title:Ab.kind===\"cloud\"?S.surface:\"此计算机\""
+    },
+    {
+      "start": 11442894,
+      "before": "W=Ab=>Ab===\"local\"?\"Uses your local files and tools. Schedules only.\":L?\"Runs even when your computer is off. Schedules and events.\":\"Runs even when your computer is off. Schedules only.\"",
+      "after": "W=Ab=>Ab===\"local\"?\"使用本地文件和工具。仅支持定时计划。\":L?\"即使计算机关机也能运行。支持定时计划和事件。\":\"即使计算机关机也能运行。仅支持定时计划。\""
+    },
+    {
       "start": 11444274,
       "before": "\"Task\"",
       "after": "\"任务\""
@@ -21331,6 +21866,11 @@
       "start": 11447087,
       "before": "\"Failed to create automation.\"",
       "after": "(__agFrontendText2290(\"Failed to create automation.\"))"
+    },
+    {
+      "start": 11447313,
+      "before": "Sa=Za===\n\"cron\"?\"Scheduled\":Eb?.displayName||Za",
+      "after": "Sa=Za===\n\"cron\"?\"计划任务\":Eb?.displayName||Za"
     },
     {
       "start": 11448016,
@@ -21533,9 +22073,19 @@
       "after": "\"已刷新所有自动化的凭据。\""
     },
     {
+      "start": 11461350,
+      "before": "title:\"Failed to refresh credentials\",\ntag:\"cloud-trigger-renew-all-error\"",
+      "after": "title:\"刷新凭据失败\",\ntag:\"cloud-trigger-renew-all-error\""
+    },
+    {
       "start": 11462973,
       "before": "\"Sidecar feature is not available.\"",
       "after": "__agFrontendText2290(\"Sidecar feature is not available.\")"
+    },
+    {
+      "start": 11463247,
+      "before": "F.createElement(\"p\",{className:\"m-0 text-lg text-foreground\"},\"No automations yet\")",
+      "after": "F.createElement(\"p\",{className:\"m-0 text-lg text-foreground\"},\"暂无自动化\")"
     },
     {
       "start": 11463405,
@@ -21561,6 +22111,11 @@
       "start": 11464854,
       "before": "\"Create with Prompt\"",
       "after": "\"使用提示词创建\""
+    },
+    {
+      "start": 11464957,
+      "before": "\"aria-label\":\"Add automation\",\"data-testid\":\"sidecar-new-button\",paddingClassName:\"pl-2.5 pr-3\",icon:F.createElement(ky,\n{name:\"add\",size:14})},\"New\")",
+      "after": "\"aria-label\":\"添加自动化\",\"data-testid\":\"sidecar-new-button\",paddingClassName:\"pl-2.5 pr-3\",icon:F.createElement(ky,\n{name:\"add\",size:14})},\"新建\")"
     },
     {
       "start": 11465327,
@@ -22013,6 +22568,11 @@
       "after": "__agFrontendText2290(\"Access rules\")"
     },
     {
+      "start": 13412069,
+      "before": "F.createElement(BT,{title:\"GitHub Permissions\",description:\"Manage fine-grained permissions for GitHub.\"",
+      "after": "F.createElement(BT,{title:\"GitHub 权限\",description:\"管理 GitHub 的细粒度权限。\""
+    },
+    {
       "start": 13420028,
       "before": "\"Request timed out\"",
       "after": "\"请求超时\""
@@ -22096,6 +22656,11 @@
       "start": 13478345,
       "before": "\"Font\"",
       "after": "\"字体\""
+    },
+    {
+      "start": 13478473,
+      "before": "id:\"appearance-font-size\"},F.createElement(YT,{label:\"Font size\"",
+      "after": "id:\"appearance-font-size\"},F.createElement(YT,{label:\"字体大小\""
     },
     {
       "start": 13478746,
@@ -22276,6 +22841,11 @@
       "start": 13980332,
       "before": "\"Target text in PDF...\"",
       "after": "\"PDF 中的目标文本...\""
+    },
+    {
+      "start": 13980610,
+      "before": "element(\"textarea\",{placeholder:\"Write a comment...\"",
+      "after": "element(\"textarea\",{placeholder:\"写评论...\""
     },
     {
       "start": 13981397,
@@ -22521,6 +23091,16 @@
       "start": 14086245,
       "before": "\"Failed to start plugin panel.\"",
       "after": "\"启动插件面板失败。\""
+    },
+    {
+      "start": 14103977,
+      "before": "var R$={id:\"local\",kind:\"machine\",get label(){return\"This computer\"}}",
+      "after": "var R$={id:\"local\",kind:\"machine\",get label(){return\"此计算机\"}}"
+    },
+    {
+      "start": 14188651,
+      "before": "{id:b,label:\"Connect GitHub\",title:\"\"",
+      "after": "{id:b,label:\"连接 GitHub\",title:\"\""
     },
     {
       "start": 14199236,

@@ -40,15 +40,15 @@
 
 </details>
 
-## 当前版本（v2.38.0）
+## 当前版本（v2.39.0）
 
 | 项目 | 说明 |
 |---|---|
-| 当前适配版本 | **Antigravity 2.38.0**（macOS arm64、Windows x64），同时保留 `2.29.0`–`2.37.0` 等历史构建的既有支持 |
-| 汉化架构 | 双平台共用 Native 前端规则清单（`lib/frontend-rules-2380.json`，4700+ 条规则），2.33.0+ 生产态停用 DOM 监视器；DOM 兜底侧保留旧版兼容 |
+| 当前适配版本 | **Antigravity 2.39.0**（macOS arm64、Windows x64），同时保留 `2.29.0`–`2.38.0` 等历史构建的既有支持 |
+| 汉化架构 | 双平台共用 Native 前端规则清单（`lib/frontend-rules-2390.json`，4498 条规则），2.33.0+ 生产态停用 DOM 监视器；DOM 兜底侧保留旧版兼容 |
 | 语言服务提示词补丁 | 双平台各自绑定官方 `language_server` SHA-256 与 Windows `RSDS` 指纹，覆盖 **8 处等长提示词模板**（会话标题、子智能体 `Role`、并列子智能体 `Role`、通用/命令 `toolSummary`、`update_focus`、`update_steps` 与浏览器浮层 `intention`），内嵌 ZIP 逐字节不变 |
-| 本轮核心更新 | 完整迁移 2.37.0 全部规则与工具卡片修复；全面覆盖 2.38.0 新增的 13 大功能模块（Chrome Profile 与 Cookie 导入、Computer Use 应用权限与敏感操作确认、Approved Sites 与浏览器文件下载、Live Browser 实时浏览器接管与指针意图、Gemini API Keys、Banked Resets 储备重置、语音听写错误与通话评价/录音管理、Workspace Trust 受限模式、远程技能上传、Context Window 详情浮层、隐私隐藏/节日装点、个人/团队智能体与自动化会话模式、内置浏览器错误页与 Git 分支切换）；新增 `dist/tray.js` 桌面控制托盘分组与 `dist/computer/computerTray.js` 原生通知注入 |
-| 回归门禁 | 新增跨版本防回退门禁（`tests/native-2380.test.js`、`tests/frontend-2380.test.js`），强制校验静态规则保留率、关键渲染出口、枚举模块归属与双平台官方二进制 ZIP 保持；全量 `node --test` + 双平台 2.38.0 官方二进制实测通过 |
+| 本轮核心更新 | 适配 Antigravity 2.39.0 双平台 Native 汉化与 `dist/tray.js` `formatRunningAgentsLabel(count)` 托盘运行数；修复交付清单版本白名单；结合 Windows/macOS 实机逐点排查与跨版本深度审计，累计补齐模型额度动态说明、账户页与删除数据弹窗、本地权限弹层、自动化与新建表单、内置 `Swarm` 插件描述、模型等级 `(XHigh)`、语音设置与弹窗、后台任务完成标题 `KHd` 及 35+ 处高频 UI 与动态拼接回退 |
+| 回归门禁 | 新增 2.39.0 跨版本防回退门禁（`tests/native-2390.test.js`、`tests/frontend-2390.test.js`）并全面加固 F17 防回退清单；全量 `node --test`（426 项）与 macOS 官方 2.39.0 二进制实测通过 |
 | 运行要求 | Node.js；ASAR 解包/打包为内置纯 Node 实现，无需联网。Windows 完整性写入优先使用仓库内 `vendor/node_modules/resedit` |
 | 发布语言 | 简体中文（24 个有序静态词典分片 `dicts/*.json`） |
 
