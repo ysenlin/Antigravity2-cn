@@ -254,6 +254,10 @@ test('2.39.0 covers round-2 macOS real-UI screenshots and voice regressions', fi
         // Voice mute tooltips
         'c=a?"取消静音麦克风":"静音麦克风",d=c;b&&(d=a?"取消静音麦克风 ("+b+")":"静音麦克风 ("+b+")");',
         'var c=a?"取消静音 Antigravity":"静音 Antigravity";b=b?a?"取消静音 Antigravity ("+b+")":"静音 Antigravity ("+b+")":c',
+        // Thinking timer regressions
+        'd>=0?"正在思考 "+String(Math.max(1,d))+" 秒":"思考中"',
+        'ea="正在工作 \\u00b7 "+String(da)+" 秒",ka="phase:working")):fa>=1E4?(ea="正在思考（"+String(da)+" 秒）\\u2026"',
+        'statusLineText:"正在使用浏览器 \\u00b7 思考中\\u2026"',
     ]) {
         assert.ok(code.includes(expected), `missing 2.39.0 round-2 fix fragment: ${expected}`);
     }

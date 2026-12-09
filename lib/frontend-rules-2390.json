@@ -2,7 +2,7 @@
   "version": "2.39.0",
   "inputSha256": "e7d4992fa2388334a410049d29fc81c5bde46bfb22c9da3bbec53568c87b51a0",
   "helperSha256": "06ecc23ebd4abec16d212862f40a9ef004e8d559153a1e7f9928e1661528f204",
-  "outputSha256": "e767ab4f47ab2fd2b8313e104ef40d261c6b7932f60323c3316de0dfb17e218c",
+  "outputSha256": "1699b4ad43f7a438f47371c88486c2dd5dbf5542ca8f3a968d0cfc37d8d65051",
   "catalogDisplay": {
     "items": [
       {
@@ -3156,6 +3156,11 @@
       "start": 6128023,
       "before": "\"Open in new tab\"",
       "after": "\"在新标签页中打开\""
+    },
+    {
+      "start": 6151406,
+      "before": "ea=\"Working \\u00b7 \"+String(da)+\"s\",ka=\"phase:working\")):fa>=1E4?(ea=\"Thinking (\"+String(da)+\"s)\\u2026\"",
+      "after": "ea=\"正在工作 \\u00b7 \"+String(da)+\" 秒\",ka=\"phase:working\")):fa>=1E4?(ea=\"正在思考（\"+String(da)+\" 秒）\\u2026\""
     },
     {
       "start": 6151550,
@@ -10833,9 +10838,9 @@
       "after": "\"用于生成回复的 AI 积分\""
     },
     {
-      "start": 8949308,
-      "before": "\"Thinking\"",
-      "after": "\"思考中\""
+      "start": 8949261,
+      "before": "d>=0?\"Thinking for \"+String(Math.max(1,d))+\"s\":\"Thinking\"",
+      "after": "d>=0?\"正在思考 \"+String(Math.max(1,d))+\" 秒\":\"思考中\""
     },
     {
       "start": 8949986,
@@ -11461,6 +11466,16 @@
       "start": 9122465,
       "before": "\"Cancel questionnaire\"",
       "after": "\"取消问卷\""
+    },
+    {
+      "start": 9129240,
+      "before": "statusLineText:\"Using browser \\u00b7 Thinking (\"+String(a)+\"s)",
+      "after": "statusLineText:\"正在使用浏览器 \\u00b7 正在思考（\"+String(a)+\" 秒）"
+    },
+    {
+      "start": 9129360,
+      "before": "statusLineText:\"Using browser \\u00b7 Thinking\\u2026\"",
+      "after": "statusLineText:\"正在使用浏览器 \\u00b7 思考中\\u2026\""
     },
     {
       "start": 9129413,

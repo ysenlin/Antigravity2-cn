@@ -464,6 +464,9 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         '"已使用 "+',
         '"静音麦克风"',
         '"静音 Antigravity"',
+        '"正在思考 "+String(',
+        '"正在思考（"+String(',
+        '"正在使用浏览器 \\u00b7 思考中\\u2026"',
     ];
 
     for (const fragment of requiredFragments) {
