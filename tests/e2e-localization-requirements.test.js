@@ -338,7 +338,7 @@ test('Tier 1: F13 - Relative Timestamps and User Prompt Safety', () => {
 });
 
 test('Tier 1: F14 - Native Rule and Helper SHA-256 Integrity Binding', () => {
-    for (const version of ['2370', '2380']) {
+    for (const version of ['2370', '2380', '2390']) {
         const rules = require(`../lib/frontend-rules-${version}.json`);
         const helper = buildFrontendTextSource(rules.catalogDisplay);
         assert.equal(rules.helperSha256, crypto.createHash('sha256').update(helper).digest('hex'), version);
@@ -388,8 +388,6 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         '个工具已启用`',
         '__agFrontendCatalog2290.group(',
         ',"description")',
-        '固定整个${__agFrontendText2290(',
-        '取消固定${__agFrontendText2290(',
         // Conversation context menu Fork, Resolve, Move to Project/Workspace, Telemetry & Fork flows
         'label:"分叉"',
         'title:"分叉"',
@@ -402,9 +400,6 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         '"分叉警告"',
         '"分叉会话失败"',
         ':"标记为已处理"',
-        'label:`新建${__agFrontendText2290(',
-        'label:`从${__agFrontendText2290(',
-        'label:`移动到${__agFrontendText2290(',
         '"请先在设置中启用遥测，然后再更改单个会话的遥测设置。"',
         '"会话遥测"',
         // Diff collapsed lines, Changes/Branch Changes titles, Auto Pin tooltip
@@ -420,6 +415,21 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         );
     }
 
+    // Pin/Unpin Entire Project/Workspace & New/Remove/Move Project/Workspace (supports template or 2.39.0 dual-branch ternary form)
+    const requiredAnyOf = [
+        ['固定整个${__agFrontendText2290(', '"固定整个工作区":"固定整个项目"'],
+        ['取消固定${__agFrontendText2290(', '"取消固定工作区":"取消固定项目"'],
+        ['label:`新建${__agFrontendText2290(', '"新建工作区...":"新建项目..."'],
+        ['label:`从${__agFrontendText2290(', '"从工作区移除":"从项目移除"'],
+        ['label:`移动到${__agFrontendText2290(', '"移动到工作区":"移动到项目"'],
+    ];
+    for (const variants of requiredAnyOf) {
+        assert.ok(
+            variants.some(v => allAfter.includes(v)),
+            `Cross-version anti-regression gate failed on ${latestFile}: missing any of ${variants.join(' | ')}`
+        );
+    }
+
     // Both Diff collapsed line banners must be localized (no "+N more lines" regression)
     const collapsedLineRules = latestManifest.rules.filter(
         r => r.before.includes('" more"," "') && r.after.includes('" 行"')
@@ -429,9 +439,11 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         `Cross-version anti-regression gate failed on ${latestFile}: expected >= 2 Diff collapsed-line rules, got ${collapsedLineRules.length}`
     );
 
-    // Sidebar "Show N More" buttons must be localized (both pinned/group and section lists)
+    // Sidebar "Show N More" buttons must be localized (both pinned/group and section lists; supports template or 2.39.0 concat form)
     const showMoreRules = latestManifest.rules.filter(
-        r => /^`Show \$\{[^}]+\} More`$/.test(r.before) && /^`再显示 \$\{[^}]+\} 项`$/.test(r.after)
+        r => (/`Show \$\{[^}]+\} More`/.test(r.before) || /"Show "\+String\([^)]+\)\+" More"/.test(r.before))
+            && /`再显示 \$\{[^}]+\} 项`/.test(r.after)
+            && (!r.before.includes('"Show Less"') || r.after.includes('"收起"'))
     );
     assert.ok(
         showMoreRules.length >= 2,
