@@ -57,6 +57,19 @@
    - 切换状态反义词（如 `Pin` 对偶的 `Unpin`、`Archive` 对偶的 `Unarchive`、`Split` 对偶的 `Remove From Split`）；
    - 附件类型标签、表单占位符与反馈弹窗多选标签。
 
+### 跨版本防回退脚本门禁
+
+仅在**版本升级适配开始与收尾**各运行一次 `.agents/skills/antigravity-localization/scripts/check-upgrade-regression.js`（不放入日常 `node --test` 常驻耗时路径）：
+
+- **适配开始时（迁移诊断）**：对比旧版规则清单与新版官方语言服务/前端 `main.js`，打印“新版源码已消失的旧规则（疑似改写法）”与“新版出现次数增多但规则未同步增加的词条（疑似新增渲染组件）”：
+  ```powershell
+  node .agents/skills/antigravity-localization/scripts/check-upgrade-regression.js --phase start --old-rules lib/frontend-rules-<旧版>.json --new <新版language_server或main.js> [--old <旧版language_server或main.js>] [--new-rules lib/frontend-rules-<新版>.json]
+  ```
+- **适配收尾时（残余对比验收）**：在剥离注入 helper 头部后，对比旧版与新版 `patch` 产物的残余英文次数。有 `--old` 时只要新版残余大于旧版即报错（退出码 1）；无 `--old` 时报告旧规则数量减少且仍留有未包裹残余的词条：
+  ```powershell
+  node .agents/skills/antigravity-localization/scripts/check-upgrade-regression.js --phase end --old-rules lib/frontend-rules-<旧版>.json --new-rules lib/frontend-rules-<新版>.json --new <新版language_server或main.js> [--old <旧版language_server或main.js>]
+  ```
+
 ### 自动化审计与基线
 
 审计可直接输入 `app.asar`，逐条读取源码并检查条目范围；有 unpacked 源码时必须提供完整 sidecar。备份使用 `--unpacked <官方 app.asar.unpacked 目录>` 显式指定，工具按 header 的大小及可用 SHA-256 校验，不自动混用备份与当前 sidecar。文件缺失或校验失败必须报错。缓存/源码候选仍需核实可见上下文；二进制资源与动态语言服务 UI 不属于 ASAR 源码审计的完整覆盖范围。
