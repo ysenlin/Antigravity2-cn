@@ -26,7 +26,7 @@ description: Use when maintaining this repository's Antigravity 2.x Simplified C
 1. 检查 `AGENTS.md`、`git status`、当前分支和近期提交。保留无关改动。
 2. 记录官方新版本号以及未汉化的 `app.asar`、Windows `Antigravity.exe` 哈希；先只读提取并确认结构，不把旧备份、临时副本或已注入产物误当新版本。
 3. 版本升级或全面漏译审计前，在确认目标进程已退出后，只清理可自动重建的运行时代码缓存（Windows: `%APPDATA%\Antigravity\Code Cache\`，macOS: `~/Library/Application Support/Antigravity/Code Cache/`）。不要清理登录态、会话存储、Preferences、User、词典与业务数据。清理后启动目标版本并实际打开相关界面，再读取新生成的 V8 缓存。
-4. 对比前后版本的 ASAR 文件清单、目标 bundle 和可见英文，分类为：新增、改文案、移动、废弃、动态模板、技术标识。
+4. 对比前后版本的 ASAR 文件清单、目标 bundle 和可见英文，分类为：新增、改文案、移动、废弃、动态模板、技术标识。同时在适配**开始**与**结束**各运行一次跨版本防回退脚本 `scripts/check-upgrade-regression.js`（详见 [upgrade-checklist.md](references/upgrade-checklist.md#跨版本防回退脚本门禁)），拦截“旧规则归零/改写法”与“新版新增第二处渲染入口”导致的隐性回退。
 5. 静态完整文案写入最合适的 `dicts/*.json`；带数量、大小、路径、错误码、方法名或服务名的文本使用窄范围组合翻译，并原样保留变量和大小写。禁止产出「中文词条 + 英文尾巴」的混排译文。
 6. 单独检查渲染层、主进程和不加载主 preload 的界面。不要假设 `MutationObserver` 能覆盖原生菜单、托盘、系统通知或安装向导；二/三级菜单与下拉选项要在真实打开路径下抽检。
 7. 先写能复现遗漏的测试，再改字典或引擎。动态规则至少覆盖原始样例、一个变体和未知输入回退；对已出现的中英混排样例必须有回归。

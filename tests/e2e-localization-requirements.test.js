@@ -467,6 +467,10 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         '"正在思考 "+String(',
         '"正在思考（"+String(',
         '"正在使用浏览器 \\u00b7 思考中\\u2026"',
+        // app-logo-menu & search prefix display OU(a)
+        'r="版本 "+(p??"")',
+        '"重置缩放"',
+        'case "Commands":return"命令";',
     ];
 
     for (const fragment of requiredFragments) {

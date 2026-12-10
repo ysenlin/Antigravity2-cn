@@ -258,6 +258,17 @@ test('2.39.0 covers round-2 macOS real-UI screenshots and voice regressions', fi
         'd>=0?"正在思考 "+String(Math.max(1,d))+" 秒":"思考中"',
         'ea="正在工作 \\u00b7 "+String(da)+" 秒",ka="phase:working")):fa>=1E4?(ea="正在思考（"+String(da)+" 秒）\\u2026"',
         'statusLineText:"正在使用浏览器 \\u00b7 思考中\\u2026"',
+        // Round-3: app-logo-menu JSX menu & search prefix OU(a)
+        'r="版本 "+(p??"")',
+        '"app-logo-menu-file-trigger"},F.createElement("span",null,"文件")',
+        '"whitespace-nowrap"},"新建会话"',
+        '"whitespace-nowrap"},"打开命令面板"',
+        '"app-logo-menu-zoom-trigger"},F.createElement("span",null,"缩放")',
+        'a.zoomIn()}},"放大"',
+        'a.zoomOut()}},"缩小"',
+        'a.resetZoom()}},"重置缩放"',
+        'q()}},"检查更新"',
+        'function OU(a){switch(a){case "Commands":return"命令";case "Files":return"文件";case "Conversations":return"会话列表";case "Projects":return"项目列表";case "Code Search":return"代码搜索";case "Settings":return"设置";default:return a}}',
     ]) {
         assert.ok(code.includes(expected), `missing 2.39.0 round-2 fix fragment: ${expected}`);
     }

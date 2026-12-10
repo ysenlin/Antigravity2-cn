@@ -2,7 +2,7 @@
   "version": "2.39.0",
   "inputSha256": "e7d4992fa2388334a410049d29fc81c5bde46bfb22c9da3bbec53568c87b51a0",
   "helperSha256": "06ecc23ebd4abec16d212862f40a9ef004e8d559153a1e7f9928e1661528f204",
-  "outputSha256": "1699b4ad43f7a438f47371c88486c2dd5dbf5542ca8f3a968d0cfc37d8d65051",
+  "outputSha256": "e83a2e3dc3b51305aef64ad2b0042804c08993afb118c3e8bf50d7b92923c3c2",
   "catalogDisplay": {
     "items": [
       {
@@ -6121,6 +6121,11 @@
       "start": 6829715,
       "before": "\"Stop\"",
       "after": "\"停止\""
+    },
+    {
+      "start": 6830643,
+      "before": "function OU(a){switch(a){case \"Commands\":return\"Commands\";case \"Files\":return\"Files\";case \"Conversations\":return\"Conversations\";case \"Projects\":return\"Projects\";case \"Code Search\":return\"Code Search\";case \"Settings\":return\"Settings\";default:return a}}",
+      "after": "function OU(a){switch(a){case \"Commands\":return\"命令\";case \"Files\":return\"文件\";case \"Conversations\":return\"会话列表\";case \"Projects\":return\"项目列表\";case \"Code Search\":return\"代码搜索\";case \"Settings\":return\"设置\";default:return a}}"
     },
     {
       "start": 6836662,
@@ -21283,9 +21288,54 @@
       "after": "__agFrontendText2290(\"Conversation input\")"
     },
     {
+      "start": 11236376,
+      "before": "r=\"Version \"+(p??\"\")",
+      "after": "r=\"版本 \"+(p??\"\")"
+    },
+    {
+      "start": 11237213,
+      "before": "\"File\"",
+      "after": "\"文件\""
+    },
+    {
+      "start": 11237451,
+      "before": "\"New Conversation\"",
+      "after": "\"新建会话\""
+    },
+    {
       "start": 11237681,
       "before": "\"Create Project\"",
       "after": "\"创建项目\""
+    },
+    {
+      "start": 11237840,
+      "before": "\"Open Command Palette\"",
+      "after": "\"打开命令面板\""
+    },
+    {
+      "start": 11238107,
+      "before": "\"Zoom\"",
+      "after": "\"缩放\""
+    },
+    {
+      "start": 11238254,
+      "before": "\"Zoom In\"",
+      "after": "\"放大\""
+    },
+    {
+      "start": 11238312,
+      "before": "\"Zoom Out\"",
+      "after": "\"缩小\""
+    },
+    {
+      "start": 11238373,
+      "before": "\"Reset Zoom\"",
+      "after": "\"重置缩放\""
+    },
+    {
+      "start": 11238551,
+      "before": "\"Check for Updates\"",
+      "after": "\"检查更新\""
     },
     {
       "start": 11257168,
