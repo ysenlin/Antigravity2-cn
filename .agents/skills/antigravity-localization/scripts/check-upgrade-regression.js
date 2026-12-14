@@ -182,6 +182,23 @@ function runStartPhase(opts) {
     return 0;
 }
 
+function extractTranslatedSubPhrases(before, after) {
+    // 提取复合表达式/getter/模板规则中被实际翻译掉的内嵌英文可见字面量，防止压缩变量改名后整串匹配归零漏检
+    if (/^["'][^"'\n]+["']$/.test(before)) return [];
+    const phrases = [];
+    const re = /"([A-Za-z][A-Za-z0-9 ,.':/()&\-–—…!?]{5,120})"/g;
+    let m;
+    while ((m = re.exec(before)) !== null) {
+        const quoted = m[0];
+        const inner = m[1];
+        if (!/[a-z]/.test(inner)) continue;
+        if (/^(?:flex|grid|text-|bg-|px-|py-|border-|rounded-|hover:|data-|aria-|whitespace-|truncate|shrink-|min-w-|max-w-)/.test(inner)) continue;
+        if (after.includes(quoted)) continue;
+        phrases.push(quoted);
+    }
+    return phrases;
+}
+
 function runEndPhase(opts) {
     if (!opts.newRules) throw new Error('--phase end 必须提供 --new-rules');
     const oldRules = JSON.parse(fs.readFileSync(opts.oldRules, 'utf8'));
@@ -196,12 +213,14 @@ function runEndPhase(opts) {
     const oldCounts = groupRuleCounts(oldRules.rules);
     const newCounts = groupRuleCounts(newRules.rules);
     const regressions = [];
+    const checkedTokens = new Set();
 
     for (const [before, oldRuleCount] of oldCounts.entries()) {
         if (allowList.has(before)) continue;
         // 只对纯可见字符串字面量或明确组件/属性片段做残余计数，避免短关键字干扰
         if (!(/^["'`][A-Za-z0-9]/.test(before) && /["'`]$/.test(before)) && before.length < 14) continue;
 
+        checkedTokens.add(before);
         const newResidue = countUnwrappedOccurrences(newPatchedBody, before);
         if (newResidue === 0) continue;
 
@@ -221,6 +240,33 @@ function runEndPhase(opts) {
                 regressions.push({
                     before, oldRuleCount, newRuleCount, oldResidue: null, newResidue,
                     samples: findContexts(newPatchedBody, before, 2),
+                });
+            }
+        }
+    }
+
+    // 二次防线：对旧版复合表达式规则提取被翻译掉的内嵌英文短语，防止变量名/函数名变化导致整串归零漏检
+    if (oldPatchedBody !== null) {
+        const phraseRuleCounts = new Map();
+        for (const r of oldRules.rules) {
+            for (const phrase of extractTranslatedSubPhrases(r.before, r.after)) {
+                if (checkedTokens.has(phrase) || allowList.has(phrase)) continue;
+                phraseRuleCounts.set(phrase, (phraseRuleCounts.get(phrase) || 0) + 1);
+            }
+        }
+        for (const [phrase, oldRuleCount] of phraseRuleCounts.entries()) {
+            const newResidue = countUnwrappedOccurrences(newPatchedBody, phrase);
+            if (newResidue === 0) continue;
+            const oldResidue = countUnwrappedOccurrences(oldPatchedBody, phrase);
+            if (newResidue > oldResidue) {
+                regressions.push({
+                    before: phrase,
+                    source: 'embedded-phrase',
+                    oldRuleCount,
+                    newRuleCount: newCounts.get(phrase) || 0,
+                    oldResidue,
+                    newResidue,
+                    samples: findContexts(newPatchedBody, phrase, 2),
                 });
             }
         }

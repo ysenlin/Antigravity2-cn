@@ -477,6 +477,22 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         '__agFrontendText2290(c?"Scroll to Top":',
         '"回退"',
         'label:"启用 AI 额度超量使用",telemetryKey:"Enable AI credit overages"',
+        // 2.40.0 real-UI regression gate (locked to prevent cross-version relapse)
+        'pb=lb?G?"会话列表（已归档）":"会话列表":T?G?"工作区（已归档）":"工作区":G?"项目（已归档）":"项目"',
+        'placeholder:M?"搜索或输入网址":"搜索标签页、文件及更多"',
+        'get displayName(){return"完整主机"}',
+        'get displayName(){return"极速模式"}',
+        '"手动自定义各项设置。"',
+        'case "turbo":return"极速"',
+        '配置智能体在本地和',
+        '"插件："+',
+        'label:"Build With Google 插件"',
+        '"已达到最大附件数量"',
+        'title:"外观"',
+        'title:"浏览器"',
+        '"思考强度"',
+        'label:"云端硬盘"',
+        'paneTitle:"浏览器"',
     ];
 
     for (const fragment of requiredFragments) {

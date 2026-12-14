@@ -74,6 +74,9 @@
   2. **同名 `telemetryKey` 隔离保护**：部分设置控件存在 `label` 与 `telemetryKey` 同文（如 `label:"Enable AI credit overages",telemetryKey:"Enable AI credit overages"`），严禁纯字符串盲替，必须锚定完整属性上下文仅译 `label`、保留 `telemetryKey` 原值。
   3. **三元表达式真分支冒号邻接防漏**：脚本自动排除 `next === ':'`（用于跳过对象键）时，会把 `cond ? "Unmute Tab" : "Mute Tab"` 等三元真分支一并跳过；新增词条需对照三元表达式单独核查补规则。
   4. **共享模块抽离复核**：官方把原有页面的内联文案抽离至共享模块（如 2.40.0 将 `loadingOverlay.js` 与 `disconnectedPage.js` 的窗口按钮抽离至 `dist/customWindowControls.js`）时，原文件可能降级为无文案形态并跳过替换，必须结合 `diff -rq` 检查新增/修改的共享模块并补齐幂等注入。
+  5. **ASAR 宿主传输协议与入口脚本 URL 复核**：每次升级必须对比 `dist/languageServer.js` 的监听协议与 `getLsBaseUrl()`（如 2.40.0 将本地 Hub 从 `https://127.0.0.1:<port>` 迁移至 `http://127.0.0.1:<port>`），同时核查内嵌 `index.html` 的 `<script src="/main.js...">` 是否携带版本查询参数（如 `agy 1.5.30` 引入 `/main.js?v=<8位hex>`），确保 `lib/frontend-delivery.js` 的 `onBeforeRequest` 过滤器和 `eligible()` 校验同步放行，否则 Native 交付将静默绕过。
+  6. **同名多消费点穷举**：修复任意截图漏译时，必须在 `main.js` 中穷举该英文标签的全部 UI 消费变量（如侧边栏 `pb` 与 `vb`、侧面板 `plusMenuEntry` 与 `paneTitle`），不以找到第一处匹配为终点。
+  7. **自由标识符漂移安全门禁（防 `ReferenceError` 白屏）**：跨版本迁移复合表达式规则时，模板插值内与三元表达式真分支（`?X:` 紧邻冒号）极易因重映射遗漏导致 `after` 残留上一版本的混淆变量名（如 2.40.0 曾出现 MCP 工具卡片 `?D:` 与运行计数 `C&&E`），触发渲染即抛 `ReferenceError` 导致整页白屏；必须通过自由标识符漂移静态门禁核验 `after` 中不含未在 `before` 或外层作用域声明的自由变量。
 
 ### 自动化审计与基线
 

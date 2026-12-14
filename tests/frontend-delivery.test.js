@@ -64,7 +64,16 @@ test('only registered hub scripts redirect to one-use, origin-bound prevalidated
     assert.equal(SCHEME_PRIVILEGES.privileges.standard, true);
     assert.equal(SCHEME_PRIVILEGES.privileges.secure, true);
     assert.equal(SCHEME_PRIVILEGES.privileges.bypassCSP, undefined);
-    assert.deepEqual(r.filter.urls, ['https://127.0.0.1:*/main.js', 'https://localhost:*/main.js']);
+    assert.deepEqual(r.filter.urls, [
+        'https://127.0.0.1:*/main.js',
+        'https://127.0.0.1:*/main.js?v=*',
+        'https://localhost:*/main.js',
+        'https://localhost:*/main.js?v=*',
+        'http://127.0.0.1:*/main.js',
+        'http://127.0.0.1:*/main.js?v=*',
+        'http://localhost:*/main.js',
+        'http://localhost:*/main.js?v=*',
+    ]);
     const result = await r.request();
     assert.match(result.redirectURL, /^ag-cn:\/\/frontend\/[a-f0-9]{48}\/main\.js$/);
     const response = await r.response(result.redirectURL);
@@ -330,3 +339,30 @@ for (const version of ['2.38.0', '2.39.0', '2.40.0']) {
         assert.match((await r.request()).redirectURL, /^ag-cn:\/\/frontend\//);
     });
 }
+
+test('2.40.0 delivers Native frontend over local http loopback while still rejecting foreign origins', async t => {
+    const r = await fixture(t, { version: '2.40.0' }, '2.40.0');
+    const httpOrigin = 'http://127.0.0.1:1234';
+    r.hub.mainFrame.url = `${httpOrigin}/index.html`;
+    const result = await r.request(r.details({ url: `${httpOrigin}/main.js`, initiatorOrigin: httpOrigin }));
+    assert.match(result.redirectURL, /^ag-cn:\/\/frontend\/[a-f0-9]{48}\/main\.js$/);
+    const resp = await r.response(result.redirectURL, httpOrigin);
+    assert.equal(resp.status, 200);
+    assert.deepEqual(Buffer.from(await resp.arrayBuffer()), r.asset);
+    assert.deepEqual(await r.request(r.details({ url: 'http://127.0.0.1:9999/main.js', initiatorOrigin: 'http://127.0.0.1:9999' })), { cancel: false });
+    assert.deepEqual(await r.request(r.details({ url: 'http://example.com:1234/main.js', initiatorOrigin: 'http://example.com:1234' })), { cancel: false });
+
+    // Upstream agy 1.5.30+ cache-busting ?v=<hex8-64> query param compatibility & strict rejection
+    const versioned = await r.request(r.details({ url: `${httpOrigin}/main.js?v=4a38a056`, initiatorOrigin: httpOrigin }));
+    assert.match(versioned.redirectURL, /^ag-cn:\/\/frontend\/[a-f0-9]{48}\/main\.js$/);
+    assert.equal((await r.response(versioned.redirectURL, httpOrigin)).status, 200);
+    for (const badUrl of [
+        `${httpOrigin}/main.js?v=1234`,
+        `${httpOrigin}/main.js?v=nothex12`,
+        `${httpOrigin}/main.js?v=4a38a056&extra=1`,
+        `${httpOrigin}/main.js?foo=bar`,
+        `${httpOrigin}/main.js?v=4a38a056#frag`,
+    ]) {
+        assert.deepEqual(await r.request(r.details({ url: badUrl, initiatorOrigin: httpOrigin })), { cancel: false }, badUrl);
+    }
+});

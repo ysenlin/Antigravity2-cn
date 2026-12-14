@@ -87,9 +87,55 @@ test('2.40.0 cross-version anti-regression gate preserves 2.39.0 localized rules
         '"插入表情符号"',
         '__agFrontendText2290(c?"Scroll to Top":',
         '"回退"',
+        '`${A} 个${B&&C?"子智能体/任务":B?"子智能体":"任务"}正在运行`',
+        'F.createElement(F.Fragment,null,I===a.toolCall?.name?I:__agFrontendText2290(I),a.serverName&&',
     ]) {
         assert.ok(nextAllAfter.includes(mustHaveAfter), `2.40.0 manifest missing critical rule: ${mustHaveAfter}`);
     }
+
+    // 5. Free-identifier drift gate: prevent ReferenceError white-screen crashes from stale remapped variables
+    assert.ok(!nextAllAfter.includes('C&&E?"子智能体/任务"'), 'stale variable E in running counter causes ReferenceError white screen');
+    assert.ok(!nextAllAfter.includes('I===a.toolCall?.name?D:'), 'stale variable D in MCP tool card causes ReferenceError white screen');
+    const ALLOWED_FREE = new Set([
+        '__agFrontendText2290', '__agFrontendCatalog2290', '__agShortcutLabels2320',
+        '__agFrontendModelBadgeLabels2290', '__agActivity2290Raw', '__agActivity2290Text', '__agD',
+        'String', 'Number', 'Boolean', 'Object', 'Array', 'Map', 'Set', 'RegExp', 'Math', 'Date', 'JSON', 'Error',
+        'const', 'var', 'let', 'function', 'return', 'if', 'else', 'for', 'of', 'in', 'switch', 'case', 'default', 'break',
+        'typeof', 'void', 'null', 'true', 'false', 'new', 'try', 'catch', 'finally', 'throw', 'instanceof', 'undefined',
+        // Explicitly verified outer-scope bindings for known paired/context rules in 2.40.0:
+        'H', 'a', 'd', 'k',
+    ]);
+    const freeIdents = src => {
+        const stripped = src
+            .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' "" ')
+            .replace(/\/(?:\^|\\\/|[^/\n])+\/[gimsuy]*/g, ' // ')
+            .replace(/`(?:\\.|[^`\\])*`/g, tpl => {
+                const exprs = [...tpl.matchAll(/\$\{([^}]+)\}/g)].map(m => m[1]);
+                return ' ' + exprs.join(' ') + ' ';
+            });
+        const declared = new Set();
+        for (const m of stripped.matchAll(/\b(?:var|let|const)\s+([^;]+)/g)) {
+            for (const part of m[1].split(',')) {
+                const dm = part.trim().match(/^([A-Za-z_$][A-Za-z0-9_$]*)(?:\s*=|$)/);
+                if (dm) declared.add(dm[1]);
+            }
+        }
+        for (const m of stripped.matchAll(/\b([A-Za-z_$][A-Za-z0-9_$]*)\s*=>/g)) declared.add(m[1]);
+        const out = new Set();
+        for (const m of stripped.matchAll(/(\.{3}|[.?:]?)(\b[A-Za-z_$][A-Za-z0-9_$]*\b)(\s*:?)/g)) {
+            if (m[1] === '.' || (m[3].trim() === ':' && m[1] !== '?')) continue;
+            if (!ALLOWED_FREE.has(m[2]) && !declared.has(m[2])) out.add(m[2]);
+        }
+        return out;
+    };
+    const driftViolations = [];
+    for (const rule of manifest2400.rules) {
+        const bIds = freeIdents(rule.before);
+        const aIds = freeIdents(rule.after);
+        const extra = [...aIds].filter(id => !bIds.has(id));
+        if (extra.length > 0) driftViolations.push(`@${rule.start}: extra=[${extra.join(',')}] in ${rule.after.slice(0, 80)}`);
+    }
+    assert.deepEqual(driftViolations, [], `Unexpected free-identifier drift in 2.40.0 rules:\n${driftViolations.join('\n')}`);
 });
 
 test('2.40.0 SSH disconnectedPage BODY_BUTTON_LABELS and remoteManager autoReplace localize idempotently', () => {

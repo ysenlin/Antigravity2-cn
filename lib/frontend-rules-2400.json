@@ -2,7 +2,7 @@
   "version": "2.40.0",
   "inputSha256": "a6b3efbc4b393dcf85219a31d66e27cedc233cfc83312e1e9765db76b4fb37e8",
   "helperSha256": "55c455c8aee3bfa4cf2971d89b923f23d374be27e3633fc1bb24218432aca2d7",
-  "outputSha256": "0a59456f189cb0f2f51dcd4a786d52e20a3d8ff4a1097de4617f30438978005e",
+  "outputSha256": "0a07380ea909b6613e37444106995f2cb83f25f6f2325d2b54e679d5fb4f2d42",
   "catalogDisplay": {
     "items": [
       {
@@ -2010,7 +2010,7 @@
     {
       "start": 4200840,
       "before": "function gK(a,b){if(a===\"request_review\"||b.consolidateRequestReview&&a===\"default\")return\"Request Review\";switch(a){case \"default\":return\"Default\";case \"auto\":return\"Auto\";case \"turbo\":return\"Turbo\";default:return a}}",
-      "after": "function gK(a,b){if(a===\"request_review\"||b.consolidateRequestReview&&a===\"default\")return\"请求审查\";switch(a){case \"default\":return\"默认\";case \"auto\":return\"Auto\";case \"turbo\":return\"Turbo\";default:return a}}"
+      "after": "function gK(a,b){if(a===\"request_review\"||b.consolidateRequestReview&&a===\"default\")return\"请求审查\";switch(a){case \"default\":return\"默认\";case \"auto\":return\"自动\";case \"turbo\":return\"极速\";default:return a}}"
     },
     {
       "start": 4201196,
@@ -2436,6 +2436,11 @@
       "start": 4949297,
       "before": "\"Copied to clipboard\"",
       "after": "\"已复制到剪贴板\""
+    },
+    {
+      "start": 4951688,
+      "before": "function CYb(){return\"Maximum number of attachments reached\"}",
+      "after": "function CYb(){return\"已达到最大附件数量\"}"
     },
     {
       "start": 4954406,
@@ -3288,6 +3293,11 @@
       "after": "\"在新标签页中打开\""
     },
     {
+      "start": 6273503,
+      "before": "la=k??\"Workspace\",ka=\"Open in \"+la;la=\"Blocked or slow to embed. Open it in \"+la+\" instead.\"",
+      "after": "la=k??\"工作区\",ka=\"在 \"+la+\" 中打开\";la=\"页面被阻止或嵌入较慢，请改为在 \"+la+\" 中打开。\""
+    },
+    {
       "start": 6274524,
       "before": "\"Loading preview\\u2026\"",
       "after": "__agFrontendText2290(\"Loading preview\\u2026\")"
@@ -3483,6 +3493,11 @@
       "after": "\"暂无最近的下载\""
     },
     {
+      "start": 6360626,
+      "before": "Q=\"Remove \"+C+\" from list\"",
+      "after": "Q=`从列表中移除 ${C}`"
+    },
+    {
       "start": 6362037,
       "before": "\"Agent\"",
       "after": "\"智能体\""
@@ -3563,14 +3578,14 @@
       "after": "\"在外部浏览器中打开\""
     },
     {
-      "start": 6370557,
-      "before": "\"Maximum number of attachments reached\"",
-      "after": "\"已达到附件数量上限\""
+      "start": 6370539,
+      "before": "showUploadError?.(\"Maximum number of attachments reached\")",
+      "after": "showUploadError?.(\"已达到最大附件数量\")"
     },
     {
-      "start": 6370972,
-      "before": "\"Maximum number of attachments reached\"",
-      "after": "\"已达到附件数量上限\""
+      "start": 6370954,
+      "before": "showUploadError?.(\"Maximum number of attachments reached\")",
+      "after": "showUploadError?.(\"已达到最大附件数量\")"
     },
     {
       "start": 6371356,
@@ -4016,6 +4031,11 @@
       "start": 6587446,
       "before": "\"Device name\"",
       "after": "\"设备名称\""
+    },
+    {
+      "start": 6589263,
+      "before": "label:()=>\"Build With Google plugins\"",
+      "after": "label:()=>\"Build With Google 插件\""
     },
     {
       "start": 6618033,
@@ -4583,9 +4603,9 @@
       "after": "\"持续至 1 月 1 日的节日小装饰\""
     },
     {
-      "start": 6800366,
-      "before": "\"Configure the agent's visual theme and display preferences.\"",
-      "after": "\"配置智能体的视觉主题与显示偏好设置。\""
+      "start": 6800315,
+      "before": "F.createElement(MT,{title:\"Appearance\",description:\"Configure the agent's visual theme and display preferences.\"}",
+      "after": "F.createElement(MT,{title:\"外观\",description:\"配置智能体的视觉主题与显示偏好设置。\"}"
     },
     {
       "start": 6800456,
@@ -5013,9 +5033,9 @@
       "after": "\"为浏览器子智能体（通过 /browser 调用）配置允许和拒绝的网址。需要 \",T,\"。\"),rightElement:F.createElement(aH,{variant:\"secondary\",size:\"sm\",onClick:()=>{A(!0)}},\"编辑\")"
     },
     {
-      "start": 6840054,
-      "before": "title:\"Browser\",description:\"Configure built-in browser, link opening, and browser subagent preferences.\"",
-      "after": "title:\"浏览器\",description:\"配置内置浏览器、链接打开方式和浏览器子智能体偏好设置。\""
+      "start": 6840036,
+      "before": "createElement(MT,{title:\"Browser\",description:\"Configure built-in browser, link opening, and browser subagent preferences.\"}",
+      "after": "createElement(MT,{title:\"浏览器\",description:\"配置内置浏览器、链接打开方式和浏览器智能体设置。\"}"
     },
     {
       "start": 6841086,
@@ -5353,6 +5373,11 @@
       "after": "__agFrontendText2290(\"+ Add secret\")"
     },
     {
+      "start": 6863140,
+      "before": "la&&(ka=\"Plugin: \"+la);",
+      "after": "la&&(ka=\"插件：\"+la);"
+    },
+    {
       "start": 6863195,
       "before": "\"Replace \"+fa.label",
       "after": "`替换 ${fa.label}`"
@@ -5411,6 +5436,11 @@
       "start": 6866070,
       "before": "\"Delete Network Secret\"",
       "after": "__agFrontendText2290(\"Delete Network Secret\")"
+    },
+    {
+      "start": 6866313,
+      "before": "\"Are you sure you want to delete\",\" \",F.createElement(\"strong\",null,E?.label),\"?\"",
+      "after": "\"确定要删除\",\" \",F.createElement(\"strong\",null,E?.label),\" 吗？\""
     },
     {
       "start": 6866422,
@@ -6133,6 +6163,11 @@
       "after": "R=\"开启后，当模型配额耗尽时，\"+h+\" 将使用您的 AI 额度处理模型请求。\"+h+\" 始终优先使用模型配额。\""
     },
     {
+      "start": 6968415,
+      "before": "S=\"Available AI credits: \"+String(G??\"0\");",
+      "after": "S=\"可用 AI 额度：\"+String(G??\"0\");"
+    },
+    {
       "start": 6968580,
       "before": "\"Models & Usage\"",
       "after": "\"模型与用量\""
@@ -6351,6 +6386,11 @@
       "start": 7000469,
       "before": "\"Recording shortcut for \"+b+\". Press keys to bind, Enter to save, Escape to cancel.\"",
       "after": "`正在为 ${b} 录制快捷键。按键进行绑定，按 Enter 保存，按 Escape 取消。`"
+    },
+    {
+      "start": 7001582,
+      "before": "\"Press keys...\")),F.createElement(aH,{variant:\"ghost\",size:\"custom\",tooltip:\"Stop Editing\",\"aria-label\":\"Cancel recording\"",
+      "after": "\"请按下快捷键...\")),F.createElement(aH,{variant:\"ghost\",size:\"custom\",tooltip:\"停止编辑\",\"aria-label\":\"取消录制\""
     },
     {
       "start": 7003189,
@@ -6581,6 +6621,11 @@
       "start": 7049805,
       "before": "\"Copy Path\"",
       "after": "\"复制路径\""
+    },
+    {
+      "start": 7050607,
+      "before": "bg-purple-500/10 text-purple-400\"},\"Plugin: \"+a)",
+      "after": "bg-purple-500/10 text-purple-400\"},\"插件：\"+a)"
     },
     {
       "start": 7050843,
@@ -6928,9 +6973,9 @@
       "after": "\"这些权限随插件附带，无法撤销。\""
     },
     {
-      "start": 7112821,
-      "before": "\"Default\"",
-      "after": "\"默认\""
+      "start": 7112752,
+      "before": "HEc={get displayName(){return\"Default\"},get shortDisplayName(){return\"Default\"}",
+      "after": "HEc={get displayName(){return\"默认\"},get shortDisplayName(){return\"默认\"}"
     },
     {
       "start": 7112861,
@@ -6943,9 +6988,9 @@
       "after": "\"适用于以安全为重点的典型开发。它通过要求对项目目录外的所有终端命令和文件进行人工批准，将安全性置于速度之上。\""
     },
     {
-      "start": 7113283,
-      "before": "\"Machine\"",
-      "after": "\"计算机\""
+      "start": 7113209,
+      "before": "IEc={get displayName(){return\"Full machine\"},get shortDisplayName(){return\"Machine\"}",
+      "after": "IEc={get displayName(){return\"完整主机\"},get shortDisplayName(){return\"主机\"}"
     },
     {
       "start": 7113323,
@@ -6958,9 +7003,9 @@
       "after": "\"适用于需要访问整机文件的任务。智能体对所有本地文件拥有完全的读写权限，但所有拟执行的终端命令在运行前均需人工审查和批准。\""
     },
     {
-      "start": 7113765,
-      "before": "\"Turbo\"",
-      "after": "\"极速\""
+      "start": 7113693,
+      "before": "JEc={get displayName(){return\"Turbo mode\"},get shortDisplayName(){return\"Turbo\"}",
+      "after": "JEc={get displayName(){return\"极速模式\"},get shortDisplayName(){return\"极速\"}"
     },
     {
       "start": 7113803,
@@ -7003,9 +7048,9 @@
       "after": "\"继承全局设置\""
     },
     {
-      "start": 7125194,
-      "before": "\"Manually customize individual settings.\"",
-      "after": "\"手动自定义单项设置。\""
+      "start": 7125180,
+      "before": "$b===\"custom\"?\"Manually customize individual settings.\":NV[Sa][$b]?.longDescription??\"\"",
+      "after": "$b===\"custom\"?\"手动自定义各项设置。\":NV[Sa][$b]?.longDescription??\"\""
     },
     {
       "start": 7125548,
@@ -7463,34 +7508,29 @@
       "after": "\"由您的组织管理\""
     },
     {
-      "start": 7137910,
-      "before": "\"Inherit Global\"",
-      "after": "\"继承全局设置\""
+      "start": 7137886,
+      "before": "value:Ec===\"use_global\"?\"Inherit Global\":Ec===\"custom\"?\"Custom\":NV[Sa][Ec]?.displayName??\"Custom\"",
+      "after": "value:Ec===\"use_global\"?\"继承全局\":Ec===\"custom\"?\"自定义\":NV[Sa][Ec]?.displayName??\"自定义\""
     },
     {
-      "start": 7137941,
-      "before": "\"Custom\"",
-      "after": "\"自定义\""
+      "start": 7138055,
+      "before": "displayResolver:Fc=>Fc===\"use_global\"?\"Inherit Global\":Fc===\"custom\"?\"Custom\":NV[Sa][Fc]?.displayName??\"Custom\"",
+      "after": "displayResolver:Fc=>Fc===\"use_global\"?\"继承全局\":Fc===\"custom\"?\"自定义\":NV[Sa][Fc]?.displayName??\"自定义\""
     },
     {
-      "start": 7137975,
-      "before": "\"Custom\"",
-      "after": "\"自定义\""
-    },
-    {
-      "start": 7138093,
-      "before": "\"Inherit Global\"",
-      "after": "\"继承全局设置\""
-    },
-    {
-      "start": 7138158,
-      "before": "\"Custom\"",
-      "after": "\"自定义\""
+      "start": 7138219,
+      "before": "Fc===\"custom\"?\"Manually customize individual settings.\":NV[Sa][Fc]?.shortDescription",
+      "after": "Fc===\"custom\"?\"手动自定义各项设置。\":NV[Sa][Fc]?.shortDescription"
     },
     {
       "start": 7138786,
       "before": "\"Learn more\"",
       "after": "\"了解更多\""
+    },
+    {
+      "start": 7138807,
+      "before": "dh=\"Configure what the agent can do in local and \"+Lb.surfaceLower+\" conversations.\"",
+      "after": "dh=`配置智能体在本地和${Lb.surfaceLower}会话中可执行的操作。`"
     },
     {
       "start": 7138892,
@@ -7728,9 +7768,9 @@
       "after": "\"提交\""
     },
     {
-      "start": 7155602,
-      "before": "`${v.tools.length} tool${v.tools.length!==\n1?\"s\":\"\"} disabled`",
-      "after": "`${v.tools.length} 个工具${\"\"} 已禁用`"
+      "start": 7155565,
+      "before": "A?`${D} tool${D!==1?\"s\":\"\"} enabled`:`${v.tools.length} tool${v.tools.length!==\n1?\"s\":\"\"} disabled`",
+      "after": "A?`${D} 个工具已启用`:`${v.tools.length} 个工具已禁用`"
     },
     {
       "start": 7156166,
@@ -8096,6 +8136,11 @@
       "start": 7193414,
       "before": "\"Plugins\"",
       "after": "__agFrontendText2290(\"Plugins\")"
+    },
+    {
+      "start": 7193544,
+      "before": "label:\"Build With Google plugins\"",
+      "after": "label:\"Build With Google 插件\""
     },
     {
       "start": 7193590,
@@ -9108,6 +9153,21 @@
       "after": "(__agFrontendText2290(\"Remove from Recent\"))"
     },
     {
+      "start": 7928607,
+      "before": "label:\"Remove \"+za.host+\" from Recent\"",
+      "after": "label:`从最近列表中移除 ${za.host}`"
+    },
+    {
+      "start": 7928739,
+      "before": "jp(\"Removed \"+za.host+\" from Recent\")",
+      "after": "jp(`已从最近列表中移除 ${za.host}`)"
+    },
+    {
+      "start": 7928838,
+      "before": "jp(\"Couldn't remove \"+za.host+\" from Recent\",\"assertive\")",
+      "after": "jp(`无法从最近列表中移除 ${za.host}`,\"assertive\")"
+    },
+    {
       "start": 7929173,
       "before": "\"Hide from this list\"",
       "after": "(__agFrontendText2290(\"Hide from this list\"))"
@@ -9743,9 +9803,9 @@
       "after": "\"置顶会话\""
     },
     {
-      "start": 8136794,
-      "before": "\"Conversations\"",
-      "after": "\"会话列表\""
+      "start": 8136759,
+      "before": "var fa=l??\"Conversations\",ea=m??l??\"Conversations\";",
+      "after": "var fa=l??\"会话列表\",ea=m??l??\"会话列表\";"
     },
     {
       "start": 8139407,
@@ -10995,7 +11055,7 @@
     {
       "start": 9000832,
       "before": "`${A} ${B&&C?\"subagents/tasks\":B?d>1?\"subagents\":\"subagent\":n>1?\"tasks\":\"task\"} running`",
-      "after": "`${A} 个${C&&E?\"子智能体/任务\":C?\"子智能体\":\"任务\"}正在运行`"
+      "after": "`${A} 个${B&&C?\"子智能体/任务\":B?\"子智能体\":\"任务\"}正在运行`"
     },
     {
       "start": 9001055,
@@ -12053,6 +12113,11 @@
       "after": "\"被组织策略拦截\""
     },
     {
+      "start": 9272101,
+      "before": "K=\"Plugin: \"+(a.spec?.pluginName??\"\");",
+      "after": "K=\"插件：\"+(a.spec?.pluginName??\"\");"
+    },
+    {
       "start": 9273189,
       "before": "\"Configure\"",
       "after": "\"配置\""
@@ -12068,14 +12133,9 @@
       "after": "\"退出登录\""
     },
     {
-      "start": 9273830,
-      "before": "`${G} tool${G!==1?\"s\":\"\"} enabled`",
-      "after": "`${G} 个工具已启用`"
-    },
-    {
-      "start": 9273865,
-      "before": "`${a.tools.length} tool${a.tools.length!==1?\"s\":\"\"} disabled`",
-      "after": "`${a.tools.length} 个工具${\"\"} 已禁用`"
+      "start": 9273828,
+      "before": "f?`${G} tool${G!==1?\"s\":\"\"} enabled`:`${a.tools.length} tool${a.tools.length!==1?\"s\":\"\"} disabled`",
+      "after": "f?`${G} 个工具已启用`:`${a.tools.length} 个工具已禁用`"
     },
     {
       "start": 9274685,
@@ -13470,7 +13530,7 @@
     {
       "start": 9651641,
       "before": "F.createElement(F.Fragment,null,I,a.serverName&&",
-      "after": "F.createElement(F.Fragment,null,I===a.toolCall?.name?D:__agFrontendText2290(I),a.serverName&&"
+      "after": "F.createElement(F.Fragment,null,I===a.toolCall?.name?I:__agFrontendText2290(I),a.serverName&&"
     },
     {
       "start": 9654068,
@@ -15273,6 +15333,11 @@
       "after": "var $Qd=({modelWarning:a})=>{var b=$J();return F.createElement(F.Fragment,null,F.createElement(\"div\",{\"data-tooltip-id\":b},F.createElement(Px,{name:\"warning\",className:\"h-3 w-3 shrink-0 fill-yellow-200 stroke-yellow-800\"})),F.createElement(ZG,{id:b,className:\"max-w-[240px] whitespace-normal\"},__agFrontendText2290(a)))};"
     },
     {
+      "start": 10006031,
+      "before": "{className:\"whitespace-nowrap\"},\"Thinking effort\")",
+      "after": "{className:\"whitespace-nowrap\"},\"思考强度\")"
+    },
+    {
       "start": 10006194,
       "before": "\"Controls how much time and quota the model spends reasoning before responding. Higher effort improves accuracy on hard problems, at the cost of slower responses and higher quota use.\"",
       "after": "\"控制模型在回复前用于推理的时间和配额。更高的强度可提升复杂问题的准确度，但响应速度会变慢且配额消耗更高。\""
@@ -15283,9 +15348,9 @@
       "after": "\"控制模型在回复前用于推理的时间和配额。更高的强度可提升复杂问题的准确度，但响应速度会变慢且配额消耗更高。\""
     },
     {
-      "start": 10007178,
-      "before": "\"Thinking effort\"",
-      "after": "(__agFrontendText2290(\"Thinking effort\"))"
+      "start": 10007146,
+      "before": "{className:\"whitespace-nowrap\"},\"Thinking effort\")",
+      "after": "{className:\"whitespace-nowrap\"},\"思考强度\")"
     },
     {
       "start": 10007323,
@@ -15828,14 +15893,19 @@
       "after": "\"操作\""
     },
     {
-      "start": 10125225,
-      "before": "\"Browser\"",
-      "after": "\"浏览器\""
+      "start": 10125202,
+      "before": "eb.push({icon:lz,label:\"Browser\",onClick:Ta})",
+      "after": "eb.push({icon:lz,label:\"浏览器\",onClick:Ta})"
     },
     {
       "start": 10125370,
       "before": "\"Screen Recording\"",
       "after": "\"屏幕录制\""
+    },
+    {
+      "start": 10125942,
+      "before": "label:\"Drive\",trailingComponent:bb.trailingComponent",
+      "after": "label:\"云端硬盘\",trailingComponent:bb.trailingComponent"
     },
     {
       "start": 10151270,
@@ -20168,14 +20238,14 @@
       "after": "\"项目选项\""
     },
     {
-      "start": 10980109,
-      "before": "\"Workspaces\"",
-      "after": "\"工作区列表\""
+      "start": 10979958,
+      "before": "pb=lb?G?\"Conversations (Archived)\":\"Conversations\":T?G?\"Workspaces (Archived)\":\"Workspaces\":G?\"Projects (Archived)\":\"Projects\"",
+      "after": "pb=lb?G?\"会话列表（已归档）\":\"会话列表\":T?G?\"工作区（已归档）\":\"工作区\":G?\"项目（已归档）\":\"项目\""
     },
     {
-      "start": 10980122,
-      "before": "\"Projects\"",
-      "after": "\"项目列表\""
+      "start": 10980085,
+      "before": "vb=lb?\"Conversations\":T?\"Workspaces\":\"Projects\",Ob=G?`${vb} (Archived)`:vb",
+      "after": "vb=lb?\"会话列表\":T?\"工作区\":\"项目\",Ob=G?`${vb}（已归档）`:vb"
     },
     {
       "start": 10980585,
@@ -20271,6 +20341,11 @@
       "start": 11001396,
       "before": "\"Archive Conversation\"",
       "after": "\"归档会话\""
+    },
+    {
+      "start": 11001657,
+      "before": "T?\"Remove from Workspace\":\"Remove from Project\"",
+      "after": "T?\"从工作区移除\":\"从项目移除\""
     },
     {
       "start": 11001705,
@@ -20948,9 +21023,9 @@
       "after": "\"后台任务\""
     },
     {
-      "start": 11210094,
-      "before": "\"Search or enter a URL\"",
-      "after": "\"搜索或输入 URL\""
+      "start": 11210080,
+      "before": "placeholder:M?\"Search or enter a URL\":\"Search tabs, files and more\"",
+      "after": "placeholder:M?\"搜索或输入网址\":\"搜索标签页、文件及更多\""
     },
     {
       "start": 11210161,
@@ -22248,6 +22323,16 @@
       "after": "onClick:C},\"接管控制\")"
     },
     {
+      "start": 13315940,
+      "before": "title:b.title!=null?b.title:\"Browser\",getTitle:c=>dBe(c,b.title!=null?b.title:\"Browser\")",
+      "after": "title:b.title!=null?__agFrontendText2290(b.title):\"浏览器\",getTitle:c=>dBe(c,b.title!=null?__agFrontendText2290(b.title):\"浏览器\")"
+    },
+    {
+      "start": 13316238,
+      "before": "plusMenuEntry:{get label(){return b.title!=null?b.title:\"Browser\"},icon:\"language\"}",
+      "after": "plusMenuEntry:{get label(){return b.title!=null?__agFrontendText2290(b.title):\"浏览器\"},icon:\"language\"}"
+    },
+    {
       "start": 13335173,
       "before": "\"The browser session restarted; earlier tabs were closed.\"",
       "after": "\"浏览器会话已重启；先前的标签页已关闭。\""
@@ -22281,6 +22366,11 @@
       "start": 13354678,
       "before": "\"Agent paused \\u2014 interact directly with the browser tab, then click Resume when done.\"",
       "after": "\"智能体已暂停 — 可直接操作浏览器标签页，完成后点击“继续”。\""
+    },
+    {
+      "start": 13359145,
+      "before": "title:k?a?\"Agents\":\"Browser\":\"Computer\"",
+      "after": "title:k?a?\"智能体\":\"浏览器\":\"计算机\""
     },
     {
       "start": 13373254,
@@ -23120,12 +23210,17 @@
     {
       "start": 14261654,
       "before": "newTabLabel:\"New Browser\",paneTitle:\"Browser\"",
-      "after": "newTabLabel:\"新建浏览器标签页\",paneTitle:\"浏览器\""
+      "after": "newTabLabel:\"新建浏览器\",paneTitle:\"浏览器\""
     },
     {
       "start": 14261745,
       "before": "\"Open in Side Panel\"",
       "after": "\"在侧边面板中打开\""
+    },
+    {
+      "start": 14262109,
+      "before": "newTabLabel:\"New Browser\",\npaneTitle:\"Browser\"",
+      "after": "newTabLabel:\"新建浏览器\",\npaneTitle:\"浏览器\""
     },
     {
       "start": 14262201,
