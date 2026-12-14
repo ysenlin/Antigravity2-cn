@@ -2,7 +2,7 @@
   "version": "2.40.0",
   "inputSha256": "a6b3efbc4b393dcf85219a31d66e27cedc233cfc83312e1e9765db76b4fb37e8",
   "helperSha256": "55c455c8aee3bfa4cf2971d89b923f23d374be27e3633fc1bb24218432aca2d7",
-  "outputSha256": "0a07380ea909b6613e37444106995f2cb83f25f6f2325d2b54e679d5fb4f2d42",
+  "outputSha256": "10e71882cdfe1474b100b5138baa39ac8b976c0705c215082ea7829e92991051",
   "catalogDisplay": {
     "items": [
       {
@@ -11343,9 +11343,24 @@
       "after": "placeholder:__agFrontendText2290(t??\"Other (write your answer)\")"
     },
     {
+      "start": 9082957,
+      "before": "if(!K)return Zb?\"Submit\":\"Continue\";var Kb=gl({key:\"Enter\"});return Zb?\"Submit (\"+Kb+\")\":\"Continue (\"+Kb+\")\"",
+      "after": "if(!K)return Zb?\"提交\":\"继续\";var Kb=gl({key:\"Enter\"});return Zb?\"提交 (\"+Kb+\")\":\"继续 (\"+Kb+\")\""
+    },
+    {
       "start": 9083091,
       "before": "\"Skip\"",
       "after": "\"跳过\""
+    },
+    {
+      "start": 9083153,
+      "before": "return\"Skip (\"+Kb+\"), Skip All (\"+Eb+\")\"",
+      "after": "return\"跳过 (\"+Kb+\")，全部跳过 (\"+Eb+\")\""
+    },
+    {
+      "start": 9083236,
+      "before": "\"Cancel Questionnaire and Stop the Agent (\"+\nYa+\")\"",
+      "after": "\"取消问卷并停止智能体 (\"+\nYa+\")\""
     },
     {
       "start": 9083288,
@@ -11381,6 +11396,16 @@
       "start": 9085806,
       "before": "\"Next question\"",
       "after": "\"下一个问题\""
+    },
+    {
+      "start": 9086016,
+      "before": "\"aria-label\":ba?\"Expand Questionnaire\":\"Collapse Questionnaire\"",
+      "after": "\"aria-label\":ba?\"展开问卷\":\"折叠问卷\""
+    },
+    {
+      "start": 9086291,
+      "before": "F.createElement(ZG,{id:fa,place:\"top\"},ba?\"Expand Questionnaire\":\"Collapse Questionnaire\")",
+      "after": "F.createElement(ZG,{id:fa,place:\"top\"},ba?\"展开问卷\":\"折叠问卷\")"
     },
     {
       "start": 9086531,
