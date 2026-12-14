@@ -493,6 +493,13 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         '"思考强度"',
         'label:"云端硬盘"',
         'paneTitle:"浏览器"',
+        // 2.40.0 ask_question tooltip anti-regression gate
+        '"提交 ("+',
+        '"继续 ("+',
+        '"跳过 ("+',
+        ')，全部跳过 ("+',
+        '"取消问卷并停止智能体 ("+',
+        '"展开问卷":"折叠问卷"',
     ];
 
     for (const fragment of requiredFragments) {

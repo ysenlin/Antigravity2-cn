@@ -75,6 +75,12 @@ test('2.40.0 localizes new features and preserves critical dynamic hooks', fixtu
         'pb=lb?G?"会话列表（已归档）":"会话列表":T?G?"工作区（已归档）":"工作区":G?"项目（已归档）":"项目"',
         'title:k?a?"智能体":"浏览器":"计算机"',
         'newTabLabel:"新建浏览器",paneTitle:"浏览器"',
+        // 2.40.0 ask_question tooltip fixes (Submit/Continue, Skip/Skip All, Cancel/Expand/Collapse)
+        'if(!K)return Zb?"提交":"继续";var Kb=gl({key:"Enter"});return Zb?"提交 ("+Kb+")":"继续 ("+Kb+")"',
+        'return"跳过 ("+Kb+")，全部跳过 ("+Eb+")"',
+        '"取消问卷并停止智能体 ("+\nYa+")"',
+        '"aria-label":ba?"展开问卷":"折叠问卷"',
+        'F.createElement(ZG,{id:fa,place:"top"},ba?"展开问卷":"折叠问卷")',
     ]) {
         assert.ok(code.includes(expected), `missing 2.40.0 localized fragment: ${expected}`);
     }
