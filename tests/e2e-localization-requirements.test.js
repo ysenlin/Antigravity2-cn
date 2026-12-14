@@ -338,7 +338,7 @@ test('Tier 1: F13 - Relative Timestamps and User Prompt Safety', () => {
 });
 
 test('Tier 1: F14 - Native Rule and Helper SHA-256 Integrity Binding', () => {
-    for (const version of ['2370', '2380', '2390']) {
+    for (const version of ['2370', '2380', '2390', '2400']) {
         const rules = require(`../lib/frontend-rules-${version}.json`);
         const helper = buildFrontendTextSource(rules.catalogDisplay);
         assert.equal(rules.helperSha256, crypto.createHash('sha256').update(helper).digest('hex'), version);
@@ -441,7 +441,6 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         // 2.39.0 deep-audit high-frequency UI anti-regression rules
         'title:"已置顶"',
         'title:"智能体编辑"',
-        'tooltip:"立即发送"',
         'tooltip:"终止终端"',
         'label:"运行中"',
         'label:"查看更多结果"',
@@ -455,10 +454,8 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         'label:"营销邮件"',
         '会收集使用数据以帮助 Google 改进性能和功能。"',
         'title:"模型选择"',
-        '搜索工作区\\u2026',
-        // Pull Requests, hide snow, Leave a comment, % left / % used
+        // Pull Requests, Leave a comment, % left / % used
         '"拉取请求"',
-        '"隐藏雪花"',
         'h=h??"添加评论";',
         '"剩余 "+String(',
         '"已使用 "+',
@@ -471,6 +468,31 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         'r="版本 "+(p??"")',
         '"重置缩放"',
         'case "Commands":return"命令";',
+        // 2.40.0 new features & anti-regression rules
+        '"选择 ABFS 工作区（Beta）"',
+        '"工作区已归档"',
+        '"静音标签页"',
+        '"取消静音标签页"',
+        '"发起旁路提问"',
+        '__agFrontendText2290(c?"Scroll to Top":',
+        '"回退"',
+        'label:"启用 AI 额度超量使用",telemetryKey:"Enable AI credit overages"',
+        // 2.40.0 real-UI regression gate (locked to prevent cross-version relapse)
+        'pb=lb?G?"会话列表（已归档）":"会话列表":T?G?"工作区（已归档）":"工作区":G?"项目（已归档）":"项目"',
+        'placeholder:M?"搜索或输入网址":"搜索标签页、文件及更多"',
+        'get displayName(){return"完整主机"}',
+        'get displayName(){return"极速模式"}',
+        '"手动自定义各项设置。"',
+        'case "turbo":return"极速"',
+        '配置智能体在本地和',
+        '"插件："+',
+        'label:"Build With Google 插件"',
+        '"已达到最大附件数量"',
+        'title:"外观"',
+        'title:"浏览器"',
+        '"思考强度"',
+        'label:"云端硬盘"',
+        'paneTitle:"浏览器"',
     ];
 
     for (const fragment of requiredFragments) {
@@ -487,6 +509,8 @@ test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (R
         ['label:`新建${__agFrontendText2290(', '"新建工作区...":"新建项目..."'],
         ['label:`从${__agFrontendText2290(', '"从工作区移除":"从项目移除"'],
         ['label:`移动到${__agFrontendText2290(', '"移动到工作区":"移动到项目"'],
+        ['tooltip:"立即发送"', 'tooltip:h?void 0:"立即发送"'],
+        ['搜索工作区\\u2026', '"data-testid":"project-selector-search",\nplaceholder:__agFrontendText2290('],
     ];
     for (const variants of requiredAnyOf) {
         assert.ok(

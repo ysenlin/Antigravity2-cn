@@ -103,3 +103,36 @@ test('upgrade regression script detects vanished rules at start and new residue 
     const passReport = JSON.parse(passOut);
     assert.equal(passReport.regressionCount, 0);
 });
+
+test('upgrade regression script detects embedded translated phrases when minified identifiers change', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-upg-emb-'));
+    const oldSrc = 'function eK(){return"Turbo mode"}';
+    const newSrc = 'function gK(){return"Turbo mode"}';
+    const oldPath = path.join(tmp, 'old.js');
+    const newPath = path.join(tmp, 'new.js');
+    const oldRulesPath = path.join(tmp, 'old.json');
+    const newRulesPath = path.join(tmp, 'new.json');
+    fs.writeFileSync(oldPath, oldSrc);
+    fs.writeFileSync(newPath, newSrc);
+    fs.writeFileSync(oldRulesPath, JSON.stringify(makeManifest(oldSrc, [
+        { start: 0, before: 'function eK(){return"Turbo mode"}', after: 'function eK(){return"极速模式"}' },
+    ])));
+    fs.writeFileSync(newRulesPath, JSON.stringify(makeManifest(newSrc, [])));
+
+    let code = 0;
+    let out = '';
+    try {
+        execFileSync(process.execPath, [
+            SCRIPT, '--phase', 'end',
+            '--old', oldPath, '--new', newPath,
+            '--old-rules', oldRulesPath, '--new-rules', newRulesPath,
+            '--json',
+        ], { encoding: 'utf8' });
+    } catch (err) {
+        code = err.status;
+        out = err.stdout;
+    }
+    assert.equal(code, 1);
+    const report = JSON.parse(out);
+    assert.ok(report.regressions.some(r => r.before === '"Turbo mode"' && r.source === 'embedded-phrase'));
+});
