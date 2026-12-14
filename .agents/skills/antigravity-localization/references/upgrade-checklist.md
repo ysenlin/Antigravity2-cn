@@ -69,6 +69,11 @@
   ```powershell
   node .agents/skills/antigravity-localization/scripts/check-upgrade-regression.js --phase end --old-rules lib/frontend-rules-<旧版>.json --new-rules lib/frontend-rules-<新版>.json --new <新版language_server或main.js> [--old <旧版language_server或main.js>]
   ```
+- **跨版本规则迁移四项必检陷阱（2.40.0 沉淀）**：
+  1. **Proto 枚举宿主名漂移**：如 `I.SlashCommandType` → `H.SlashCommandType`、`M.CortexStepStatus` → `L.CortexStepStatus`。当 hook 规则的 `after` 引用了不在 `before` 中的单字母枚举宿主时，骨架自动重映射无法感知，必须专门检索新版宿主名并写入 `tests/native-<ver>.test.js` 反向断言（禁止残留旧宿主名）。
+  2. **同名 `telemetryKey` 隔离保护**：部分设置控件存在 `label` 与 `telemetryKey` 同文（如 `label:"Enable AI credit overages",telemetryKey:"Enable AI credit overages"`），严禁纯字符串盲替，必须锚定完整属性上下文仅译 `label`、保留 `telemetryKey` 原值。
+  3. **三元表达式真分支冒号邻接防漏**：脚本自动排除 `next === ':'`（用于跳过对象键）时，会把 `cond ? "Unmute Tab" : "Mute Tab"` 等三元真分支一并跳过；新增词条需对照三元表达式单独核查补规则。
+  4. **共享模块抽离复核**：官方把原有页面的内联文案抽离至共享模块（如 2.40.0 将 `loadingOverlay.js` 与 `disconnectedPage.js` 的窗口按钮抽离至 `dist/customWindowControls.js`）时，原文件可能降级为无文案形态并跳过替换，必须结合 `diff -rq` 检查新增/修改的共享模块并补齐幂等注入。
 
 ### 自动化审计与基线
 
@@ -281,6 +286,7 @@ Windows 子进程调用使用参数数组，避免通过 `cmd.exe` 拼接带空�
 1. **升级时必查的 4 项趋同指标**：
    - **Go 二进制提示词同源性**：核对新版 `language_server` 与 `agy.exe` 的 4 条提示词（会话标题 ①、子智能体 `Role` ②、通用 `toolSummary` ③、`run_command` 摘要 ④）是否保持字节级一致；任一端新增/变更模板时须双向同步 `lib/title-prompt.js` 与 `title_prompt_patch.js`。
    - **回环前端 `/main.js` 同构度**：对比 `language_server.exe` 内嵌 ZIP 中的 `main.js` 与 `agy.exe --hub` 提供的 `/main.js`（`agy_hub_web`）的组件结构与词条重合率。
+   - **上游官方 i18n 架构预警（2026-12-14 `agy 1.5.30` 实测观察）**：邻居仓 `Antigravity2-IDE-CN` 在 `agy 1.5.30`（构建时间 2026-12-12）已观测到官方前端大规模迁移至 `chrome.i18n.getMessage("<id>")` + 内嵌 `/i18n/zh-CN.json`（6,870 条，其中 6,354 条已有官方简体中文、516 条仍为英文），默认由 `enable-i18n` 开关控制。Desktop 2.41.0+ 升级审计时应优先检查内嵌 ZIP 是否新增 `/i18n/zh-CN.json` 及 `enable-i18n` 入口，届时可采用“强制开启官方 `zh-CN` locale + 稀疏覆盖未译英文表 + 保留剩余硬编码规则”的轻量路线。
    - **工具卡片与状态词源共享率**：核对 `lib/tool-card-labels.js` 的通用工具前缀、系统通知、消息头与错误模板在两端 Webview 中的复用比例。
    - **宿主专属边界占比**：评估纯 Electron 壳（`app.asar` + `ElectronAsar` PE 资源）与 VS Code 壳（`resources/app` NLS + `product.json` checksums + `hub_loader.js`）的差异是否进一步收敛为薄适配层。
 2. **启动合并的触发条件与 Git 双分支 / 双工作树（Dual-Branch & Dual-Worktree）演进方案**：
