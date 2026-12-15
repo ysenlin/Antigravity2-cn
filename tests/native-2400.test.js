@@ -9,6 +9,7 @@ const { localizeRemoteSshSource } = require('../lib/remote-ssh');
 const {
     readEmbeddedMainJs, isModifiedToolCardBuild,
     OFFICIAL_DARWIN_2400_SHA256, OFFICIAL_WINDOWS_2400_SHA256, WINDOWS_2400_BUILD_ID,
+    OFFICIAL_DARWIN_2401_SHA256, OFFICIAL_WINDOWS_2401_SHA256, WINDOWS_2401_BUILD_ID,
 } = require('../lib/tool-card-archive');
 const {
     patchConversationTitlePromptBuffer,
@@ -22,8 +23,12 @@ const platforms = [
     ['darwin', OFFICIAL_DARWIN_2400_SHA256, SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256, process.env.AG_DARWIN_2400_BINARY],
     ['win32', OFFICIAL_WINDOWS_2400_SHA256, SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256, process.env.AG_WINDOWS_2400_BINARY],
 ];
+const platforms2401 = [
+    ['darwin', OFFICIAL_DARWIN_2401_SHA256, SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256, process.env.AG_DARWIN_2401_BINARY],
+    ['win32', OFFICIAL_WINDOWS_2401_SHA256, SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256, process.env.AG_WINDOWS_2401_BINARY],
+];
 
-test('2.40.0 requires platform-specific official Native owners', () => {
+test('2.40.0 and 2.40.1 require platform-specific official Native owners', () => {
     for (const [platform, hash, allowlist] of platforms) {
         assert.match(hash, /^[a-f0-9]{64}$/);
         assert.equal(requiredNativeOwnerSha256('2.40.0', platform), hash);
@@ -33,6 +38,18 @@ test('2.40.0 requires platform-specific official Native owners', () => {
     assert.equal(requiredNativeOwnerSha256('2.40.0', 'linux'), undefined);
     assert.equal(isModifiedToolCardBuild(WINDOWS_2400_BUILD_ID, OFFICIAL_WINDOWS_2400_SHA256), false);
     assert.equal(isModifiedToolCardBuild(WINDOWS_2400_BUILD_ID, 'different'), true);
+
+    for (const [platform, hash, allowlist] of platforms2401) {
+        assert.match(hash, /^[a-f0-9]{64}$/);
+        assert.equal(requiredNativeOwnerSha256('2.40.1', platform), hash);
+        assert.ok(allowlist.has(hash));
+    }
+    assert.notEqual(OFFICIAL_DARWIN_2401_SHA256, OFFICIAL_WINDOWS_2401_SHA256);
+    assert.notEqual(OFFICIAL_DARWIN_2401_SHA256, OFFICIAL_DARWIN_2400_SHA256);
+    assert.notEqual(OFFICIAL_WINDOWS_2401_SHA256, OFFICIAL_WINDOWS_2400_SHA256);
+    assert.equal(requiredNativeOwnerSha256('2.40.1', 'linux'), undefined);
+    assert.equal(isModifiedToolCardBuild(WINDOWS_2401_BUILD_ID, OFFICIAL_WINDOWS_2401_SHA256), false);
+    assert.equal(isModifiedToolCardBuild(WINDOWS_2401_BUILD_ID, 'different'), true);
 });
 
 test('2.40.0 cross-version anti-regression gate preserves 2.39.0 localized rules, hooks, and updated enum owners', () => {
@@ -193,6 +210,19 @@ for (const [platform, hash, , binaryPath] of platforms) {
         const promptPatch = patchConversationTitlePromptBuffer(buffer);
         assert.equal(promptPatch.changed, true);
         const embedded = readEmbeddedMainJs(buffer, false).main.bytes.toString('utf8');
+        const patched = patchFrontendSource2290(embedded);
+        assert.equal(sha(patched), manifest2400.outputSha256);
+    });
+}
+
+for (const [platform, hash, , binaryPath] of platforms2401) {
+    test(`2.40.1 ${platform} official binary matches allowlist, 8 prompt targets, and reuses 2.40.0 Native frontend`, { skip: !binaryPath }, () => {
+        const buffer = fs.readFileSync(binaryPath);
+        assert.equal(sha(buffer), hash);
+        const promptPatch = patchConversationTitlePromptBuffer(buffer);
+        assert.equal(promptPatch.changed, true);
+        const embedded = readEmbeddedMainJs(buffer, false).main.bytes.toString('utf8');
+        assert.equal(sha(embedded), manifest2400.inputSha256);
         const patched = patchFrontendSource2290(embedded);
         assert.equal(sha(patched), manifest2400.outputSha256);
     });
