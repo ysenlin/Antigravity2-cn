@@ -333,7 +333,7 @@ test('2.32.2 rejects an old 2.32.1 manifest even when the frontend source is unc
     assert.deepEqual(await r.request(), { cancel: false });
 });
 
-for (const version of ['2.38.0', '2.39.0', '2.40.0', '2.40.1']) {
+for (const version of ['2.38.0', '2.39.0', '2.40.0', '2.40.1', '2.41.1']) {
     test(`delivery accepts ${version} manifest (version whitelist regression)`, async t => {
         const r = await fixture(t, { version }, version);
         assert.match((await r.request()).redirectURL, /^ag-cn:\/\/frontend\//);

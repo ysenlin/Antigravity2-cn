@@ -151,7 +151,7 @@ test('prepareNativeFrontend creates delivery assets and injects hooks on macOS',
     };
     const scopedArchive = {
         OFFICIAL_DARWIN_2290_SHA256: binaryHash,
-        readEmbeddedMainJs: () => ({ main: { bytes: Buffer.from('const official = true;\n') } }),
+        readEmbeddedMainJs: () => ({ main: { bytes: Buffer.from('const official = true;\n') }, entries: [] }),
     };
 
     const darwinAssets = loadScopedFrontendAssets('darwin', {
@@ -362,7 +362,7 @@ test('prepareNativeFrontend records signed Mach-O ownerSha256 on macOS instead o
     };
     const scopedArchive = {
         OFFICIAL_DARWIN_2290_SHA256: binaryHash,
-        readEmbeddedMainJs: () => ({ main: { bytes: Buffer.from('const official = true;\n') } }),
+        readEmbeddedMainJs: () => ({ main: { bytes: Buffer.from('const official = true;\n') }, entries: [] }),
     };
 
     const darwinAssets = loadScopedFrontendAssets('darwin', {

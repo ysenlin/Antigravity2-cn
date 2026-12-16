@@ -362,14 +362,32 @@ test('Tier 1: F16 - Governance Rules and Architectural Reflection', () => {
     assert.ok(agentsContent.includes('优先走 Native，DOM'));
 });
 
-test('Tier 1: F17 - Latest Native Manifest Cross-Version Anti-Regression Gate (Recent Omissions)', () => {
+test('Tier 1: F17 - Native regression gates for inline strings and official message catalogs', () => {
     const libDir = path.join(__dirname, '..', 'lib');
     const ruleFiles = fs.readdirSync(libDir)
         .filter(f => /^frontend-rules-\d+\.json$/.test(f))
         .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
     assert.ok(ruleFiles.length > 0, 'Expected at least one frontend-rules-*.json manifest');
 
-    const latestFile = ruleFiles[ruleFiles.length - 1];
+    // Keep the inline-string checks on the last generation that uses those
+    // renderers. For i18n builds also check the actual catalog consumers in
+    // native-2411.test.js, including both callers of each shared formatter.
+    const newest = require(path.join(libDir, ruleFiles.at(-1)));
+    if (newest.i18n) {
+        const changes = newest.rules.map(r => r.after).join('\n');
+        assert.equal(changes.split('__AG_ZH_CN_CATALOG__').length, 2);
+        assert.match(changes, /appConfigLocale:"zh-CN"/);
+        assert.ok(newest.rules.some(r => r.after.includes('__agFrontendText2290.announcement(')
+            && r.after.includes('__agFrontendText2290(')));
+        assert.match(changes, /__agFrontendCatalog2290\.group\(\w+,"description"\)/);
+        assert.match(changes, /__agFrontendText2290\(/);
+        assert.doesNotMatch(changes, /telemetryKey:"[\u4e00-\u9fff]/);
+        for (const [id, expected] of Object.entries(require('../lib/frontend-rules-2411.json').i18n.overrides)) {
+            assert.ok(!newest.i18n.preserved.includes(id), `Previously translated message ${id} was exempted: ${expected}`);
+            assert.match(newest.i18n.overrides[id] ?? '', /\p{Script=Han}/u, `Review migrated message ${id}: ${expected}`);
+        }
+    }
+    const latestFile = ruleFiles.findLast(file => !require(path.join(libDir, file)).i18n);
     const latestManifest = JSON.parse(fs.readFileSync(path.join(libDir, latestFile), 'utf8'));
     const allAfter = latestManifest.rules.map(r => r.after).join('\n');
 

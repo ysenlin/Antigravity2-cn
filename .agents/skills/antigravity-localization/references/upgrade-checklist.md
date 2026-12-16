@@ -69,7 +69,12 @@
   ```powershell
   node .agents/skills/antigravity-localization/scripts/check-upgrade-regression.js --phase end --old-rules lib/frontend-rules-<旧版>.json --new-rules lib/frontend-rules-<新版>.json --new <新版language_server或main.js> [--old <旧版language_server或main.js>]
   ```
-- **跨版本规则迁移四项必检陷阱（2.40.0 沉淀）**：
+- **官方语言表与消息调用（2.41.1 起）**
+  - 优先传入两版官方语言服务，脚本自动读取内嵌目录。使用解包后的脚本时，新版同时传入 `--new-locale-en <en.json> --new-locale-zh <zh-CN.json>`，旧版使用语言表时再传 `--old-locale-zh <旧版 zh-CN.json>`。使用 `--json` 保存完整报告，`--top` 仅供预览。
+  - 开始时沿 `locale.moved` 从消失片段追到消息 ID 和消费者。剩余片段逐项检查模板改写、共享函数、后端数据和第二个显示入口。迁移前后的规则数量不能用来计算覆盖率。
+  - 收尾时检查键集合、直接调用、原译与覆盖译文的占位符元数据及 ICU 分支。给同文、无汉字和需要修订的消息分类。保留无豁免的原始结果；有理由保留的协议值、遥测键等按本次版本逐处核对后才能通过 `--allow` 重跑，不跨版套用名单。
+  - 以 `AG_DARWIN_2411_BINARY`、`AG_WINDOWS_2411_BINARY` 指向原版二进制，`AG_ASAR_2411_DIST` 指向解包后的 `dist`，执行 2.41.1 回归。检查真实窗口 `lang`、Native 标记、带查询参数的脚本、重复调用同一格式化函数的各个显示入口。插件市场逐一展开分类和“查看更多”，独立检查普通卡片、精选卡片、远程连接器，并用名称相同的自定义项作反例。
+- **跨版本规则迁移必查项**：
   1. **Proto 枚举宿主名漂移**：如 `I.SlashCommandType` → `H.SlashCommandType`、`M.CortexStepStatus` → `L.CortexStepStatus`。当 hook 规则的 `after` 引用了不在 `before` 中的单字母枚举宿主时，骨架自动重映射无法感知，必须专门检索新版宿主名并写入 `tests/native-<ver>.test.js` 反向断言（禁止残留旧宿主名）。
   2. **同名 `telemetryKey` 隔离保护**：部分设置控件存在 `label` 与 `telemetryKey` 同文（如 `label:"Enable AI credit overages",telemetryKey:"Enable AI credit overages"`），严禁纯字符串盲替，必须锚定完整属性上下文仅译 `label`、保留 `telemetryKey` 原值。
   3. **三元表达式真分支冒号邻接防漏**：脚本自动排除 `next === ':'`（用于跳过对象键）时，会把 `cond ? "Unmute Tab" : "Mute Tab"` 等三元真分支一并跳过；新增词条需对照三元表达式单独核查补规则。
@@ -286,10 +291,10 @@ Windows 子进程调用使用参数数组，避免通过 `cmd.exe` 拼接带空�
 
 `Antigravity 2.x`（本仓）与 `Antigravity IDE 2.6+`（兄弟仓 `D:\project\Antigravity-IDE-cn`）在底层已共用 `~/.gemini/antigravity/conversations/*.db`、`brain/`、Go 语言服务二进制提示词模板（`language_server.exe` vs `~/.gemini/bin/agy.exe` 的 4 条等长提示词）以及回环 HTTP `/main.js` React 前端组件。每次版本升级时必须执行以下**趋同度观察**：
 
-1. **升级时必查的 4 项趋同指标**：
+1. **升级时必查的趋同指标**：
    - **Go 二进制提示词同源性**：核对新版 `language_server` 与 `agy.exe` 的 4 条提示词（会话标题 ①、子智能体 `Role` ②、通用 `toolSummary` ③、`run_command` 摘要 ④）是否保持字节级一致；任一端新增/变更模板时须双向同步 `lib/title-prompt.js` 与 `title_prompt_patch.js`。
    - **回环前端 `/main.js` 同构度**：对比 `language_server.exe` 内嵌 ZIP 中的 `main.js` 与 `agy.exe --hub` 提供的 `/main.js`（`agy_hub_web`）的组件结构与词条重合率。
-   - **上游官方 i18n 架构预警（2026-12-14 `agy 1.5.30` 实测观察）**：邻居仓 `Antigravity2-IDE-CN` 在 `agy 1.5.30`（构建时间 2026-12-12）已观测到官方前端大规模迁移至 `chrome.i18n.getMessage("<id>")` + 内嵌 `/i18n/zh-CN.json`（6,870 条，其中 6,354 条已有官方简体中文、516 条仍为英文），默认由 `enable-i18n` 开关控制。Desktop 2.41.0+ 升级审计时应优先检查内嵌 ZIP 是否新增 `/i18n/zh-CN.json` 及 `enable-i18n` 入口，届时可采用“强制开启官方 `zh-CN` locale + 稀疏覆盖未译英文表 + 保留剩余硬编码规则”的轻量路线。
+   - **官方 i18n 迁移**：Desktop 2.41.1 已采用 `chrome.i18n.getMessage` 和内嵌语言表。邻居项目只作对照，以当前 Desktop 官方包的 ID、消息、占位符和最终调用点为准，详见[跨版本防回退脚本门禁](#跨版本防回退脚本门禁)。
    - **工具卡片与状态词源共享率**：核对 `lib/tool-card-labels.js` 的通用工具前缀、系统通知、消息头与错误模板在两端 Webview 中的复用比例。
    - **宿主专属边界占比**：评估纯 Electron 壳（`app.asar` + `ElectronAsar` PE 资源）与 VS Code 壳（`resources/app` NLS + `product.json` checksums + `hub_loader.js`）的差异是否进一步收敛为薄适配层。
 2. **启动合并的触发条件与 Git 双分支 / 双工作树（Dual-Branch & Dual-Worktree）演进方案**：

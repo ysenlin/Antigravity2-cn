@@ -40,15 +40,15 @@
 
 </details>
 
-## 当前版本（v2.39.0）
+## 当前适配版本（2.41.1）
 
 | 项目 | 说明 |
 |---|---|
-| 当前适配版本 | **Antigravity 2.39.0**（macOS arm64、Windows x64），同时保留 `2.29.0`–`2.38.0` 等历史构建的既有支持 |
-| 汉化架构 | 双平台共用 Native 前端规则清单（`lib/frontend-rules-2390.json`，4498 条规则），2.33.0+ 生产态停用 DOM 监视器；DOM 兜底侧保留旧版兼容 |
+| 当前适配版本 | **Antigravity 2.41.1**（macOS arm64、Windows x64） |
+| 汉化架构 | 安装时读取语言服务自带的简体中文消息表，配合 `lib/frontend-rules-2411.json` 和共用词典，在本地 Hub 加载前完成汉化。常规运行不开启全局 DOM 监视器 |
 | 语言服务提示词补丁 | 双平台各自绑定官方 `language_server` SHA-256 与 Windows `RSDS` 指纹，覆盖 **8 处等长提示词模板**（会话标题、子智能体 `Role`、并列子智能体 `Role`、通用/命令 `toolSummary`、`update_focus`、`update_steps` 与浏览器浮层 `intention`），内嵌 ZIP 逐字节不变 |
-| 本轮核心更新 | 适配 Antigravity 2.39.0 双平台 Native 汉化与 `dist/tray.js` `formatRunningAgentsLabel(count)` 托盘运行数；修复交付清单版本白名单；结合 Windows/macOS 实机逐点排查与跨版本深度审计，累计补齐模型额度动态说明、账户页与删除数据弹窗、本地权限弹层、自动化与新建表单、内置 `Swarm` 插件描述、模型等级 `(XHigh)`、语音设置与弹窗、后台任务完成标题 `KHd` 及 35+ 处高频 UI 与动态拼接回退 |
-| 回归门禁 | 新增 2.39.0 跨版本防回退门禁（`tests/native-2390.test.js`、`tests/frontend-2390.test.js`）并全面加固 F17 防回退清单；全量 `node --test`（426 项）与 macOS 官方 2.39.0 二进制实测通过 |
+| 本轮核心更新 | 接入 6,957 个官方消息 ID，补译 562 条英文、修订 57 条中文。同步适配插件市场、账号验证、SSH 登录回调、语音、托盘和共享窗口控件 |
+| 回归门禁 | 检查消息 ID、变量与复数分支、最终脚本哈希和跨版本英文残留。运行时还需验证菜单、动态通知和后端下发的描述 |
 | 运行要求 | Node.js；ASAR 解包/打包为内置纯 Node 实现，无需联网。Windows 完整性写入优先使用仓库内 `vendor/node_modules/resedit` |
 | 发布语言 | 简体中文（24 个有序静态词典分片 `dicts/*.json`） |
 
