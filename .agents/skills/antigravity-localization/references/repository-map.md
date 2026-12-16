@@ -2,6 +2,13 @@
 
 本文件记录易随实现演进的代码分布和契约。根 `AGENTS.md` 只保留全仓稳定规则；具体任务先由 `SKILL.md` 路由，再按需读取本文件或升级清单。
 
+## 2.41.1 消息表与显示入口
+
+- 双平台分别锁定官方语言服务，内嵌 `main.js` 相同。入口为本地 HTTP 的 `/main.js?v=2247c7df`。交付脚本、语言表和运行窗口的 Native 标记分别验证，不能只检查安装日志。
+- `lib/tool-card-archive.js` 仅读取 ZIP。安装时由 `lib/frontend-assets.js` 将官方 `i18n/zh-CN.json` 传给 `lib/frontend-source-2290.js`。按 `frontend-rules-2411.json` 的哈希及 ID 覆盖消息，保留官方初始化、替换和复数格式化函数。规则中的目录标记必须恰好出现一次。
+- `i18n.overrides` 维护该版消息修订，`i18n.preserved` 记录保留原文的 ID。无消息 ID 的普通显示文本和动态字段继续使用词典及 Native helper。插件普通卡片、插件包成员、精选卡片、远程连接器、分类名称与说明分别验收，保留用户内容和搜索原值。
+- `lib/remote-ssh.js` 负责 `dist/remote/signInCallback.js` 独立回调页与远程窗口错误。共享窗口按钮由 `lib/injections.js` 校验和替换。回归见 `tests/asar-2411.test.js`、`tests/native-2411.test.js`、`tests/upgrade-regression.test.js`。
+
 ## 入口与唯一真相源
 
 | 路径 | 职责 | 修改时的最低验证 |
@@ -12,7 +19,7 @@
 | `lib/static-ui-labels.js` | 有字段归属、词义不同于通用动作的静态短词，如模型徽标 New/Notice；原生和 DOM 回退读取同表 | 不改变通用字典，不碰模型名；未知字段值原样 |
 | `lib/runtime-audit.js` / `lib/audit.js` | 默认关闭的本地漏译收集；官方 ASAR、递归 bundle/缓存目录和运行时 JSON 的候选审计、基线对比 | 开关、禁区/敏感标识、上限、真实生成脚本、混排复核、ASAR sidecar 完整性 |
 | `lib/renderer.js` / `lib/renderer/*.js` | `renderer.js` 按显式清单组装浏览器源码并生成一个自包含 IIFE；动态规则实现位于分片文件 | 生成产物语法、DOM 行为、优先级与单一监听器 |
-| `lib/frontend-assets.js` / `lib/frontend-delivery.js` | Windows 2.29.0 / 2.29.1 / 2.31.0 / 2.31.2 / 2.32.0 / 2.32.1 / 2.32.2 / 2.33.0 / 2.34.0 / 2.35.1 / 2.35.2 / 2.36.0 / 2.37.0 / 2.38.0 / 2.39.0 / 2.40.0 / 2.40.1 与 macOS 2.29.0 / 2.29.1 / 2.31.2 / 2.32.0 / 2.33.0 / 2.34.0 / 2.35.1 / 2.35.2 / 2.36.0 / 2.37.0 / 2.38.0 / 2.39.0 / 2.40.0 / 2.40.1 的安装期中文源码生成、ASAR 条件插入点和仅主窗口精确脚本请求的交付。版本适配须同时验证安装端 owner 哈希和运行端 manifest 版本 | 源码/owner 哈希、Hub 主 frame 与 initiator、一次性路由、异步协议注册、超时/重启/退出、幂等还原和真实 Electron |
+| `lib/frontend-assets.js` / `lib/frontend-delivery.js` | Windows 2.29.0 / 2.29.1 / 2.31.0 / 2.31.2 / 2.32.0 / 2.32.1 / 2.32.2 / 2.33.0 / 2.34.0 / 2.35.1 / 2.35.2 / 2.36.0 / 2.37.0 / 2.38.0 / 2.39.0 / 2.40.0 / 2.40.1 / 2.41.1 与 macOS 2.29.0 / 2.29.1 / 2.31.2 / 2.32.0 / 2.33.0 / 2.34.0 / 2.35.1 / 2.35.2 / 2.36.0 / 2.37.0 / 2.38.0 / 2.39.0 / 2.40.0 / 2.40.1 / 2.41.1 的安装期中文源码生成、ASAR 条件插入点和仅主窗口精确脚本请求的交付。版本适配须同时验证安装端 owner 哈希和运行端 manifest 版本 | 源码/owner 哈希、Hub 主 frame 与 initiator、一次性路由、异步协议注册、超时/重启/退出、幂等还原和真实 Electron |
 | `lib/desktop-hud.js` | macOS 2.33.0、2.34.0 独立桌面控制浮层，翻译 `dist/computer/hud{,State,Agents}.js` 的显示字段（2.35.1 起改由原生 Swift `agy-desktop-helper` 承担，ASAR 内已移除该三文件） | 动态状态与数量、原始应用名、停止/继续的消息和令牌、重复注入与锚点漂移 |
 | `lib/frontend-source-2290.js` / `lib/frontend-rules-*.json` / `lib/frontend-text.js` | 各受支持官方前端的精确位置变换及已确认 UI 点的纯文本规则；按输入哈希选择清单，不扫描 DOM，不包装全局 React 工厂 | input/helper/output 三哈希、原 token、顺序/不重叠、词法边界和标识绑定、未知回退、技术/用户内容不改、真实消费者与实际 UI |
 | `lib/injections.js` / `lib/constants.js` / `lib/wsl-splash.js` | 八个常驻 ASAR 注入面、条件面 `dist/provisionSplash.js`、清理函数、标记与必需目标 | 插入点、幂等与 ASAR 产物 |
@@ -87,7 +94,7 @@ Windows 2.28.2 与 2.29.0 的会话工具卡片由语言服务经本地 HTTPS �
   - **DOM 监视器下线防回退准则**：DOM 监视器下线暴露出的所有动态文案（斜杠命令描述、子智能体事件流、状态通知、时间戳），必须在 Native 前端注入侧（`lib/frontend-text.js` 的 `__agFrontendText2290` 内部）全量对齐与实现，坚决杜绝 Native 模式与 DOM 模式“两张皮”，确保两轨语义 100% 趋同。
   - **二进制内嵌物理扇区与外层 Native 规则边界**：
     - Windows `language_server.exe` 内嵌 ZIP 压缩扇区物理预算（`main.dataEnd - main.dataStart = 3,302,512 字节`）已达极限（剩余 0 字节）。**严禁修改 `lib/tool-card-headers-2290.js`**，防止超出扇区预算触发预检失败崩溃；
-    - 语言服务内嵌基准 `7ae69d6f...` 保持完全冻结。所有后续 UI 漏译与新增规则，必须统一维护在 Electron 外层 Native 规则清单（`lib/frontend-rules-2290.json`）与词典 Helper 中，享有不受 EXE 二进制扇区限制的充足空间。
+    - 旧版本语言服务的内嵌前端保持冻结。按官方 `main.js` 哈希选择对应的 `lib/frontend-rules-*.json`，只改 Electron 外层 Native 规则与词典 Helper。
   - **后端动态推送数据在 JS 源码中无字面量，必须接入渲染出口调度**：
     - 如 `Skills Used`（概览/侧边栏 Section 标题）与 `Message from Parent Agent`（活动卡片与悬浮气泡）等均由后端 gRPC/WebSocket 数据包动态推送到前端，在 JS 源码中不存在静态字面量；
     - 必须在通用渲染出口（Section 通用渲染器 `nzc`、消息活动通用渲染器 `__agActivity2290Raw` 等）统一接入 `__agFrontendText(...)` 调度，严禁直接裸传或因 `data-ag-localization-skip` 形成两轨双漏的死角。

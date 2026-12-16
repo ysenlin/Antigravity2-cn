@@ -88,10 +88,11 @@ test('upgrade regression script detects vanished rules at start and new residue 
     }
     assert.equal(failedCode, 1);
     const endLeakReport = JSON.parse(failedOut);
-    assert.equal(endLeakReport.regressionCount, 1);
+    assert.equal(endLeakReport.regressionCount, 2);
     assert.equal(endLeakReport.regressions[0].before, '"Zoom In"');
     assert.equal(endLeakReport.regressions[0].oldResidue, 0);
     assert.equal(endLeakReport.regressions[0].newResidue, 1);
+    assert.ok(endLeakReport.regressions.some(r => r.before === '"Version "' && r.source === 'template-phrase'));
 
     // 补全规则后 --phase end 退出码为 0
     const passOut = execFileSync(process.execPath, [

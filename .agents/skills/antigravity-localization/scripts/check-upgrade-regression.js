@@ -4,6 +4,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const vm = require('node:vm');
+const { isDeepStrictEqual } = require('node:util');
 
 const REPO_ROOT = path.resolve(__dirname, '../../../..');
 const { readEmbeddedMainJs } = require(path.join(REPO_ROOT, 'lib/tool-card-archive'));
@@ -16,41 +18,62 @@ function usage() {
   node .agents/skills/antigravity-localization/scripts/check-upgrade-regression.js \\
     --phase <start|end> --old-rules <旧规则.json> --new <新版language_server或main.js> \\
     [--old <旧版language_server或main.js>] [--new-rules <新版规则.json>] \\
+    [--new-locale-en <en.json>] [--new-locale-zh <zh-CN.json>] [--old-locale-zh <zh-CN.json>] \\
     [--allow <豁免.json>] [--top <数量>] [--json]
 
 说明:
-  --phase start  版本适配开始时运行，对比旧规则与新版源码，输出“规则归零/写法变化”和“新版出现次数增多”的待核对清单。
-  --phase end    版本适配结束时运行，执行新版规则替换并剥离注入 helper，检查已汉化词条的残余英文是否大于基线；发现新增残余返回非零退出码。`);
+  --phase start  查找旧规则归零、新增消费点和迁入官方语言表的候选。
+  --phase end    重放规则、检查语法和残余英文，并核验语言表分类、调用键及译文占位符。
+  二进制输入自动读取官方语言表。使用解包后的 main.js 时可显式传入语言表。
+  JSON 默认输出完整报告。--top 只限制明细数量，问题总数和退出码保持完整。`);
 }
 
 function parseArgs(argv) {
-    const opts = { top: 30, json: false };
+    const opts = { json: false };
+    const values = new Map([
+        ['--phase', 'phase'], ['--old', 'old'], ['--new', 'new'],
+        ['--old-rules', 'oldRules'], ['--new-rules', 'newRules'], ['--allow', 'allow'],
+        ['--old-locale-zh', 'oldLocaleZh'], ['--new-locale-en', 'newLocaleEn'],
+        ['--new-locale-zh', 'newLocaleZh'], ['--top', 'top'],
+    ]);
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
         if (arg === '--help' || arg === '-h') { opts.help = true; continue; }
         if (arg === '--json') { opts.json = true; continue; }
-        if (arg === '--phase') { opts.phase = argv[++i]; continue; }
-        if (arg === '--old') { opts.old = argv[++i]; continue; }
-        if (arg === '--new') { opts.new = argv[++i]; continue; }
-        if (arg === '--old-rules') { opts.oldRules = argv[++i]; continue; }
-        if (arg === '--new-rules') { opts.newRules = argv[++i]; continue; }
-        if (arg === '--allow') { opts.allow = argv[++i]; continue; }
-        if (arg === '--top') { opts.top = Number(argv[++i]) || 30; continue; }
+        const key = values.get(arg);
+        if (key) {
+            const value = argv[++i];
+            if (!value || value.startsWith('--')) throw new Error(arg + ' 缺少参数');
+            opts[key] = key === 'top' ? Number(value) : value;
+            continue;
+        }
         throw new Error(`未知参数: ${arg}`);
     }
+    if (opts.top !== undefined && (!Number.isSafeInteger(opts.top) || opts.top < 1)) {
+        throw new Error('--top 必须是正整数');
+    }
+    opts.top ??= opts.json ? Infinity : 30;
     return opts;
 }
 
-function loadMainJs(targetPath) {
+function loadFrontend(targetPath, enPath, zhPath) {
     const buf = fs.readFileSync(targetPath);
-    if (path.extname(targetPath).toLowerCase() === '.js') {
-        return buf.toString('utf8');
-    }
-    const { main } = readEmbeddedMainJs(buf);
-    return main.bytes.toString('utf8');
+    const archive = path.extname(targetPath).toLowerCase() === '.js' ? null : readEmbeddedMainJs(buf);
+    const locale = (name, explicitPath) => {
+        const embedded = archive?.entries.find(entry => entry.name === 'i18n/' + name + '.json')?.bytes;
+        if (!explicitPath) return embedded;
+        const supplied = fs.readFileSync(explicitPath);
+        if (archive && !embedded?.equals(supplied)) throw new Error('语言表与内嵌 ZIP 不匹配: ' + name);
+        return supplied;
+    };
+    return {
+        source: (archive ? archive.main.bytes : buf).toString('utf8'),
+        en: locale('en', enPath),
+        zh: locale('zh-CN', zhPath),
+    };
 }
 
-function applyManifestBody(source, manifest, label) {
+function applyManifestBody({ source, zh }, manifest, label) {
     const hash = sha256(source);
     if (manifest.inputSha256 && hash !== manifest.inputSha256) {
         throw new Error(`${label} inputSha256 不匹配: 实际 ${hash}，期望 ${manifest.inputSha256}`);
@@ -60,51 +83,81 @@ function applyManifestBody(source, manifest, label) {
         throw new Error(`${label} helperSha256 不匹配`);
     }
     const chunks = [];
+    const scanChunks = manifest.i18n ? [] : null;
     let cursor = 0;
-    for (const { start, before, after } of manifest.rules) {
+    const rules = manifest.i18n
+        ? require(path.join(REPO_ROOT, 'lib/frontend-source-2290')).materializeFrontendRules(manifest, zh)
+        : manifest.rules;
+    for (let index = 0; index < rules.length; index++) {
+        const { start, before, after } = rules[index];
         if (!Number.isSafeInteger(start) || start < cursor || source.slice(start, start + before.length) !== before) {
             throw new Error(`${label} 规则偏移或原文失配: start=${start}`);
         }
-        chunks.push(source.slice(cursor, start), after);
+        const unchanged = source.slice(cursor, start);
+        chunks.push(unchanged, after);
+        // Validate the exact installed output, but count only executable
+        // consumers. The inlined locale table is audited by message ID.
+        if (scanChunks) scanChunks.push(unchanged, manifest.rules[index].after);
         cursor = start + before.length;
     }
-    chunks.push(source.slice(cursor));
+    const tail = source.slice(cursor);
+    chunks.push(tail);
+    if (scanChunks) scanChunks.push(tail);
     const body = chunks.join('');
     if (manifest.outputSha256 && sha256(helper + body) !== manifest.outputSha256) {
         throw new Error(`${label} outputSha256 不匹配`);
     }
-    return body;
+    if (label === 'new') new vm.Script(helper + body, { filename: 'localized/main.js' });
+    const context = vm.createContext({});
+    new vm.Script(helper).runInContext(context);
+    const translate = vm.runInContext('__agFrontendText2290', context);
+    return { body: scanChunks ? scanChunks.join('') : body, translate };
 }
 
-function isWrappedByFrontendHelper(haystack, pos) {
-    const prefix = haystack.slice(Math.max(0, pos - 28), pos);
-    return prefix.endsWith('__agFrontendText2290(')
-        || prefix.endsWith('__agFrontendText2290.announcement(')
-        || prefix.endsWith('__agFrontendCatalog2290.group(');
+// Quote-only minifier changes should not hide a display string. Keep escaped
+// and interpolated expressions exact unless we can safely read their value.
+function literalValue(token) {
+    const quote = token[0];
+    if (!['"', "'", String.fromCharCode(96)].includes(quote) || token.at(-1) !== quote) return null;
+    const inner = token.slice(1, -1);
+    return inner.includes(quote) || /[\\\r\n]|\$\{/.test(inner) ? null : inner;
 }
 
-function countUnwrappedOccurrences(haystack, needle) {
-    if (!needle) return 0;
-    let count = 0;
-    let pos = 0;
-    while ((pos = haystack.indexOf(needle, pos)) !== -1) {
-        if (!isWrappedByFrontendHelper(haystack, pos)) count++;
-        pos += needle.length;
-    }
-    return count;
-}
-
-function findContexts(haystack, needle, limit = 2) {
-    const contexts = [];
-    let pos = 0;
-    while ((pos = haystack.indexOf(needle, pos)) !== -1 && contexts.length < limit) {
-        if (!isWrappedByFrontendHelper(haystack, pos)) {
-            const snippet = haystack.slice(Math.max(0, pos - 35), pos + needle.length + 35).replace(/\s+/g, ' ');
-            contexts.push({ offset: pos, snippet });
+function scanOccurrences(haystack, needle, translate) {
+    const result = { count: 0, displayCount: 0, fields: {}, samples: [] };
+    const literal = literalValue(needle);
+    const rawTokens = literal === null ? [needle] : ['"', "'", String.fromCharCode(96)]
+        .filter(quote => !literal.includes(quote)).map(quote => quote + literal + quote);
+    const knownMethods = ['announcement', 'modelLabel', 'onboardingGreeting', 'questionCount', 'quota', 'quotaLabel', 'scheduleClock'];
+    const display = /(?:^|[,{])\s*(["']?)(label|title|caption|description|text|children|heading|tooltip|placeholder|aria-label|aria-description|alt|message)\1\s*:\s*$/;
+    for (const token of rawTokens) {
+        let pos = -1;
+        while ((pos = haystack.indexOf(token, pos + 1)) !== -1) {
+            // A matching escaped quote can be part of a wider string.
+            if (literal !== null && haystack[pos - 1] === '\\') continue;
+            const prefix = haystack.slice(Math.max(0, pos - 96), pos);
+            const end = pos + token.length;
+            const wrapped = translate && literal !== null
+                && /^\s*\)/.test(haystack.slice(end, end + 18))
+                && /(?<![\w$.])__agFrontendText2290(?:\.(\w+))?\s*\(\s*$/.exec(prefix);
+            if (wrapped) {
+                const method = wrapped[1];
+                const translated = !method ? translate(literal) : knownMethods.includes(method) && translate[method](literal);
+                if (translated !== literal && /\p{Script=Han}/u.test(translated)) continue;
+            }
+            const field = literal !== null && display.exec(prefix)?.[2];
+            result.count++;
+            if (field) {
+                result.displayCount++;
+                result.fields[field] = (result.fields[field] ?? 0) + 1;
+            }
+            if (result.samples.length < 2 || (field && !result.samples.some(sample => sample.field === field))) {
+                const snippet = haystack.slice(Math.max(0, pos - 35), end + 35).replace(/\s+/g, ' ');
+                result.samples.push({ offset: pos, snippet, ...(field ? { field } : {}) });
+            }
         }
-        pos += needle.length;
     }
-    return contexts;
+    return result;
 }
 
 function groupRuleCounts(rules) {
@@ -116,11 +169,169 @@ function groupRuleCounts(rules) {
     return map;
 }
 
+function readLocale(buffer, label) {
+    if (!buffer) return null;
+    const entries = JSON.parse(buffer.toString('utf8'));
+    if (!entries || Array.isArray(entries) || typeof entries !== 'object') throw new Error(label + ' 应为消息表');
+    for (const [id, row] of Object.entries(entries)) {
+        if (!row || typeof row.message !== 'string') throw new Error(label + ' 无效消息: ' + id);
+    }
+    return entries;
+}
+
+function findLocaleMoves(vanished, en) {
+    const byMessage = new Map();
+    for (const [id, { message }] of Object.entries(en)) {
+        const ids = byMessage.get(message) ?? [];
+        ids.push(id);
+        byMessage.set(message, ids);
+    }
+    const moved = [];
+    for (const { before, phrases } of vanished) {
+        const messages = new Set([literalValue(before), ...phrases.map(phrase => literalValue(phrase.before))]);
+        for (const message of messages) {
+            const ids = byMessage.get(message);
+            if (ids) moved.push({ before, message, ids });
+        }
+    }
+    return moved;
+}
+
+// Chrome message substitutions and ICU arguments use different syntaxes.
+// Traverse ICU branches so losing a variable or # in only one branch fails.
+function placeholderSignature(message) {
+    const parts = [];
+    function scan(start, scope = '', branch = false, plural = false) {
+        let index = start;
+        while (index < message.length) {
+            const char = message[index];
+            if (branch && char === '}') return index + 1;
+            if (char === "'" && /['{}#]/.test(message[index + 1] ?? '')) {
+                const end = message.indexOf("'", index + 1);
+                if (end !== -1) {
+                    index = end + 1;
+                    continue;
+                }
+            }
+            if (plural && char === '#') parts.push(scope + '#');
+            if (char === '$') {
+                const named = /^(?:\$[A-Z0-9_]+\$|\$\d+)/i.exec(message.slice(index));
+                if (named) {
+                    parts.push(scope + named[0].toUpperCase());
+                    index += named[0].length;
+                    continue;
+                }
+            }
+            if (char === '{') {
+                const arg = /^\{\s*([A-Z0-9_]+)\s*([},])/i.exec(message.slice(index));
+                if (arg?.[2] === '}') {
+                    parts.push(scope + '{' + arg[1] + '}');
+                    index += arg[0].length;
+                    continue;
+                }
+                if (arg?.[2] === ',') {
+                    const type = /^\s*(plural|selectordinal|select)\s*,\s*/.exec(message.slice(index + arg[0].length));
+                    if (type) {
+                        const head = scope + '{' + arg[1] + ',' + type[1] + ',';
+                        index += arg[0].length + type[0].length;
+                        const offset = /^offset:\s*\d+\s*/.exec(message.slice(index));
+                        if (offset) index += offset[0].length;
+                        parts.push(head + (offset?.[0].replace(/\s/g, '') ?? ''));
+                        const selectors = new Set();
+                        for (;;) {
+                            const selector = /^\s*([\w-]+|=-?\d+)\s*\{/.exec(message.slice(index));
+                            if (!selector) break;
+                            if (selectors.has(selector[1])) throw new Error('重复的 ICU 分支');
+                            selectors.add(selector[1]);
+                            parts.push(head + selector[1]);
+                            index = scan(index + selector[0].length, head + selector[1] + '}', true, plural || type[1] !== 'select');
+                        }
+                        index += /^\s*/.exec(message.slice(index))[0].length;
+                        if (!selectors.has('other') || message[index] !== '}') throw new Error('无效的 ICU 分支');
+                        index++;
+                        continue;
+                    }
+                }
+            }
+            index++;
+        }
+        if (branch) throw new Error('未闭合的 ICU 分支');
+        return index;
+    }
+    scan(0);
+    return parts.sort().join('\n');
+}
+
+function auditLocale(en, zh, i18n, source, top) {
+    if (!en && !zh && !i18n) return null;
+    if (!en || !zh) throw new Error('语言表验收需要同时提供官方 en.json 和 zh-CN.json');
+    if (!i18n || !i18n.overrides || typeof i18n.overrides !== 'object' || Array.isArray(i18n.overrides)
+        || !Array.isArray(i18n.preserved)) {
+        throw new Error('语言表验收需要 i18n.overrides 对象及 i18n.preserved 数组');
+    }
+    const { overrides } = i18n;
+    const issues = [];
+    const preserved = new Set();
+    for (const id of i18n.preserved) {
+        if (typeof id !== 'string' || !Object.hasOwn(en, id) || !Object.hasOwn(zh, id)) issues.push({ id, issue: 'unknown-preserved-id' });
+        if (preserved.has(id)) issues.push({ id, issue: 'duplicate-preserved-id' });
+        preserved.add(id);
+    }
+    const called = new Set([...source.matchAll(/\bchrome\s*\.\s*i18n\s*\.\s*getMessage\s*\(\s*(["'])([\w.-]+)\1\s*(?=[,)])/g)].map(m => m[2]));
+    const missing = new Set([...Object.keys(en), ...Object.keys(zh), ...called]
+        .filter(id => !Object.hasOwn(zh, id) || !Object.hasOwn(en, id)));
+    for (const id of missing) issues.push({ id, issue: 'missing-key' });
+    for (const [id, value] of Object.entries(overrides)) {
+        if (missing.has(id) || !Object.hasOwn(en, id)) {
+            issues.push({ id, issue: 'unknown-override-id' });
+            continue;
+        }
+        if (preserved.has(id)) issues.push({ id, issue: 'conflicting-classification' });
+        if (typeof value !== 'string' || !value.trim() || value === zh[id].message) {
+            issues.push({ id, issue: 'invalid-override' });
+        }
+    }
+    for (const [id, row] of Object.entries(en)) {
+        if (missing.has(id)) continue;
+        const value = Object.hasOwn(overrides, id) ? overrides[id] : zh[id].message;
+        if (!isDeepStrictEqual(row.placeholders, zh[id].placeholders)) {
+            issues.push({ id, issue: 'placeholder-metadata-mismatch' });
+        }
+        if (typeof value !== 'string' || !value.trim()) {
+            if (!Object.hasOwn(overrides, id)) issues.push({ id, issue: 'empty-message' });
+            continue;
+        }
+        try {
+            if (placeholderSignature(row.message) !== placeholderSignature(value)) {
+                issues.push({ id, issue: 'placeholder-mismatch', en: row.message, translation: value });
+            }
+        } catch (error) {
+            issues.push({ id, issue: 'invalid-message-format', detail: error.message });
+        }
+        if (!preserved.has(id) && !Object.hasOwn(overrides, id)
+            && (row.message === value || !/\p{Script=Han}/u.test(value))) {
+            issues.push({ id, issue: 'unclassified', en: row.message, zh: value });
+        }
+    }
+    return {
+        englishCount: Object.keys(en).length,
+        chineseCount: Object.keys(zh).length,
+        directCallIdCount: called.size,
+        overrideCount: Object.keys(overrides).length,
+        preservedCount: preserved.size,
+        issueCount: issues.length,
+        issues: issues.slice(0, top),
+        replayBlocked: issues.some(row => ['unknown-override-id', 'invalid-override', 'placeholder-mismatch', 'invalid-message-format'].includes(row.issue)),
+    };
+}
+
 function runStartPhase(opts) {
     const oldRules = JSON.parse(fs.readFileSync(opts.oldRules, 'utf8'));
     const newRules = opts.newRules ? JSON.parse(fs.readFileSync(opts.newRules, 'utf8')) : null;
-    const newSrc = loadMainJs(opts.new);
-    const oldSrc = opts.old ? loadMainJs(opts.old) : null;
+    const newFrontend = loadFrontend(opts.new, opts.newLocaleEn, opts.newLocaleZh);
+    const newSrc = newFrontend.source;
+    const oldSrc = opts.old ? loadFrontend(opts.old, null, opts.oldLocaleZh).source : null;
+    const en = readLocale(newFrontend.en, 'en.json');
 
     const oldCounts = groupRuleCounts(oldRules.rules);
     const newRuleCounts = newRules ? groupRuleCounts(newRules.rules) : null;
@@ -130,23 +341,32 @@ function runStartPhase(opts) {
     const uncoveredDelta = [];
 
     for (const [before, oldRuleCount] of oldCounts.entries()) {
-        const inNew = countUnwrappedOccurrences(newSrc, before);
-        const inOld = oldSrc ? countUnwrappedOccurrences(oldSrc, before) : null;
+        const inNew = scanOccurrences(newSrc, before).count;
+        const inOld = oldSrc ? scanOccurrences(oldSrc, before).count : null;
         const newRuleCount = newRuleCounts ? (newRuleCounts.get(before) || 0) : null;
 
         if (inNew === 0) {
-            vanished.push({ before, oldRuleCount, inOld, inNew });
+            vanished.push({ before, oldRuleCount, inOld, inNew, phrases: [] });
             continue;
         }
         if (newRuleCounts && newRuleCount < oldRuleCount && inNew >= oldRuleCount) {
             uncoveredDelta.push({ before, oldRuleCount, newRuleCount, inNew });
-        } else if (oldSrc && inNew > inOld && (!newRuleCounts || newRuleCount <= oldRuleCount)) {
+        } else if (oldSrc && inNew > inOld && (!newRuleCounts || newRuleCount - oldRuleCount < inNew - inOld)) {
             expanded.push({ before, oldRuleCount, inOld, inNew, newRuleCount });
         } else if (!oldSrc && inNew > oldRuleCount && /^["'`]/.test(before) && /["'`]$/.test(before)) {
             expanded.push({ before, oldRuleCount, inNew, newRuleCount });
         }
     }
 
+    const vanishedByRule = new Map(vanished.map(row => [row.before, row]));
+    for (const { before, after } of oldRules.rules) {
+        const row = vanishedByRule.get(before);
+        if (!row || row.phrases.length) continue;
+        row.phrases = extractTranslatedSubPhrases(before, after).map(phrase => ({
+            before: phrase.before, ...scanOccurrences(newSrc, phrase.before),
+        }));
+    }
+    const moved = en ? findLocaleMoves(vanished, en) : [];
     const report = {
         phase: 'start',
         oldRulesCount: oldRules.rules.length,
@@ -154,9 +374,11 @@ function runStartPhase(opts) {
         vanishedCount: vanished.length,
         expandedCount: expanded.length,
         uncoveredDeltaCount: uncoveredDelta.length,
+        truncated: [vanished, expanded, uncoveredDelta, moved].some(rows => rows.length > opts.top),
         vanished: vanished.slice(0, opts.top),
         expanded: expanded.slice(0, opts.top),
         uncoveredDelta: uncoveredDelta.slice(0, opts.top),
+        ...(en ? { locale: { movedCount: moved.length, moved: moved.slice(0, opts.top) } } : {}),
     };
 
     if (opts.json) {
@@ -179,22 +401,30 @@ function runStartPhase(opts) {
             console.log(`   - ${item.before} (旧规则 ${item.oldRuleCount} -> 新规则 ${item.newRuleCount}, 新源码共 ${item.inNew})`);
         }
     }
+    if (en) {
+        console.log('4) 官方语言表中的旧规则原文 (' + moved.length + ' 项):');
+        for (const row of report.locale.moved) console.log('   - ' + row.message + ' [' + row.ids.join(', ') + ']');
+    }
+    if (report.truncated) console.log('详细报告已截断，可用 --json 查看完整结果。');
     return 0;
 }
 
 function extractTranslatedSubPhrases(before, after) {
-    // 提取复合表达式/getter/模板规则中被实际翻译掉的内嵌英文可见字面量，防止压缩变量改名后整串匹配归零漏检
-    if (/^["'][^"'\n]+["']$/.test(before)) return [];
+    if (literalValue(before) !== null) return [];
     const phrases = [];
-    const re = /"([A-Za-z][A-Za-z0-9 ,.':/()&\-–—…!?]{5,120})"/g;
-    let m;
-    while ((m = re.exec(before)) !== null) {
-        const quoted = m[0];
-        const inner = m[1];
+    for (const [quoted, , inner] of before.matchAll(/(["'])([A-Za-z][A-Za-z0-9 ,.':/()&\-–—…!?]{3,})\1/g)) {
+        // Discard matches that cross a quote inside the apparent literal.
+        if (literalValue(quoted) === null) continue;
         if (!/[a-z]/.test(inner)) continue;
         if (/^(?:flex|grid|text-|bg-|px-|py-|border-|rounded-|hover:|data-|aria-|whitespace-|truncate|shrink-|min-w-|max-w-)/.test(inner)) continue;
-        if (after.includes(quoted)) continue;
-        phrases.push(quoted);
+        if (scanOccurrences(after, quoted).count >= scanOccurrences(before, quoted).count) continue;
+        phrases.push({ before: JSON.stringify(inner), source: 'embedded-phrase' });
+    }
+    for (const [, template] of before.matchAll(/\x60([^\x60\\]*\$\{[^\x60\\]+)\x60/g)) {
+        for (const part of template.split(/\$\{[^{}]+\}/g)) {
+            if (!/^[ A-Za-z0-9,.':/()&\-–—…!?]+$/.test(part) || !/[A-Za-z]{4}/.test(part) || after.includes(part)) continue;
+            phrases.push({ before: JSON.stringify(part), source: 'template-phrase' });
+        }
     }
     return phrases;
 }
@@ -203,85 +433,68 @@ function runEndPhase(opts) {
     if (!opts.newRules) throw new Error('--phase end 必须提供 --new-rules');
     const oldRules = JSON.parse(fs.readFileSync(opts.oldRules, 'utf8'));
     const newRules = JSON.parse(fs.readFileSync(opts.newRules, 'utf8'));
-    const newSrc = loadMainJs(opts.new);
-    const oldSrc = opts.old ? loadMainJs(opts.old) : null;
+    const next = loadFrontend(opts.new, opts.newLocaleEn, opts.newLocaleZh);
+    const old = opts.old ? loadFrontend(opts.old, null, opts.oldLocaleZh) : null;
     const allowList = new Set(opts.allow ? JSON.parse(fs.readFileSync(opts.allow, 'utf8')) : []);
-
-    const newPatchedBody = applyManifestBody(newSrc, newRules, 'new');
-    const oldPatchedBody = oldSrc ? applyManifestBody(oldSrc, oldRules, 'old') : null;
+    const locale = auditLocale(readLocale(next.en, 'en.json'), readLocale(next.zh, 'zh-CN.json'),
+        newRules.i18n, next.source + '\n' + newRules.rules.map(rule => rule.after).join('\n'), opts.top);
+    const newPatched = !locale?.replayBlocked ? applyManifestBody(next, newRules, 'new') : null;
+    const oldPatched = newPatched && old ? applyManifestBody(old, oldRules, 'old') : null;
 
     const oldCounts = groupRuleCounts(oldRules.rules);
     const newCounts = groupRuleCounts(newRules.rules);
     const regressions = [];
-    const checkedTokens = new Set();
-
-    for (const [before, oldRuleCount] of oldCounts.entries()) {
-        if (allowList.has(before)) continue;
-        // 只对纯可见字符串字面量或明确组件/属性片段做残余计数，避免短关键字干扰
-        if (!(/^["'`][A-Za-z0-9]/.test(before) && /["'`]$/.test(before)) && before.length < 14) continue;
-
-        checkedTokens.add(before);
-        const newResidue = countUnwrappedOccurrences(newPatchedBody, before);
-        if (newResidue === 0) continue;
-
-        const oldResidue = oldPatchedBody ? countUnwrappedOccurrences(oldPatchedBody, before) : null;
-        const newRuleCount = newCounts.get(before) || 0;
-
-        if (oldPatchedBody !== null) {
-            if (newResidue > oldResidue) {
-                regressions.push({
-                    before, oldRuleCount, newRuleCount, oldResidue, newResidue,
-                    samples: findContexts(newPatchedBody, before, 2),
-                });
-            }
-        } else if (newRuleCount < oldRuleCount || newResidue > 0) {
-            // 无旧版源码对比时，仅报告“旧规则原本存在，但在新版规则中减少且仍有残余”的项
-            if (newRuleCount < oldRuleCount) {
-                regressions.push({
-                    before, oldRuleCount, newRuleCount, oldResidue: null, newResidue,
-                    samples: findContexts(newPatchedBody, before, 2),
-                });
+    const checks = new Map();
+    for (const [before, oldRuleCount] of oldCounts) {
+        if (before.length >= 14 || /^["'`][A-Za-z0-9]/.test(before) && /["'`]$/.test(before)) {
+            checks.set(before, { oldRuleCount });
+        }
+    }
+    if (oldPatched) {
+        for (const rule of oldRules.rules) {
+            for (const phrase of extractTranslatedSubPhrases(rule.before, rule.after)) {
+                const previous = checks.get(phrase.before);
+                if (!previous) checks.set(phrase.before, { source: phrase.source, oldRuleCount: 1 });
+                else if (previous.source) previous.oldRuleCount++;
             }
         }
     }
-
-    // 二次防线：对旧版复合表达式规则提取被翻译掉的内嵌英文短语，防止变量名/函数名变化导致整串归零漏检
-    if (oldPatchedBody !== null) {
-        const phraseRuleCounts = new Map();
-        for (const r of oldRules.rules) {
-            for (const phrase of extractTranslatedSubPhrases(r.before, r.after)) {
-                if (checkedTokens.has(phrase) || allowList.has(phrase)) continue;
-                phraseRuleCounts.set(phrase, (phraseRuleCounts.get(phrase) || 0) + 1);
-            }
-        }
-        for (const [phrase, oldRuleCount] of phraseRuleCounts.entries()) {
-            const newResidue = countUnwrappedOccurrences(newPatchedBody, phrase);
-            if (newResidue === 0) continue;
-            const oldResidue = countUnwrappedOccurrences(oldPatchedBody, phrase);
-            if (newResidue > oldResidue) {
-                regressions.push({
-                    before: phrase,
-                    source: 'embedded-phrase',
-                    oldRuleCount,
-                    newRuleCount: newCounts.get(phrase) || 0,
-                    oldResidue,
-                    newResidue,
-                    samples: findContexts(newPatchedBody, phrase, 2),
-                });
-            }
+    for (const [before, check] of checks) {
+        if (allowList.has(before)) continue;
+        if (!newPatched) break;
+        const nextResult = scanOccurrences(newPatched.body, before, newPatched.translate);
+        if (!nextResult.count) continue;
+        const oldResult = oldPatched ? scanOccurrences(oldPatched.body, before, oldPatched.translate) : null;
+        const newRuleCount = newCounts.get(before) || 0;
+        const newDisplayFields = oldResult
+            ? Object.keys(nextResult.fields).filter(field => nextResult.fields[field] > (oldResult.fields[field] ?? 0)) : [];
+        const grew = oldResult ? nextResult.count > oldResult.count || newDisplayFields.length > 0
+            : newRuleCount < check.oldRuleCount;
+        if (grew) {
+            regressions.push({
+                before, ...check, newRuleCount,
+                oldResidue: oldResult?.count ?? null, newResidue: nextResult.count,
+                oldDisplayResidue: oldResult?.displayCount ?? null, newDisplayResidue: nextResult.displayCount,
+                newDisplayFields,
+                samples: nextResult.samples,
+            });
         }
     }
 
     const report = {
         phase: 'end',
-        baselineMode: oldPatchedBody !== null ? 'old-vs-new-residue' : 'rule-drop-with-residue',
+        baselineMode: old ? 'old-vs-new-residue' : 'rule-drop-with-residue',
+        replayChecked: newPatched !== null,
         regressionCount: regressions.length,
+        truncated: regressions.length > opts.top || (locale?.issueCount ?? 0) > opts.top,
         regressions: regressions.slice(0, opts.top),
+        ...(locale ? { locale } : {}),
     };
+    const failed = regressions.length > 0 || (locale?.issueCount ?? 0) > 0;
 
     if (opts.json) {
         console.log(JSON.stringify(report, null, 2));
-        return regressions.length > 0 ? 1 : 0;
+        return failed ? 1 : 0;
     }
 
     console.log(`[end] 基线模式: ${report.baselineMode} | 发现疑似回退/新增未译残余: ${regressions.length} 项`);
@@ -292,19 +505,24 @@ function runEndPhase(opts) {
             console.log(`      @${s.offset}: ${s.snippet}`);
         }
     }
-    return regressions.length > 0 ? 1 : 0;
+    if (locale) {
+        console.log('语言表问题: ' + locale.issueCount + ' 项');
+        for (const issue of locale.issues) console.log('  [!] ' + issue.id + ': ' + issue.issue);
+    }
+    if (report.truncated) console.log('详细报告已截断，可用 --json 查看完整结果。');
+    return failed ? 1 : 0;
 }
 
 function main() {
     const opts = parseArgs(process.argv.slice(2));
     if (opts.help || !opts.phase || !opts.oldRules || !opts.new) {
         usage();
-        process.exit(opts.help ? 0 : 2);
+        process.exitCode = opts.help ? 0 : 2;
     }
     if (opts.phase === 'start') {
-        process.exit(runStartPhase(opts));
+        process.exitCode = runStartPhase(opts);
     } else if (opts.phase === 'end') {
-        process.exit(runEndPhase(opts));
+        process.exitCode = runEndPhase(opts);
     } else {
         throw new Error(`不支持的 --phase: ${opts.phase}`);
     }

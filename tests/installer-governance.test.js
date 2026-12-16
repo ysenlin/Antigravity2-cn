@@ -178,6 +178,30 @@ test('skips process changes for isolated copies and verifies real process termin
     assert.deepEqual(killedPids, ['4242']);
 });
 
+test('macOS process checks leave tools reading official app resources alone', () => {
+    const { closeAntigravityProcesses } = require('../lib/processes');
+    const killed = [];
+    const commands = [];
+    const readers = ' 4343 /usr/local/bin/node audit.js /Volumes/Antigravity/Antigravity.app/Contents/Resources/bin/language_server';
+    const ok = closeAntigravityProcesses({
+        platform: 'darwin',
+        runCommandFile(command, args) {
+            if (command === '/bin/kill') {
+                killed.push(args[1]);
+                return { success: true };
+            }
+            commands.push(args);
+            const reader = args.includes('pid=,comm=') ? ' 4343 /usr/local/bin/node' : readers;
+            const app = ' 4242 /Applications/Antigravity.app/Contents/MacOS/Antigravity';
+            return { success: true, stdout: commands.length === 1 ? app + '\n' + reader : reader };
+        },
+        sleep() {},
+        logger: { log() {}, warn() {}, error() {} },
+    });
+    assert.deepEqual(killed, ['4242']);
+    assert.equal(ok, true);
+});
+
 test('hardens the Windows installer lifecycle and command execution', () => {
     const engineSource = fs.readFileSync(require.resolve('../localization_engine.js'), 'utf8');
     const integritySource = fs.readFileSync(require.resolve('../lib/integrity.js'), 'utf8');
