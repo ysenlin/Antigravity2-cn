@@ -2,7 +2,7 @@
   "version": "2.41.1",
   "inputSha256": "2247c7df07f9863acd02d892f42d6f7510dca8bd547743c2d544a5f427185565",
   "helperSha256": "2a99645901e2248b153aa2bc731d1e26fb0a80905193ac2bedb9209abf16fd9b",
-  "outputSha256": "e50f6e2a4422a9fb335cf2d155c746936bd8fa77578961244496b657be99eeba",
+  "outputSha256": "a8c3dec318ef40a5941b9993b49db1a704c1749639cdd725ba80769d83e1d383",
   "i18n": {
     "localeSha256": "a43512348a5147e769d1699a1ca9f4d7c9e62da4de8257ecb8c7de2da3ae417e",
     "overrides": {
@@ -2914,6 +2914,11 @@
       "after": "\"运行中（仅开发模式）\""
     },
     {
+      "start": 7161138,
+      "before": "H.createElement(\"span\",{className:\"text-foreground truncate\"},\na.title),a.kind===\"task\"",
+      "after": "H.createElement(\"span\",{className:\"text-foreground truncate\"},a.kind===\"task\"?__agFrontendText2290(a.title):a.title),a.kind===\"task\""
+    },
+    {
       "start": 7190544,
       "before": "function VIc({isMac:a,os:b}){",
       "after": "const __agShortcutLabels2320=new Map([[\"openConvoPicker\",[\"打开会话选择器\",\"Open Conversation Picker\"]],[\"openNewConversation\",[\"新建会话\",\"New Conversation\"]],[\"openWorkspaceSelector\",[\"打开工作区选择器\",\"Open Workspace Selector\"]],[\"goBack\",[\"返回\",\"Go Back\"]],[\"goForward\",[\"前进\",\"Go Forward\"]],[\"openNewAuxTab\",[\"新建标签页\",\"New Tab\"]],[\"reopenClosedAuxTab\",[\"重新打开关闭的标签页\",\"Reopen Closed Tab\"]],[\"conversation.selectPrevious\",[\"选择上一个会话\",\"Select Previous Conversation\"]],[\"conversation.selectNext\",[\"选择下一个会话\",\"Select Next Conversation\"]],[\"conversation.moveUp\",[\"将会话上移\",\"Move Conversation Up\"]],[\"conversation.moveDown\",[\"将会话下移\",\"Move Conversation Down\"]],[\"auxPane.selectPreviousTab\",[\"上一个侧面板标签页\",\"Previous Side Panel Tab\"]],[\"auxPane.selectNextTab\",[\"下一个侧面板标签页\",\"Next Side Panel Tab\"]],[\"settings.open\",[\"打开设置\",\"Open Settings\"]],[\"focusInput\",[\"聚焦输入框\",\"Focus Input\"]],[\"submitPrompt\",[\"提交提示（Enter 键的备用快捷键）\",\"Submit Prompt (Alternate to Enter)\"]],[\"conversationView.jumpToPreviousTurn\",[\"跳转到上一条提示\",\"Jump to Previous Prompt\"]],[\"conversationView.jumpToNextTurn\",[\"跳转到下一条提示\",\"Jump to Next Prompt\"]],[\"toggleModelSelector\",[\"切换模型选择器\",\"Toggle Model Selector\"]],[\"startVoiceRecording\",[\"开始录音\",\"Start Voice Recording\"]],[\"toggleVoiceRecording\",[\"切换录音\",\"Toggle Voice Recording\"]],[\"toggleVoiceMute\",[\"静音语音麦克风\",\"Mute Voice Mic\"]],[\"toggleVoiceAgentMute\",[\"静音语音扬声器\",\"Mute Voice Speaker\"]],[\"findInPane\",[\"在面板中查找\",\"Find in Pane\"]],[\"insertCodeSearchSelection\",[\"在代码搜索中打开\",\"Open in Code Search\"]],[\"conversationView.archiveConversation\",[\"归档此会话\",\"Archive This Conversation\"]],[\"sidebar.toggleSidebar\",[\"切换侧边栏\",\"Toggle Sidebar\"]],[\"toggleAuxPane\",[\"切换侧面板\",\"Toggle Side Panel\"]],[\"toggleMaximizeAuxPane\",[\"切换最大化侧面板\",\"Toggle Maximize Side Panel\"]],[\"toggleOverviewPanel\",[\"切换概览面板\",\"Toggle Overview Panel\"]],[\"toggleBottomPane\",[\"切换终端\",\"Toggle Terminal\"]],[\"zoomIn\",[\"放大\",\"Zoom In\"]],[\"zoomOut\",[\"缩小\",\"Zoom Out\"]],[\"zoomReset\",[\"重置缩放\",\"Reset Zoom\"]]]);function VIc({isMac:a,os:b}){"
@@ -3459,6 +3464,11 @@
       "after": "\"开发者：重置新用户体验\""
     },
     {
+      "start": 8345727,
+      "before": "function Ncd(a=Date.now()){var b=new Date(a),c=a+36E5;a+=108E5;var d=new Date(b.getFullYear(),b.getMonth(),b.getDate()+1,9,0,0,0),f=(8-b.getDay())%7||7;b=new Date(b.getFullYear(),b.getMonth(),b.getDate()+(f<=1?f+7:f),9,0,0,0);f=l=>(new Date(l)).toLocaleTimeString([],{hour:\"numeric\",minute:\"2-digit\"});var g=chrome.i18n.getMessage(\"9137737858901958650\"),h=chrome.i18n.getMessage(\"3028364430796018674\"),k=chrome.i18n.getMessage(\"8101373821124012015\");return[{id:\"one_hour\",label:g,hint:f(c),untilMs:c},\n{id:\"three_hours\",label:h,hint:f(a),untilMs:a},{id:\"tomorrow\",label:Mcd(),hint:\"9:00 AM\",untilMs:d.getTime()},{id:\"next_week\",label:k,hint:\"Mon 9:00 AM\",untilMs:b.getTime()}]}function Ocd(a,b=Date.now()){b=Ncd(b);return b.find(c=>c.id===a)??b[0]}\nfunction Pcd(a){switch(a.id){case \"one_hour\":return chrome.i18n.getMessage(\"8830440881603992934\");case \"three_hours\":return chrome.i18n.getMessage(\"7091189389876982186\");case \"tomorrow\":return chrome.i18n.getMessage(\"8354323240914284473\",[a.hint]);case \"next_week\":return chrome.i18n.getMessage(\"7448319004285117689\",[a.hint])}}var Qcd=\"Sun Mon Tue Wed Thu Fri Sat\".split(\" \"),Rcd=\"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec\".split(\" \");\nfunction Scd(a){var b=Date.now(),c=a-b;if(c<=0)return chrome.i18n.getMessage(\"1028039008175757456\");if(c<33E5)return`${Math.max(1,Math.round(c/6E4))}m`;if(c<216E5)return`${Math.max(1,Math.round(c/36E5))}h`;b=new Date(b);a=new Date(a);b=Math.round(((new Date(a.getFullYear(),a.getMonth(),a.getDate())).getTime()-(new Date(b.getFullYear(),b.getMonth(),b.getDate())).getTime())/864E5);return b===0?`${Math.max(1,Math.round(c/36E5))}h`:b===1?Mcd():b>1&&b<7?Qcd[a.getDay()]??\"\":`${Rcd[a.getMonth()]} ${a.getDate()}`}",
+      "after": "function Ncd(a=Date.now()){var b=new Date(a),c=a+36E5;a+=108E5;var d=new Date(b.getFullYear(),b.getMonth(),b.getDate()+1,9,0,0,0),f=(8-b.getDay())%7||7;b=new Date(b.getFullYear(),b.getMonth(),b.getDate()+(f<=1?f+7:f),9,0,0,0);f=l=>(new Date(l)).toLocaleTimeString(\"zh-CN\",{hour:\"2-digit\",minute:\"2-digit\",hour12:!1});var g=chrome.i18n.getMessage(\"9137737858901958650\"),h=chrome.i18n.getMessage(\"3028364430796018674\"),k=chrome.i18n.getMessage(\"8101373821124012015\");return[{id:\"one_hour\",label:g,hint:f(c),untilMs:c},{id:\"three_hours\",label:h,hint:f(a),untilMs:a},{id:\"tomorrow\",label:Mcd(),hint:\"09:00\",untilMs:d.getTime()},{id:\"next_week\",label:k,hint:\"周一 09:00\",untilMs:b.getTime()}]}function Ocd(a,b=Date.now()){b=Ncd(b);return b.find(c=>c.id===a)??b[0]}\nfunction Pcd(a){switch(a.id){case \"one_hour\":return chrome.i18n.getMessage(\"8830440881603992934\");case \"three_hours\":return chrome.i18n.getMessage(\"7091189389876982186\");case \"tomorrow\":return chrome.i18n.getMessage(\"8354323240914284473\",[a.hint]);case \"next_week\":return chrome.i18n.getMessage(\"7448319004285117689\",[a.hint])}}var Qcd=\"周日 周一 周二 周三 周四 周五 周六\".split(\" \"),Rcd=\"1月 2月 3月 4月 5月 6月 7月 8月 9月 10月 11月 12月\".split(\" \");\nfunction Scd(a){var b=Date.now(),c=a-b;if(c<=0)return chrome.i18n.getMessage(\"1028039008175757456\");if(c<33E5)return`${Math.max(1,Math.round(c/6E4))}分钟`;if(c<216E5)return`${Math.max(1,Math.round(c/36E5))}小时`;b=new Date(b);a=new Date(a);b=Math.round(((new Date(a.getFullYear(),a.getMonth(),a.getDate())).getTime()-(new Date(b.getFullYear(),b.getMonth(),b.getDate())).getTime())/864E5);return b===0?`${Math.max(1,Math.round(c/36E5))}小时`:b===1?Mcd():b>1&&b<7?Qcd[a.getDay()]??\"\":`${Rcd[a.getMonth()]}${a.getDate()}日`}"
+    },
+    {
       "start": 8353579,
       "before": "\"No agents\"",
       "after": "\"暂无智能体\""
@@ -3697,6 +3707,11 @@
       "start": 9348894,
       "before": "placeholder:t??ha,rows:1",
       "after": "placeholder:__agFrontendText2290(t)??ha,rows:1"
+    },
+    {
+      "start": 9370866,
+      "before": "function aFd(a,b){a=Math.max(0,a-b);if(a<6E4)return`${Math.floor(a/1E3)}s left`;var c=Math.floor(a/6E4);a=Math.floor(c/1440);b=Math.floor(c/60)%24;c%=60;return a>0?`${a}d ${b}h ${c}m left`:b>0?c>0?`${b}h ${c}m left`:`${b}h left`:`${c}m left`}",
+      "after": "function aFd(a,b){a=Math.max(0,a-b);if(a<6E4)return`剩余 ${Math.floor(a/1E3)} 秒`;var c=Math.floor(a/6E4);a=Math.floor(c/1440);b=Math.floor(c/60)%24;c%=60;return a>0?`剩余 ${a} 天 ${b} 小时 ${c} 分钟`:b>0?c>0?`剩余 ${b} 小时 ${c} 分钟`:`剩余 ${b} 小时`:`剩余 ${c} 分钟`}"
     },
     {
       "start": 9372531,
@@ -4052,6 +4067,11 @@
       "start": 9962110,
       "before": "\"docs\"",
       "after": "\"文档\""
+    },
+    {
+      "start": 9979995,
+      "before": "H.createElement(K4,{renderInfo:g,fallbackMarkdown:h,debugMode:c,disableMath:!fSd(a)})",
+      "after": "(()=>{const __m={fired:\"已触发\",expired:\"已到期\",active:\"已激活\",running:\"运行中\",cancelled:\"已取消\",canceled:\"已取消\",paused:\"已暂停\",completed:\"已完成\",finished:\"已完成\",failed:\"失败\",stopped:\"已停止\",pending:\"等待中\",waiting:\"等待中\"},__t=s=>typeof s===\"string\"?s.replace(/^(\\*\\*Status:\\*\\*|\\*\\*Status\\*\\*:|Status:)[ \\t]*([A-Za-z ]+?)[ \\t]*$/gm,(m,k,v)=>{const zh=__m[v.trim().toLowerCase()];return zh?(k.startsWith(\"**\")?\"**状态：** \":\"状态：\")+zh:m}):s,__g=g?{...g,markdown:__t(g.markdown),contentBlocks:Array.isArray(g.contentBlocks)?g.contentBlocks.map(b=>b?.block?.case===\"markdown\"?{...b,block:{...b.block,value:__t(b.block.value)}}:b):g.contentBlocks}:g;return H.createElement(K4,{renderInfo:__g,fallbackMarkdown:__t(h),debugMode:c,disableMath:!fSd(a)})})()"
     },
     {
       "start": 9980363,
@@ -4584,6 +4604,11 @@
       "after": "label:__agFrontendText2290(x),badge:m.length"
     },
     {
+      "start": 10876398,
+      "before": "label:v,detail:r.isRunning&&r.deadlineMs!==void 0&&H.createElement(V8d,{deadlineMs:r.deadlineMs})",
+      "after": "label:__agFrontendText2290(v),detail:r.isRunning&&r.deadlineMs!==void 0&&H.createElement(V8d,{deadlineMs:r.deadlineMs})"
+    },
+    {
       "start": 10886448,
       "before": "\"Side Question\"",
       "after": "(__agFrontendText2290(\"Side Question\"))"
@@ -5024,9 +5049,19 @@
       "after": "text-muted-foreground select-none\"},da.groupLabel??da.group),da.href?"
     },
     {
-      "start": 11764834,
-      "before": "\"Every hour\"",
-      "after": "\"每小时\""
+      "start": 11763530,
+      "before": "var Mre=\"Sunday Monday Tuesday Wednesday Thursday Friday Saturday\".split(\" \"),Nre=\"Sun Mon Tue Wed Thu Fri Sat\".split(\" \");\nfunction l6(a,b){var c=a<12?\"AM\":\"PM\";return`${a%12===0?12:a%12}:${String(b).padStart(2,\"0\")} ${c}`}function Ore(a){return`${a%12===0?12:a%12} ${a<12?\"AM\":\"PM\"}`}function Pre(a){return a.length<=1?a.join(\"\"):a.length===2?`${a[0]} and ${a[1]}`:`${a.slice(0,-1).join(\", \")} and ${a[a.length-1]}`}function Qre(a){var b=a%100;if(b>=11&&b<=13)return`${a}th`;switch(a%10){case 1:return`${a}st`;case 2:return`${a}nd`;case 3:return`${a}rd`;default:return`${a}th`}}\nfunction Rre(a){return a.length>1&&a.every((b,c)=>c===0||b===a[c-1]+1)}function Sre(a){if(!a.anyDayOfWeek&&a.daysOfWeek.length!==7)return a=a.daysOfWeek,a.join()===\"1,2,3,4,5\"?\"weekdays\":a.join()===\"0,6\"?\"weekends\":a.length===1?`${Mre[a[0]]}s`:Pre(a.map(b=>Nre[b]))}\nfunction Tre(a){({cron:a}=r5(a));var b=Lre(a);if(!b)return\"Custom schedule\";var [c,d]=b.raw,f=Sre(b),g=f?` on ${f}`:\"\";a=!b.anyDayOfMonth&&b.anyDayOfWeek&&b.raw[3]===\"*\"?b.daysOfMonth:[];if(!b.anyDayOfMonth&&a.length!==1||b.raw[3]!==\"*\")return\"Custom schedule\";if(b.minutes.length>1)return f=c.match(/^\\*\\/(\\d+)$/),!f||d!==\"*\"||a.length?\"Custom schedule\":`Every ${f[1]} minutes${g}`;var h=b.minutes[0];if(d===\"*\")return a.length?\"Custom schedule\":`${h===0?\"Every hour\":`Every hour at :${String(h).padStart(2,\n\"0\")}`}${g}`;var k=d.match(/^(?:\\*|0-23)\\/(\\d+)$/);if(k)return a.length?\"Custom schedule\":`Every ${k[1]} hours${g}`;if(Rre(b.hours)&&b.hours.length>2)return a.length?\"Custom schedule\":`Every hour, ${Ore(b.hours[0])} to ${Ore(b.hours[b.hours.length-1])}${f?`, on ${f}`:\"\"}`;g=Pre(b.hours.map(l=>l6(l,h)));return a.length?`Monthly on the ${Qre(a[0])} at ${g}`:f?`${f.charAt(0).toUpperCase()+f.slice(1)} at ${g}`:`Daily at ${g}`}",
+      "after": "var Mre=\"周日 周一 周二 周三 周四 周五 周六\".split(\" \"),Nre=\"周日 周一 周二 周三 周四 周五 周六\".split(\" \");\nfunction l6(a,b){return`${String(a).padStart(2,\"0\")}:${String(b).padStart(2,\"0\")}`}function Ore(a){return`${String(a).padStart(2,\"0\")}:00`}function Pre(a){return a.join(\"、\")}function Qre(a){return`${a}日`}\nfunction Rre(a){return a.length>1&&a.every((b,c)=>c===0||b===a[c-1]+1)}function Sre(a){if(!a.anyDayOfWeek&&a.daysOfWeek.length!==7)return a=a.daysOfWeek,a.join()===\"1,2,3,4,5\"?\"工作日\":a.join()===\"0,6\"?\"周末\":a.length===1?`每${Mre[a[0]]}`:Pre(a.map(b=>Nre[b]))}\nfunction Tre(a){({cron:a}=r5(a));var b=Lre(a);if(!b)return\"自定义计划\";var [c,d]=b.raw,f=Sre(b),g=f?`${f}`:\"\";a=!b.anyDayOfMonth&&b.anyDayOfWeek&&b.raw[3]===\"*\"?b.daysOfMonth:[];if(!b.anyDayOfMonth&&a.length!==1||b.raw[3]!==\"*\")return\"自定义计划\";if(b.minutes.length>1)return f=c.match(/^\\*\\/(\\d+)$/),!f||d!==\"*\"||a.length?\"自定义计划\":`${g}每 ${f[1]} 分钟`;var h=b.minutes[0];if(d===\"*\")return a.length?\"自定义计划\":`${g}${h===0?\"每小时\":`每小时 :${String(h).padStart(2,\"0\")}`}`;var k=d.match(/^(?:\\*|0-23)\\/(\\d+)$/);if(k)return a.length?\"自定义计划\":`${g}每 ${k[1]} 小时`;if(Rre(b.hours)&&b.hours.length>2)return a.length?\"自定义计划\":`${f?`${f} `:\"\"}${Ore(b.hours[0])} 至 ${Ore(b.hours[b.hours.length-1])} 每小时`;g=Pre(b.hours.map(l=>l6(l,h)));return a.length?`每月${Qre(a[0])} ${g}`:f?`${f} ${g}`:`每天 ${g}`}"
+    },
+    {
+      "start": 11766633,
+      "before": "function Xre(a,b=new Date,{withTime:c=!1}={}){var d=l6(a.getHours(),a.getMinutes()),f=Math.round((Wre(a)-Wre(b))/864E5);if(f===0)return`Today ${d}`;if(f===1)return`Tomorrow ${d}`;if(f===-1)return`Yesterday ${d}`;if(Math.abs(f)<7)return`${Nre[a.getDay()]} ${d}`;a=a.toLocaleDateString(\"en-US\",{month:\"short\",day:\"numeric\",year:a.getFullYear()!==b.getFullYear()?\"numeric\":void 0});return c?`${a}, ${d}`:a}\nfunction Yre(a,b=new Date,c){var d=Ure(a,c),f=Ure(b,c);b=l6(d.hour,d.minute);a=c?` ${U5d(c,a)}`:\"\";d=Date.UTC(d.year,d.month-1,d.day);f=Math.round((d-Date.UTC(f.year,f.month-1,f.day))/864E5);return`Next run ${f===0?\"today\":f===1?\"tomorrow\":f<7?`on ${Mre[(new Date(d)).getUTCDay()]}`:`on ${(new Date(d)).toLocaleDateString(\"en-US\",{month:\"long\",day:\"numeric\",timeZone:\"UTC\"})}`} around ${b}${a}`}",
+      "after": "function Xre(a,b=new Date,{withTime:c=!1}={}){var d=l6(a.getHours(),a.getMinutes()),f=Math.round((Wre(a)-Wre(b))/864E5);if(f===0)return`今天 ${d}`;if(f===1)return`明天 ${d}`;if(f===-1)return`昨天 ${d}`;if(Math.abs(f)<7)return`${Nre[a.getDay()]} ${d}`;a=a.toLocaleDateString(\"zh-CN\",{month:\"numeric\",day:\"numeric\",year:a.getFullYear()!==b.getFullYear()?\"numeric\":void 0});return c?`${a} ${d}`:a}\nfunction Yre(a,b=new Date,c){var d=Ure(a,c),f=Ure(b,c);b=l6(d.hour,d.minute);a=c?` ${U5d(c,a)}`:\"\";d=Date.UTC(d.year,d.month-1,d.day);f=Math.round((d-Date.UTC(f.year,f.month-1,f.day))/864E5);return`下次运行：${f===0?\"今天\":f===1?\"明天\":f<7?Mre[(new Date(d)).getUTCDay()]:(new Date(d)).toLocaleDateString(\"zh-CN\",{month:\"long\",day:\"numeric\",timeZone:\"UTC\"})} ${b}${a}`}"
+    },
+    {
+      "start": 11770253,
+      "before": "function hse(a){return a>=11&&a<=13?`${a}th`:`${a}${[\"th\",\"st\",\"nd\",\"rd\"][a%10]??\"th\"}`}",
+      "after": "function hse(a){return`${a}日`}"
     },
     {
       "start": 11770699,

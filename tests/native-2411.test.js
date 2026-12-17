@@ -96,6 +96,158 @@ test('marketplace and bundle member cards translate verified descriptions withou
     assert.equal(renderRemote({...github, description: 'Private'}), 'Private');
 });
 
+test('2.41.2 localizes schedule cron descriptions, run timestamps, month ordinals, and snooze labels in 24-hour Chinese', () => {
+    const manifest = require('../lib/frontend-rules-2411.json');
+    const cronRule = manifest.rules.find(r => r.before.startsWith('var Mre="Sunday Monday'));
+    const runTimeRule = manifest.rules.find(r => r.before.startsWith('function Xre('));
+    const ordinalRule = manifest.rules.find(r => r.before.startsWith('function hse('));
+    const snoozeRule = manifest.rules.find(r => r.before.startsWith('function Ncd('));
+    assert.ok(cronRule, 'Missing cron schedule formatter rule (Mre..Tre)');
+    assert.ok(runTimeRule, 'Missing schedule run-time formatter rule (Xre..Yre)');
+    assert.ok(ordinalRule, 'Missing schedule day-of-month ordinal rule (hse)');
+    assert.ok(snoozeRule, 'Missing conversation snooze formatter rule (Ncd..Scd)');
+
+    // Minimal deterministic cron parser matching Lre/r5 contract
+    const parseCron = expr => {
+        const parts = expr.trim().split(/\s+/);
+        if (parts.length !== 5) return undefined;
+        const [minS, hrS, domS, monS, dowS] = parts;
+        const expand = (raw, max) => {
+            if (raw === '*') return Array.from({length: max}, (_, i) => i);
+            const step = raw.match(/^(?:\*|0-23)\/(\d+)$/);
+            if (step) {
+                const n = Number(step[1]);
+                return Array.from({length: Math.ceil(max / n)}, (_, i) => i * n).filter(v => v < max);
+            }
+            if (raw === '1-5') return [1, 2, 3, 4, 5];
+            return raw.split(',').map(Number);
+        };
+        return {
+            minutes: expand(minS, 60),
+            hours: expand(hrS, 24),
+            daysOfMonth: domS === '*' ? [] : [Number(domS)],
+            months: [1],
+            daysOfWeek: dowS === '*' ? [0, 1, 2, 3, 4, 5, 6] : expand(dowS, 7),
+            anyDayOfMonth: domS === '*',
+            anyDayOfWeek: dowS === '*',
+            raw: parts,
+        };
+    };
+
+    const schedCtx = vm.createContext({
+        r5: s => ({cron: s, timeZone: undefined}),
+        Lre: parseCron,
+        Wre: d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(),
+        Ure: d => ({year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour: d.getHours(), minute: d.getMinutes()}),
+        U5d: tz => tz,
+    });
+    vm.runInContext(cronRule.after + '\n' + runTimeRule.after + '\n' + ordinalRule.after, schedCtx);
+
+    assert.equal(schedCtx.l6(9, 0), '09:00');
+    assert.equal(schedCtx.l6(14, 30), '14:30');
+    assert.equal(schedCtx.l6(0, 5), '00:05');
+    assert.equal(schedCtx.hse(1), '1日');
+    assert.equal(schedCtx.hse(22), '22日');
+
+    assert.equal(schedCtx.Tre('invalid'), '自定义计划');
+    assert.equal(schedCtx.Tre('*/15 * * * *'), '每 15 分钟');
+    assert.equal(schedCtx.Tre('*/15 * * * 1-5'), '工作日每 15 分钟');
+    assert.equal(schedCtx.Tre('0 * * * *'), '每小时');
+    assert.equal(schedCtx.Tre('30 * * * *'), '每小时 :30');
+    assert.equal(schedCtx.Tre('0 */2 * * *'), '每 2 小时');
+    assert.equal(schedCtx.Tre('0 9,10,11 * * 1-5'), '工作日 09:00 至 11:00 每小时');
+    assert.equal(schedCtx.Tre('0 9 * * *'), '每天 09:00');
+    assert.equal(schedCtx.Tre('30 9,18 * * *'), '每天 09:30、18:30');
+    assert.equal(schedCtx.Tre('0 9 * * 1-5'), '工作日 09:00');
+    assert.equal(schedCtx.Tre('0 9 * * 0,6'), '周末 09:00');
+    assert.equal(schedCtx.Tre('0 9 * * 1'), '每周一 09:00');
+    assert.equal(schedCtx.Tre('0 9 * * 1,3,5'), '周一、周三、周五 09:00');
+    assert.equal(schedCtx.Tre('0 9 1 * *'), '每月1日 09:00');
+
+    const base = new Date(2026, 11, 17, 10, 0, 0); // 2026-12-17 Thu
+    assert.equal(schedCtx.Xre(new Date(2026, 11, 17, 14, 30), base), '今天 14:30');
+    assert.equal(schedCtx.Xre(new Date(2026, 11, 18, 9, 0), base), '明天 09:00');
+    assert.equal(schedCtx.Xre(new Date(2026, 11, 16, 8, 5), base), '昨天 08:05');
+    assert.equal(schedCtx.Xre(new Date(2026, 11, 21, 9, 0), base), '周一 09:00');
+    assert.doesNotMatch(schedCtx.Xre(new Date(2026, 11, 28, 9, 0), base, {withTime: true}), /\b(?:Jan|Feb|Dec|AM|PM)\b/);
+    assert.equal(schedCtx.Yre(new Date(2026, 11, 17, 14, 30), base), '下次运行：今天 14:30');
+    assert.equal(schedCtx.Yre(new Date(2026, 11, 18, 9, 0), base, 'GMT+8'), '下次运行：明天 09:00 GMT+8');
+    assert.equal(schedCtx.Yre(new Date(2026, 11, 21, 9, 0), base), '下次运行：周一 09:00');
+    assert.doesNotMatch(schedCtx.Yre(new Date(2026, 11, 28, 9, 0), base), /Next run|around|AM|PM/);
+
+    const msgs = {
+        '9137737858901958650': '1 小时后',
+        '3028364430796018674': '3 小时后',
+        '8101373821124012015': '下周',
+        '1028039008175757456': '现在',
+    };
+    const snoozeCtx = vm.createContext({
+        chrome: {i18n: {getMessage: id => msgs[id] || id}},
+        Mcd: () => '明天',
+        Date,
+    });
+    vm.runInContext(snoozeRule.after, snoozeCtx);
+    const presets = snoozeCtx.Ncd(base.getTime());
+    assert.equal(presets.find(p => p.id === 'tomorrow').hint, '09:00');
+    assert.equal(presets.find(p => p.id === 'next_week').hint, '周一 09:00');
+    assert.doesNotMatch(presets.find(p => p.id === 'one_hour').hint, /AM|PM/i);
+    assert.equal(snoozeCtx.Scd(Date.now() - 1000), '现在');
+    assert.match(snoozeCtx.Scd(Date.now() + 10 * 60 * 1000), /^\d+分钟$/);
+    assert.match(snoozeCtx.Scd(Date.now() + 2 * 3600 * 1000), /^\d+小时$/);
+    assert.match(snoozeCtx.Scd(Date.now() + 10 * 86400 * 1000), /^\d+月\d+日$/);
+});
+
+test('2.41.2 localizes background timer task titles and systemMessage Status lines without mutating terminals or user prompts', () => {
+    const manifest = require('../lib/frontend-rules-2411.json');
+    const bgTaskRule = manifest.rules.find(r => r.before.includes('a.title),a.kind==="task"'));
+    const statusRule = manifest.rules.find(r => r.before === 'H.createElement(K4,{renderInfo:g,fallbackMarkdown:h,debugMode:c,disableMath:!fSd(a)})');
+    assert.ok(bgTaskRule, 'Missing background task title rule');
+    assert.ok(statusRule, 'Missing systemMessage K4 status line rule');
+
+    const runtime = vm.createContext({});
+    vm.runInContext(buildFrontendTextSource(manifest.catalogDisplay), runtime);
+    const renderTitle = vm.runInContext(
+        '(a)=>{const H={createElement:(t,p,c)=>c};return [' + bgTaskRule.after + '][0];}',
+        runtime
+    );
+    assert.equal(renderTitle({kind: 'task', title: '15s timer'}), '15 秒定时器');
+    assert.equal(renderTitle({kind: 'task', title: 'CustomTask'}), 'CustomTask');
+    assert.equal(renderTitle({kind: 'terminal', title: '15s timer'}), '15s timer');
+
+    const renderK4 = vm.runInContext(
+        '(g,h)=>{const H={createElement:(t,p)=>p},K4="K4",c=!1,a={},fSd=()=>!0;return ' + statusRule.after + ';}',
+        runtime
+    );
+    const inputMd = '> 汉化验收测试定时器已触发，请简短告知用户定时触发成功。\n\n**Status:** Fired';
+    const res1 = renderK4(
+        {markdown: inputMd, contentBlocks: [{block: {case: 'markdown', value: '**Status**: Cancelled\n**Status:** CustomState'}}]},
+        'Status: Expired'
+    );
+    assert.equal(res1.renderInfo.markdown, '> 汉化验收测试定时器已触发，请简短告知用户定时触发成功。\n\n**状态：** 已触发');
+    assert.equal(res1.renderInfo.contentBlocks[0].block.value, '**状态：** 已取消\n**Status:** CustomState');
+    assert.equal(res1.fallbackMarkdown, '状态：已到期');
+
+    const countdownRule = manifest.rules.find(r => r.before.startsWith('function aFd(a,b){'));
+    const sidebarRowRule = manifest.rules.find(r => r.before === 'label:v,detail:r.isRunning&&r.deadlineMs!==void 0&&H.createElement(V8d,{deadlineMs:r.deadlineMs})');
+    assert.ok(countdownRule, 'Missing task countdown formatter rule (aFd)');
+    assert.ok(sidebarRowRule, 'Missing sidebar background-task-row label rule (Y8d)');
+
+    const countdownCtx = vm.createContext({});
+    vm.runInContext(countdownRule.after, countdownCtx);
+    assert.equal(countdownCtx.aFd(2500, 0), '剩余 2 秒');
+    assert.equal(countdownCtx.aFd(5 * 60 * 1000, 0), '剩余 5 分钟');
+    assert.equal(countdownCtx.aFd(2 * 3600 * 1000, 0), '剩余 2 小时');
+    assert.equal(countdownCtx.aFd((2 * 60 + 30) * 60 * 1000, 0), '剩余 2 小时 30 分钟');
+    assert.equal(countdownCtx.aFd(((24 + 2) * 60 + 5) * 60 * 1000, 0), '剩余 1 天 2 小时 5 分钟');
+
+    const renderSidebarRow = vm.runInContext(
+        '(v,r)=>{const H={createElement:()=>null},V8d="V8d";return {' + sidebarRowRule.after + '}.label;}',
+        runtime
+    );
+    assert.equal(renderSidebarRow('15s timer', {isRunning: true}), '15 秒定时器');
+    assert.equal(renderSidebarRow('node --test', {isRunning: false}), 'node --test');
+});
+
 for (const [version, platform, filename] of [
     ['2.41.1', 'darwin', process.env.AG_DARWIN_2411_BINARY],
     ['2.41.1', 'win32', process.env.AG_WINDOWS_2411_BINARY],
