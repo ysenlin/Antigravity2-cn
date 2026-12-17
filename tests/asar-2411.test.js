@@ -5,7 +5,15 @@ const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
 const { localizeRemoteSshSource, remoteSshSurfaces } = require('../lib/remote-ssh');
-const { findMissingRequiredInjectionSurfaces, inject2xBundles, patchTrayJsContent } = require('../lib/injections');
+const {
+    findMissingRequiredInjectionSurfaces,
+    inject2xBundles,
+    patchTrayJsContent,
+    patchWebviewPopupSecurityJsContent,
+    patchDeviceChooserJsContent,
+    patchWebauthnJsContent,
+    patchCablev2JsContent,
+} = require('../lib/injections');
 
 const callbackPageSource = [
     'function page(title, text) {',
@@ -85,6 +93,27 @@ test('2.41.1 official SSH manager localizes both new disconnect details', { skip
     const localized = localizeRemoteSshSource('remoteManager.js', original);
     assert.ok(localized.includes('detail: `无法加载 ${label}（${errorDescription || errorCode}）。`'));
     assert.ok(localized.includes('detail: `窗口意外停止（${reason}）。`'));
+    assert.ok(localized.includes("title: '麦克风权限',"));
+    assert.ok(localized.includes('message: `允许 ${label} 使用您的麦克风吗？`,'));
+    assert.ok(localized.includes("title: '选择其他 SSH 配置文件',"));
+    assert.ok(localized.includes("buttons: ['选择其他文件…', '取消'],"));
     assert.equal(localizeRemoteSshSource('remoteManager.js', localized), localized);
     assert.throws(() => localizeRemoteSshSource('remoteManager.js', original.replace('The window stopped unexpectedly', 'The window closed unexpectedly')), /SSH remoteManager.js/);
+});
+
+test('2.41.2 optional native dialog surfaces localize idempotently and fail closed on anchor drift', { skip: !process.env.AG_ASAR_2411_DIST }, () => {
+    const cases = [
+        ['webviewPopupSecurity.js', patchWebviewPopupSecurityJsContent, "label: '连接信息…',", "label: 'Connection info…',"],
+        ['deviceChooser.js', patchDeviceChooserJsContent, "title: '连接设备',", "title: 'Connect a device',"],
+        ['webauthn.js', patchWebauthnJsContent, "title: '选择通行密钥',", "title: 'Choose a Passkey',"],
+        ['cablev2.js', patchCablev2JsContent, '<title>通行密钥</title>', '<title>Passkeys</title>'],
+    ];
+    for (const [fileName, patcher, expected, driftTarget] of cases) {
+        const original = fs.readFileSync(path.join(process.env.AG_ASAR_2411_DIST, fileName), 'utf8');
+        const localized = patcher(original);
+        assert.ok(localized && localized.includes(expected), fileName);
+        assert.equal(patcher(localized), localized, `${fileName} must be idempotent`);
+        new vm.Script(localized, { filename: fileName });
+        assert.equal(patcher(original.replace(driftTarget, '/* drifted */')), null, `${fileName} must fail closed on drift`);
+    }
 });

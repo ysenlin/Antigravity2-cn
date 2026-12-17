@@ -10,15 +10,17 @@ const archive = require('../lib/tool-card-archive');
 const prompts = require('../lib/title-prompt');
 const sha = value => crypto.createHash('sha256').update(value).digest('hex');
 
-test('2.41.1 binds each official owner and rejects a modified Windows build', () => {
-    const win = requiredNativeOwnerSha256('2.41.1', 'win32');
-    const mac = requiredNativeOwnerSha256('2.41.1', 'darwin');
-    assert.ok(prompts.SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256.has(win));
-    assert.ok(prompts.SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256.has(mac));
-    assert.notEqual(win, mac);
-    assert.equal(archive.isModifiedToolCardBuild(archive.WINDOWS_2411_BUILD_ID, win), false);
-    assert.equal(archive.isModifiedToolCardBuild(archive.WINDOWS_2411_BUILD_ID, mac), true);
-});
+for (const [version, buildId] of [['2.41.1', archive.WINDOWS_2411_BUILD_ID], ['2.41.2', archive.WINDOWS_2412_BUILD_ID]]) {
+    test(`${version} binds each official owner and rejects a modified Windows build`, () => {
+        const win = requiredNativeOwnerSha256(version, 'win32');
+        const mac = requiredNativeOwnerSha256(version, 'darwin');
+        assert.ok(prompts.SUPPORTED_OFFICIAL_WINDOWS_LANGUAGE_SERVER_SHA256.has(win));
+        assert.ok(prompts.SUPPORTED_OFFICIAL_DARWIN_LANGUAGE_SERVER_SHA256.has(mac));
+        assert.notEqual(win, mac);
+        assert.equal(archive.isModifiedToolCardBuild(buildId, win), false);
+        assert.equal(archive.isModifiedToolCardBuild(buildId, mac), true);
+    });
+}
 
 test('locale materialization binds the exact catalog and preserves substitution metadata', () => {
     const bytes = Buffer.from(JSON.stringify({123: {message: 'Open $APP$', placeholders: {APP: {content: '$1'}}}}));
@@ -94,10 +96,15 @@ test('marketplace and bundle member cards translate verified descriptions withou
     assert.equal(renderRemote({...github, description: 'Private'}), 'Private');
 });
 
-for (const [platform, filename] of [['darwin', process.env.AG_DARWIN_2411_BINARY], ['win32', process.env.AG_WINDOWS_2411_BINARY]]) {
-    test(`2.41.1 ${platform} replays official prompts, frontend and locale initialization offline`, {skip: !filename}, async () => {
+for (const [version, platform, filename] of [
+    ['2.41.1', 'darwin', process.env.AG_DARWIN_2411_BINARY],
+    ['2.41.1', 'win32', process.env.AG_WINDOWS_2411_BINARY],
+    ['2.41.2', 'darwin', process.env.AG_DARWIN_2412_BINARY],
+    ['2.41.2', 'win32', process.env.AG_WINDOWS_2412_BINARY],
+]) {
+    test(`${version} ${platform} replays official prompts, frontend and locale initialization offline`, {skip: !filename}, async () => {
         const binary = fs.readFileSync(filename);
-        assert.equal(sha(binary), requiredNativeOwnerSha256('2.41.1', platform));
+        assert.equal(sha(binary), requiredNativeOwnerSha256(version, platform));
         const patched = prompts.patchConversationTitlePromptBuffer(binary);
         assert.ok(patched.changed);
         assert.equal(patched.buffer.length, binary.length);
@@ -142,6 +149,18 @@ for (const [platform, filename] of [['darwin', process.env.AG_DARWIN_2411_BINARY
         assert.match(getMessage('4533954514080792877', ['Product-X']), /Product-X/);
         assert.match(getMessage('915549617286448264', ['<end>', '<start>']), /<start>.*常见问题.*<end>/);
         assert.equal(getMessage('1392667019083867050'), '重新登录');
+        assert.equal(getMessage('6138465673121985042', ['antigravity2-cn']), '此文件夹已存在项目“antigravity2-cn”。您想继续使用该项目，还是新建一个？');
+        assert.equal(getMessage('8078035576604334139', ['antigravity2-cn']), '这组文件夹已存在项目“antigravity2-cn”。您想继续使用该项目，还是新建一个？');
+        // LLM context token counts keep "tokens" instead of mistranslating as "令牌", while auth tokens keep "令牌".
+        for (const id of ['2058875772315503483', '3269803555599855142', '4270707846981185281', '805863940136182174', '8842549026033332894', '8971303829278618206']) {
+            assert.match(getMessage(id), /tokens/);
+            assert.doesNotMatch(getMessage(id), /令牌/);
+        }
+        for (const id of ['158169297641381102', '3112354207266497209', '6618146428384578781', '8537580020624595784', '8613606527641036407']) {
+            assert.match(getMessage(id), /tokens/);
+            assert.doesNotMatch(getMessage(id), /令牌/);
+        }
+        assert.equal(getMessage('4544809078537414026'), 'GitHub 个人访问令牌');
         assert.equal(getMessage('unknown'), '');
         const methodStart = source.indexOf('getSections(a){var b=tS(this.commandsService)');
         const methodEnd = source.indexOf('};var f9c=class', methodStart);

@@ -2,9 +2,9 @@
 
 本文件记录易随实现演进的代码分布和契约。根 `AGENTS.md` 只保留全仓稳定规则；具体任务先由 `SKILL.md` 路由，再按需读取本文件或升级清单。
 
-## 2.41.1 消息表与显示入口
+## 2.41.1 / 2.41.2 消息表与显示入口
 
-- 双平台分别锁定官方语言服务，内嵌 `main.js` 相同。入口为本地 HTTP 的 `/main.js?v=2247c7df`。交付脚本、语言表和运行窗口的 Native 标记分别验证，不能只检查安装日志。
+- 双平台分别锁定官方语言服务，2.41.2 的内嵌 `main.js`（`2247c7df...`）与 `i18n/zh-CN.json`（`a4351234...`）与 2.41.1 逐字节一致，直接复用 `frontend-rules-2411.json`。入口为本地 HTTP 的 `/main.js?v=2247c7df`。交付脚本、语言表和运行窗口的 Native 标记分别验证，不能只检查安装日志。
 - `lib/tool-card-archive.js` 仅读取 ZIP。安装时由 `lib/frontend-assets.js` 将官方 `i18n/zh-CN.json` 传给 `lib/frontend-source-2290.js`。按 `frontend-rules-2411.json` 的哈希及 ID 覆盖消息，保留官方初始化、替换和复数格式化函数。规则中的目录标记必须恰好出现一次。
 - `i18n.overrides` 维护该版消息修订，`i18n.preserved` 记录保留原文的 ID。无消息 ID 的普通显示文本和动态字段继续使用词典及 Native helper。插件普通卡片、插件包成员、精选卡片、远程连接器、分类名称与说明分别验收，保留用户内容和搜索原值。
 - `lib/remote-ssh.js` 负责 `dist/remote/signInCallback.js` 独立回调页与远程窗口错误。共享窗口按钮由 `lib/injections.js` 校验和替换。回归见 `tests/asar-2411.test.js`、`tests/native-2411.test.js`、`tests/upgrade-regression.test.js`。
@@ -19,7 +19,7 @@
 | `lib/static-ui-labels.js` | 有字段归属、词义不同于通用动作的静态短词，如模型徽标 New/Notice；原生和 DOM 回退读取同表 | 不改变通用字典，不碰模型名；未知字段值原样 |
 | `lib/runtime-audit.js` / `lib/audit.js` | 默认关闭的本地漏译收集；官方 ASAR、递归 bundle/缓存目录和运行时 JSON 的候选审计、基线对比 | 开关、禁区/敏感标识、上限、真实生成脚本、混排复核、ASAR sidecar 完整性 |
 | `lib/renderer.js` / `lib/renderer/*.js` | `renderer.js` 按显式清单组装浏览器源码并生成一个自包含 IIFE；动态规则实现位于分片文件 | 生成产物语法、DOM 行为、优先级与单一监听器 |
-| `lib/frontend-assets.js` / `lib/frontend-delivery.js` | Windows 2.29.0 / 2.29.1 / 2.31.0 / 2.31.2 / 2.32.0 / 2.32.1 / 2.32.2 / 2.33.0 / 2.34.0 / 2.35.1 / 2.35.2 / 2.36.0 / 2.37.0 / 2.38.0 / 2.39.0 / 2.40.0 / 2.40.1 / 2.41.1 与 macOS 2.29.0 / 2.29.1 / 2.31.2 / 2.32.0 / 2.33.0 / 2.34.0 / 2.35.1 / 2.35.2 / 2.36.0 / 2.37.0 / 2.38.0 / 2.39.0 / 2.40.0 / 2.40.1 / 2.41.1 的安装期中文源码生成、ASAR 条件插入点和仅主窗口精确脚本请求的交付。版本适配须同时验证安装端 owner 哈希和运行端 manifest 版本 | 源码/owner 哈希、Hub 主 frame 与 initiator、一次性路由、异步协议注册、超时/重启/退出、幂等还原和真实 Electron |
+| `lib/frontend-assets.js` / `lib/frontend-delivery.js` | Windows 2.29.0 / 2.29.1 / 2.31.0 / 2.31.2 / 2.32.0 / 2.32.1 / 2.32.2 / 2.33.0 / 2.34.0 / 2.35.1 / 2.35.2 / 2.36.0 / 2.37.0 / 2.38.0 / 2.39.0 / 2.40.0 / 2.40.1 / 2.41.1 / 2.41.2 与 macOS 2.29.0 / 2.29.1 / 2.31.2 / 2.32.0 / 2.33.0 / 2.34.0 / 2.35.1 / 2.35.2 / 2.36.0 / 2.37.0 / 2.38.0 / 2.39.0 / 2.40.0 / 2.40.1 / 2.41.1 / 2.41.2 的安装期中文源码生成、ASAR 条件插入点和仅主窗口精确脚本请求的交付。版本适配须同时验证安装端 owner 哈希和运行端 manifest 版本 | 源码/owner 哈希、Hub 主 frame 与 initiator、一次性路由、异步协议注册、超时/重启/退出、幂等还原和真实 Electron |
 | `lib/desktop-hud.js` | macOS 2.33.0、2.34.0 独立桌面控制浮层，翻译 `dist/computer/hud{,State,Agents}.js` 的显示字段（2.35.1 起改由原生 Swift `agy-desktop-helper` 承担，ASAR 内已移除该三文件） | 动态状态与数量、原始应用名、停止/继续的消息和令牌、重复注入与锚点漂移 |
 | `lib/frontend-source-2290.js` / `lib/frontend-rules-*.json` / `lib/frontend-text.js` | 各受支持官方前端的精确位置变换及已确认 UI 点的纯文本规则；按输入哈希选择清单，不扫描 DOM，不包装全局 React 工厂 | input/helper/output 三哈希、原 token、顺序/不重叠、词法边界和标识绑定、未知回退、技术/用户内容不改、真实消费者与实际 UI |
 | `lib/injections.js` / `lib/constants.js` / `lib/wsl-splash.js` | 八个常驻 ASAR 注入面、条件面 `dist/provisionSplash.js`、清理函数、标记与必需目标 | 插入点、幂等与 ASAR 产物 |
@@ -194,7 +194,8 @@ Windows 2.28.2 与 2.29.0 的会话工具卡片由语言服务经本地 HTTPS �
 | `dist/loadingOverlay.js` | 加载覆盖层 | 必需；原文或已汉化结果必须可识别 |
 | `dist/ideInstall/wizardHtml.js` | 不加载主 preload 的独立向导 | 必需；关键语言和标题必须验证 |
 | `dist/provisionSplash.js` | Windows WSL 首次配置独立 splash | 条件面：检测到 WSL 结构时必需；标题与 `setStatus` 状态经 `lib/wsl-splash.js` 幂等注入，发行版名保留 |
-| `dist/remote/` 的 SSH 显示模块 | 断线独立 HTML、认证窗口及 preload、主进程连接错误 | 条件面：官方主入口引用 SSH 或存在 remote 目录时检查完整模块集合；逐条精确锚点注入，不修改主机身份、密码、CSP、导航 token 与连接行为 |
+| `dist/remote/` 的 SSH 显示模块 | 断线独立 HTML、认证窗口及 preload、主进程连接错误、麦克风与 SSH 配置确认弹窗 | 条件面：官方主入口引用 SSH 或存在 remote 目录时检查完整模块集合；逐条精确锚点注入，不修改主机身份、密码、CSP、导航 token 与连接行为 |
+| `dist/webviewPopupSecurity.js`、`dist/deviceChooser.js`、`dist/webauthn.js`、`dist/cablev2.js` | 内置浏览器连接安全信息、WebHID/WebUSB/串口设备选择、Passkey 账号与二维码弹窗 | 条件面：文件存在时由 `lib/injections.js` 按唯一锚点幂等注入，锚点漂移时 fail closed；保留证书字段、设备 ID、`origin` 与 `rpId` 原值 |
 
 SSH 远程 Hub 使用主机专属 Electron partition 和自身网络监听，WSL 以独立启动器运行语言服务。本地 Native delivery 的交付范围仅含默认分区内、由本机匹配语言服务提供的 Hub。Windows x64 和 macOS arm64 在 2.33.0、2.34.0、2.35.1、2.35.2 各自版本的官方内嵌前端字节一致，分别共用 `frontend-rules-2330.json`、`frontend-rules-2340.json`、`frontend-rules-2351.json`、`frontend-rules-2352.json`，安装和还原预检分别绑定各自的官方语言服务哈希。其 preload 不生成 DOM 扫描和监视器，Native 交付失败、SSH 或 WSL Hub 仍可加载官方前端，独立 SSH 页面继续通过专用源码注入汉化。较早版本沿用原有 DOM 兼容策略。远程实际连接与 UI 需单独验收。
 

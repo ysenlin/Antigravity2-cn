@@ -40,14 +40,14 @@
 
 </details>
 
-## 当前适配版本（2.41.1）
+## 当前适配版本（2.41.2）
 
 | 项目 | 说明 |
 |---|---|
-| 当前适配版本 | **Antigravity 2.41.1**（macOS arm64、Windows x64） |
+| 当前适配版本 | **Antigravity 2.41.2**（macOS arm64、Windows x64；复用 2.41.1 官方消息表与 Native 规则） |
 | 汉化架构 | 安装时读取语言服务自带的简体中文消息表，配合 `lib/frontend-rules-2411.json` 和共用词典，在本地 Hub 加载前完成汉化。常规运行不开启全局 DOM 监视器 |
 | 语言服务提示词补丁 | 双平台各自绑定官方 `language_server` SHA-256 与 Windows `RSDS` 指纹，覆盖 **8 处等长提示词模板**（会话标题、子智能体 `Role`、并列子智能体 `Role`、通用/命令 `toolSummary`、`update_focus`、`update_steps` 与浏览器浮层 `intention`），内嵌 ZIP 逐字节不变 |
-| 本轮核心更新 | 接入 6,957 个官方消息 ID，补译 562 条英文、修订 57 条中文。同步适配插件市场、账号验证、SSH 登录回调、语音、托盘和共享窗口控件 |
+| 本轮核心更新 | 登记 2.41.2 双平台官方语言服务与 Windows `RSDS` 指纹（内嵌 `main.js` 与 `i18n/zh-CN.json` 与 2.41.1 逐字节一致）；修正 11 条 LLM 上下文 `tokens` 误译为“令牌”的词条（保留 `token`/`tokens`，认证令牌仍译为“令牌”） |
 | 回归门禁 | 检查消息 ID、变量与复数分支、最终脚本哈希和跨版本英文残留。运行时还需验证菜单、动态通知和后端下发的描述 |
 | 运行要求 | Node.js；ASAR 解包/打包为内置纯 Node 实现，无需联网。Windows 完整性写入优先使用仓库内 `vendor/node_modules/resedit` |
 | 发布语言 | 简体中文（24 个有序静态词典分片 `dicts/*.json`） |
