@@ -74,7 +74,7 @@
   - 开始时沿 `locale.moved` 从消失片段追到消息 ID 和消费者。剩余片段逐项检查模板改写、共享函数、后端数据和第二个显示入口。迁移前后的规则数量不能用来计算覆盖率。
   - 收尾时检查键集合、直接调用、原译与覆盖译文的占位符元数据及 ICU 分支。给同文、无汉字和需要修订的消息分类。补译未译 ICU 复数词条时须与官方 `zh-CN.json` 同域术语保持一致（如 LLM 上下文用量保留 `token`/`tokens`，不译作认证语境的“令牌”）。保留无豁免的原始结果；有理由保留的协议值、遥测键等按本次版本逐处核对后才能通过 `--allow` 重跑，不跨版套用名单。
   - 小版本升级若 `main.js` 与 `i18n/zh-CN.json` 哈希与上一版逐字节一致，可直接复用规则清单；但仍须绑定新双平台语言服务 SHA-256（Windows `RSDS` Build ID 必须从 PE Debug Directory CodeView 记录精确读取，不可盲取全文首个 `RSDS`），并扫描 `app.asar` 全量 `dialog`/`Menu`/`data:text/html` 入口核对新增原生弹窗。
-  - 以 `AG_DARWIN_2411_BINARY`、`AG_WINDOWS_2411_BINARY`（或对应新版本变量 `AG_DARWIN_2412_BINARY` / `AG_WINDOWS_2412_BINARY`）指向原版二进制，`AG_ASAR_2411_DIST` 指向解包后的 `dist`，执行回归。检查真实窗口 `lang`、Native 标记、带查询参数的脚本、重复调用同一格式化函数的各个显示入口。插件市场逐一展开分类和“查看更多”，独立检查普通卡片、精选卡片、远程连接器，并用名称相同的自定义项作反例。
+  - 以 `AG_DARWIN_2411_BINARY`、`AG_WINDOWS_2411_BINARY`（或对应新版本变量 `AG_DARWIN_2412_BINARY` / `AG_WINDOWS_2412_BINARY`、`AG_DARWIN_2420_BINARY` / `AG_WINDOWS_2420_BINARY`）指向原版二进制，`AG_ASAR_2411_DIST` 指向解包后的 `dist`，执行回归。检查真实窗口 `lang`、Native 标记、带查询参数的脚本、重复调用同一格式化函数的各个显示入口。插件市场逐一展开分类和“查看更多”，独立检查普通卡片、精选卡片、远程连接器，并用名称相同的自定义项作反例。
 - **跨版本规则迁移必查项**：
   1. **Proto 枚举宿主名漂移**：如 `I.SlashCommandType` → `H.SlashCommandType`、`M.CortexStepStatus` → `L.CortexStepStatus`。当 hook 规则的 `after` 引用了不在 `before` 中的单字母枚举宿主时，骨架自动重映射无法感知，必须专门检索新版宿主名并写入 `tests/native-<ver>.test.js` 反向断言（禁止残留旧宿主名）。
   2. **同名 `telemetryKey` 隔离保护**：部分设置控件存在 `label` 与 `telemetryKey` 同文（如 `label:"Enable AI credit overages",telemetryKey:"Enable AI credit overages"`），严禁纯字符串盲替，必须锚定完整属性上下文仅译 `label`、保留 `telemetryKey` 原值。

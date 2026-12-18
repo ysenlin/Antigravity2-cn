@@ -340,7 +340,7 @@ test('Tier 1: F13 - Relative Timestamps and User Prompt Safety', () => {
 test('Tier 1: F14 - Native Rule and Helper SHA-256 Integrity Binding', () => {
     for (const version of ['2370', '2380', '2390', '2400']) {
         const rules = require(`../lib/frontend-rules-${version}.json`);
-        const helper = buildFrontendTextSource(rules.catalogDisplay);
+        const helper = buildFrontendTextSource(rules.catalogDisplay, rules.version);
         assert.equal(rules.helperSha256, crypto.createHash('sha256').update(helper).digest('hex'), version);
     }
 });
@@ -382,9 +382,20 @@ test('Tier 1: F17 - Native regression gates for inline strings and official mess
         assert.match(changes, /__agFrontendCatalog2290\.group\(\w+,"description"\)/);
         assert.match(changes, /__agFrontendText2290\(/);
         assert.doesNotMatch(changes, /telemetryKey:"[\u4e00-\u9fff]/);
+        const migrated = [];
         for (const [id, expected] of Object.entries(require('../lib/frontend-rules-2411.json').i18n.overrides)) {
             assert.ok(!newest.i18n.preserved.includes(id), `Previously translated message ${id} was exempted: ${expected}`);
+            if (newest.version === '2.42.0' && !Object.hasOwn(newest.i18n.overrides, id)) {
+                migrated.push(id);
+                continue;
+            }
             assert.match(newest.i18n.overrides[id] ?? '', /\p{Script=Han}/u, `Review migrated message ${id}: ${expected}`);
+        }
+        // Pin the reviewed set even when the official binaries are unavailable.
+        // native-2411.test.js verifies the 223 identical translations and 15 absent IDs.
+        if (newest.version === '2.42.0') {
+            assert.equal(crypto.createHash('sha256').update(migrated.sort().join('\n')).digest('hex'),
+                'cf61ed8eba355e00f5f9f53a59869ac165c3c821995588e63460b3d7ec6cd928');
         }
     }
     const latestFile = ruleFiles.findLast(file => !require(path.join(libDir, file)).i18n);

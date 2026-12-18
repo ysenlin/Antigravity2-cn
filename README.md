@@ -40,17 +40,17 @@
 
 </details>
 
-## 当前适配版本（2.41.2）
+## 当前适配版本（2.42.0）
 
 | 项目 | 说明 |
 |---|---|
-| 当前适配版本 | **Antigravity 2.41.2**（macOS arm64、Windows x64；复用 2.41.1 官方消息表与 Native 规则） |
-| 汉化架构 | 安装时读取语言服务自带的简体中文消息表，配合 `lib/frontend-rules-2411.json` 和共用词典，在本地 Hub 加载前完成汉化。常规运行不开启全局 DOM 监视器 |
+| 当前适配版本 | **Antigravity 2.42.0**（macOS arm64、Windows x64） |
+| 汉化架构 | 安装时读取语言服务自带的简体中文消息表，配合 `lib/frontend-rules-2420.json` 和共用词典，在本地 Hub 加载前完成汉化。常规运行不开启全局 DOM 监视器 |
 | 语言服务提示词补丁 | 双平台各自绑定官方 `language_server` SHA-256 与 Windows `RSDS` 指纹，覆盖 **8 处等长提示词模板**（会话标题、子智能体 `Role`、并列子智能体 `Role`、通用/命令 `toolSummary`、`update_focus`、`update_steps` 与浏览器浮层 `intention`），内嵌 ZIP 逐字节不变 |
-| 本轮核心更新 | 登记 2.41.2 双平台官方语言服务与 Windows `RSDS` 指纹（内嵌 `main.js` 与 `i18n/zh-CN.json` 与 2.41.1 逐字节一致）；修正 11 条 LLM 上下文 `tokens` 误译为“令牌”的词条（保留 `token`/`tokens`，认证令牌仍译为“令牌”） |
+| 本轮核心更新 | 适配新版消息表和前端入口，补译远程配对、环境恢复、语音听写、插件更新、记忆活动和云端工作区说明。内置浏览器的剪贴板访问提示保留请求来源，默认阻止 |
 | 回归门禁 | 检查消息 ID、变量与复数分支、最终脚本哈希和跨版本英文残留。运行时还需验证菜单、动态通知和后端下发的描述 |
 | 运行要求 | Node.js；ASAR 解包/打包为内置纯 Node 实现，无需联网。Windows 完整性写入优先使用仓库内 `vendor/node_modules/resedit` |
-| 发布语言 | 简体中文（24 个有序静态词典分片 `dicts/*.json`） |
+| 发布语言 | 简体中文（25 个有序静态词典分片 `dicts/*.json`） |
 
 > 本项目以当前官方版本、真实安装包和实际界面为准，不用词典总数代替真实覆盖率，也不承诺每个实验功能、低频错误或延迟加载界面绝对没有英文残留。2.33.0+ 本地 Hub 默认走 Native 前端；Native 交付失败或 SSH/WSL 远程 Hub 回退官方前端时，独立 SSH 对话框仍通过专用源码注入汉化。
 
@@ -139,7 +139,7 @@ git diff --check
 ```
 
 ```text
-dicts/                                  24 个有序分片组成的简体中文静态词典
+dicts/                                  25 个有序分片组成的简体中文静态词典
 localization_engine.js                  唯一 2.x CLI 入口与安装/还原事务调度
 lib/                                    词典、Native 规则清单、原生注入与平台实现
 lib/renderer/                           按职责拆分的 DOM 兜底与动态翻译源码

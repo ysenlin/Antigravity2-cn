@@ -78,7 +78,7 @@ function applyManifestBody({ source, zh }, manifest, label) {
     if (manifest.inputSha256 && hash !== manifest.inputSha256) {
         throw new Error(`${label} inputSha256 不匹配: 实际 ${hash}，期望 ${manifest.inputSha256}`);
     }
-    const helper = buildFrontendTextSource(manifest.catalogDisplay);
+    const helper = buildFrontendTextSource(manifest.catalogDisplay, manifest.version);
     if (manifest.helperSha256 && sha256(helper) !== manifest.helperSha256) {
         throw new Error(`${label} helperSha256 不匹配`);
     }

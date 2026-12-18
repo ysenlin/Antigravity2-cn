@@ -1,8 +1,8 @@
 {
   "version": "2.41.1",
   "inputSha256": "2247c7df07f9863acd02d892f42d6f7510dca8bd547743c2d544a5f427185565",
-  "helperSha256": "2a99645901e2248b153aa2bc731d1e26fb0a80905193ac2bedb9209abf16fd9b",
-  "outputSha256": "a8c3dec318ef40a5941b9993b49db1a704c1749639cdd725ba80769d83e1d383",
+  "helperSha256": "577e6983471467af12d1117dc2b3e485ceeb2a879c5f3e02cd3c49e866f63dcd",
+  "outputSha256": "058c067fbcbb873c71c1d299517a1556633699fd478de174716f29ef41526b88",
   "i18n": {
     "localeSha256": "a43512348a5147e769d1699a1ca9f4d7c9e62da4de8257ecb8c7de2da3ae417e",
     "overrides": {
@@ -2514,9 +2514,29 @@
       "after": "D.displayName),D.disabled&&D.disabledReason&&H.createElement(\"span\",{className:\"text-sm text-muted-foreground truncate\"},__agFrontendText2290(D.disabledReason))),D.badge"
     },
     {
+      "start": 6801781,
+      "before": "className:\"font-medium leading-normal\"},a.tierDisplayName||a.userTier)",
+      "after": "className:\"font-medium leading-normal\"},__agFrontendText2290(a.tierDisplayName)||a.userTier)"
+    },
+    {
+      "start": 6806861,
+      "before": "var b=a.tierDisplayName||a.userTier,c=chrome.i18n.getMessage",
+      "after": "var b=__agFrontendText2290(a.tierDisplayName)||a.userTier,c=chrome.i18n.getMessage"
+    },
+    {
       "start": 6810419,
       "before": "\"Not configured\"",
       "after": "\"尚未配置\""
+    },
+    {
+      "start": 6817111,
+      "before": "return{title:a.tierDisplayName||a.userTier,subtitle:",
+      "after": "return{title:__agFrontendText2290(a.tierDisplayName)||a.userTier,subtitle:"
+    },
+    {
+      "start": 6818505,
+      "before": "l=h?a.upgradeText:void 0,m=a.upgradeUri",
+      "after": "l=h?__agFrontendText2290(a.upgradeText):void 0,m=a.upgradeUri"
     },
     {
       "start": 6818637,
@@ -2542,6 +2562,11 @@
       "start": 6936974,
       "before": "qa=g?.userTier?.upgradeSubscriptionText||\"\"",
       "after": "qa=__agFrontendText2290(g?.userTier?.upgradeSubscriptionText||\"\")"
+    },
+    {
+      "start": 6938745,
+      "before": "chrome.i18n.getMessage(\"2124384103176573566\",[ca||\"\"])",
+      "after": "chrome.i18n.getMessage(\"2124384103176573566\",[__agFrontendText2290(ca||\"\")])"
     },
     {
       "start": 6939730,
@@ -2874,9 +2899,39 @@
       "after": "f&&!c?`${d} ${__agFrontendText2290.modelLabel(f,!0)}`:d"
     },
     {
+      "start": 7113557,
+      "before": "},a.planName),a.planSubtitle&&",
+      "after": "},__agFrontendText2290(a.planName)),a.planSubtitle&&"
+    },
+    {
+      "start": 7113888,
+      "before": "},a.buttonText),H.createElement",
+      "after": "},__agFrontendText2290(a.buttonText)),H.createElement"
+    },
+    {
+      "start": 7117528,
+      "before": "className:\"font-medium text-foreground\"},u.displayName),H.createElement(\"p\"",
+      "after": "className:\"font-medium text-foreground\"},__agFrontendText2290.quotaLabel(u.displayName)),H.createElement(\"p\""
+    },
+    {
+      "start": 7117605,
+      "before": "className:\"m-0 whitespace-pre-wrap text-muted-foreground\"},u.description)):x.length",
+      "after": "className:\"m-0 whitespace-pre-wrap text-muted-foreground\"},__agFrontendText2290(u.description))):x.length"
+    },
+    {
+      "start": 7117743,
+      "before": "bucket:x,title:u.displayName||",
+      "after": "bucket:x,title:__agFrontendText2290.quotaLabel(u.displayName)||"
+    },
+    {
       "start": 7117875,
       "before": "H.createElement(SK,{className:\"!pt-1 !pb-0 !text-foreground\"},u.displayName)",
       "after": "H.createElement(SK,{className:\"!pt-1 !pb-0 !text-foreground\"},__agFrontendText2290(u.displayName))"
+    },
+    {
+      "start": 7118082,
+      "before": "className:\"px-2 py-1 text-sm whitespace-pre-wrap text-muted-foreground\"},k):f?",
+      "after": "className:\"px-2 py-1 text-sm whitespace-pre-wrap text-muted-foreground\"},__agFrontendText2290(k)):f?"
     },
     {
       "start": 7133845,
@@ -2902,6 +2957,11 @@
       "start": 7144328,
       "before": "t=c?.userTier?.upgradeSubscriptionText||\"\";if(!AN.get(jj.USE_AI_CREDITS))",
       "after": "t=__agFrontendText2290(c?.userTier?.upgradeSubscriptionText||\"\");if(!AN.get(jj.USE_AI_CREDITS))"
+    },
+    {
+      "start": 7145672,
+      "before": "chrome.i18n.getMessage(\"6145760431395049057\",[r||\"\"])",
+      "after": "chrome.i18n.getMessage(\"6145760431395049057\",[__agFrontendText2290(r||\"\")])"
     },
     {
       "start": 7147133,
@@ -3477,6 +3537,11 @@
       "start": 8353671,
       "before": "\"Agents\"",
       "after": "\"智能体\""
+    },
+    {
+      "start": 8429346,
+      "before": "chrome.i18n.getMessage(\"4954995526837242520\",\n[d?.planName??\"\"])",
+      "after": "chrome.i18n.getMessage(\"4954995526837242520\",\n[__agFrontendText2290(d?.planName??\"\")])"
     },
     {
       "start": 8455723,
@@ -4292,6 +4357,21 @@
       "start": 10350348,
       "before": "h??chrome.i18n.getMessage(\"456321414162825246\")",
       "after": "__agFrontendText2290(h)??chrome.i18n.getMessage(\"456321414162825246\")"
+    },
+    {
+      "start": 10351451,
+      "before": "h?H.createElement(\"span\",null,l.tagTitle):H.createElement",
+      "after": "h?H.createElement(\"span\",null,__agFrontendText2290(l.tagTitle)):H.createElement"
+    },
+    {
+      "start": 10352676,
+      "before": "className:\"text-sm opacity-50 text-center\"},\nm??x)",
+      "after": "className:\"text-sm opacity-50 text-center\"},\n__agFrontendText2290(m??x))"
+    },
+    {
+      "start": 10354565,
+      "before": "H.createElement(\"span\",null,d?.userTier?.upgradeSubscriptionText)",
+      "after": "H.createElement(\"span\",null,__agFrontendText2290(d?.userTier?.upgradeSubscriptionText))"
     },
     {
       "start": 10355423,

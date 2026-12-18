@@ -54,7 +54,7 @@ test('2.40.0 and 2.40.1 require platform-specific official Native owners', () =>
 
 test('2.40.0 cross-version anti-regression gate preserves 2.39.0 localized rules, hooks, and updated enum owners', () => {
     assert.equal(manifest2400.version, '2.40.0');
-    assert.equal(manifest2400.helperSha256, sha(buildFrontendTextSource(manifest2400.catalogDisplay)));
+    assert.equal(manifest2400.helperSha256, sha(buildFrontendTextSource(manifest2400.catalogDisplay, manifest2400.version)));
 
     // 1. Rules are strictly ordered and non-overlapping
     let cursor = 0;

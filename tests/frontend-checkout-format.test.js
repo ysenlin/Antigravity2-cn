@@ -46,7 +46,7 @@ function generators(functionNewline, rendererNewline) {
     return {
         runtime, composite,
         rendererReads: () => rendererReads,
-        frontend: loadVmModule('frontend-text', { dependencies }).buildFrontendTextSource,
+        frontend: () => loadVmModule('frontend-text', { dependencies }).buildFrontendTextSource(currentManifest.catalogDisplay, currentManifest.version),
     };
 }
 
@@ -69,14 +69,14 @@ test('VM fixtures retain actual LF and CRLF function sources with identical beha
 });
 
 test('frontend helper bytes are checkout-independent and preserve the current frozen output', () => {
-    const frozen = require('../lib/frontend-text').buildFrontendTextSource();
+    const frozen = require('../lib/frontend-text').buildFrontendTextSource(currentManifest.catalogDisplay, currentManifest.version);
     assert.equal(hash(frozen), FROZEN_HELPER_SHA256, 'match the current native helper manifest');
     assertSameBytes(generators('\r\n').frontend(), frozen, 'current CRLF frontend helper');
     assertSameBytes(generators('\n').frontend(), frozen, 'LF checkout frontend helper');
 });
 
 test('renderer file inputs already normalize LF and CRLF without changing frozen output', () => {
-    const frontend = require('../lib/frontend-text').buildFrontendTextSource();
+    const frontend = require('../lib/frontend-text').buildFrontendTextSource(currentManifest.catalogDisplay, currentManifest.version);
     for (const newline of ['\n', '\r\n']) {
         const variant = generators('\r\n', newline);
         assertSameBytes(variant.frontend(), frontend, 'renderer-only frontend newline');
