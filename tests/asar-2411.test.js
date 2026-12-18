@@ -10,10 +10,34 @@ const {
     inject2xBundles,
     patchTrayJsContent,
     patchWebviewPopupSecurityJsContent,
+    patchClipboardPromptJsContent,
     patchDeviceChooserJsContent,
     patchWebauthnJsContent,
     patchCablev2JsContent,
 } = require('../lib/injections');
+
+test('clipboard permission keeps the requesting origin and defaults to Block', () => {
+    const original = [
+        'const pendingClipboardPromptWindows = new WeakSet();',
+        'const promptOptions = {',
+        "buttons: ['Allow', 'Block'],",
+        'defaultId: 1, cancelId: 1,',
+        "title: 'Clipboard access',",
+        'message: `${origin} wants to read your clipboard.`,',
+        "detail: 'Only allow clipboard access if you expect this site to paste text or data.',",
+        '}; promptOptions',
+    ].join('\n');
+    const localized = patchClipboardPromptJsContent(original);
+    const opts = vm.runInNewContext(localized, { origin: 'https://example.com:8123' });
+    assert.equal(opts.message, 'https://example.com:8123 想要读取你的剪贴板。');
+    assert.equal(opts.buttons[0], '允许');
+    assert.equal(opts.buttons[opts.defaultId], '阻止');
+    assert.equal(opts.buttons[opts.cancelId], '阻止');
+    assert.equal(patchClipboardPromptJsContent(localized), localized);
+    assert.equal(patchClipboardPromptJsContent(original.replace('Clipboard access', 'Changed')), null);
+    assert.equal(patchClipboardPromptJsContent(original + original), null);
+    assert.equal(patchClipboardPromptJsContent('old browser'), 'old browser');
+});
 
 const callbackPageSource = [
     'function page(title, text) {',

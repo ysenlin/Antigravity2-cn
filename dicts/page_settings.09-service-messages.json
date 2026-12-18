@@ -1,0 +1,14 @@
+{
+    "Submit Appeal": "提交申诉",
+    "Verify": "验证",
+    "Request access": "请求访问权限",
+    "Further action is required to use Antigravity": "需要完成进一步操作才能使用 Antigravity",
+    "Please verify your account to continue using Antigravity.": "请验证您的账号以继续使用 Antigravity。",
+    "Something went wrong.": "出了点问题。",
+    "We apologize for the inconvenience. Please try again later.": "由此给您带来不便，我们深表抱歉。请稍后重试。",
+    "Contact your administrator to set up Gemini Enterprise for this project": "请联系管理员为此项目设置 Gemini Enterprise",
+    "Paid plan": "付费套餐",
+    "Available on paid plans. Not included with your current plan.": "以下模型仅限付费套餐使用，您当前的套餐不包含这些模型。",
+    "Google AI Pro · Trial": "Google AI Pro · 试用版",
+    "Your Google AI Pro trial has lower rate limits and fewer models than paid Pro. You can upgrade to a paid Google AI Pro or Ultra plan for full access.": "与付费版 Pro 相比，Google AI Pro 试用版的请求速率上限更低，可用模型更少。升级到付费版 Google AI Pro 或 Ultra 即可获得完整访问权限。"
+}

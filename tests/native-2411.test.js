@@ -10,7 +10,7 @@ const archive = require('../lib/tool-card-archive');
 const prompts = require('../lib/title-prompt');
 const sha = value => crypto.createHash('sha256').update(value).digest('hex');
 
-for (const [version, buildId] of [['2.41.1', archive.WINDOWS_2411_BUILD_ID], ['2.41.2', archive.WINDOWS_2412_BUILD_ID]]) {
+for (const [version, buildId] of [['2.41.1', archive.WINDOWS_2411_BUILD_ID], ['2.41.2', archive.WINDOWS_2412_BUILD_ID], ['2.42.0', archive.WINDOWS_2420_BUILD_ID]]) {
     test(`${version} binds each official owner and rejects a modified Windows build`, () => {
         const win = requiredNativeOwnerSha256(version, 'win32');
         const mac = requiredNativeOwnerSha256(version, 'darwin');
@@ -253,6 +253,8 @@ for (const [version, platform, filename] of [
     ['2.41.1', 'win32', process.env.AG_WINDOWS_2411_BINARY],
     ['2.41.2', 'darwin', process.env.AG_DARWIN_2412_BINARY],
     ['2.41.2', 'win32', process.env.AG_WINDOWS_2412_BINARY],
+    ['2.42.0', 'darwin', process.env.AG_DARWIN_2420_BINARY],
+    ['2.42.0', 'win32', process.env.AG_WINDOWS_2420_BINARY],
 ]) {
     test(`${version} ${platform} replays official prompts, frontend and locale initialization offline`, {skip: !filename}, async () => {
         const binary = fs.readFileSync(filename);
@@ -263,7 +265,8 @@ for (const [version, platform, filename] of [
         assert.equal(prompts.patchConversationTitlePromptBuffer(patched.buffer).changed, false);
         const {main, entries} = archive.readEmbeddedMainJs(patched.buffer);
         const member = name => entries.find(entry => entry.name === name).bytes;
-        const manifest = require('../lib/frontend-rules-2411.json');
+        const latest = version === '2.42.0';
+        const manifest = latest ? require('../lib/frontend-rules-2420.json') : require('../lib/frontend-rules-2411.json');
         assert.equal(sha(main.bytes), manifest.inputSha256);
         assert.ok(member('index.html').includes('/main.js?v=' + manifest.inputSha256.slice(0, 8)));
         const locale = member('i18n/zh-CN.json');
@@ -271,8 +274,13 @@ for (const [version, platform, filename] of [
         assert.equal(patchFrontendSource2290(source), source);
         assert.equal(sha(source), manifest.outputSha256);
         new vm.Script(source);
-        const init = source.slice(source.indexOf('var NQe='), source.indexOf('function eRe('));
-        const call = source.slice(source.indexOf('X=dRe({') + 2, source.indexOf(',W=d(await c(U))'));
+        const init = latest
+            ? source.slice(source.indexOf('var X5e='), source.indexOf('var c6e='))
+                + source.slice(source.indexOf('var c7e='), source.indexOf('function y7e('))
+            : source.slice(source.indexOf('var NQe='), source.indexOf('function eRe('));
+        const call = latest
+            ? source.slice(source.indexOf('fa=x7e({') + 3, source.indexOf(',ka=b.getAppVariant('))
+            : source.slice(source.indexOf('X=dRe({') + 2, source.indexOf(',W=d(await c(U))'));
         const window = {location: {search: '?locale=en', href: 'http://localhost/'}};
         const document = {documentElement: {}, scripts: []};
         const api = vm.runInNewContext('const e=x=>x;' + init + '\n' + call, {window, document, URL, URLSearchParams});
@@ -280,6 +288,21 @@ for (const [version, platform, filename] of [
         assert.equal(document.documentElement.lang, 'zh-CN');
         const {getMessage} = window.chrome.i18n;
         const english = JSON.parse(member('i18n/en.json'));
+        if (latest) {
+            const official = JSON.parse(locale);
+            const previous = require('../lib/frontend-rules-2411.json').i18n.overrides;
+            let adopted = 0, absent = 0;
+            for (const [id, expected] of Object.entries(previous)) {
+                if (!Object.hasOwn(english, id)) {
+                    assert.ok(!Object.hasOwn(official, id) && !source.includes('getMessage("' + id + '"'), id);
+                    absent++;
+                } else if (!Object.hasOwn(manifest.i18n.overrides, id)) {
+                    assert.equal(official[id].message, expected, id);
+                    adopted++;
+                }
+            }
+            assert.deepEqual({ adopted, absent }, { adopted: 223, absent: 15 });
+        }
         const preserved = new Set(manifest.i18n.preserved);
         const calledIds = new Set(Array.from(source.matchAll(/chrome\.i18n\.getMessage\("(\d+)"/g), m => m[1]));
         for (const id of calledIds) assert.ok(Object.hasOwn(english, id), id);
@@ -289,7 +312,9 @@ for (const [version, platform, filename] of [
             if (!preserved.has(id)) assert.match(message, /\p{Script=Han}/u, id);
         }
         // F17: a single locale key now serves several distinct renderers.
-        for (const [name, id] of [['U7b', '8407347946672734509'], ['idd', '5634975574107143389'], ['jdd', '8031747818820400465']]) {
+        for (const [name, id] of latest
+            ? [['Qac', '8407347946672734509'], ['bHd', '5634975574107143389'], ['cHd', '8031747818820400465']]
+            : [['U7b', '8407347946672734509'], ['idd', '5634975574107143389'], ['jdd', '8031747818820400465']]) {
             const start = source.indexOf('function ' + name + '(');
             assert.ok(start > 0 && source.slice(start, start + 110).includes(id), name);
             assert.equal(source.match(new RegExp('\\b' + name + '\\(', 'g')).length, 3, name);
@@ -305,7 +330,7 @@ for (const [version, platform, filename] of [
         assert.equal(getMessage('8078035576604334139', ['antigravity2-cn']), '这组文件夹已存在项目“antigravity2-cn”。您想继续使用该项目，还是新建一个？');
         // LLM context token counts keep "tokens" instead of mistranslating as "令牌", while auth tokens keep "令牌".
         for (const id of ['2058875772315503483', '3269803555599855142', '4270707846981185281', '805863940136182174', '8842549026033332894', '8971303829278618206']) {
-            assert.match(getMessage(id), /tokens/);
+            assert.match(getMessage(id), latest ? /# 个 token/ : /tokens/);
             assert.doesNotMatch(getMessage(id), /令牌/);
         }
         for (const id of ['158169297641381102', '3112354207266497209', '6618146428384578781', '8537580020624595784', '8613606527641036407']) {
@@ -314,14 +339,111 @@ for (const [version, platform, filename] of [
         }
         assert.equal(getMessage('4544809078537414026'), 'GitHub 个人访问令牌');
         assert.equal(getMessage('unknown'), '');
-        const methodStart = source.indexOf('getSections(a){var b=tS(this.commandsService)');
-        const methodEnd = source.indexOf('};var f9c=class', methodStart);
+        if (latest) {
+            assert.equal(getMessage('1067247942650467297'), '正在检查远程控制…');
+            const termsButton = source.indexOf('"data-testid":"post-onboarding-terms-continue"');
+            assert.ok(termsButton >= 0);
+            assert.match(source.slice(termsButton, termsButton + 300), /POST_ONBOARDING_TERMS_ACCEPTED.*?d\(\)\}\},"继续"\)/s);
+            assert.ok(source.includes('chunk:{case:"text",value:"Continue"}'), 'preserve the MCP follow-up message');
+            const picker = source.slice(source.indexOf('function Vbe('), source.indexOf('var Xbe='));
+            const context = vm.createContext({
+                chrome: window.chrome, H: { createElement: (type, props, ...children) => ({ type, props, children }) },
+                p2: () => ({}), qvd: () => ({}), pM: 'group', qM: 'header', kM: 'row',
+                n2: 'icon', Ix: 'link', vo: 'hint', q4: 'badge',
+                vJ: () => true, Fpd: 'upgrade', ha: 'Google AI Pro · Trial', u: 'Google AI Pro · Trial',
+            });
+            vm.runInContext(buildFrontendTextSource(manifest.catalogDisplay, version), context);
+            const render = vm.runInContext(picker + ';Wbe', context);
+            const planLocked = ['Gemini 4 Carbon', 'Gemini 4 Neon', 'Claude Opus 5.5', 'Claude Sonnet 5.5']
+                .map((label, modelId) => ({ label, modelId, tagTitle: 'Paid plan',
+                    tagDescription: 'Available on paid plans. Not included with your current plan.' }));
+            const actions = [];
+            const upgrade = { openUpgrade: (...args) => actions.push(args) };
+            const [header, rows] = render({ planLocked, upgrade }).children;
+            assert.match(header.children[0], /仅限付费套餐使用/);
+            rows.forEach((row, index) => {
+                assert.equal(row.children[1].children[0], planLocked[index].label);
+                assert.equal(row.children[2].children[0].children[0], '付费套餐');
+                row.props.onClick();
+                assert.deepEqual(actions[index], ['plan_locked_model', index]);
+            });
+            planLocked[0].tagDescription = 'Unknown offer';
+            const [fallback, mixed] = render({ planLocked, upgrade }).children;
+            assert.equal(fallback.children[0], '您的方案不支持');
+            assert.equal(mixed[0].children[2].children[0].props.option, planLocked[0]);
+            for (const id of ['2124384103176573566', '6145760431395049057']) {
+                const rule = manifest.rules.find(r => r.before.startsWith('chrome.i18n.getMessage("' + id + '"'));
+                const title = vm.runInContext(rule.after, context);
+                assert.equal(title, '您的方案：Google AI Pro · 试用版');
+            }
+            const card = vm.runInContext(
+                source.slice(source.indexOf('function xpd('), source.indexOf('function Cpd('))
+                + source.slice(source.indexOf('function Gpd('), source.indexOf('function Hpd(')) + ';Gpd', context);
+            const plan = Object.freeze({
+                kind: 1, tierDisplayName: 'Google AI Pro · Trial', userTier: 'g1-pro-tier',
+                upgradeUri: 'https://example.com/upgrade', upgradeButtonText: 'Upgrade',
+                upgradeText: 'Your Google AI Pro trial has lower rate limits and fewer models than paid Pro. You can upgrade to a paid Google AI Pro or Ultra plan for full access.',
+            });
+            const [choice, explanation] = card({ plan, isSelected: true }).children;
+            const [radio, action] = choice.children;
+            assert.equal(radio.props['aria-checked'], true);
+            assert.equal(radio.children[1].children[0].children[0].children[0], 'Google AI Pro · 试用版');
+            assert.match(explanation.children[0], /请求速率上限更低，可用模型更少/);
+            assert.equal(action.children[0].props.href, plan.upgradeUri);
+            assert.equal(action.children[0].children[0], '升级');
+            Object.assign(context, { TH: 'button', nE: 'spinner' });
+            const lookup = vm.runInContext(source.slice(source.indexOf('function Hpd('),
+                source.indexOf('function Ipd(')) + ';Hpd', context);
+            const retry = () => {};
+            const appeal = Object.freeze({ label: 'Submit Appeal', url: 'https://example.org/appeal?lang=en' });
+            const [, body, buttons] = lookup({ error: { message: 'Authentication failed', action: appeal },
+                onRetry: retry }).children;
+            assert.equal(body.children[0].children[0], '身份验证失败');
+            assert.equal(buttons.children[0].children[0], '提交申诉');
+            assert.equal(buttons.children[0].props.href, appeal.url);
+            assert.equal(buttons.children[1].props.onClick, retry);
+            const unknown = 'Project  X: grpc/UNKNOWN';
+            assert.equal(lookup({ error: { message: unknown } }).children[1].children[0].children[0], unknown);
+            Object.assign(context, { lMd: 'ineligible', kMd: 'error', ZDd: () => 'quota' });
+            const loginStart = source.indexOf('case "loginError":return a.verificationUrl');
+            const login = vm.runInContext('(a,b,p,q,Z)=>{' + source.slice(loginStart + 'case "loginError":'.length,
+                source.indexOf('case "licensePicker":', loginStart)) + '}', context);
+            const auth = login({ ineligibleMessage: 'Please verify your account to continue using Antigravity.',
+                appealUrl: appeal.url, appealLinkText: appeal.label }, 'Antigravity', retry);
+            assert.equal(auth.props.ineligibleReason, '请验证您的账号以继续使用 Antigravity。');
+            assert.equal(auth.props.appealInfo.linkText, '提交申诉');
+            assert.equal(auth.props.appealInfo.url, appeal.url);
+            assert.equal(auth.props.onRetryAuth, retry);
+            assert.equal(login({ errorMessage: 'Something went wrong.' }).props.errorMessage, '出了点问题。');
+            const quota = vm.runInContext(source.slice(source.indexOf('var fEd='), source.indexOf('function oEd(')) + ';fEd', context);
+            const opened = [];
+            const notice = quota({ notificationId: 'quota-42', message: 'Authentication failed',
+                upgradeSubscriptionUri: appeal.url, upgradeButtonText: 'Request access',
+                recordExternalUpgradeOpened: () => {}, openUrlInSystemBrowser: url => opened.push(url), logEvent: () => {} });
+            assert.equal(notice.id, 'quota-42');
+            assert.equal(notice.message, '身份验证失败');
+            assert.equal(notice.primaryAction.label, '请求访问权限');
+            notice.primaryAction.onClick();
+            assert.deepEqual(opened, [appeal.url]);
+            assert.equal(getMessage('1055153798355752827', ['App  X', '17', '打开文件']), '正在使用电脑 · App  X · 打开文件（17 秒）');
+            assert.match(getMessage('4093077312413710520'), /# 个 Cookie 并重新加载 \{host\}/);
+            assert.ok(source.includes('J.SlashCommandType.SYSTEM?__agFrontendText2290'));
+            assert.ok(!source.includes('I.SlashCommandType.SYSTEM?__agFrontendText2290'));
+            assert.ok(source.includes('__agFrontendText2290(Q.progressMessage)'));
+        }
+        const methodStart = source.indexOf(latest ? 'getSections(a){var b=rQ(this.commandsService)' : 'getSections(a){var b=tS(this.commandsService)');
+        const methodEnd = source.indexOf(latest ? '};var WEd=class' : '};var f9c=class', methodStart);
         assert.ok(methodStart > 0 && methodEnd > methodStart);
         const calls = [];
         const commands = [{id: 'openWorkspaceSelector'}, {id: 'other', label: 'Custom name'}];
         const palette = vm.runInNewContext('({' + source.slice(methodStart, methodEnd) + '})', {
-            chrome: window.chrome, tS: () => commands, tV: {}, d9c: new Set(),
-            Dqa: () => '', c9c: () => [],
+            chrome: window.chrome,
+            ...(latest ? {
+                rQ: () => commands, u2: {}, UEd: new Set(), Xqa: () => '', TEd: () => [],
+            } : {
+                tS: () => commands, tV: {}, d9c: new Set(),
+                Dqa: () => '', c9c: () => [],
+            }),
         });
         palette.commandsService = {executeCommand: id => calls.push(id)};
         for (const query of ['open project picker', getMessage('5502465055936401814')]) {

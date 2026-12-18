@@ -2,10 +2,12 @@
 
 本文件记录易随实现演进的代码分布和契约。根 `AGENTS.md` 只保留全仓稳定规则；具体任务先由 `SKILL.md` 路由，再按需读取本文件或升级清单。
 
-## 2.41.1 / 2.41.2 消息表与显示入口
+## 2.41.1 至 2.42.0 消息表与显示入口
+
+- 2.42.0 使用 `frontend-rules-2420.json`，本地 HTTP 入口为 `/main.js?v=99440909`，简中表哈希以 `969918f8` 开头。语言偏好和消息表初始化分布在两个代码段。插件更新、记忆活动、云端文件说明等仍有独立渲染路径。新增剪贴板授权弹窗位于 `dist/webviewBrowser.js`，仅翻译提示与按钮，保留来源及默认阻止行为。回归见 `tests/native-2420.test.js`、`tests/native-2411.test.js` 和 `tests/asar-2411.test.js`。
 
 - 双平台分别锁定官方语言服务，2.41.2 的内嵌 `main.js`（`2247c7df...`）与 `i18n/zh-CN.json`（`a4351234...`）与 2.41.1 逐字节一致，直接复用 `frontend-rules-2411.json`。入口为本地 HTTP 的 `/main.js?v=2247c7df`。交付脚本、语言表和运行窗口的 Native 标记分别验证，不能只检查安装日志。
-- `lib/tool-card-archive.js` 仅读取 ZIP。安装时由 `lib/frontend-assets.js` 将官方 `i18n/zh-CN.json` 传给 `lib/frontend-source-2290.js`。按 `frontend-rules-2411.json` 的哈希及 ID 覆盖消息，保留官方初始化、替换和复数格式化函数。规则中的目录标记必须恰好出现一次。
+- `lib/tool-card-archive.js` 仅读取 ZIP。安装时由 `lib/frontend-assets.js` 将官方 `i18n/zh-CN.json` 传给 `lib/frontend-source-2290.js`。按对应版本规则清单的哈希及 ID 覆盖消息，保留官方初始化、替换和复数格式化函数。规则中的目录标记必须恰好出现一次。
 - `i18n.overrides` 维护该版消息修订，`i18n.preserved` 记录保留原文的 ID。无消息 ID 的普通显示文本和动态字段继续使用词典及 Native helper。插件普通卡片、插件包成员、精选卡片、远程连接器、分类名称与说明分别验收，保留用户内容和搜索原值。
 - `lib/remote-ssh.js` 负责 `dist/remote/signInCallback.js` 独立回调页与远程窗口错误。共享窗口按钮由 `lib/injections.js` 校验和替换。回归见 `tests/asar-2411.test.js`、`tests/native-2411.test.js`、`tests/upgrade-regression.test.js`。
 
@@ -19,7 +21,7 @@
 | `lib/static-ui-labels.js` | 有字段归属、词义不同于通用动作的静态短词，如模型徽标 New/Notice；原生和 DOM 回退读取同表 | 不改变通用字典，不碰模型名；未知字段值原样 |
 | `lib/runtime-audit.js` / `lib/audit.js` | 默认关闭的本地漏译收集；官方 ASAR、递归 bundle/缓存目录和运行时 JSON 的候选审计、基线对比 | 开关、禁区/敏感标识、上限、真实生成脚本、混排复核、ASAR sidecar 完整性 |
 | `lib/renderer.js` / `lib/renderer/*.js` | `renderer.js` 按显式清单组装浏览器源码并生成一个自包含 IIFE；动态规则实现位于分片文件 | 生成产物语法、DOM 行为、优先级与单一监听器 |
-| `lib/frontend-assets.js` / `lib/frontend-delivery.js` | Windows 2.29.0 / 2.29.1 / 2.31.0 / 2.31.2 / 2.32.0 / 2.32.1 / 2.32.2 / 2.33.0 / 2.34.0 / 2.35.1 / 2.35.2 / 2.36.0 / 2.37.0 / 2.38.0 / 2.39.0 / 2.40.0 / 2.40.1 / 2.41.1 / 2.41.2 与 macOS 2.29.0 / 2.29.1 / 2.31.2 / 2.32.0 / 2.33.0 / 2.34.0 / 2.35.1 / 2.35.2 / 2.36.0 / 2.37.0 / 2.38.0 / 2.39.0 / 2.40.0 / 2.40.1 / 2.41.1 / 2.41.2 的安装期中文源码生成、ASAR 条件插入点和仅主窗口精确脚本请求的交付。版本适配须同时验证安装端 owner 哈希和运行端 manifest 版本 | 源码/owner 哈希、Hub 主 frame 与 initiator、一次性路由、异步协议注册、超时/重启/退出、幂等还原和真实 Electron |
+| `lib/frontend-assets.js` / `lib/frontend-delivery.js` | Windows 2.29.0 / 2.29.1 / 2.31.0 / 2.31.2 / 2.32.0 / 2.32.1 / 2.32.2 / 2.33.0 / 2.34.0 / 2.35.1 / 2.35.2 / 2.36.0 / 2.37.0 / 2.38.0 / 2.39.0 / 2.40.0 / 2.40.1 / 2.41.1 / 2.41.2 / 2.42.0 与 macOS 2.29.0 / 2.29.1 / 2.31.2 / 2.32.0 / 2.33.0 / 2.34.0 / 2.35.1 / 2.35.2 / 2.36.0 / 2.37.0 / 2.38.0 / 2.39.0 / 2.40.0 / 2.40.1 / 2.41.1 / 2.41.2 / 2.42.0 的安装期中文源码生成、ASAR 条件插入点和仅主窗口精确脚本请求的交付。版本适配须同时验证安装端 owner 哈希和运行端 manifest 版本 | 源码/owner 哈希、Hub 主 frame 与 initiator、一次性路由、异步协议注册、超时/重启/退出、幂等还原和真实 Electron |
 | `lib/desktop-hud.js` | macOS 2.33.0、2.34.0 独立桌面控制浮层，翻译 `dist/computer/hud{,State,Agents}.js` 的显示字段（2.35.1 起改由原生 Swift `agy-desktop-helper` 承担，ASAR 内已移除该三文件） | 动态状态与数量、原始应用名、停止/继续的消息和令牌、重复注入与锚点漂移 |
 | `lib/frontend-source-2290.js` / `lib/frontend-rules-*.json` / `lib/frontend-text.js` | 各受支持官方前端的精确位置变换及已确认 UI 点的纯文本规则；按输入哈希选择清单，不扫描 DOM，不包装全局 React 工厂 | input/helper/output 三哈希、原 token、顺序/不重叠、词法边界和标识绑定、未知回退、技术/用户内容不改、真实消费者与实际 UI |
 | `lib/injections.js` / `lib/constants.js` / `lib/wsl-splash.js` | 八个常驻 ASAR 注入面、条件面 `dist/provisionSplash.js`、清理函数、标记与必需目标 | 插入点、幂等与 ASAR 产物 |
@@ -27,7 +29,7 @@
 | `lib/io.js` / `lib/processes.js` | 命令参数、文件重试、进程识别与安装目录探测 | 失败路径、隔离副本不终止进程 |
 | `lib/auto-update-settings.js` | 真实安装成功后最后提示是否关闭官方自动更新配置，10 秒无输入默认关闭；仅更新当前用户标准目录中的 `app_storage.json`，保留手动更新及其他设置 | Y/n/超时、成功后顺序、隔离/还原/失败无写入、JSON 拒绝及原子替换失败保持原文件；`tests/auto-update-settings.test.js` |
 | `lib/integrity.js` / `lib/title-prompt.js` | ASAR/EXE 完整性与签名、平台会话标题补丁（Windows EXE / macOS 重签）及官方备份 | 平台生命周期与恢复哈希 |
-| `dicts/*.json` | 24 个按文件名顺序加载的静态词典文件；原有 `common.01-*` 至 `common.11-*` 和 `page_settings.01-*` 至 `page_settings.08-*` 为连续语义分片，`common.12-transitional-notices.json` 集中产品公告固定文案 | JSON 解析、分片完整性、对应词条回归、全量测试 |
+| `dicts/*.json` | 25 个按文件名顺序加载的静态词典文件；原有 `common.01-*` 至 `common.11-*` 和 `page_settings.01-*` 至 `page_settings.09-*` 为连续语义分片，`common.12-transitional-notices.json` 集中产品公告固定文案 | JSON 解析、分片完整性、对应词条回归、全量测试 |
 | `tests/*.test.js` / `tests/helpers/` | 按领域分组的回归与共享 DOM 夹具，直接调用模块 API | `node --test` |
 | `双击安装中文汉化.*` / `双击卸载还原官方英文.*` | 用户可见入口与参数转发 | 对应平台脚本解析、编码和真实入口验证 |
 | `README*.md` | 用户安装、还原和版本说明 | 与当前受支持版本和脚本行为核对 |
@@ -51,7 +53,7 @@ Windows 2.28.2 与 2.29.0 的会话工具卡片由语言服务经本地 HTTPS �
 | 实时或历史通用卡片的前缀与系统通知漏译 | `lib/tool-card-labels.js` 作为唯一真相源，统一维护通用工具标签、系统通知与消息头，同时供给 `lib/tool-card-payloads.js`（语言服务内嵌前端）与 `lib/runtime-labels.js` / `dicts/*.json`（DOM 兜底），由 `tests/tool-card-payloads.test.js` 跨层一致性测试锁定。 |
 | 同一短语在标题中应译，出现在命令或文件名中却被改写 | 追踪载荷叶节点及其属性。`lib/renderer/attributes.js` 分别检查 `data-ag-tool-card-raw-title` 和 `data-ag-tool-card-raw-label`。保护范围限定在原字段，相邻按钮仍可翻译。 |
 
-- `lib/dictionary.js` 的 `loadDictionaryFromDir()` / `loadDictionary()`：按文件名排序加载 JSON，按原有规范化规则合并，后加载的同键译文覆盖前者。canonical `loadDictionary()` 要求 24 个清单文件全部存在；缺片或旧 `common.json`、`page_settings.json` 与新分片共存时失败闭锁。通用 `loadDictionaryFromDir()` 仍可用于任意测试目录。目录缺失、空目录、文件不可读或 JSON 非对象时也失败闭锁。词典路径相对模块定位，不依赖当前工作目录。
+- `lib/dictionary.js` 的 `loadDictionaryFromDir()` / `loadDictionary()`：按文件名排序加载 JSON，按原有规范化规则合并，后加载的同键译文覆盖前者。canonical `loadDictionary()` 要求 25 个清单文件全部存在；缺片或旧 `common.json`、`page_settings.json` 与新分片共存时失败闭锁。通用 `loadDictionaryFromDir()` 仍可用于任意测试目录。目录缺失、空目录、文件不可读或 JSON 非对象时也失败闭锁。词典路径相对模块定位，不依赖当前工作目录。
 - `lib/renderer.js` 的 `generateJs()`：按显式清单读取 `lib/renderer/*.js`，统一换行并注入词典和共享错误函数，生成一个共同作用域的浏览器 IIFE。清单只负责源码拼接顺序；源码文件不单独 require，也不分别注册监听器，交付时必须保留完整 `lib/` 目录。
 - `lib/injections.js` 的 `clean*()` / `inject2xBundles()`：移除旧标记并幂等重建；只处理解包目录，返回结果由安装事务入口决定是否继续打包。目标文件或稳定插入点改变时停止 Candidate，不降级成“成功但少一块”。
 - Electron 主进程的 `Notification` 是不可配置的只读导出，不能通过 `Object.defineProperty(electron, 'Notification', ...)` 替换。原生通知在 `Notification.prototype.show()` 调用原生方法前翻译可写的 `title/body`，保留构造器、静态 API、实例、事件及其他属性；退出确认等对话框继续复用 `dialog` 方法包装器。初始化失败输出明确错误，不能用空 `catch` 隐藏并跳过后续包装。回归必须模拟真实只读导出，并验证退出弹窗的父窗口、按钮顺序与 `defaultId/cancelId` 保持。
@@ -114,7 +116,7 @@ Windows 2.28.2 与 2.29.0 的会话工具卡片由语言服务经本地 HTTPS �
 - 用户消息保持默认禁译；仅在不存在其他禁译边界时遍历以发现官方操作按钮。`data-no-scroll-jump="true"` 加 `copy-user-message-*`，或 `revert-button` 加 `undo-tooltip-*`，共同识别控件；只翻译词典精确命中的 `aria-label`，不改正文、任意属性或 tooltip ID。Shadow DOM 后续属性更新也受同一边界约束，回归见 `tests/ui-2250.test.js`。
 - 插件市场完整描述与已知截断描述分别使用精确词条；禁止只匹配前缀便输出固定旧能力列表。
 
-原 `common.json` 和 `page_settings.json` 拆为 11+8 个连续语义分片，连同其他 4 个词典和新增公告分片，共 24 个 JSON。它们不是纯页面隔离；本次仅将 10 条明确公告集中归类，未整体搬迁会话过程文案。文件改名、词条归类和废弃清理需要单独核对有效键值与顺序，不能因同名或未搜索到原文直接删除，其他跨领域残余应保留，不得顺手重排。
+原 `common.json` 和 `page_settings.json` 拆为 11+9 个连续语义分片，连同其他 4 个词典和新增公告分片，共 25 个 JSON。它们不是纯页面隔离；`page_settings.09-service-messages.json` 收录服务端下发的套餐、账号验证和访问权限文案。2.37.0 至 2.40.1 使用旧版清单生成 Native helper 时排除此分片，保持已锁定的脚本哈希。文件改名、词条归类和废弃清理需要单独核对有效键值与顺序，不能因同名或未搜索到原文直接删除，其他跨领域残余应保留，不得顺手重排。
 
 发布或复制源码时必须保留完整 `lib/`、`lib/renderer/` 和 `dicts/` 目录，不能只带 `localization_engine.js` 或漏掉动态分组/词典分片；canonical 加载器会对缺片和旧整文件共存 fail closed。
 
