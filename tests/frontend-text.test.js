@@ -87,3 +87,42 @@ test('localizes the observed model availability and preserves model names', () =
     assert.equal(translate.scheduleClock('12:30 PM'), '下午 12:30');
     assert.equal(translate.scheduleClock('13:00 PM'), '13:00 PM');
 });
+
+test('helper translates Swarm builtin plugin, Upload all local (N), XHigh tiers, and Updated timestamps with safe fallback', () => {
+    const runtime = vm.createContext({});
+    vm.runInContext(buildFrontendTextSource(), runtime);
+    const evaluate = expr => vm.runInContext(expr, runtime);
+
+    assert.equal(
+        evaluate('__agFrontendCatalog2290.description({name:"swarm",displayName:"Swarm",description:"Unlock the power of agent swarms."},"Unlock the power of agent swarms.")'),
+        '释放智能体集群的强大能力。',
+    );
+    assert.equal(
+        evaluate('__agFrontendCatalog2290.description({name:"custom",displayName:"Custom",description:"Custom team tool."},"Custom team tool.")'),
+        'Custom team tool.',
+    );
+    assert.equal(evaluate('__agFrontendText2290("Upload all local (3)")'), '上传全部本地项 (3)');
+    assert.equal(evaluate('__agFrontendText2290("Upload all local (12)")'), '上传全部本地项 (12)');
+    assert.equal(evaluate('__agFrontendText2290("Upload all local (abc)")'), 'Upload all local (abc)');
+    assert.equal(evaluate('__agFrontendText2290("Updated 12月4日, 18:34")'), '更新于 12月4日, 18:34');
+    assert.equal(evaluate('__agFrontendText2290("Updated 18:34")'), '更新于 18:34');
+    assert.equal(evaluate('__agFrontendText2290("Worked for 2 分钟")'), '已工作 2 分钟');
+    assert.equal(evaluate('__agFrontendText2290("No automations yet")'), '暂无自动化');
+    assert.equal(
+        evaluate('__agFrontendText2290("Run commands in sandbox; ask before sensitive operations.")'),
+        '在沙箱中运行命令；执行敏感操作前询问。',
+    );
+    assert.equal(evaluate('__agFrontendText2290.modelLabel("Gemini 4 Neon (XHigh)", "model")'), 'Gemini 4 Neon (超高)');
+    assert.equal(evaluate('__agFrontendText2290.modelLabel("Gemini 4 Neon (XHigh)")'), 'Gemini 4 Neon (超高)');
+    assert.equal(evaluate('__agFrontendText2290.modelLabel("Gemini 4 Neon (UnknownTier)", "model")'), 'Gemini 4 Neon (UnknownTier)');
+    assert.equal(evaluate('__agFrontendText2290("Send feedback as user@example.com")'), '以 user@example.com 身份发送反馈');
+    assert.equal(evaluate('__agFrontendText2290("Send feedback as plain prose")'), 'Send feedback as plain prose');
+    assert.equal(
+        evaluate('__agFrontendText2290.quota("You have used some of your 5-hour limit, it will fully refresh in less than a minute.")'),
+        '您已使用部分 5 小时限额，将在 不到 1 分钟 后完全刷新。',
+    );
+    assert.equal(
+        evaluate('__agFrontendText2290.quota("You have used some of your 5-hour limit, it will fully refresh in unknown span.")'),
+        'You have used some of your 5-hour limit, it will fully refresh in unknown span.',
+    );
+});

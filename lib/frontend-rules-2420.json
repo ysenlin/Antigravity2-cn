@@ -5,6 +5,7 @@
   "outputSha256": "11e1dd30b4aeab2815343ca755a17f7082c5f1a4655e5b731d6e74f0a57ac6d5",
   "i18n": {
     "localeSha256": "969918f86d61539ef2c38eff853379a42c07b56863679ae4ba9d398ed2c7d06e",
+    "retiredOverridesSha256": "cf61ed8eba355e00f5f9f53a59869ac165c3c821995588e63460b3d7ec6cd928",
     "overrides": {
       "1006144710795670375": "技能",
       "102486051271036529": "已将排队消息移至第 $POSITION$ / $TOTAL$ 位",

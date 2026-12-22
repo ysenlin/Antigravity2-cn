@@ -1,7 +1,5 @@
 {
     "Ask a quick question without interrupting the main conversation.": "在不中断主会话的情况下快速提问。",
-    "learn": "经验总结",
-    "Reflect on recent successes or corrections to capture reusable skills or rules.": "反思最近的成功或更正，以捕获可重复使用的技能或规则。",
     "antigravity_guide": "Antigravity 指南",
     "antigravity-guide": "Antigravity 指南",
     "antigravity guide": "Antigravity 指南",
@@ -133,7 +131,6 @@
     "Don't ask again": "不再询问",
     "Save File": "保存文件",
     "File name:": "文件名：",
-    "All Files": "所有文件",
     "JSON Files": "JSON 文件",
     "Automation credentials expired": "自动化凭据已过期",
     "Automation credentials expiring soon": "自动化凭据即将过期",
@@ -156,7 +153,6 @@
     "Show token": "显示令牌",
     "Hide token": "隐藏令牌",
     "This conversation is also open in another app. Sending messages from both may cause conflicts.": "此会话已在另一个应用中打开。同时在两处发送消息可能会导致冲突。",
-    "Dismiss conversation open elsewhere warning": "忽略会话已在别处打开的警告",
     "a HID device": "HID 设备",
     "a USB device": "USB 设备",
     "a serial port": "串行端口",

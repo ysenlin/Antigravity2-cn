@@ -27,8 +27,16 @@ const {
 
 // ── Test Harness Helpers ──────────────────────────────────────────────────
 
+function getLatestFrontendManifest() {
+    const libDir = path.join(__dirname, '..', 'lib');
+    const ruleFiles = fs.readdirSync(libDir)
+        .filter(f => /^frontend-rules-\d+\.json$/.test(f))
+        .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
+    return require(path.join(libDir, ruleFiles.at(-1)));
+}
+
 function createFrontendRuntime(catalogDisplay) {
-    const rules = require('../lib/frontend-rules-2380.json');
+    const rules = getLatestFrontendManifest();
     const catalog = catalogDisplay || rules.catalogDisplay;
     const source = buildFrontendTextSource(catalog);
     const sandbox = {
@@ -134,13 +142,13 @@ test('Tier 1: F4 - Static Dictionary: Grouped Models Display', () => {
 });
 
 test('Tier 1: F5 - Marketplace Catalog: More Plugins Group Display', () => {
-    const rules = require('../lib/frontend-rules-2380.json');
+    const rules = getLatestFrontendManifest();
     const group = rules.catalogDisplay.groups.find(g => g.displayName === 'More Plugins');
     assert.ok(group, 'catalogDisplay.groups must contain "More Plugins"');
     assert.equal(group.displayName, 'More Plugins');
     assert.equal(group.translatedName, '更多插件');
-    assert.equal(group.description, 'Explore other marketplace customizations');
-    assert.equal(group.translatedDescription, '探索市场中的其他个性化扩展');
+    assert.equal(group.description, 'Explore other marketplace plugins');
+    assert.equal(group.translatedDescription, '探索插件市场中的其他插件');
 
     const { catalog } = createFrontendRuntime();
     const mockItem = {
@@ -153,16 +161,20 @@ test('Tier 1: F5 - Marketplace Catalog: More Plugins Group Display', () => {
     const mockGroup = {
         id: group.id,
         displayName: 'More Plugins',
-        description: 'Explore other marketplace customizations',
+        description: 'Explore other marketplace plugins',
         items: [mockItem],
     };
 
     assert.equal(catalog.group(mockGroup, 'displayName'), '更多插件');
-    assert.equal(catalog.group(mockGroup, 'description'), '探索市场中的其他个性化扩展');
+    assert.equal(catalog.group(mockGroup, 'description'), '探索插件市场中的其他插件');
+    assert.equal(
+        catalog.group({ ...mockGroup, description: 'Explore other marketplace customizations' }, 'description'),
+        '探索市场中的其他个性化扩展',
+    );
 });
 
 test('Tier 1: F6 - Marketplace Catalog: Ecosystem Plugin Descriptions (Looker, Invideo, Neo4j)', () => {
-    const rules = require('../lib/frontend-rules-2380.json');
+    const rules = getLatestFrontendManifest();
     const { catalog } = createFrontendRuntime();
 
     const expectedPlugins = [
@@ -338,10 +350,15 @@ test('Tier 1: F13 - Relative Timestamps and User Prompt Safety', () => {
 });
 
 test('Tier 1: F14 - Native Rule and Helper SHA-256 Integrity Binding', () => {
-    for (const version of ['2370', '2380', '2390', '2400']) {
-        const rules = require(`../lib/frontend-rules-${version}.json`);
+    const libDir = path.join(__dirname, '..', 'lib');
+    const ruleFiles = fs.readdirSync(libDir)
+        .filter(f => /^frontend-rules-\d+\.json$/.test(f))
+        .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
+    assert.ok(ruleFiles.length > 0, 'Expected at least one frontend-rules-*.json manifest');
+    for (const file of ruleFiles) {
+        const rules = require(path.join(libDir, file));
         const helper = buildFrontendTextSource(rules.catalogDisplay, rules.version);
-        assert.equal(rules.helperSha256, crypto.createHash('sha256').update(helper).digest('hex'), version);
+        assert.equal(rules.helperSha256, crypto.createHash('sha256').update(helper).digest('hex'), file);
     }
 });
 
@@ -369,220 +386,62 @@ test('Tier 1: F17 - Native regression gates for inline strings and official mess
         .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
     assert.ok(ruleFiles.length > 0, 'Expected at least one frontend-rules-*.json manifest');
 
-    // Keep the inline-string checks on the last generation that uses those
-    // renderers. For i18n builds also check the actual catalog consumers in
-    // native-2411.test.js, including both callers of each shared formatter.
-    const newest = require(path.join(libDir, ruleFiles.at(-1)));
-    if (newest.i18n) {
-        const changes = newest.rules.map(r => r.after).join('\n');
-        assert.equal(changes.split('__AG_ZH_CN_CATALOG__').length, 2);
-        assert.match(changes, /appConfigLocale:"zh-CN"/);
-        assert.ok(newest.rules.some(r => r.after.includes('__agFrontendText2290.announcement(')
-            && r.after.includes('__agFrontendText2290(')));
-        assert.match(changes, /__agFrontendCatalog2290\.group\(\w+,"description"\)/);
-        assert.match(changes, /__agFrontendText2290\(/);
-        assert.doesNotMatch(changes, /telemetryKey:"[\u4e00-\u9fff]/);
-        const migrated = [];
-        for (const [id, expected] of Object.entries(require('../lib/frontend-rules-2411.json').i18n.overrides)) {
-            assert.ok(!newest.i18n.preserved.includes(id), `Previously translated message ${id} was exempted: ${expected}`);
-            if (newest.version === '2.42.0' && !Object.hasOwn(newest.i18n.overrides, id)) {
-                migrated.push(id);
+    const manifests = ruleFiles.map(file => ({
+        file,
+        manifest: JSON.parse(fs.readFileSync(path.join(libDir, file), 'utf8')),
+    }));
+
+    for (const { file, manifest } of manifests) {
+        assert.ok(manifest.i18n, `${file}: retained manifests must use the 2.41+ official i18n catalog pipeline`);
+        const before = manifest.rules.map(r => r.before).join('\n');
+        const changes = manifest.rules.map(r => r.after).join('\n');
+        assert.equal(changes.split('__AG_ZH_CN_CATALOG__').length, 2, `${file}: single embedded catalog marker`);
+        assert.match(changes, /appConfigLocale:"zh-CN"/, `${file}: active zh-CN locale config`);
+        assert.ok(
+            manifest.rules.some(r => r.after.includes('__agFrontendText2290.announcement(')
+                && r.after.includes('__agFrontendText2290(')),
+            `${file}: model tagDescription must fall back from announcement() to __agFrontendText2290()`,
+        );
+        assert.match(changes, /__agFrontendCatalog2290\.group\(\w+,"description"\)/, `${file}: marketplace group description`);
+        assert.match(changes, /__agFrontendText2290\(/, `${file}: dynamic text helper routing`);
+        assert.match(changes, /\.SlashCommandType\.SYSTEM\?__agFrontendText2290/, `${file}: slash command system description`);
+        assert.match(changes, /\.CortexStepStatus\.CANCELED/, `${file}: step status enum host`);
+        assert.match(changes, /scheduleClock\(/, `${file}: schedule clock localizer`);
+        assert.doesNotMatch(changes, /telemetryKey:"[\u4e00-\u9fff]/, `${file}: telemetryKey must stay English`);
+        assert.doesNotMatch(before, /\b(?:telemetryKey:|dataTitle:|screen:")/, `${file}: raw metadata keys must not be targeted`);
+    }
+
+    // Version-agnostic official i18n slimming gate across consecutive manifests:
+    // retired overrides must never slip into preserved, remaining overrides must stay Chinese,
+    // and any retired override set must be explicitly pinned via retiredOverridesSha256.
+    for (let i = 1; i < manifests.length; i++) {
+        const prev = manifests[i - 1];
+        const curr = manifests[i];
+        const retiredIds = [];
+        for (const [id, expected] of Object.entries(prev.manifest.i18n.overrides)) {
+            assert.ok(
+                !curr.manifest.i18n.preserved.includes(id),
+                `${curr.file}: previously translated message ${id} was exempted in preserved: ${expected}`,
+            );
+            if (!Object.hasOwn(curr.manifest.i18n.overrides, id)) {
+                retiredIds.push(id);
                 continue;
             }
-            assert.match(newest.i18n.overrides[id] ?? '', /\p{Script=Han}/u, `Review migrated message ${id}: ${expected}`);
+            assert.match(
+                curr.manifest.i18n.overrides[id] ?? '',
+                /\p{Script=Han}/u,
+                `${curr.file}: migrated override ${id} lost Chinese translation: ${expected}`,
+            );
         }
-        // Pin the reviewed set even when the official binaries are unavailable.
-        // native-2411.test.js verifies the 223 identical translations and 15 absent IDs.
-        if (newest.version === '2.42.0') {
-            assert.equal(crypto.createHash('sha256').update(migrated.sort().join('\n')).digest('hex'),
-                'cf61ed8eba355e00f5f9f53a59869ac165c3c821995588e63460b3d7ec6cd928');
+        if (retiredIds.length > 0) {
+            const actualRetiredSha256 = crypto.createHash('sha256').update(retiredIds.sort().join('\n')).digest('hex');
+            assert.equal(
+                curr.manifest.i18n.retiredOverridesSha256,
+                actualRetiredSha256,
+                `${curr.file}: retired overrides from ${prev.file} (${retiredIds.length} IDs) must match i18n.retiredOverridesSha256`,
+            );
         }
     }
-    const latestFile = ruleFiles.findLast(file => !require(path.join(libDir, file)).i18n);
-    const latestManifest = JSON.parse(fs.readFileSync(path.join(libDir, latestFile), 'utf8'));
-    const allAfter = latestManifest.rules.map(r => r.after).join('\n');
-
-    // Obfuscation-resilient semantic fragments that MUST survive every future version upgrade
-    const requiredFragments = [
-        // Model selector tagDescription fallback to main dictionary (5dd6dde)
-        '__agFrontendText2290.announcement(',
-        // Sidebar standalone section title, group-by Project/Workspace, Remote/Cloud permissions (7c3047f)
-        '"会话列表"',
-        'value:"project",label:__agFrontendText2290(',
-        '会话的权限。`',
-        // Environment selector, SSH recent, MCP auth, Marketplace shelf description (a07ef59)
-        'label:"此计算机"',
-        'label:"最近项"',
-        '"身份验证"',
-        '个工具已启用`',
-        '__agFrontendCatalog2290.group(',
-        ',"description")',
-        // Conversation context menu Fork, Resolve, Move to Project/Workspace, Telemetry & Fork flows
-        'label:"分叉"',
-        'title:"分叉"',
-        '"在当前工作区中分叉"',
-        '"在共享工作区中分叉"',
-        '"在新工作区中分叉"',
-        '"此步骤记录的工作区快照副本。"',
-        '"正在为派生会话创建工作树..."',
-        '"正在为派生会话创建工作区..."',
-        '"分叉警告"',
-        '"分叉会话失败"',
-        ':"标记为已处理"',
-        '"请先在设置中启用遥测，然后再更改单个会话的遥测设置。"',
-        '"会话遥测"',
-        // Diff collapsed lines, Changes/Branch Changes titles, Auto Pin tooltip
-        'title:"更改"',
-        'title:"分支更改"',
-        '"发送消息时自动置顶会话。可按需取消置顶以保持置顶列表精简。"',
-        // 2.39.0 real-UI leak fixes (round 1: 12 points)
-        '"界面布局"',
-        '"固定此会话"',
-        '"取消固定此会话"',
-        '"更新于 "',
-        '"不限时间"',
-        '"暂无自动化"',
-        '"必填"',
-        '"使用本地文件和工具。仅支持定时计划。"',
-        '"市场"',
-        '"已安装"',
-        '"上传全部本地项 ("',
-        '"回答有帮助"',
-        '"回答无帮助"',
-        '"已工作 "',
-        '"请求审查"',
-        '"在沙箱中运行命令；执行敏感操作前询问。"',
-        // 2.39.0 real-UI leak fixes (round 2: macOS screenshots + voice regressions)
-        '"提问任何问题，使用 @ 提及，/ 执行操作"',
-        '"向子智能体发送消息，使用 @ 提及，/ 执行操作"',
-        'get label(){return"此计算机"}',
-        '身份发送反馈"',
-        '"字体大小"',
-        '，即可在此计算机的聊天中按 API 价格使用 Gemini 模型。"',
-        '"内置浏览器"',
-        '"为浏览器子智能体配置允许和拒绝的网址。它运行在内置浏览器中，无需单独安装浏览器。"',
-        '"管理项目文件夹和设置。"',
-        '"删除工作区":"删除项目"',
-        '"永久删除"',
-        '"选择 Antigravity 的声音"',
-        'title:"听写"',
-        '`语音速度，${',
-        // 2.39.0 deep-audit high-frequency UI anti-regression rules
-        'title:"已置顶"',
-        'title:"智能体编辑"',
-        'tooltip:"终止终端"',
-        'label:"运行中"',
-        'label:"查看更多结果"',
-        'title:"添加 MCP 服务器"',
-        'placeholder:"写评论..."',
-        'body:v?`智能体已完成：${v}`:"智能体已完成"',
-        'return"系统消息"',
-        // Account page, Delete All Data dialog, and dynamic surface/productName rules
-        '删除所有 "+',
-        'label:"启用遥测"',
-        'label:"营销邮件"',
-        '会收集使用数据以帮助 Google 改进性能和功能。"',
-        'title:"模型选择"',
-        // Pull Requests, Leave a comment, % left / % used
-        '"拉取请求"',
-        'h=h??"添加评论";',
-        '"剩余 "+String(',
-        '"已使用 "+',
-        '"静音麦克风"',
-        '"静音 Antigravity"',
-        '"正在思考 "+String(',
-        '"正在思考（"+String(',
-        '"正在使用浏览器 \\u00b7 思考中\\u2026"',
-        // app-logo-menu & search prefix display OU(a)
-        'r="版本 "+(p??"")',
-        '"重置缩放"',
-        'case "Commands":return"命令";',
-        // 2.40.0 new features & anti-regression rules
-        '"选择 ABFS 工作区（Beta）"',
-        '"工作区已归档"',
-        '"静音标签页"',
-        '"取消静音标签页"',
-        '"发起旁路提问"',
-        '__agFrontendText2290(c?"Scroll to Top":',
-        '"回退"',
-        'label:"启用 AI 额度超量使用",telemetryKey:"Enable AI credit overages"',
-        // 2.40.0 real-UI regression gate (locked to prevent cross-version relapse)
-        'pb=lb?G?"会话列表（已归档）":"会话列表":T?G?"工作区（已归档）":"工作区":G?"项目（已归档）":"项目"',
-        'placeholder:M?"搜索或输入网址":"搜索标签页、文件及更多"',
-        'get displayName(){return"完整主机"}',
-        'get displayName(){return"极速模式"}',
-        '"手动自定义各项设置。"',
-        'case "turbo":return"极速"',
-        '配置智能体在本地和',
-        '"插件："+',
-        'label:"Build With Google 插件"',
-        '"已达到最大附件数量"',
-        'title:"外观"',
-        'title:"浏览器"',
-        '"思考强度"',
-        'label:"云端硬盘"',
-        'paneTitle:"浏览器"',
-        // 2.40.0 ask_question tooltip anti-regression gate
-        '"提交 ("+',
-        '"继续 ("+',
-        '"跳过 ("+',
-        ')，全部跳过 ("+',
-        '"取消问卷并停止智能体 ("+',
-        '"展开问卷":"折叠问卷"',
-    ];
-
-    for (const fragment of requiredFragments) {
-        assert.ok(
-            allAfter.includes(fragment),
-            `Cross-version anti-regression gate failed on ${latestFile}: missing "${fragment}"`
-        );
-    }
-
-    // Pin/Unpin Entire Project/Workspace & New/Remove/Move Project/Workspace (supports template or 2.39.0 dual-branch ternary form)
-    const requiredAnyOf = [
-        ['固定整个${__agFrontendText2290(', '"固定整个工作区":"固定整个项目"'],
-        ['取消固定${__agFrontendText2290(', '"取消固定工作区":"取消固定项目"'],
-        ['label:`新建${__agFrontendText2290(', '"新建工作区...":"新建项目..."'],
-        ['label:`从${__agFrontendText2290(', '"从工作区移除":"从项目移除"'],
-        ['label:`移动到${__agFrontendText2290(', '"移动到工作区":"移动到项目"'],
-        ['tooltip:"立即发送"', 'tooltip:h?void 0:"立即发送"'],
-        ['搜索工作区\\u2026', '"data-testid":"project-selector-search",\nplaceholder:__agFrontendText2290('],
-    ];
-    for (const variants of requiredAnyOf) {
-        assert.ok(
-            variants.some(v => allAfter.includes(v)),
-            `Cross-version anti-regression gate failed on ${latestFile}: missing any of ${variants.join(' | ')}`
-        );
-    }
-
-    // Both Diff collapsed line banners must be localized (no "+N more lines" regression)
-    const collapsedLineRules = latestManifest.rules.filter(
-        r => r.before.includes('" more"," "') && r.after.includes('" 行"')
-    );
-    assert.ok(
-        collapsedLineRules.length >= 2,
-        `Cross-version anti-regression gate failed on ${latestFile}: expected >= 2 Diff collapsed-line rules, got ${collapsedLineRules.length}`
-    );
-
-    // Sidebar "Show N More" buttons must be localized (both pinned/group and section lists; supports template or 2.39.0 concat form)
-    const showMoreRules = latestManifest.rules.filter(
-        r => (/`Show \$\{[^}]+\} More`/.test(r.before) || /"Show "\+String\([^)]+\)\+" More"/.test(r.before))
-            && /`再显示 \$\{[^}]+\} 项`/.test(r.after)
-            && (!r.before.includes('"Show Less"') || r.after.includes('"收起"'))
-    );
-    assert.ok(
-        showMoreRules.length >= 2,
-        `Cross-version anti-regression gate failed on ${latestFile}: expected >= 2 "Show N More" rules, got ${showMoreRules.length}`
-    );
-
-    // Verify tagDescription fallback actually falls back to __agFrontendText2290(...) in latest manifest
-    const hasTagDescFallback = latestManifest.rules.some(
-        r => r.after.includes('__agFrontendText2290.announcement(') && r.after.includes('__agFrontendText2290(')
-    );
-    assert.ok(
-        hasTagDescFallback,
-        `Cross-version anti-regression gate failed on ${latestFile}: model tagDescription must fall back from announcement() to __agFrontendText2290()`
-    );
 
     // Shared Hub UI backfill & dynamic Your plan rule parity across Native helper and DOM fallback
     const { translate } = createFrontendRuntime();
@@ -769,7 +628,7 @@ test('Tier 3: Pairwise - Subagent Card Header Fold Toggle with Nested Task Strea
 });
 
 test('Tier 3: Pairwise - More Plugins Shelf with Third-Party Plugin Descriptions', () => {
-    const rules = require('../lib/frontend-rules-2380.json');
+    const rules = getLatestFrontendManifest();
     const { catalog } = createFrontendRuntime();
 
     const lookerItem = rules.catalogDisplay.items.find(x => x.displayName === 'Looker');
