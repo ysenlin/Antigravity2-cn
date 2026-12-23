@@ -2,12 +2,13 @@
 
 记录当前 2.x 实现分布、注入面契约与改动路由。全局边界见根 [AGENTS.md](../../../../AGENTS.md)，升级流程见 [upgrade-checklist.md](upgrade-checklist.md)。
 
-## 当前主线（2.41.1 / 2.41.2 / 2.42.0）
+## 当前主线（2.41.1 / 2.41.2 / 2.42.0 / 2.43.0）
 
 - 双平台分别绑定官方 `language_server` SHA-256（Windows 另锁 PE Debug CodeView `RSDS` Build ID）。2.41.2 与 2.41.1 内嵌 `main.js`（`2247c7df...`）及 `i18n/zh-CN.json`（`a4351234...`）逐字节一致，共用 `lib/frontend-rules-2411.json`；2.42.0 升级至 `lib/frontend-rules-2420.json`（`99440909...` / `969918f8...`）。
 - 安装期由 `lib/frontend-assets.js` 将官方 `i18n/zh-CN.json` 传给 `lib/frontend-source-2290.js`，按规则清单校验哈希、覆盖 `i18n.overrides`（保留 `placeholders` 与 `i18n.preserved`）并单次内嵌进 `main.js`，常规运行不启动全局 DOM 监视器。
 - 无消息 ID 的硬编码、动态推送和插件卡片继续通过 Native helper 与共用词典处理；`lib/frontend-delivery.js` 支持 `http:` / `https:` 本地回环 `/main.js`（含 `?v=` 参数）一次性交付。
-- 仅保留最近纯 `i18n` 世代规则清单（`lib/frontend-rules-2411.json`、`lib/frontend-rules-2420.json`）；`<=2.40.1` 历史规则清单已退役并由对应历史 Git Tag 承载，未登记版本自动降级至 DOM 兼容模式；详细演进见 `git log` 与 `docs/work/`。
+- 2.43.0 双平台共用 `lib/frontend-rules-2430.json`（`3daa6e17...` / `6e93924c...`）。官方语言初始化后仍会收到实验回调。仅在本地中文前端的两处语言切换调用固定启用中文，不改实验提供方、开发模式或持久化偏好。真实二进制回放见 `tests/native-2430.test.js`。
+- 仅保留 2.41+ 官方消息表世代规则清单。`<=2.40.1` 历史规则清单已退役并由对应历史 Git Tag 承载，未登记版本自动降级至 DOM 兼容模式。详细演进见 `git log` 与 `docs/work/`。
 
 ## 入口与模块职责
 

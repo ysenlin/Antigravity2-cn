@@ -63,6 +63,7 @@
     "The original Gemini 4 model for advanced workflows": "适用于高级工作流的原版 Gemini 4 模型",
     "For your hardest, long-horizon tasks": "适合最棘手、需要长时间推进的任务",
     "For speed and efficiency in execution tasks": "适合需要快速、高效执行的任务",
+    "The precursor to Helium for speed and efficiency": "Helium 的前身，注重速度与效率",
     "Neon that may offload routine steps to Hydrogen. Same Neon-level quality, fewer tokens used.": "Neon 可将常规步骤交给 Hydrogen 处理，在保持 Neon 级别质量的同时减少 Token 用量。",
     "Argon that may offload routine steps to Hydrogen. Same Argon-level quality, fewer tokens used.": "Argon 可将常规步骤交给 Hydrogen 处理，在保持 Argon 级别质量的同时减少 Token 用量。",
     "Voice recording is unavailable while the Chief of Staff mic is on": "当幕僚长 (Chief of Staff) 麦克风开启时，语音录制不可用",

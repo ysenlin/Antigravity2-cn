@@ -43,6 +43,7 @@ node .agents/skills/antigravity-localization/scripts/check-upgrade-regression.js
 7. **同名多消费点与三元真分支**：修复漏译时穷举 `main.js` 内全部消费点，并核查 `cond ? "A" : "B"` 等冒号邻接字符串。
 8. **设置搜索本地化行为与 `enable-i18n` 观察**：2.41+ 设置搜索按当前激活 `zh-CN` 本地化结果单向匹配（搜中文命中、搜英文原词可能为空，不为此强改倒排索引）；每次升级顺带观察 `enable-i18n` 是否已对外部默认放开（不碰 `devMode`）。
 9. **真实二进制与 ASAR 离线回放**：设置 `AG_DARWIN_<VER>_BINARY`、`AG_WINDOWS_<VER>_BINARY`、`AG_ASAR_2411_DIST` 指向官方原件与解包 `dist/`，运行 `tests/native-2411.test.js`、`tests/native-<ver>.test.js` 与 `tests/asar-2411.test.js`。
+10. **2.43+ 启动后的语言切换**：跟踪语言初始化、首次使用流程和实验订阅中的 `setEnabled` 调用。用官方脚本回放英文 URL 参数、延迟关闭实验与已有英文偏好，核对 `ready`、`locale`、页面语言及消息取值均保持中文，不写用户偏好。模型档位的英文后缀匹配与最终显示标签须分开验证。
 
 ### 菜单逐层验收
 
