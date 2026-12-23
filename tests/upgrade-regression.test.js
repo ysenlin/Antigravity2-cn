@@ -24,9 +24,12 @@ function fixture(t, old, next, options = {}) {
         rules: pairs.map(([before, after]) => ({ start: source.indexOf(before), before, after })),
     });
     const oldManifest = manifest(old.source, old.rules);
+    if (options.oldI18n) oldManifest.i18n = { localeSha256: hash(JSON.stringify(options.oldZh ?? {})), ...options.oldI18n };
     const newManifest = manifest(next.source, next.rules);
     const args = ['--old', write('old.js', old.source), '--new', write('new.js', next.source),
         '--old-rules', write('old.json', oldManifest)];
+    if (options.oldEn) args.push('--old-locale-en', write('old-en.json', options.oldEn));
+    if (options.oldZh) args.push('--old-locale-zh', write('old-zh-CN.json', options.oldZh));
     if (options.en) args.push('--new-locale-en', write('en.json', options.en));
     if (options.zh) args.push('--new-locale-zh', write('zh-CN.json', options.zh));
     if (options.i18n) newManifest.i18n = { localeSha256: hash(JSON.stringify(options.zh)), ...options.i18n };
@@ -152,4 +155,76 @@ test('end validates a localized ICU branch and replays the actual materialized c
     assert.equal(report.replayChecked, true);
     assert.equal(report.locale.issueCount, 0);
     assert.equal(report.regressionCount, 0);
+});
+
+test('start classifies old i18n.overrides into retirable, custom revisions, still untranslated, removed, and newly untranslated IDs', t => {
+    const oldEn = {
+        101: { message: 'Sign Out' },
+        102: { message: 'Remote Control' },
+        103: { message: '{COUNT} tokens used' },
+        104: { message: 'Experimental Flag' },
+        105: { message: 'Removed Feature' },
+        106: { message: 'MCP' },
+    };
+    const oldZh = {
+        101: { message: 'Sign Out' },
+        102: { message: 'Remote Control' },
+        103: { message: '已使用 {COUNT} 个令牌' },
+        104: { message: 'Experimental Flag' },
+        105: { message: 'Removed Feature' },
+        106: { message: 'MCP' },
+    };
+    const newEn = {
+        101: { message: 'Sign Out' },
+        102: { message: 'Remote Control' },
+        103: { message: '{COUNT} tokens used' },
+        104: { message: 'Experimental Flag' },
+        106: { message: 'MCP' },
+        107: { message: 'Brand New Untranslated Entry' },
+    };
+    const newZh = {
+        101: { message: '退出登录' },
+        102: { message: '远程控制中心' },
+        103: { message: '已使用 {COUNT} 个令牌' },
+        104: { message: 'Experimental Flag' },
+        106: { message: 'MCP' },
+        107: { message: 'Brand New Untranslated Entry' },
+    };
+
+    const { status, report } = fixture(
+        t,
+        { source: 'const a=1;', rules: [] },
+        { source: 'const a=2;', rules: [] },
+        {
+            oldEn,
+            oldZh,
+            oldI18n: {
+                preserved: ['106'],
+                overrides: {
+                    101: '退出登录',
+                    102: '远程控制',
+                    103: '已使用 {COUNT} 个 token',
+                    104: '实验性开关',
+                    105: '已移除功能',
+                },
+            },
+            en: newEn,
+            zh: newZh,
+        },
+    )('start');
+
+    assert.equal(status, 0);
+    const audit = report.locale.overrideAudit;
+    assert.ok(audit);
+    assert.equal(audit.previousOverrideCount, 5);
+    assert.equal(audit.retirableToOfficialCount, 2);
+    assert.equal(audit.retirableExactMatchCount, 1);
+    assert.deepEqual(
+        audit.retirableToOfficial.map(x => [x.id, x.exactMatch]),
+        [['101', true], ['102', false]],
+    );
+    assert.deepEqual(audit.customRevisions.map(x => [x.id, x.officialChanged]), [['103', false]]);
+    assert.deepEqual(audit.stillUntranslated.map(x => x.id), ['104']);
+    assert.deepEqual(audit.removedIds.map(x => x.id), ['105']);
+    assert.deepEqual(audit.newUntranslated.map(x => x.id), ['107']);
 });

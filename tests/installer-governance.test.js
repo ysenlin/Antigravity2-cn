@@ -1217,3 +1217,32 @@ test('vendors resedit offline packages for Windows integrity updates', () => {
     assert.equal(resedit.name, 'resedit');
     assert.equal(pe.name, 'pe-library');
 });
+
+test('governance, README, and skill markdown files contain zero broken relative file links', () => {
+    const repoRoot = path.join(__dirname, '..');
+    const mdFiles = [
+        'AGENTS.md',
+        'README.md',
+        '.agents/skills/antigravity-localization/SKILL.md',
+        '.agents/skills/antigravity-localization/references/repository-map.md',
+        '.agents/skills/antigravity-localization/references/upgrade-checklist.md',
+        '.agents/skills/antigravity-localization/references/dynamic-acceptance.md',
+    ];
+    const linkPattern = /\[([^\]]+)\]\(([^)]+)\)/g;
+    for (const relFile of mdFiles) {
+        const absFile = path.join(repoRoot, relFile);
+        assert.ok(fs.existsSync(absFile), `Expected markdown file to exist: ${relFile}`);
+        const content = fs.readFileSync(absFile, 'utf8');
+        for (const match of content.matchAll(linkPattern)) {
+            const rawTarget = match[2].trim();
+            if (/^(?:https?:|mailto:|conversation:|#)/i.test(rawTarget)) continue;
+            const [relTarget] = rawTarget.split('#');
+            if (!relTarget) continue;
+            const resolved = path.resolve(path.dirname(absFile), relTarget);
+            assert.ok(
+                fs.existsSync(resolved),
+                `Broken relative link in ${relFile}: "${rawTarget}" -> ${resolved}`,
+            );
+        }
+    }
+});

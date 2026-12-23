@@ -9,8 +9,9 @@ const { createRequire } = require('node:module');
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 const lineEndings = (value, newline) => value.replace(/\r?\n/g, newline);
 const currentManifest = (() => {
-    try { return require('../lib/frontend-rules-2380.json'); } catch {}
-    return require('../lib/frontend-rules-2370.json');
+    try { return require('../lib/frontend-rules-2430.json'); } catch {}
+    try { return require('../lib/frontend-rules-2420.json'); } catch {}
+    return require('../lib/frontend-rules-2411.json');
 })();
 const FROZEN_HELPER_SHA256 = currentManifest.helperSha256;
 

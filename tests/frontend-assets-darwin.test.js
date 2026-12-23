@@ -12,8 +12,7 @@ const {
     OFFICIAL_DARWIN_2290_SHA256,
     OFFICIAL_DARWIN_2291_SHA256,
     OFFICIAL_DARWIN_2312_SHA256,
-    OFFICIAL_FRONTEND_2290_SHA256,
-    patchWindowsToolCardArchiveBuffer,
+    OFFICIAL_DARWIN_2420_SHA256,
 } = require('../lib/tool-card-archive');
 const title = require('../lib/title-prompt');
 const { prepareNativeFrontend } = require('../lib/frontend-assets');
@@ -119,7 +118,7 @@ test('prepareNativeFrontend creates delivery assets and injects hooks on macOS',
     fs.mkdirSync(distDir, { recursive: true });
     fs.mkdirSync(binDir, { recursive: true });
 
-    fs.writeFileSync(path.join(tempDir, 'package.json'), JSON.stringify({ version: '2.29.0' }), 'utf8');
+    fs.writeFileSync(path.join(tempDir, 'package.json'), JSON.stringify({ version: '2.42.0' }), 'utf8');
 
     const hostFiles = {
         'main.js': 'function init() {\n(0, customScheme_1.registerCustomSchemeHandlers)();\n}\n',
@@ -150,7 +149,7 @@ test('prepareNativeFrontend creates delivery assets and injects hooks on macOS',
         }),
     };
     const scopedArchive = {
-        OFFICIAL_DARWIN_2290_SHA256: binaryHash,
+        OFFICIAL_DARWIN_2420_SHA256: binaryHash,
         readEmbeddedMainJs: () => ({ main: { bytes: Buffer.from('const official = true;\n') }, entries: [] }),
     };
 
@@ -162,7 +161,7 @@ test('prepareNativeFrontend creates delivery assets and injects hooks on macOS',
 
     const manifest = darwinAssets.prepareNativeFrontend(tempDir, resourcesDir, { resign: false });
     assert.ok(manifest);
-    assert.equal(manifest.version, '2.29.0');
+    assert.equal(manifest.version, '2.42.0');
     assert.match(manifest.sourceSha256, /^[a-f0-9]{64}$/);
     assert.match(manifest.ownerSha256, /^[a-f0-9]{64}$/);
 
@@ -200,29 +199,29 @@ test('prepareNativeFrontend enforces platform, version, and binary guards', t =>
     fs.mkdirSync(path.join(tempDir, 'dist'), { recursive: true });
     fs.mkdirSync(path.join(resourcesDir, 'bin'), { recursive: true });
 
-    fs.writeFileSync(path.join(tempDir, 'package.json'), JSON.stringify({ version: '2.29.0' }), 'utf8');
+    fs.writeFileSync(path.join(tempDir, 'package.json'), JSON.stringify({ version: '2.42.0' }), 'utf8');
 
     // Linux platform should return null
     const linuxAssets = loadScopedFrontendAssets('linux');
     assert.equal(linuxAssets.prepareNativeFrontend(tempDir, resourcesDir), null);
 
-    // Mismatched version should return null
+    // Unlisted legacy version should gracefully fall back and return null
     fs.writeFileSync(path.join(tempDir, 'package.json'), JSON.stringify({ version: '2.28.2' }), 'utf8');
     const darwinAssets = loadScopedFrontendAssets('darwin');
     assert.equal(darwinAssets.prepareNativeFrontend(tempDir, resourcesDir), null);
 
-    // Missing language_server binary should return null
-    fs.writeFileSync(path.join(tempDir, 'package.json'), JSON.stringify({ version: '2.29.0' }), 'utf8');
-    assert.equal(darwinAssets.prepareNativeFrontend(tempDir, resourcesDir), null);
+    // Missing language_server binary for a required Native build must throw instead of silently skipping
+    fs.writeFileSync(path.join(tempDir, 'package.json'), JSON.stringify({ version: '2.42.0' }), 'utf8');
+    assert.throws(() => darwinAssets.prepareNativeFrontend(tempDir, resourcesDir));
 
-    // Mismatched binary hash should return null
+    // Mismatched binary hash for a required Native build must fail closed
     const fakeBinary = Buffer.alloc(1024, 0x5a);
     fs.writeFileSync(path.join(resourcesDir, 'bin', 'language_server'), fakeBinary);
-    assert.equal(darwinAssets.prepareNativeFrontend(tempDir, resourcesDir), null);
+    assert.throws(() => darwinAssets.prepareNativeFrontend(tempDir, resourcesDir));
 });
 
-test('inspectLanguageServerForInstall on macOS upgrades a prompt-only signed predecessor to tool cards', t => {
-    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-darwin-macho-predecessor-'));
+test('inspectLanguageServerForInstall on macOS verifies a signed prompt-patched binary and rejects tampered bytes', t => {
+    const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-darwin-macho-signed-'));
     t.after(() => fs.rmSync(tempRoot, { recursive: true, force: true }));
 
     const filename = path.join(tempRoot, 'language_server');
@@ -233,15 +232,14 @@ test('inspectLanguageServerForInstall on macOS upgrades a prompt-only signed pre
     prefix.writeUInt32LE(0xfeedfacf, 0);
     Buffer.from(title.CONVERSATION_TITLE_PROMPT_WITH_ATTACHMENTS).copy(prefix, 16);
 
-    const source = '// Run in a verified UI field.\n'.repeat(4000) + 'globalThis.title = "Run";';
     const official = zipFixture(prefix, [
         ['index.html', '<script src="/main.js"></script>'],
-        ['main.js', source],
+        ['main.js', 'globalThis.title = "Run";'],
         ['prism_bundle.js', 'globalThis.otherAsset = "unchanged";'],
     ]);
     fs.writeFileSync(filename + '.bak', official);
 
-    const promptOnly = title.patchConversationTitlePromptBuffer(official).buffer;
+    const promptPatched = title.patchConversationTitlePromptBuffer(official).buffer;
 
     const mockRunCommand = (cmd, args) => {
         if (args.includes('--sign')) {
@@ -254,25 +252,15 @@ test('inspectLanguageServerForInstall on macOS upgrades a prompt-only signed pre
         return { success: true, stderr: '' };
     };
 
-    const current = Buffer.concat([promptOnly, Buffer.from('MOCK_ADHOC_SIG')]);
+    const current = Buffer.concat([promptPatched, Buffer.from('MOCK_ADHOC_SIG')]);
     fs.writeFileSync(filename, current);
 
     const allowed = new Set([sha256(official)]);
-
     const titleFilename = require.resolve('../lib/title-prompt');
     const localRequire = createRequire(titleFilename);
     const titleModule = { exports: {} };
-    const transform = value => value.replace('title = "Run"', 'title = "执行"');
     vm.runInNewContext(fs.readFileSync(titleFilename, 'utf8'), {
-        require: id => id === './tool-card-archive'
-            ? {
-                ...localRequire(id),
-                OFFICIAL_DARWIN_2290_SHA256: sha256(official),
-                patchWindowsToolCardArchiveBuffer: bytes => patchWindowsToolCardArchiveBuffer(bytes) === bytes
-                    ? require('../lib/tool-card-archive').replaceEmbeddedMainJs(bytes, sha256(Buffer.from(source)), transform)
-                    : bytes,
-            }
-            : localRequire(id),
+        require: localRequire,
         module: titleModule,
         Buffer,
         process: { platform: 'darwin', pid: process.pid },
@@ -285,8 +273,7 @@ test('inspectLanguageServerForInstall on macOS upgrades a prompt-only signed pre
         strictHash: false,
     });
 
-    assert.equal(inspected.alreadyPatched, false);
-    assert.equal(inspected.toolCardsPatched, true);
+    assert.equal(inspected.alreadyPatched, true);
 
     // Tampered binary must fail closed
     const corrupt = Buffer.from(current);
@@ -309,7 +296,7 @@ test('prepareNativeFrontend records signed Mach-O ownerSha256 on macOS instead o
     fs.mkdirSync(distDir, { recursive: true });
     fs.mkdirSync(binDir, { recursive: true });
 
-    fs.writeFileSync(path.join(tempDir, 'package.json'), JSON.stringify({ version: '2.29.0' }), 'utf8');
+    fs.writeFileSync(path.join(tempDir, 'package.json'), JSON.stringify({ version: '2.42.0' }), 'utf8');
 
     const hostFiles = {
         'main.js': 'function init() {\n(0, customScheme_1.registerCustomSchemeHandlers)();\n}\n',
@@ -361,7 +348,7 @@ test('prepareNativeFrontend records signed Mach-O ownerSha256 on macOS instead o
         },
     };
     const scopedArchive = {
-        OFFICIAL_DARWIN_2290_SHA256: binaryHash,
+        OFFICIAL_DARWIN_2420_SHA256: binaryHash,
         readEmbeddedMainJs: () => ({ main: { bytes: Buffer.from('const official = true;\n') }, entries: [] }),
     };
 
@@ -376,7 +363,7 @@ test('prepareNativeFrontend records signed Mach-O ownerSha256 on macOS instead o
         runCommandFileSync: mockRunCommand,
     });
     assert.ok(manifest);
-    assert.equal(manifest.version, '2.29.0');
+    assert.equal(manifest.version, '2.42.0');
     assert.equal(manifest.ownerSha256, expectedSignedHash);
     assert.notEqual(manifest.ownerSha256, expectedPatchedHash);
 

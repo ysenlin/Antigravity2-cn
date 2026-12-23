@@ -106,3 +106,21 @@ test('generic dictionary loading preserves shard order, normalized overwrites, a
 
     assert.ok(Object.keys(loadDictionary()).length > 0);
 });
+
+test('canonical dictionary shards contain zero normalized duplicate keys', () => {
+    const { normalizeText } = require('../lib/dictionary');
+    const seen = new Map();
+    for (const file of CANONICAL_DICTIONARY_FILES) {
+        const raw = JSON.parse(fs.readFileSync(path.join(DICTS_DIR, file), 'utf8'));
+        for (const key of Object.keys(raw)) {
+            const normKey = normalizeText(key);
+            assert.ok(normKey.length > 0, `${file} contains an empty normalized key`);
+            assert.equal(
+                seen.has(normKey),
+                false,
+                `Duplicate normalized dictionary key "${normKey}" in ${file} (already owned by ${seen.get(normKey)})`,
+            );
+            seen.set(normKey, file);
+        }
+    }
+});

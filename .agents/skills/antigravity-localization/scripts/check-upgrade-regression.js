@@ -18,11 +18,12 @@ function usage() {
   node .agents/skills/antigravity-localization/scripts/check-upgrade-regression.js \\
     --phase <start|end> --old-rules <旧规则.json> --new <新版language_server或main.js> \\
     [--old <旧版language_server或main.js>] [--new-rules <新版规则.json>] \\
-    [--new-locale-en <en.json>] [--new-locale-zh <zh-CN.json>] [--old-locale-zh <zh-CN.json>] \\
+    [--new-locale-en <en.json>] [--new-locale-zh <zh-CN.json>] \\
+    [--old-locale-en <en.json>] [--old-locale-zh <zh-CN.json>] \\
     [--allow <豁免.json>] [--top <数量>] [--json]
 
 说明:
-  --phase start  查找旧规则归零、新增消费点和迁入官方语言表的候选。
+  --phase start  查找旧规则归零、新增消费点、迁入官方语言表的候选，并自动拆分旧版 i18n.overrides（可退还官方 / 仍未译 / 保留修订 / 已删除）与新版新增未译 ID。
   --phase end    重放规则、检查语法和残余英文，并核验语言表分类、调用键及译文占位符。
   二进制输入自动读取官方语言表。使用解包后的 main.js 时可显式传入语言表。
   JSON 默认输出完整报告。--top 只限制明细数量，问题总数和退出码保持完整。`);
@@ -33,8 +34,9 @@ function parseArgs(argv) {
     const values = new Map([
         ['--phase', 'phase'], ['--old', 'old'], ['--new', 'new'],
         ['--old-rules', 'oldRules'], ['--new-rules', 'newRules'], ['--allow', 'allow'],
-        ['--old-locale-zh', 'oldLocaleZh'], ['--new-locale-en', 'newLocaleEn'],
-        ['--new-locale-zh', 'newLocaleZh'], ['--top', 'top'],
+        ['--old-locale-en', 'oldLocaleEn'], ['--old-locale-zh', 'oldLocaleZh'],
+        ['--new-locale-en', 'newLocaleEn'], ['--new-locale-zh', 'newLocaleZh'],
+        ['--top', 'top'],
     ]);
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
@@ -325,13 +327,94 @@ function auditLocale(en, zh, i18n, source, top) {
     };
 }
 
+function classifyOverridesForUpgrade(oldI18n, oldEn, oldZh, newEn, newZh, top) {
+    if (!newEn || !newZh) return null;
+    const oldOverrides = oldI18n?.overrides ?? {};
+    const oldPreserved = new Set(oldI18n?.preserved ?? []);
+    const hasHan = text => typeof text === 'string' && /\p{Script=Han}/u.test(text);
+    const isOfficialTranslated = (enTable, zhTable, id) => Boolean(
+        enTable && zhTable && Object.hasOwn(enTable, id) && Object.hasOwn(zhTable, id)
+        && zhTable[id].message !== enTable[id].message && hasHan(zhTable[id].message),
+    );
+
+    const retirableToOfficial = [];
+    const customRevisions = [];
+    const stillUntranslated = [];
+    const removedIds = [];
+
+    for (const [id, overrideText] of Object.entries(oldOverrides)) {
+        if (!Object.hasOwn(newEn, id) || !Object.hasOwn(newZh, id)) {
+            removedIds.push({ id, previousOverride: overrideText });
+            continue;
+        }
+        const officialNew = newZh[id].message;
+        const englishNew = newEn[id].message;
+        if (!isOfficialTranslated(newEn, newZh, id)) {
+            stillUntranslated.push({ id, en: englishNew, officialZh: officialNew, previousOverride: overrideText });
+            continue;
+        }
+        const exactMatch = officialNew === overrideText;
+        const wasOfficialTranslatedInOld = isOfficialTranslated(oldEn, oldZh, id);
+        if (exactMatch || !wasOfficialTranslatedInOld) {
+            retirableToOfficial.push({
+                id,
+                exactMatch,
+                en: englishNew,
+                officialZh: officialNew,
+                previousOverride: overrideText,
+            });
+        } else {
+            customRevisions.push({
+                id,
+                officialChanged: oldZh ? oldZh[id]?.message !== officialNew : null,
+                en: englishNew,
+                oldOfficialZh: oldZh ? (oldZh[id]?.message ?? null) : null,
+                officialZh: officialNew,
+                previousOverride: overrideText,
+            });
+        }
+    }
+
+    const newUntranslated = [];
+    for (const [id, row] of Object.entries(newEn)) {
+        if (!Object.hasOwn(newZh, id)) continue;
+        const zhMsg = newZh[id].message;
+        if ((row.message === zhMsg || !hasHan(zhMsg))
+            && !Object.hasOwn(oldOverrides, id)
+            && !oldPreserved.has(id)) {
+            newUntranslated.push({ id, en: row.message, officialZh: zhMsg });
+        }
+    }
+
+    return {
+        previousOverrideCount: Object.keys(oldOverrides).length,
+        retirableToOfficialCount: retirableToOfficial.length,
+        retirableExactMatchCount: retirableToOfficial.filter(x => x.exactMatch).length,
+        customRevisionCount: customRevisions.length,
+        stillUntranslatedCount: stillUntranslated.length,
+        removedIdCount: removedIds.length,
+        newUntranslatedCount: newUntranslated.length,
+        truncated: [retirableToOfficial, customRevisions, stillUntranslated, removedIds, newUntranslated]
+            .some(rows => rows.length > top),
+        retirableToOfficial: retirableToOfficial.slice(0, top),
+        customRevisions: customRevisions.slice(0, top),
+        stillUntranslated: stillUntranslated.slice(0, top),
+        removedIds: removedIds.slice(0, top),
+        newUntranslated: newUntranslated.slice(0, top),
+    };
+}
+
 function runStartPhase(opts) {
     const oldRules = JSON.parse(fs.readFileSync(opts.oldRules, 'utf8'));
     const newRules = opts.newRules ? JSON.parse(fs.readFileSync(opts.newRules, 'utf8')) : null;
     const newFrontend = loadFrontend(opts.new, opts.newLocaleEn, opts.newLocaleZh);
+    const oldFrontend = opts.old ? loadFrontend(opts.old, opts.oldLocaleEn, opts.oldLocaleZh) : null;
     const newSrc = newFrontend.source;
-    const oldSrc = opts.old ? loadFrontend(opts.old, null, opts.oldLocaleZh).source : null;
+    const oldSrc = oldFrontend ? oldFrontend.source : null;
     const en = readLocale(newFrontend.en, 'en.json');
+    const zh = readLocale(newFrontend.zh, 'zh-CN.json');
+    const oldEn = oldFrontend ? readLocale(oldFrontend.en, 'old en.json') : (opts.oldLocaleEn ? readLocale(fs.readFileSync(opts.oldLocaleEn), 'old en.json') : null);
+    const oldZh = oldFrontend ? readLocale(oldFrontend.zh, 'old zh-CN.json') : (opts.oldLocaleZh ? readLocale(fs.readFileSync(opts.oldLocaleZh), 'old zh-CN.json') : null);
 
     const oldCounts = groupRuleCounts(oldRules.rules);
     const newRuleCounts = newRules ? groupRuleCounts(newRules.rules) : null;
@@ -367,6 +450,9 @@ function runStartPhase(opts) {
         }));
     }
     const moved = en ? findLocaleMoves(vanished, en) : [];
+    const overrideAudit = (en && zh && (oldRules.i18n || newRules?.i18n))
+        ? classifyOverridesForUpgrade(oldRules.i18n, oldEn, oldZh, en, zh, opts.top)
+        : null;
     const report = {
         phase: 'start',
         oldRulesCount: oldRules.rules.length,
@@ -374,11 +460,18 @@ function runStartPhase(opts) {
         vanishedCount: vanished.length,
         expandedCount: expanded.length,
         uncoveredDeltaCount: uncoveredDelta.length,
-        truncated: [vanished, expanded, uncoveredDelta, moved].some(rows => rows.length > opts.top),
+        truncated: [vanished, expanded, uncoveredDelta, moved].some(rows => rows.length > opts.top)
+            || Boolean(overrideAudit?.truncated),
         vanished: vanished.slice(0, opts.top),
         expanded: expanded.slice(0, opts.top),
         uncoveredDelta: uncoveredDelta.slice(0, opts.top),
-        ...(en ? { locale: { movedCount: moved.length, moved: moved.slice(0, opts.top) } } : {}),
+        ...(en ? {
+            locale: {
+                movedCount: moved.length,
+                moved: moved.slice(0, opts.top),
+                ...(overrideAudit ? { overrideAudit } : {}),
+            },
+        } : {}),
     };
 
     if (opts.json) {
@@ -404,6 +497,14 @@ function runStartPhase(opts) {
     if (en) {
         console.log('4) 官方语言表中的旧规则原文 (' + moved.length + ' 项):');
         for (const row of report.locale.moved) console.log('   - ' + row.message + ' [' + row.ids.join(', ') + ']');
+    }
+    if (overrideAudit) {
+        console.log(`5) 官方 i18n 瘦身分类 (旧 overrides ${overrideAudit.previousOverrideCount} 条):`
+            + ` 可退还官方=${overrideAudit.retirableToOfficialCount} (同文=${overrideAudit.retirableExactMatchCount})`
+            + ` | 保留修订=${overrideAudit.customRevisionCount}`
+            + ` | 官方仍未译=${overrideAudit.stillUntranslatedCount}`
+            + ` | 已删ID=${overrideAudit.removedIdCount}`
+            + ` | 新版新增未译=${overrideAudit.newUntranslatedCount}`);
     }
     if (report.truncated) console.log('详细报告已截断，可用 --json 查看完整结果。');
     return 0;
