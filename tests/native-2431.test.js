@@ -67,7 +67,7 @@ test('2.43.1 uses current enum hosts, preserves plugin identity, and locks v7e l
     assert.equal(api.failure(plugin, 'grpc/UNKNOWN  X').message, 'grpc/UNKNOWN  X');
 });
 
-for (const [platform, file] of [['darwin', process.env.AG_DARWIN_2431_BINARY]]) {
+for (const [platform, file] of [['win32', process.env.AG_WINDOWS_2431_BINARY], ['darwin', process.env.AG_DARWIN_2431_BINARY]]) {
     test(`2.43.1 ${platform} replays official prompts, v7e locale lock and full catalog`, { skip: !file }, async () => {
         const manifest = require('../lib/frontend-rules-2431.json');
         const binary = fs.readFileSync(file);

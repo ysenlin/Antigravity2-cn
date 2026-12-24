@@ -10,7 +10,7 @@ const archive = require('../lib/tool-card-archive');
 const prompts = require('../lib/title-prompt');
 const sha = value => crypto.createHash('sha256').update(value).digest('hex');
 
-for (const [version, buildId] of [['2.41.1', archive.WINDOWS_2411_BUILD_ID], ['2.41.2', archive.WINDOWS_2412_BUILD_ID], ['2.42.0', archive.WINDOWS_2420_BUILD_ID], ['2.43.0', archive.WINDOWS_2430_BUILD_ID]]) {
+for (const [version, buildId] of [['2.41.1', archive.WINDOWS_2411_BUILD_ID], ['2.41.2', archive.WINDOWS_2412_BUILD_ID], ['2.42.0', archive.WINDOWS_2420_BUILD_ID], ['2.43.0', archive.WINDOWS_2430_BUILD_ID], ['2.43.1', archive.WINDOWS_2431_BUILD_ID]]) {
     test(`${version} binds each official owner and rejects a modified Windows build`, () => {
         const win = requiredNativeOwnerSha256(version, 'win32');
         const mac = requiredNativeOwnerSha256(version, 'darwin');
