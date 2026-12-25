@@ -9,7 +9,7 @@ const { copyFileWithRetry, retryFileOperation } = require('./lib/io');
 const { ensureWindowsWriteAccess, ensureWindowsExecutableBackup, isValidOfficialAsarBackup, preflightAsarBackup, preflightWindowsExecutable, restoreWindowsExecutable, updateElectronAsarIntegrity, resignAppOnMac } = require('./lib/integrity');
 const { patchConversationTitlePrompt, preflightConversationTitlePrompt, restoreConversationTitlePrompt } = require('./lib/title-prompt');
 const { findMissingRequiredInjectionSurfaces, abortInjectionBeforePack, inject2xBundles } = require('./lib/injections');
-const { requiredNativeOwnerSha256 } = require('./lib/frontend-assets');
+const { isSupportedNativeVersion, requiredNativeOwnerSha256 } = require('./lib/frontend-assets');
 
 function validateIsolatedCopyMode(resourcesDir, manualDir, isolatedCopy, logger = console) {
     if (!isolatedCopy) return true;
@@ -55,11 +55,16 @@ function install20(resourcesDir, options = {}) {
     }
 
     const version = preflightAsarBackup(resourcesDir);
+    if (!version) return false;
+    if (!isSupportedNativeVersion(version)) {
+        console.error(`[错误] 当前版本 ${version} 尚未适配 Native 汉化（生产环境已移除 DOM 兜底模式），已停止安装，未改动应用或备份文件。`);
+        return false;
+    }
     const preflightOptions = {
         strictHash: options.strictLanguageServerHash === true,
         requiredOfficialSha256: requiredNativeOwnerSha256(version),
     };
-    if (!version || !preflightWindowsExecutable(resourcesDir)
+    if (!preflightWindowsExecutable(resourcesDir)
         || !preflightConversationTitlePrompt(resourcesDir, preflightOptions)) return false;
 
     if (!closeAntigravityProcesses({ skipProcessStop: options.isolatedCopy })) {

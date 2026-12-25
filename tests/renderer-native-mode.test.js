@@ -40,7 +40,20 @@ function run({ marker = nativeId, loading = false, nativeOnly = false } = {}) {
     };
 }
 
-test('preload script creates no localization observer, startup timer or shadow hook and keeps notifications', () => {
+test('production preload script omits DOM observer/traversal/guard code, shrinks payload, and keeps notifications', () => {
+    const productionJs = generateJs(nativeId);
+    for (const forbidden of [
+        'MutationObserver',
+        'attachShadow',
+        'function translateNode(',
+        'function isInLocalizationSkipZone(',
+        'function isInBlockedZone(',
+        'withLocalizationTraversalBatch',
+        'REPLACEMENT_ENTRIES_PLACEHOLDER',
+    ]) {
+        assert.equal(productionJs.includes(forbidden), false, `production preload must not include ${forbidden}`);
+    }
+    assert.ok(Buffer.byteLength(productionJs, 'utf8') < 650 * 1024, `expected slimmed preload bundle, got ${Buffer.byteLength(productionJs, 'utf8')} bytes`);
     for (const marker of [null, 'b'.repeat(64), nativeId]) {
         const fixture = run({ marker, loading: true });
         fixture.ready();
@@ -52,6 +65,12 @@ test('preload script creates no localization observer, startup timer or shadow h
         const unknown = 'Unexpected  notification';
         new fixture.window.Notification(unknown);
         assert.equal(fixture.notifications[1].title, unknown);
+        // Exact bootstrap aliases translate, while non-exact wrapped strings must not be partially rewritten via longEntries.
+        new fixture.window.Notification('Create a project on this computer or remotely.', {
+            body: '(Create a project on this computer or remotely.)',
+        });
+        assert.equal(fixture.notifications[2].title, '在此计算机或远程创建项目。');
+        assert.equal(fixture.notifications[2].options.body, '(Create a project on this computer or remotely.)');
     }
 });
 

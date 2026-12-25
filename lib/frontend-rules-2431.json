@@ -2,7 +2,7 @@
   "version": "2.43.1",
   "inputSha256": "ab5ba7914f0df9f9b6ebbb4e85154c623f3ede8466c0f22f22c6d2c70644e55d",
   "helperSha256": "f4439860493852b8b037591b719b6ff6eb3958abf42936fa93fd4e6b56316c7b",
-  "outputSha256": "da63ec743f5e903989f7e7bac6a0a7934acc9569a62bd2b791b0af7a845cb479",
+  "outputSha256": "34d1a38bb3205d121fc1b27c3e9179e4636a66daebeb7a598d03a61d7eddc44b",
   "i18n": {
     "localeSha256": "6e93924c8d7f76fe6090190c38b84b057be704261faa3fc6a1eb369c0793b226",
     "retiredOverridesSha256": "026e3215f43f67e80cdf24ab751d1cc2f0b6e4999d7ca5d77892bb332f481973",
@@ -2051,11 +2051,6 @@
       "after": "\"仅保存在您的计算机上。\""
     },
     {
-      "start": 7131349,
-      "before": "isVisible:a=>a.hasThemeCustomizer&&a.showLanguage",
-      "after": "isVisible:()=>!1"
-    },
-    {
       "start": 7156366,
       "before": "\"Choose Jetski's Voice\"",
       "after": "\"选择 Jetski 语音音色\""
@@ -3366,6 +3361,11 @@
       "after": "},d!==-1&&f+\"{privacyPolicyLink}\"+a===\"Google does not control the availability or functionality of third party developer tools. Your data from third party developer tools connected to your Antigravity instance may be shared with Google. Google will protect any such data in accordance with the Google Privacy Policy, found here: {privacyPolicyLink}\"?__agFrontendText2290(f)+\" \":f,I.createElement(fL,{href:\"https://policies.google.com/privacy\""
     },
     {
+      "start": 9300267,
+      "before": "className:\"text-[10px] text-muted-foreground font-mono shrink-0\"},wa)",
+      "after": "className:\"text-[10px] text-muted-foreground font-mono shrink-0\"},__agFrontendText2290(wa))"
+    },
+    {
       "start": 9319190,
       "before": "function P1(a){if(!a.isBundle)return a.catalogVersion&&!O1(a.catalogVersion)?`Update to ${a.catalogVersion}`:\"Update\";var b=a.addedMemberNames.length,c=a.removedMemberNames.length;return b>0&&c>0?`Update (+${b}, -${c})`:b>0?`Update (+${b})`:c>0?`Update (-${c})`:a.catalogVersion&&!O1(a.catalogVersion)?`Update to ${a.catalogVersion}`:\"Update\"}",
       "after": "function P1(a){if(!a.isBundle)return a.catalogVersion&&!O1(a.catalogVersion)?`更新至 ${a.catalogVersion}`:\"更新\";var b=a.addedMemberNames.length,c=a.removedMemberNames.length;return b>0&&c>0?`更新 (+${b}, -${c})`:b>0?`更新 (+${b})`:c>0?`更新 (-${c})`:a.catalogVersion&&!O1(a.catalogVersion)?`更新至 ${a.catalogVersion}`:\"更新\"}"
@@ -3491,9 +3491,24 @@
       "after": "iconName:\"open_in_new\",tooltip:\"在代码搜索中打开\""
     },
     {
+      "start": 9627663,
+      "before": "className:\"ml-auto shrink-0 whitespace-nowrap text-sm text-muted-foreground\"},wB(q))",
+      "after": "className:\"ml-auto shrink-0 whitespace-nowrap text-sm text-muted-foreground\"},__agFrontendText2290(wB(q)))"
+    },
+    {
+      "start": 9687780,
+      "before": "function OQd(a,b){var c=a?.titleParts??[];return c.length===0?a?.title||void 0:c.every(d=>d.part.case===\"text\")?c.map(d=>d.part.value).join(\" \")||void 0:I.createElement(\"span\",{className:\"inline-flex items-center gap-1 overflow-hidden text-muted-foreground\"},c.map((d,f)=>I.createElement(PQd,{key:f,part:d,diffContext:b})))}\nfunction PQd({part:a,diffContext:b}){var c=wk().get(\"conversationView\")?.hideDiffViewsInConversation??!1;switch(a.part.case){case \"text\":return I.createElement(\"span\",{className:\"truncate min-w-0 text-muted-foreground\"},a.part.value);case \"file\":return c=a.part.value,I.createElement(TL,{className:\"text-muted-foreground\",fileUri:c.uri,startLine:c.startLine>0?c.startLine:void 0,endLine:c.endLine>0?c.endLine:void 0});case \"fileDiff\":return c?null:I.createElement(QQd,{fileDiff:a.part.value,diffContext:b});\ncase \"agent\":return c=a.part.value,I.createElement(isd,{conversationId:c.conversationId,title:c.title,subtitle:c.subtitle});case \"badge\":a=a.part.value;if(b=a.icon||a.tooltip||!a.label?null:/^(?:\\+(\\d+)(?:\\s+-(\\d+))?|-(\\d+))$/.exec(a.label.trim()))return c?null:I.createElement(Pwd,{diffStats:{additions:b[1]?Number(b[1]):0,deletions:b[2]?Number(b[2]):b[3]?Number(b[3]):0}});c=a.icon===\"github\";b=!c&&a.icon&&W2a.includes(a.icon);return I.createElement(\"span\",{className:\"inline-flex items-center gap-0.5 text-muted-foreground shrink-0\",\ntitle:a.tooltip||void 0},c?I.createElement(kab,{size:14,className:\"shrink-0\"}):b&&I.createElement(cy,{name:a.icon,className:\"shrink-0\",size:16}),a.label&&I.createElement(\"span\",{className:\"text-sm\"},a.label));default:return null}}\n",
+      "after": "function __agToolTitleText(v,m){if(!m||typeof v!==\"string\"||!v)return v;if(m===\"manage_task_list\"){var r=/^(\\d+) tasks?$/.exec(v);return r?`${r[1]} 个任务`:v}if(m===\"run_command_exit\")return v.replace(/(\\s*·\\s*)Exited with code (-?\\d+)$/,\"$1退出码 $2\");return v}\nfunction OQd(a,b,m){var c=a?.titleParts??[];return c.length===0?__agToolTitleText(a?.title,m)||void 0:c.every(d=>d.part.case===\"text\")?__agToolTitleText(c.map(d=>d.part.value).join(\" \"),m)||void 0:I.createElement(\"span\",{className:\"inline-flex items-center gap-1 overflow-hidden text-muted-foreground\"},c.map((d,f)=>I.createElement(PQd,{key:f,part:d,diffContext:b,titleMode:m})))}\nfunction PQd({part:a,diffContext:b,titleMode:m}){var c=wk().get(\"conversationView\")?.hideDiffViewsInConversation??!1;switch(a.part.case){case \"text\":return I.createElement(\"span\",{className:\"truncate min-w-0 text-muted-foreground\"},__agToolTitleText(a.part.value,m));case \"file\":return c=a.part.value,I.createElement(TL,{className:\"text-muted-foreground\",fileUri:c.uri,startLine:c.startLine>0?c.startLine:void 0,endLine:c.endLine>0?c.endLine:void 0});case \"fileDiff\":return c?null:I.createElement(QQd,{fileDiff:a.part.value,diffContext:b});\ncase \"agent\":return c=a.part.value,I.createElement(isd,{conversationId:c.conversationId,title:c.title,subtitle:c.subtitle});case \"badge\":a=a.part.value;if(b=a.icon||a.tooltip||!a.label?null:/^(?:\\+(\\d+)(?:\\s+-(\\d+))?|-(\\d+))$/.exec(a.label.trim()))return c?null:I.createElement(Pwd,{diffStats:{additions:b[1]?Number(b[1]):0,deletions:b[2]?Number(b[2]):b[3]?Number(b[3]):0}});c=a.icon===\"github\";b=!c&&a.icon&&W2a.includes(a.icon);return I.createElement(\"span\",{className:\"inline-flex items-center gap-0.5 text-muted-foreground shrink-0\",\ntitle:a.tooltip||void 0},c?I.createElement(kab,{size:14,className:\"shrink-0\"}):b&&I.createElement(cy,{name:a.icon,className:\"shrink-0\",size:16}),a.label&&I.createElement(\"span\",{className:\"text-sm\"},__agToolTitleText(a.label,m)));default:return null}}\n"
+    },
+    {
       "start": 9696432,
       "before": "getMessage(\"7756960321360462856\"):S;var T=",
       "after": "getMessage(\"7756960321360462856\"):__agFrontendText2290(S);var T="
+    },
+    {
+      "start": 9696973,
+      "before": "var V=OQd(n,c===N.CortexStepStatus.DONE?{cascadeId:H,\nstepIndex:G}:void 0);l=V??l;",
+      "after": "var V=OQd(n,c===N.CortexStepStatus.DONE?{cascadeId:H,\nstepIndex:G}:void 0),_agM=p===\"manage_task\"&&b.args?.Action?.toLowerCase()===\"list\"&&n?.titlePrefix===\"Listed\"?\"manage_task_list\":p===\"run_command\"?\"run_command_exit\":void 0;l=(_agM?OQd(n,c===N.CortexStepStatus.DONE?{cascadeId:H,\nstepIndex:G}:void 0,_agM):V)??l;"
     },
     {
       "start": 9698788,
@@ -4971,11 +4986,6 @@
       "after": "text-muted-foreground select-none\"},ea.groupLabel??ea.group),ea.href?"
     },
     {
-      "start": 12007165,
-      "before": "I.createElement(WI,{variant:\"secondary\",size:\"xs\",onClick:f,\"data-testid\":\"auto-locale-butter-bar-revert\",icon:I.createElement(cy,\n{name:\"undo\",size:14})},g)",
-      "after": "null"
-    },
-    {
       "start": 12105375,
       "before": "function GJe(a){return a>=11&&a<=13?`${a}th`:`${a}${[\"th\",\"st\",\"nd\",\"rd\"][a%10]??\"th\"}`}",
       "after": "function GJe(a){return`${a}日`}"
@@ -4989,6 +4999,11 @@
       "start": 12108575,
       "before": "label:q1(q.hour,q.minute)",
       "after": "label:__agFrontendText2290.scheduleClock(q1(q.hour,q.minute))"
+    },
+    {
+      "start": 12148234,
+      "before": "className:\"text-sm text-muted-foreground min-w-4 shrink-0 ml-4 text-right select-text\"},A)",
+      "after": "className:\"text-sm text-muted-foreground min-w-4 shrink-0 ml-4 text-right select-text\"},__agFrontendText2290(A))"
     },
     {
       "start": 12183088,
@@ -5233,7 +5248,7 @@
     {
       "start": 15232941,
       "before": "p6e({enabled:fa,storageService:aa(),appConfigLocale:window.__APP_CONFIG__?.locale||void 0,autoSwitchMode:\"post_tos\"})",
-      "after": "p6e({enabled:!0,locationSearch:\"\",appConfigLocale:\"zh-CN\",fetchFn:async()=>({ok:!0,json:async()=>(__AG_ZH_CN_CATALOG__)})})"
+      "after": "p6e({enabled:fa,storageService:aa(),appConfigLocale:window.__APP_CONFIG__?.locale||void 0,autoSwitchMode:\"post_tos\",fetchFn:(u,o)=>/(?:^|\\/)i18n\\/zh-CN\\.json(?:[?#]|$)/.test(String(u))?Promise.resolve({ok:!0,json:async()=>(__AG_ZH_CN_CATALOG__)}):fetch(u,o)})"
     },
     {
       "start": 15242222,

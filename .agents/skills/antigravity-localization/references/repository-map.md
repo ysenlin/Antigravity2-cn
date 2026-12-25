@@ -2,13 +2,13 @@
 
 记录当前 2.x 实现分布、注入面契约与改动路由。全局边界见根 [AGENTS.md](../../../../AGENTS.md)，升级流程见 [upgrade-checklist.md](upgrade-checklist.md)。
 
-## 当前主线（2.41.1 / 2.41.2 / 2.42.0 / 2.43.0）
+## 当前主线（2.41.1 / 2.41.2 / 2.42.0 / 2.43.0 / 2.43.1）
 
 - 双平台分别绑定官方 `language_server` SHA-256（Windows 另锁 PE Debug CodeView `RSDS` Build ID）。2.41.2 与 2.41.1 内嵌 `main.js`（`2247c7df...`）及 `i18n/zh-CN.json`（`a4351234...`）逐字节一致，共用 `lib/frontend-rules-2411.json`；2.42.0 升级至 `lib/frontend-rules-2420.json`（`99440909...` / `969918f8...`）。
-- 安装期由 `lib/frontend-assets.js` 将官方 `i18n/zh-CN.json` 传给 `lib/frontend-source-2290.js`，按规则清单校验哈希、覆盖 `i18n.overrides`（保留 `placeholders` 与 `i18n.preserved`）并单次内嵌进 `main.js`，常规运行不启动全局 DOM 监视器。
+- 安装期由 `lib/frontend-assets.js` 将官方 `i18n/zh-CN.json` 传给 `lib/frontend-source-2290.js`，按规则清单校验哈希、覆盖 `i18n.overrides`（保留 `placeholders` 与 `i18n.preserved`）并单次内嵌进 `main.js`，生产环境已彻底移除全局 DOM 监视器。
 - 无消息 ID 的硬编码、动态推送和插件卡片继续通过 Native helper 与共用词典处理；`lib/frontend-delivery.js` 支持 `http:` / `https:` 本地回环 `/main.js`（含 `?v=` 参数）一次性交付。
-- 2.43.0 双平台共用 `lib/frontend-rules-2430.json`（`3daa6e17...` / `6e93924c...`）。官方语言初始化后仍会收到实验回调。仅在本地中文前端的两处语言切换调用固定启用中文，不改实验提供方、开发模式或持久化偏好。真实二进制回放见 `tests/native-2430.test.js`。
-- 仅保留 2.41+ 官方消息表世代规则清单。`<=2.40.1` 历史规则清单已退役并由对应历史 Git Tag 承载，未登记版本自动降级至 DOM 兼容模式。详细演进见 `git log` 与 `docs/work/`。
+- 2.43.1 双平台共用 `lib/frontend-rules-2431.json`（`ab5ba791...` / `6e93924c...`），完整交还官方语言选择、设置搜索语言项与自动切换还原入口，保留官方 `enabled` / `storageService` / `autoSwitchMode` 初始化流程，仅通过条件 `fetchFn` 在请求 `i18n/zh-CN.json` 时返回修订表，其他语言透传官方加载。真实二进制回放见 `tests/native-2431.test.js`。
+- 仅保留 2.41+ 官方消息表世代规则清单。`<=2.40.1` 历史规则清单已退役并由对应历史 Git Tag 承载；未登记版本在安装预检（停进程、写备份之前）直接 fail-closed 拒绝安装。详细演进见 `git log` 与 `docs/work/`。
 
 ## 入口与模块职责
 
@@ -22,7 +22,7 @@
 | `lib/remote-ssh.js` | SSH 断线页、认证窗口、回调页、连接错误及麦克风/配置重选弹窗 | 锚点唯一、转义/CSP 与主机原值 |
 | `lib/dictionary.js` / `dicts/*.json` | 25 个有序静态词典分片（`common.01~12`、`page_settings.01~09` 及其他分片，零重复键） | JSON 解析、顺序、零重复与分片完整性 |
 | `lib/composite-errors.js` / `lib/runtime-labels.js` / `lib/static-ui-labels.js` | 主进程/渲染层共用错误链、数量/活动模板与字段专用短词 | 参数保真、词边界与未知回退 |
-| `lib/renderer.js` / `lib/renderer/*.js` | 仅作跨版本降级 DOM 兜底与浏览器通知管道，生成单文件 IIFE | `generateJs()` 语法与边界回归 |
+| `lib/renderer.js` / `lib/renderer/*.js` | 生产 `generateJs()` 仅生成精简浏览器通知管道与共享纯函数（零 DOM 观察/遍历/重复词典）；`generateLegacyDomScript()` 仅用于离线审计与历史测试夹具 | 生产产物体积、禁区符号断言与通知边界回归 |
 | `lib/integrity.js` / `lib/io.js` / `lib/processes.js` | Windows `ElectronAsar` 同步、文件重试、精确进程识别（macOS 按可执行路径） | 备份校验、回滚与还原哈希 |
 | `lib/auto-update-settings.js` | 真实安装成功后提示关闭官方自动更新（10 秒默认关闭） | `tests/auto-update-settings.test.js` |
 | `lib/audit.js` / `lib/runtime-audit.js` | 离线候选审计与默认关闭的运行时漏译收集 | 禁区过滤与 JSON 导出 |
@@ -35,7 +35,7 @@
 | 注入面 | 覆盖内容 | 契约 |
 |---|---|---|
 | `dist/main.js` | 单实例锁、主进程只读 `Notification.prototype.show()` 与 `dialog` 包装 | 必需；唯一命中 |
-| `dist/preload.js` | 渲染层脚本与浏览器通知管道（Native 成功时不启动 DOM 观察器） | 必需；标记单一 |
+| `dist/preload.js` | 精简浏览器通知管道与共享纯函数（生产不含 DOM 观察器/遍历层与重复词典副本） | 必需；标记单一 |
 | `dist/ipcHandlers.js` | `window:show-context-menu` 原生右键菜单 | 必需；两处 label 复用词典，保留 ID/回调 |
 | `dist/menu.js` / `dist/tray.js` / `dist/updater.js` | 应用菜单、托盘菜单与运行计数、更新检查菜单 | 必需；兼容新旧托盘形态 |
 | `dist/loadingOverlay.js` / `dist/customWindowControls.js` | 加载覆盖层与共享窗口控制按钮（最小化/最大化/关闭） | 必需/共享；标签表唯一 |

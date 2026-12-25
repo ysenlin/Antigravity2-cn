@@ -1,6 +1,6 @@
 # Antigravity 版本升级与遗漏审计清单
 
-面向当前 2.41+ / 2.42+（官方 `i18n/zh-CN.json` + Native 注入）主线。实现分布见 [repository-map.md](repository-map.md)，动态验收见 [dynamic-acceptance.md](dynamic-acceptance.md)。
+面向当前 2.41+ / 2.43.1+（官方 `i18n/zh-CN.json` 仅对 `zh-CN` 覆写 + 纯 Native 注入，无生产 DOM 兜底）主线。实现分布见 [repository-map.md](repository-map.md)，动态验收见 [dynamic-acceptance.md](dynamic-acceptance.md)。
 
 ## 1. 权威输入
 
@@ -39,11 +39,11 @@ node .agents/skills/antigravity-localization/scripts/check-upgrade-regression.js
 3. **显示边界与协议载荷隔离**：只包裹最终显示值，严禁污染 MCP 协议文本（如 `value:"Continue"`）、遥测键 `telemetryKey`、通知去重 `tag`、命令面板英文检索别名、问卷原值与权限弹窗 `origin`/默认阻止行为；短动作按钮走 `serviceLabel` 精确查表，避免误入任务摘要动词解析器。
 4. **Windows `RSDS` Build ID**：必须从 PE Debug Directory CodeView 记录精确读取，不可盲取全文首个 `RSDS`。
 5. **Proto 枚举宿主名与自由标识符漂移**：核查 `SlashCommandType` / `CortexStepStatus` 等宿主名并在 `tests/native-<ver>.test.js` 加反向断言；禁止 `after` 残留旧混淆变量引发 `ReferenceError` 白屏。
-6. **传输协议与入口 URL**：核查 `dist/languageServer.js`（`http:` / `https:`）与 `index.html` 的 `<script src="/main.js?v=...">`，确保 `lib/frontend-delivery.js` 同步放行。
+6. **版本白名单与交付入口同步**：无论是复用旧规则清单还是新建规则清单，登记新版本时必须同步检查三处入口：① `lib/tool-card-archive.js` + `lib/title-prompt.js` + `lib/frontend-assets.js`（`OFFICIAL_OWNER_SHA256` 为唯一真相源，自动驱动 `isSupportedNativeVersion` 与 `requiredNativeOwnerSha256`）；② `lib/frontend-delivery.js` 的 `SUPPORTED_DELIVERY_VERSIONS`（漏填会导致运行期拒绝交付）；③ `lib/frontend-source-2290.js` 的 `manifests`（`lib/frontend-text.js` 的 `serviceLabel` 已对 `>= 2.42.0` 自动启用）。其中 `tests/e2e-localization-requirements.test.js` 的 `F17` 门禁会自动核对已登记 `OFFICIAL_OWNER_SHA256` 与 `SUPPORTED_DELIVERY_VERSIONS`、各规则文件及 `serviceLabel` helper 的一致性；而 `lib/frontend-source-2290.js` 的 `manifests` 实际注册与 `lib/title-prompt.js` 的严格哈希表仍需显式核对并通过真实二进制离线回放确认。同时核查 `dist/languageServer.js`（`http:` / `https:`）与 `index.html` 的 `<script src="/main.js?v=...">`，确保 `lib/frontend-delivery.js` 同步放行。
 7. **同名多消费点与三元真分支**：修复漏译时穷举 `main.js` 内全部消费点，并核查 `cond ? "A" : "B"` 等冒号邻接字符串。
 8. **设置搜索本地化行为与 `enable-i18n` 观察**：2.41+ 设置搜索按当前激活 `zh-CN` 本地化结果单向匹配（搜中文命中、搜英文原词可能为空，不为此强改倒排索引）；每次升级顺带观察 `enable-i18n` 是否已对外部默认放开（不碰 `devMode`）。
 9. **真实二进制与 ASAR 离线回放**：设置 `AG_DARWIN_<VER>_BINARY`、`AG_WINDOWS_<VER>_BINARY`、`AG_ASAR_2411_DIST` 指向官方原件与解包 `dist/`，运行 `tests/native-2411.test.js`、`tests/native-<ver>.test.js` 与 `tests/asar-2411.test.js`。
-10. **2.43+ 启动后的语言切换**：跟踪语言初始化、首次使用流程和实验订阅中的 `setEnabled` 调用。用官方脚本回放英文 URL 参数、延迟关闭实验与已有英文偏好，核对 `ready`、`locale`、页面语言及消息取值均保持中文，不写用户偏好。模型档位的英文后缀匹配与最终显示标签须分开验证。
+10. **2.43.1+ 官方语言控制交还与边界验证**：不再隐藏官方语言入口（`y6e`）、设置搜索语言项（`showLanguage`）或自动切换还原按钮（`auto-locale-butter-bar-revert`），亦不再强制锁定 `v7e` 启用态；`p6e(...)` 完整保留官方 `enabled` / `storageService` / `autoSwitchMode` 参数，仅通过条件 `fetchFn` 拦截 `i18n/zh-CN.json` 返回内嵌修订表，其余语言透传原生 `fetch`。离线回放须验证：① `zh-CN` 零网络请求返回修订表；② `await api.setLocale("en")` / `await api.setLocale("ja")` 与 `v7e` 灰度 `false` 异步 settle 后，`locale`、`document.documentElement.lang` 与 `chrome.i18n.getMessage` 恢复对应官方语言；③ 同时在测试与文档中明确保留简中补充定位的已知边界——未进官方消息表的硬编码中文规则（如 `aBa({ window: "weekly" })`）在非中文下仍固定输出简体中文，不扩展为多语言工程。模型档位的英文后缀匹配与最终显示标签仍须分开验证。
 
 ### 菜单逐层验收
 
@@ -80,5 +80,5 @@ node .agents/skills/antigravity-localization/scripts/check-upgrade-regression.js
 - 2.42.0 起官方 `zh-CN.json` 覆盖率已达 **95.79%**（7,003 / 7,311），后续版本遵循“**以官方为主、逐步瘦身**”：
   1. 每次升级自动拆分 `i18n.overrides` 为「官方未译补齐」与「官方已译修订」；
   2. 官方已译且语义准确的条目优先退还给官方，只留极少数明确错译/术语红线（对齐隔壁 `Antigravity-IDE-cn` 的稀疏覆盖模式）；
-  3. 现阶段继续保持安装期内嵌官方 `zh-CN.json`（零二次请求闪烁与超时回退风险），待官方正式放开语言切换开关后，再收敛为轻量补丁（真漏译 + 未进表动态入口 + 原生壳弹窗 + `language_server` 提示词）。
+  3. 2.43.1 `dev` 起已移除生产 DOM 兜底监视器与 `preload` 重复词典物化（未适配版本在安装预检 fail-closed 拒绝），并交还官方语言开关与仅对 `zh-CN` 覆写的条件 `fetchFn`；后续持续向轻量补充包收敛（真漏译 + 未进表动态入口 + 原生壳弹窗 + `language_server` 提示词）。
 - 升级时同步核对两端的 Go 提示词模板、`/main.js` 同构度与共享词源；详见 `D:\project\Antigravity-IDE-cn`。

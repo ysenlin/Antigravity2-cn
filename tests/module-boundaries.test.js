@@ -131,7 +131,7 @@ test('keeps the 2.x restore path when app.asar is missing but its official backu
             ensureWindowsWriteAccess: () => true,
             ensureWindowsExecutableBackup: () => true,
             isValidOfficialAsarBackup: () => true,
-            preflightAsarBackup: () => true,
+            preflightAsarBackup: () => '2.43.1',
             preflightWindowsExecutable: () => true,
             restoreWindowsExecutable: () => {
                 restoreCalls.push('restore-exe');
@@ -257,11 +257,24 @@ test('refuses to generate a partial renderer when a browser source is missing', 
 // Exercise the real transaction coordinator across module boundaries. All OS,
 // ASAR and file operations are replaced locally; no installed application is used.
 test('rejects invalid language-server inputs before changing ASAR, integrity or backups', t => {
+    const crypto = require('node:crypto');
     const asar = require('../lib/asar');
     const integrity = require('../lib/integrity');
     const title = require('../lib/title-prompt');
+    const frontendAssets = require('../lib/frontend-assets');
     const { ISOLATED_COPY_MARKER, REQUIRED_2X_INJECTION_SURFACES } = require('../lib/constants');
-    for (const scenario of ['invalid-backup', 'strict-hash-miss', 'incompatible-current', 'invalid-meta', 'malformed-meta', 'version-mismatch', 'restore-version-mismatch', 'restore-invalid-backup']) {
+    const expectedErrors = {
+        'invalid-backup': /language_server 官方文件\/备份校验失败/,
+        'strict-hash-miss': /language_server 官方文件\/备份校验失败 \(strict-hash-miss\)/,
+        'incompatible-current': /current language_server does not match the official backup or expected patched file/,
+        'invalid-meta': /language_server 官方文件\/备份校验失败/,
+        'malformed-meta': /language_server 官方文件\/备份校验失败/,
+        'version-mismatch': /ASAR 官方备份与当前版本不匹配/,
+        'restore-version-mismatch': /ASAR 官方备份与当前版本不匹配/,
+        'restore-invalid-backup': /language_server 官方备份无效/,
+    };
+    const serverName = process.platform === 'win32' ? 'language_server.exe' : 'language_server';
+    for (const scenario of Object.keys(expectedErrors)) {
         const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-preflight-'));
         t.after(() => fs.rmSync(root, { recursive: true, force: true }));
         const resources = path.join(root, 'resources'), source = path.join(root, 'source');
@@ -271,15 +284,16 @@ test('rejects invalid language-server inputs before changing ASAR, integrity or 
             fs.mkdirSync(path.dirname(path.join(source, file)), { recursive: true });
             fs.writeFileSync(path.join(source, file), 'official fixture');
         }
-        fs.writeFileSync(path.join(source, 'package.json'), JSON.stringify({ version: '2.23.0' }));
+        fs.writeFileSync(path.join(source, 'package.json'), JSON.stringify({ version: '2.43.1' }));
         const target = path.join(resources, 'app.asar'); asar.pack(source, target);
         fs.copyFileSync(target, target + '.bak');
         if (scenario.endsWith('version-mismatch')) {
-            fs.writeFileSync(path.join(source, 'package.json'), JSON.stringify({ version: '2.22.0' }));
+            fs.writeFileSync(path.join(source, 'package.json'), JSON.stringify({ version: '2.43.0' }));
             asar.pack(source, target + '.bak');
         }
-        const server = path.join(resources, 'bin', 'language_server'); fs.mkdirSync(path.dirname(server));
+        const server = path.join(resources, 'bin', serverName); fs.mkdirSync(path.dirname(server));
         const official = Buffer.concat([Buffer.from(title.CONVERSATION_TITLE_PROMPT_WITH_ATTACHMENTS), Buffer.alloc(1024 * 1024)]);
+        const officialSha = crypto.createHash('sha256').update(official).digest('hex');
         fs.writeFileSync(server, official);
         if (scenario !== 'strict-hash-miss') fs.writeFileSync(server + '.bak',
             scenario.includes('invalid-backup') ? Buffer.from('invalid backup') : official);
@@ -291,24 +305,40 @@ test('rejects invalid language-server inputs before changing ASAR, integrity or 
         if (scenario === 'malformed-meta') fs.writeFileSync(server + '.meta.json', '{');
         const plist = path.join(root, 'Info.plist'); fs.writeFileSync(plist, 'official integrity');
         const files = [target, target + '.bak', server, server + '.bak', server + '.meta.json', plist];
-        const before = files.map(file => fs.existsSync(file) ? fs.readFileSync(file) : null), calls = [];
+        const before = files.map(file => fs.existsSync(file) ? fs.readFileSync(file) : null), calls = [], errors = [];
         const localRequire = createRequire(enginePath), module = { exports: {} };
         const mocks = {
             './lib/processes': { closeAntigravityProcesses: () => { calls.push('processes'); return true; } },
-            './lib/integrity': { ...integrity, ensureWindowsWriteAccess: () => true, ensureWindowsExecutableBackup: () => true,
+            './lib/frontend-assets': {
+                ...frontendAssets,
+                isSupportedNativeVersion: () => true,
+                requiredNativeOwnerSha256: () => scenario === 'strict-hash-miss' ? undefined : officialSha,
+            },
+            './lib/integrity': { ...integrity, preflightWindowsExecutable: () => true,
+                ensureWindowsWriteAccess: () => true, ensureWindowsExecutableBackup: () => true,
                 updateElectronAsarIntegrity: () => { calls.push('integrity'); fs.writeFileSync(plist, 'changed'); return true; },
                 resignAppOnMac: () => { calls.push('sign'); return true; } },
             './lib/injections': { ...require('../lib/injections'), inject2xBundles: dir => {
                 calls.push('inject'); fs.appendFileSync(path.join(dir, 'dist/preload.js'), ' localized'); return true;
             } },
         };
-        vm.runInNewContext(fs.readFileSync(enginePath, 'utf8'), { module, __dirname: root, Buffer, process: { platform: 'darwin' },
-            require: id => Object.hasOwn(mocks, id) ? mocks[id] : localRequire(id),
-            console: { log() {}, warn() {}, error() {} } });
-        const options = { isolatedCopy: true, manualDir: root, strictLanguageServerHash: scenario === 'strict-hash-miss' };
-        const result = scenario.startsWith('restore-')
-            ? module.exports.restore20(resources, options) : module.exports.install20(resources, options);
+        const origConsoleError = console.error;
+        const captureError = (...args) => errors.push(args.map(String).join(' '));
+        console.error = captureError;
+        let result;
+        try {
+            vm.runInNewContext(fs.readFileSync(enginePath, 'utf8'), { module, __dirname: root, Buffer, process: { platform: process.platform },
+                require: id => Object.hasOwn(mocks, id) ? mocks[id] : localRequire(id),
+                console: { log() {}, warn() {}, error: captureError } });
+            const options = { isolatedCopy: true, manualDir: root, strictLanguageServerHash: scenario === 'strict-hash-miss' };
+            result = scenario.startsWith('restore-')
+                ? module.exports.restore20(resources, options) : module.exports.install20(resources, options);
+        } finally {
+            console.error = origConsoleError;
+        }
         assert.equal(result, false, scenario);
+        assert.ok(errors.some(line => expectedErrors[scenario].test(line)), `${scenario}: expected ${expectedErrors[scenario]}, got ${JSON.stringify(errors)}`);
+        assert.ok(!errors.some(line => line.includes('尚未适配 Native')), `${scenario}: must reach target preflight branch, not version reject`);
         for (let i = 0; i < files.length; i++) assert.deepEqual(fs.existsSync(files[i]) ? fs.readFileSync(files[i]) : null,
             before[i], scenario + ': ' + path.basename(files[i]));
         assert.deepEqual(calls, [], scenario + ': rejected before process stop or target mutation');
@@ -378,7 +408,7 @@ function transaction({ failStage, throws = false, existingBackup = true, backupC
             ensureWindowsWriteAccess: () => true,
             ensureWindowsExecutableBackup: () => true,
             isValidOfficialAsarBackup: () => true,
-            preflightAsarBackup: () => true,
+            preflightAsarBackup: () => '2.43.1',
             preflightWindowsExecutable: () => true,
             restoreWindowsExecutable: () => {
                 calls.push('restore-exe');
@@ -421,6 +451,59 @@ function transaction({ failStage, throws = false, existingBackup = true, backupC
     const result = module.exports[restoreOnly ? 'restore20' : 'install20'](resources, { isolatedCopy: true, manualDir: resources });
     return { calls, result, logs };
 }
+
+test('install preflight rejects unlisted versions before stopping processes or creating backups', () => {
+    const calls = [];
+    const logs = [];
+    const resources = path.join(os.tmpdir(), 'simulated-unsupported-version', 'resources');
+    const mocks = {
+        fs: {
+            existsSync: target => target === path.join(resources, 'app.asar') || target === path.join(resources, '.antigravity-localization-isolated-copy'),
+            readFileSync: () => Buffer.alloc(0),
+            rmSync: () => calls.push('rm'),
+        },
+        './lib/dictionary': { loadDictionary: () => ({ Settings: '设置' }) },
+        './lib/processes': {
+            closeAntigravityProcesses: () => { calls.push('close-processes'); return true; },
+            detectInstallationDir: () => null,
+        },
+        './lib/io': { copyFileWithRetry: () => calls.push('backup-asar'), retryFileOperation: op => op() },
+        './lib/integrity': {
+            ensureWindowsWriteAccess: () => { calls.push('write-access'); return true; },
+            ensureWindowsExecutableBackup: () => { calls.push('backup-exe'); return true; },
+            isValidOfficialAsarBackup: () => true,
+            preflightAsarBackup: () => '2.99.0',
+            preflightWindowsExecutable: () => { calls.push('preflight-exe'); return true; },
+            restoreWindowsExecutable: () => ({ required: false, restored: false }),
+            updateElectronAsarIntegrity: () => true,
+            resignAppOnMac: () => true,
+        },
+        './lib/title-prompt': {
+            preflightConversationTitlePrompt: () => { calls.push('preflight-title'); return true; },
+            patchConversationTitlePrompt: () => true,
+            restoreConversationTitlePrompt: () => ({ required: false, restored: false }),
+        },
+        './lib/injections': {
+            findMissingRequiredInjectionSurfaces: () => [],
+            inject2xBundles: () => { calls.push('inject'); return true; },
+            abortInjectionBeforePack: () => false,
+        },
+    };
+    const localRequire = createRequire(enginePath);
+    const module = { exports: {} };
+    vm.runInNewContext(fs.readFileSync(enginePath, 'utf8'), {
+        require: id => Object.hasOwn(mocks, id) ? mocks[id] : localRequire(id),
+        module,
+        __dirname: path.dirname(enginePath),
+        process: { platform: 'win32' },
+        Buffer,
+        console: Object.fromEntries(['log', 'warn', 'error'].map(name => [name, message => logs.push(message)])),
+    }, { filename: enginePath });
+    const result = module.exports.install20(resources, { isolatedCopy: true, manualDir: resources });
+    assert.equal(result, false);
+    assert.deepEqual(calls, []);
+    assert.ok(logs.some(line => line.includes('2.99.0') && line.includes('尚未适配 Native')));
+});
 
 test('keeps injection, pack, integrity, title patch and signing in transaction order', () => {
     const { calls, result } = transaction();

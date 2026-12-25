@@ -22,7 +22,7 @@ node --test tests/dynamic-acceptance.test.js
 
 这是改动期间的定向检查；交付前仍运行根规则要求的 `node --check localization_engine.js`、全部词典 JSON 解析、`node --test` 和 `git diff --check`。新文件自动纳入 `node --test`，不需要单独配置测试列表。
 
-测试运行实际 `generateJs()` 产物和临时 bundle 中真实注入的主进程代码。DOM 夹具只向实际已订阅的目标投递对应 mutation，并检查属性过滤条件；同一节点循环更新、译后再收到英文、未知值后恢复已知值均必须重新处理。它模拟 DOM 和通知 API，不运行 Chromium、React 或操作系统通知中心。
+测试分别验收：① **生产 `generateJs()` 产物**（仅包含浏览器 `window.Notification` 管道与共享纯函数，不含 `MutationObserver`、`guards.js`、`translateNode` 或重复词典副本）与真实注入的主进程代码；② **离线/历史夹具 `generateLegacyDomScript()`**（仅由 `tests/helpers/localization-fixtures.js` 附加测试驱动与 `lib/audit.js` 使用，绝不作为生产路径证据）。它模拟 DOM 和通知 API，不运行 Chromium、React 或操作系统通知中心。
 
 | ID | 固定场景 | 自动断言与已有补充回归 |
 |---|---|---|
@@ -47,7 +47,7 @@ node --test tests/dynamic-acceptance.test.js
 1. **确认渲染入口与消息来源。** 在桌面打开目标会话并展开卡片，对照实际挂载的组件、官方 `i18n/zh-CN.json` 消息 ID 与外层 Native 规则，记录工具名、状态、是否拒绝或出错、显式前缀与可见标题。区分官方消息表条目、后端动态推送字段与未进表硬编码文案。
 2. **严格限定展示边界。** 将相同英文分别放进 UI 展示标签与命令参数、文件路径、终端输出、协议载荷或去重标识，断言 UI 标签已汉化而业务载荷原值不变。短动作按钮（如 `Verify`、`Continue`）不得误入任务摘要动词解析器；相关组件与边界回归见 [native-2411.test.js](../../../../tests/native-2411.test.js) 与 [native-2420.test.js](../../../../tests/native-2420.test.js)。
 3. **执行真实二进制离线回放。** 设置对应版本的 `AG_WINDOWS_<VER>_BINARY` / `AG_DARWIN_<VER>_BINARY` 指向官方未修改 `language_server` 二进制，完整跑通提示词等长补丁、官方 `i18n/zh-CN.json` 物化、`outputSha256` 校验及组件 VM 渲染断言。
-4. **重放实机会话卡片。** 在获准安装并重启后的正式窗口中核对 `document.documentElement.lang === "zh-CN"`、`data-ag-cn-native-frontend` 标记及实际加载的 `/main.js?v=...` 脚本哈希，确认未启动汉化 DOM 观察器；展开输出逐字核对参数未受损，折叠后确认摘要无中英混排。历史采样背景可参考 [早期工具卡片覆盖记录](../../../../docs/tool-card-2282-coverage.md)。
+4. **重放实机会话卡片。** 在获准安装并重启后的正式窗口中核对 `document.documentElement.lang`（简体中文激活时为 `"zh-CN"`）、`data-ag-cn-native-frontend` 标记及实际加载的 `/main.js?v=...` 脚本哈希，确认生产环境无汉化 DOM 观察器；展开输出逐字核对参数未受损，折叠后确认摘要无中英混排。历史采样背景可参考 [早期工具卡片覆盖记录](../../../../docs/tool-card-2282-coverage.md)。
 
 ## 3. 每次升级按固定顺序执行
 

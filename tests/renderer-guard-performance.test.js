@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const { generateJs } = require('../lib/renderer');
+const { generateLegacyDomScript } = require('../lib/renderer');
 
 function runtime() {
     const reads = { attributes: 0, textContent: 0, childNodes: 0 };
@@ -24,7 +24,7 @@ function runtime() {
     }
     const text = (value, parent) => ({ nodeType: 3, nodeValue: value, parentElement: parent, parentNode: parent });
     const append = (parent, child) => { parent.nodes.push(child); child.parentElement = child.parentNode = parent; return child; };
-    const source = generateJs().replace('})();', `
+    const source = generateLegacyDomScript().replace('})();', `
     globalThis.guardApi={skip:isInLocalizationSkipZone,blocked:isInBlockedZone,fastpick:translateFastpickShowMoreElement,
         cache:typeof withLocalizationGuardCache==='function'?withLocalizationGuardCache:null};
 })();`);

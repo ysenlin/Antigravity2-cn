@@ -376,7 +376,7 @@ test('Tier 1: F16 - Governance Rules and Architectural Reflection', () => {
     assert.ok(fs.existsSync(skillPath), 'SKILL.md must exist');
 
     const agentsContent = fs.readFileSync(agentsPath, 'utf8');
-    assert.ok(agentsContent.includes('优先走 Native，DOM'));
+    assert.ok(agentsContent.includes('纯 Native 加载前注入'));
 });
 
 test('Tier 1: F17 - Native regression gates for inline strings and official message catalogs', () => {
@@ -396,7 +396,7 @@ test('Tier 1: F17 - Native regression gates for inline strings and official mess
         const before = manifest.rules.map(r => r.before).join('\n');
         const changes = manifest.rules.map(r => r.after).join('\n');
         assert.equal(changes.split('__AG_ZH_CN_CATALOG__').length, 2, `${file}: single embedded catalog marker`);
-        assert.match(changes, /appConfigLocale:"zh-CN"/, `${file}: active zh-CN locale config`);
+        assert.match(changes, /appConfigLocale:"zh-CN"|i18n\\\/zh-CN\\\.json/, `${file}: zh-CN catalog override config`);
         assert.ok(
             manifest.rules.some(r => r.after.includes('__agFrontendText2290.announcement(')
                 && r.after.includes('__agFrontendText2290(')),
@@ -409,7 +409,38 @@ test('Tier 1: F17 - Native regression gates for inline strings and official mess
         assert.match(changes, /scheduleClock\(/, `${file}: schedule clock localizer`);
         assert.doesNotMatch(changes, /telemetryKey:"[\u4e00-\u9fff]/, `${file}: telemetryKey must stay English`);
         assert.doesNotMatch(before, /\b(?:telemetryKey:|dataTitle:|screen:")/, `${file}: raw metadata keys must not be targeted`);
+        const helperText = buildFrontendTextSource(manifest.catalogDisplay, manifest.version);
+        if (changes.includes('.serviceLabel(')) {
+            const helperFn = vm.runInNewContext(`${helperText};__agFrontendText2290`);
+            assert.equal(typeof helperFn.serviceLabel, 'function', `${file}: serviceLabel helper must be defined for ${manifest.version}`);
+        }
     }
+
+    // Fast-adaptation version registry consistency gate:
+    // every registered owner hash must stay in sync across isSupportedNativeVersion,
+    // requiredNativeOwnerSha256, SUPPORTED_DELIVERY_VERSIONS, and future helper serviceLabel support.
+    const {
+        OFFICIAL_OWNER_SHA256,
+        isSupportedNativeVersion,
+        requiredNativeOwnerSha256,
+    } = require('../lib/frontend-assets');
+    const { SUPPORTED_DELIVERY_VERSIONS } = require('../lib/frontend-delivery');
+    for (const platform of ['win32', 'darwin']) {
+        for (const [version, ownerHash] of OFFICIAL_OWNER_SHA256[platform].entries()) {
+            assert.equal(isSupportedNativeVersion(version, platform), true, `${platform} ${version} must be supported`);
+            assert.equal(requiredNativeOwnerSha256(version, platform), ownerHash, `${platform} ${version} must require its exact owner hash`);
+            assert.ok(SUPPORTED_DELIVERY_VERSIONS.includes(version), `${platform} ${version} missing from frontend-delivery SUPPORTED_DELIVERY_VERSIONS`);
+        }
+    }
+    for (const { file, manifest } of manifests) {
+        assert.ok(SUPPORTED_DELIVERY_VERSIONS.includes(manifest.version), `${file}: ${manifest.version} missing from SUPPORTED_DELIVERY_VERSIONS`);
+    }
+    const futureHelper = vm.runInNewContext(`${buildFrontendTextSource(undefined, '2.99.0')};__agFrontendText2290`);
+    assert.equal(typeof futureHelper.serviceLabel, 'function', 'future 2.x versions must inherit serviceLabel helper automatically');
+    assert.equal(futureHelper.serviceLabel('Verify'), '验证');
+    assert.equal(futureHelper.serviceLabel('Verify  example.org/API'), 'Verify  example.org/API');
+    const legacy2411Helper = vm.runInNewContext(`${buildFrontendTextSource(undefined, '2.41.1')};__agFrontendText2290`);
+    assert.equal(legacy2411Helper.serviceLabel, undefined, '2.41.1 helper must keep historical signature');
 
     // Version-agnostic official i18n slimming gate across consecutive manifests:
     // retired overrides must never slip into preserved, remaining overrides must stay Chinese,

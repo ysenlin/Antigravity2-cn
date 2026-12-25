@@ -44,7 +44,7 @@ const TEST_DOM_DRIVER = `
 `;
 
 function generateLocalizationScript() {
-    return require('../../lib/renderer').generateJs().replace('})();', () => `${TEST_DOM_DRIVER}})();`);
+    return require('../../lib/renderer').generateLegacyDomScript().replace('})();', () => `${TEST_DOM_DRIVER}})();`);
 }
 
 function loadConversationTitlePatch() {

@@ -201,14 +201,14 @@ test('prepareNativeFrontend enforces platform, version, and binary guards', t =>
 
     fs.writeFileSync(path.join(tempDir, 'package.json'), JSON.stringify({ version: '2.42.0' }), 'utf8');
 
-    // Linux platform should return null
+    // Unsupported platform must fail closed instead of silently skipping
     const linuxAssets = loadScopedFrontendAssets('linux');
-    assert.equal(linuxAssets.prepareNativeFrontend(tempDir, resourcesDir), null);
+    assert.throws(() => linuxAssets.prepareNativeFrontend(tempDir, resourcesDir), /不支持 Native/);
 
-    // Unlisted legacy version should gracefully fall back and return null
+    // Unlisted version must fail closed instead of claiming a removed DOM fallback
     fs.writeFileSync(path.join(tempDir, 'package.json'), JSON.stringify({ version: '2.28.2' }), 'utf8');
     const darwinAssets = loadScopedFrontendAssets('darwin');
-    assert.equal(darwinAssets.prepareNativeFrontend(tempDir, resourcesDir), null);
+    assert.throws(() => darwinAssets.prepareNativeFrontend(tempDir, resourcesDir), /尚未适配 Native/);
 
     // Missing language_server binary for a required Native build must throw instead of silently skipping
     fs.writeFileSync(path.join(tempDir, 'package.json'), JSON.stringify({ version: '2.42.0' }), 'utf8');
