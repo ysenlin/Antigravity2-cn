@@ -7,8 +7,44 @@ const vm = require('node:vm');
 const { loadDictionary } = require('../../lib/dictionary');
 const dictionary = loadDictionary();
 
+const TEST_DOM_DRIVER = `
+    const observer = new MutationObserver(mutations => {
+        withLocalizationTraversalBatch(() => {
+            for (const m of mutations) {
+                if (m.type === 'childList') {
+                    for (const n of m.addedNodes) translateNode(n);
+                } else if (m.type === 'characterData') {
+                    translateNode(m.target);
+                } else if (m.type === 'attributes') {
+                    if (isTranslatableAttribute(m.attributeName)
+                        || m.attributeName === 'value' || m.attributeName === 'type') translateNode(m.target);
+                }
+            }
+        });
+    });
+    const obsOpts = { childList: true, subtree: true, characterData: true, attributes: true };
+    const startEngine = () => {
+        const target = document.body || document.documentElement;
+        if (target) {
+            try {
+                observer.observe(target, obsOpts);
+                withLocalizationTraversalBatch(() => translateNode(target));
+            } catch (e) {}
+        }
+    };
+    const origAttachShadow = Element.prototype.attachShadow;
+    Element.prototype.attachShadow = function() {
+        const sr = origAttachShadow.apply(this, arguments);
+        try { observer.observe(sr, obsOpts); } catch(e) {}
+        return sr;
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startEngine);
+    else startEngine();
+    window.addEventListener('load', startEngine);
+`;
+
 function generateLocalizationScript() {
-    return require('../../lib/renderer').generateJs();
+    return require('../../lib/renderer').generateJs().replace('})();', () => `${TEST_DOM_DRIVER}})();`);
 }
 
 function loadConversationTitlePatch() {

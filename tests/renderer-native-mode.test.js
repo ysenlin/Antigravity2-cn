@@ -40,34 +40,9 @@ function run({ marker = nativeId, loading = false, nativeOnly = false } = {}) {
     };
 }
 
-test('native frontend creates no localization observer, startup timer or shadow hook and keeps notifications', () => {
-    const fixture = run();
-    assert.deepEqual(fixture.counts(), { observers: 0, timers: 0, shadowPatched: false });
-    assert.equal(fixture.text.nodeValue, 'Settings');
-    new fixture.window.Notification('Settings', { body: 'Open' });
-    assert.equal(fixture.notifications[0].title, '设置');
-    assert.equal(fixture.notifications[0].options.body, '打开');
-});
-
-test('native mode is decided after frontend execution at DOMContentLoaded', () => {
-    const fixture = run({ marker: null, loading: true });
-    assert.equal(fixture.counts().observers, 0);
-    fixture.setMarker(nativeId);
-    fixture.ready();
-    assert.deepEqual(fixture.counts(), { observers: 0, timers: 0, shadowPatched: false });
-});
-
-test('missing or stale frontend marker starts the existing compatibility engine', () => {
-    for (const marker of [null, 'b'.repeat(64)]) {
-        const fixture = run({ marker });
-        assert.deepEqual(fixture.counts(), { observers: 1, timers: 5, shadowPatched: true });
-        assert.equal(fixture.text.nodeValue, '设置');
-    }
-});
-
-test('Native-only preload keeps notifications and never starts DOM fallback without a matching marker', () => {
+test('preload script creates no localization observer, startup timer or shadow hook and keeps notifications', () => {
     for (const marker of [null, 'b'.repeat(64), nativeId]) {
-        const fixture = run({ marker, loading: true, nativeOnly: true });
+        const fixture = run({ marker, loading: true });
         fixture.ready();
         assert.deepEqual(fixture.counts(), { observers: 0, timers: 0, shadowPatched: false });
         assert.equal(fixture.text.nodeValue, 'Settings');

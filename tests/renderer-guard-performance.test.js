@@ -24,10 +24,10 @@ function runtime() {
     }
     const text = (value, parent) => ({ nodeType: 3, nodeValue: value, parentElement: parent, parentNode: parent });
     const append = (parent, child) => { parent.nodes.push(child); child.parentElement = child.parentNode = parent; return child; };
-    const source = generateJs().replace('    const obsOpts = {', `
+    const source = generateJs().replace('})();', `
     globalThis.guardApi={skip:isInLocalizationSkipZone,blocked:isInBlockedZone,fastpick:translateFastpickShowMoreElement,
         cache:typeof withLocalizationGuardCache==='function'?withLocalizationGuardCache:null};
-    const obsOpts = {`);
+})();`);
     const context = { Node: { ELEMENT_NODE: 1, TEXT_NODE: 3 }, Element,
         document: { readyState: 'loading', addEventListener() {} },
         window: { addEventListener() {} }, MutationObserver: class { observe() {} }, setTimeout() {}, console };

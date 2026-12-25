@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const { generateJs } = require('../lib/renderer');
+const { generateLocalizationScript } = require('./helpers/localization-fixtures');
 const { createMissingTranslationAudit } = require('../lib/runtime-audit');
 
 test('runtime collection is opt-in, bounded, preserves sources and excludes sensitive identifiers', () => {
@@ -43,7 +43,7 @@ function rendererFixture() {
     let callback;
     class Notification { constructor(title, options) { this.title = title; this.options = options; } }
     const window = { Notification, addEventListener() {} };
-    vm.runInNewContext(generateJs(), {
+    vm.runInNewContext(generateLocalizationScript(), {
         Node: { ELEMENT_NODE: 1, TEXT_NODE: 3 }, Element,
         MutationObserver: class { constructor(cb) { callback = cb; } observe(node, options) { observed.push(options); } },
         document: { body, documentElement: body, readyState: 'complete', addEventListener() {} },

@@ -45,14 +45,15 @@ test('2.43.1 onboarding and workspace actions agree in both renderers', () => {
     assert.equal(translate.serviceLabel('Verify  example.org/API'), 'Verify  example.org/API');
 });
 
-test('2.43.1 uses current enum hosts, preserves plugin identity, and locks v7e locale enabled', () => {
+test('2.43.1 uses current enum hosts, preserves plugin identity, and leaves y6e/v7e untouched', () => {
     const { rules, i18n } = require('../lib/frontend-rules-2431.json');
     const changes = rules.map(r => r.after).join('\n');
     assert.match(changes, /J\.SlashCommandType\.SYSTEM\?__agFrontendText2290/);
     assert.match(changes, /N\.CortexStepStatus\.CANCELED/);
     assert.doesNotMatch(changes, /O\.CortexStepStatus|I\.SlashCommandType|telemetryKey:|value:"继续"/);
     assert.ok(changes.includes('__agFrontendText2290(Y.progressMessage)'));
-    assert.ok(changes.includes('a.setEnabled(!0)):(a.locale!=="en"&&(k="allowed"),a.setEnabled(!0))'));
+    assert.ok(!rules.some(r => r.before.startsWith('function y6e()')));
+    assert.ok(!rules.some(r => r.before.startsWith('a.setEnabled(!0,C))')));
     assert.equal(i18n.overrides['7072350813146782051'], '您的 Gemini 用量限额已重置！');
     assert.match(i18n.overrides['8537580020624595784'], /tokens/);
     assert.equal(i18n.overrides['8943846446386030435'], '打开技能页面');
@@ -68,7 +69,7 @@ test('2.43.1 uses current enum hosts, preserves plugin identity, and locks v7e l
 });
 
 for (const [platform, file] of [['win32', process.env.AG_WINDOWS_2431_BINARY], ['darwin', process.env.AG_DARWIN_2431_BINARY]]) {
-    test(`2.43.1 ${platform} replays official prompts, v7e locale lock and full catalog`, { skip: !file }, async () => {
+    test(`2.43.1 ${platform} replays official prompts, untouched y6e/v7e and full catalog`, { skip: !file }, async () => {
         const manifest = require('../lib/frontend-rules-2431.json');
         const binary = fs.readFileSync(file);
         assert.equal(sha(binary), requiredNativeOwnerSha256(manifest.version, platform));
@@ -97,7 +98,7 @@ for (const [platform, file] of [['win32', process.env.AG_WINDOWS_2431_BINARY], [
         const call = section('ha=p6e({', ';\nv7e({');
         const api = vm.runInContext('const e=x=>x;' + init + 'let ' + call + ';ha', context);
         assert.equal(await api.ready, 'zh-CN');
-        // Replay v7e callback path: late experiment disabled/external storage must stay zh-CN.
+        // Replay v7e callback path: official experiment toggle is no longer overridden.
         const v7eFn = section('function u7e(', 'function w7e(');
         let experimentCb;
         const fakeAuth = { getState: () => 'signedIn', onDidChange: () => ({ dispose() {} }) };
@@ -107,22 +108,27 @@ for (const [platform, file] of [['win32', process.env.AG_WINDOWS_2431_BINARY], [
             getExperimentEnabled: () => false,
             getExperimentEnabledProvider: () => ({ onDidChange: () => ({ dispose() {} }) }),
         };
+        const calls = [];
+        const fakeStorage = { get: () => 'en', onDidChange: () => ({ dispose() {} }) };
+        const origSetEnabled = api.setEnabled.bind(api);
+        api.setEnabled = (enabled, storage) => {
+            calls.push(enabled);
+            return origSetEnabled(enabled, storage);
+        };
         const v7eCtx = vm.createContext({
             i18n: api,
             mendelProvider: fakeMendel,
             authStateProvider: fakeAuth,
-            loadStorage: async () => ({ get: () => 'en' }),
+            loadStorage: async () => fakeStorage,
             devModeEnabled: false,
             bootEnabledPromise: Promise.resolve(true),
             t7e: (_b, _d, _f, cb) => { experimentCb = cb; return () => {}; },
         });
         vm.runInContext(v7eFn + ';v7e({i18n,mendelProvider,authStateProvider,loadStorage,devModeEnabled,bootEnabledPromise});', v7eCtx);
-        experimentCb(false, { get: () => 'en' }, false, false, false);
-        experimentCb(true, { get: () => 'en' }, false, false, false);
-        assert.equal(api.locale, 'zh-CN');
-        assert.equal(document.documentElement.lang, 'zh-CN');
-        assert.equal(api.enabled, true);
-        // Language selector row remains hidden because the patched catalog is fixed to zh-CN.
+        experimentCb(false, fakeStorage, false, false, false);
+        experimentCb(true, fakeStorage, false, false, false);
+        assert.deepEqual(calls, [false, true]);
+        // Language selector row follows official i18n enabled state.
         const I = {
             useContext: () => api, useCallback: fn => fn, useMemo: fn => fn(),
             createElement: tag => tag,
@@ -130,7 +136,7 @@ for (const [platform, file] of [['win32', process.env.AG_WINDOWS_2431_BINARY], [
         const languageRow = vm.runInNewContext(section('function y6e()', 'function z6e(') + ';y6e()', {
             I, qW: {}, z6e: 'appearance-language',
         });
-        assert.equal(languageRow, null);
+        assert.equal(languageRow, 'appearance-language');
         // Verify full zh-CN catalog integrity & message lookup.
         const { getMessage } = window.chrome.i18n;
         const english = JSON.parse(member('i18n/en.json'));

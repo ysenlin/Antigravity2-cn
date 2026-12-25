@@ -228,7 +228,7 @@ test('imports the CLI without running installation and resolves renderer sources
     assert.equal(output, require('../lib/renderer').generateJs());
     assert.equal(output.split('/* --- ANTIGRAVITY CHINESE LOCALIZATION START --- */').length - 1, 1);
     assert.equal(output.split('/* --- ANTIGRAVITY CHINESE LOCALIZATION END --- */').length - 1, 1);
-    assert.equal(output.split('new MutationObserver(').length - 1, 1);
+    assert.equal(output.split('new MutationObserver(').length - 1, 0);
     assert.doesNotMatch(output, /\b(?:DICT_PLACEHOLDER|REPLACEMENT_ENTRIES_PLACEHOLDER|COMPOSITE_ERROR_TRANSLATOR_PLACEHOLDER)\b/);
 });
 
